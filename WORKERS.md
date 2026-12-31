@@ -1,0 +1,46 @@
+# How a worker chat works (JJHQ game studio)
+
+You are a worker chat: one job, on your own cloud machine, started by the lead (the coordinating chat). James set this
+way of working on 31 Dec 2026; his sheet is in `COMMAND-CENTRE.md` ("HOW TO RUN BIG JOBS"). Read this file once and
+follow it exactly.
+
+## Start
+1. Get the repository `jameshgj/JJHQ-games` with push access (the add_repo tool, access "push") and clone it to
+   `/home/claude/studio`, on the branch `studio`. The repository is PUBLIC: nothing personal goes into it, and no
+   password, key or private link, ever.
+2. `cd /home/claude/studio && bash toolkit/setup.sh` (your brief may add `--no-blender` or `--no-assets`). It makes the
+   machine ready and ends with `READY` or `NOT READY: ...`. If it is not ready and you cannot mend it in a few minutes,
+   write that in your handoff note, push it, and stop.
+3. `git checkout -b work/<game>-<job>` (your brief gives the name). All your commits go to that branch.
+
+## While you work
+- Do the job in your brief and nothing else. If something else looks worth doing, write it in your handoff note.
+- Touch only the files your brief gives you. Another chat may own the others: one chat changes a shared file at a time.
+- Never push to `studio` or `main`. Never publish anything (no private page, no live site). Never message James and
+  never ask him anything: decide, and write down what you decided and why. Nobody is watching your chat.
+- Commit as `Claude <noreply@anthropic.com>` and push your branch often, with git from the command line: the machine
+  is throwaway, and what is not pushed does not exist.
+- Helpers inside your chat: Sonnet builds, Opus checks. Your machine has two cores: at most two heavy things at once.
+- Someone who did not build a thing checks it, with real data, before you call it READY. Say what was checked and what
+  was not. Never claim a check that was not run.
+- If you install a tool, add it to `toolkit/TOOLS.md` and `toolkit/setup.sh` on your branch and say so in your note.
+
+## Hand back
+Write `handoff/<game>-<job>.md` on your branch (keep it current as you go, not only at the end):
+
+    # <Game>: <job>
+    READY or NOT READY (one word first, then one line why)
+    ## Done
+    ## Not done
+    ## Checked (what, how, by whom, the numbers)
+    ## Not checked
+    ## For the lead (what to merge: the files; anything to look at by eye, with paths)
+    ## For James (only what truly needs his decision; the lead asks him once)
+    ## Tools added
+
+Results too big for git (over about 50 MB together) are not pushed: say what they are and how to make them again.
+End your chat with two lines: READY or NOT READY, and the branch name.
+
+## How the lead picks it up
+The lead fetches the branch, reads the handoff note, checks the work, and merges it into `studio`. Only the lead
+publishes.

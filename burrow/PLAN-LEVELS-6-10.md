@@ -229,3 +229,25 @@ ice; the thump job and Climb; levels 11 to 20.
   one setup script; everything on GitHub the same day; a copy on his MacBook. In the command centre word for word
   (version 16). From now on in this job: the five pictures, the full test run and any re-render of the critters go to
   worker chats; small jobs stay here. A snapshot of the game source as it stands (helpers mid-edit) is in `burrow/game/`.
+
+## The rest of the job, re-planned on James's sheet "HOW TO RUN BIG JOBS" (coordinator, 31 Dec, 09:40)
+
+| Job | Where it runs | Model | Can run beside | Waits for | Owns these files | Checked by |
+|---|---|---|---|---|---|---|
+| Levels 9 and 10: deadly shafts back | helper here (running) | Sonnet high | everything but the rules | | `levels/long-way-round`, `levels/home-before-dark` | Opus, round 2 |
+| Levels 7 and 8 mended | helper here (running) | Sonnet high | everything but the rules | | `levels/hold-the-line`, `levels/two-ways-down` | Opus, round 2 |
+| Page: his four asks (4c), loading (4d), sound wired in, the cuter page parts he picks | helper here, one builder, one after another | Sonnet medium | levels, rules | sound: his pick (else style 3, tune B); cuter: his pick | `index.html`, `engine/view.js`, `tools/pack.mjs`, `assets/` | the tester; the coordinator by eye |
+| Rule A1 (a Tunnel at the top of a stair) | helper here | Sonnet high | page | both level jobs done | `engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs` | Opus, round 2 |
+| Opus check, round 2: Levels 7 to 10 and A1 | helper here (resumed) | Opus medium | page | levels and A1 | nothing | coordinator |
+| TOOLS.md and the setup script | helper here (running) | Sonnet medium | all | | `toolkit/TOOLS.md`, `toolkit/setup.sh` | a worker chat that runs it on a new machine |
+| Setup check | WORKER CHAT "Critter Escape: setup check" | Opus lead | all | setup script pushed | its handoff note only | coordinator |
+| Pictures, Levels 6 to 8 | WORKER CHAT "Critter Escape: pictures 6 to 8" | Opus lead, Sonnet renders | the other picture chat, page, tests | round 2 passed (shapes final); setup check READY | `levels/<name>/start.jpg`, `start_flat.jpg`, `door.webp` for its three levels | a checker in its chat; coordinator by eye |
+| Pictures, Levels 9 and 10, and the older five re-encoded | WORKER CHAT "Critter Escape: pictures 9 and 10" | same | same | same | the same files for its two levels; `out/reencoded/` | same |
+| Tests brought to the final 2.5 | helper here, or a worker chat if the page is late | Sonnet medium | pictures | page 4c and 4d done | `tests/` | coordinator |
+| Full test run, split in four | FOUR WORKER CHATS: "full test A" (scenarios 390x844 with All games, real-time checks), "B" (scenarios 360x640), "C" (random taps 390x844), "D" (random taps 360x640, clips, real-tap wins) | Opus lead, Sonnet tester | each other | the final pack merged on `studio` | their handoff notes and result files only | coordinator judges every flag |
+| Critters rendered again (woollies, rounder), if he picks them | THREE WORKER CHATS, by coats | Opus lead, Sonnet | each other | his pick | `assets/lem*.webp` | coordinator by eye, then James on his page |
+| His private page, then one question: the live site | coordinator | | | the full test | | |
+
+Worker chats follow `WORKERS.md` at the root of the branch. Before any worker starts, the game source on `studio`
+(`burrow/game/`) is brought up to date from the machine's working copy, and the helpers here stop editing the files the
+worker owns.
