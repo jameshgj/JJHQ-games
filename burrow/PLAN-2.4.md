@@ -55,3 +55,66 @@ message to the same helper, or picked up from its folder. The tester is finishin
 - 16:48, James: "Why so slow", "Wait why not in parallel". From 16:50 the independent jobs run side by side: step 3 (pictures),
   steps 4 and 5 (page, one helper), step 6 part 1 (the tests rewritten to 2.4), beside the end of step 2 (the sweep of the
   other levels). The full test run still waits for the build and runs alone.
+- 17:35, step 2 reported (about 272,000 tokens by the app). Turn Back after the reshape, by the sweep: a Slant from any
+  left-walker at x 85 to 285 gets all ten home; right-going slopes stop in an ice pit, nobody dies; every stuck case has a
+  winning spare; longest fall 132 (175 kills); 2 Guards, 2 Slants; fuzz clean. The sweep of the other levels found, on levels
+  6 to 10, a misplaced Guard killing three by a fall on Hold the Line, Long Way Round and Home Before Dark, and drownings from
+  misplaced Slants, Tunnels and Digs: those levels must be made fair before they ship (list in the helper's report, kept in
+  `out/levels4/`). STAND GUARD: its band appeared at the top of an open chimney and fell 131 units ("out of midair"); the
+  manager moved its start to the chamber floor (220, 431) with the burrow hole there: sim 10 home; sweep: Guard anywhere
+  from x 221 to 390 all home, Tunnel from any left-walker all home, right-walking Tunnels refused and kept. `tools/blueprint.py`
+  now carries `burrow` through; every level's kicker is "Level N" in both its files.
+- 17:40, an Opus checker started on the rules (R2 to R6) and the levels together (`out/check1/`).
+- 17:50, tests rewritten to 2.4 from the spec (step 6, part 1; about 303,000 tokens): 478 scripted checks, 137 new or
+  reworded; ready to run on the new build (`out/messy/TESTS_READY_24`). 17:50 also: the burrow picture is done (`out/burrow/DONE`).
+- 18:00, OPUS CHECK of the rules and levels (about 270,000 tokens; plan guessed 80,000): R4, R5, R6 pass; Turn Back passes;
+  Stand Guard's new start passes. FIRST MISS on the rules: (1) R2: on First Snow a Build from 9 of 191 starts still walls the
+  band in (a stair run up into a low roof); (2) R1/R3: where twigs and ice meet, a dig can be spent for nothing; (3) a Dig or
+  Slant at the level's edge or over a drop is spent for nothing. The fuzz had no check for either kind. Faults and scripts:
+  `burrow/game/checks/2026-12-30-opus-check-rules-and-levels.md` (machine: `out/check1/`). TAPS R1 widened and R2 extended.
+  By James's rule, first miss: a Sonnet builder (high) retries with the checker's notes (`out/rules4/`), then the same checker
+  looks again. The page build does not depend on these mends; the build is packed again after them.
+- 18:20, a Sonnet builder (high) started on the three rule faults (`out/rules4/`; notes in its PROGRESS.md). Cut by the
+  18:46 server restart and resumed by message. By 19:14: faults 1 to 3 mended, 359 rule checks pass, ten sims 10 home, fuzz
+  checks added that fire on the old rules; the fuzz then found two more of the same kind (a Slant along a ramp on Turn Back,
+  and a timing seam where an ice floor meets a snow face on Long Way Round), both mended in `bite()`; full fuzz rerun under way.
+- 18:18, the page for 2.4 (steps 4 and 5, about 354,000 tokens) is built: `out/p24/BUILD_READY`. I looked at its sheet:
+  start card, one-line pause bar, guard marks, burrow, chips, hopeless card, "Finish here" all right; one flaw (the speed
+  hint showed over the hopeless card) mended by me in one line of `engine/view.js`.
+- 19:02, build packed again (`out/preview_next7`, index sha256 starts 69f81fcd); `check_packed` all ok.
+- 19:05 to 19:33, OPUS CHECK of the page (193,798 tokens): no breach of a 2.4 rule; all six items pass at 390x844 and
+  360x640, by its own scripts and by real taps (five levels won with ten home; James's Slant on Turn Back at x 178 now breaks
+  through; a lost level runs to its true end; "Finish here"; guard released under a walker with a job in hand). Its report:
+  `out/check2/REPORT.md`. Four matters of taste, none changed for this build (next pass): a job's words vanish on a second
+  tap of the same button; the stuck card and the guards-only line say the same thing; a lost level's end card repeats the
+  first reason ("only 7 left") after more are lost; "x2" sits tight in its badge with the fallback font. Also to add to
+  TAPS W1: the line shown when a dig walked to its spot and could not start. The page loads Inter from Google Fonts (older
+  than 2.4): to decide later.
+- 19:40, TOKENS: finished helpers since James's yes come to about 1,950,000 (rules 301k, levels 272k, tests 303k, art 171k,
+  page 354k, Opus rules check 270k, Opus page check 194k, failed foreman 85k), with the rule mender still running. The agreed
+  1.9 million is reached. By his sheet: pause and re-plan. RE-PLAN: (a) the mender finishes (stopping it would waste its
+  work); (b) I rerun the first checker's own scripts (`out/check1/`) on the mended rules myself instead of a second Opus
+  helper; (c) pack, `check_packed`, viewer check by me; (d) ONE fresh Sonnet tester for the full run alone on the machine
+  (about 300,000), whose results I judge myself. Asked James for his yes to about 0.6 million more before (d) starts.
+- 19:36, James: "Yes stop asking for build cost". The full test goes ahead once the rule mends are in, and from now on no
+  build waits for a yes on its token cost (command centre, version 15). Costs are still kept down and logged here.
+- 19:45, RULE MENDS DONE (Sonnet high, 341,673 tokens after its resume; `out/rules4/DONE`). Faults 1 to 3 mended, plus two
+  more of the same kind that the new fuzz check found (a Slant along a ramp; a Slant where an ice floor meets a snow face).
+  New refusals: "That is the edge of the level.", "There is nothing there to dig." 59 new rule checks (359 pass; 31 of them
+  fail on the old rules); the two new fuzz checks fire on the old rules (259 and 20 games in 1000). Fuzz on the final rules,
+  ten levels, seeds 1 and 31, 1000 games each: no failed game. `sweep.mjs` has its three changes; `blueprint.py` has `pin`
+  (Stand Guard rebuilds to an identical mask); Home Before Dark's blueprint no longer says "lessons".
+- 19:47 to 19:50, RE-CHECK BY THE MANAGER with the first checker's own scripts (`out/check1/`) on the live rules: `twigs` 0
+  cases (was 6); `boxfine` 6 of 197 (was 15: the 9 that counted are gone; the 6 left, x 231 to 236, lay no step); `shaftstair`
+  walkers turn only at the real wall (353 to 354, 278); `edge` First Snow at the level's edge: Dig and Slant refused and
+  kept, case 10 is 0 of 2100; `tun0` the tunnel now cuts 27; `twiglive` 1500 random games on three levels: 0 digs spent for
+  nothing. `rules_fair` 359 of 359; ten sims 10 home. Passed: no second Opus helper used.
+  NOTE for the next pass: a Build that can lay no step is still taken and spent (First Snow x 231 to 236): R1 should cover
+  Build ("No room to build here.").
+- 19:50, FINAL PACK `out/preview_next7`: 17 files, 8.6 MB, index sha256 starts ef05e1bcc37218a7; `check_packed` 37 of 37; in the
+  real viewer: ready, no errors, start card right, no "All games".
+- 19:52, FULL TEST started alone on the machine (fresh Sonnet tester, medium; notes in `out/messy/PROGRESS24.md`, results in
+  `out/messy/final24/`, clips in `out/messy/clips24/`, verdict in `out/messy/FINAL_24_DONE`): full scenarios at 390x844 with
+  All games and at 360x640 without; the button-and-width rules at the other two corners; random real taps 30 a level at 390
+  with All games and 15 a level at 360 without; real-time checks again alone; clip sheets; `check_packed`.
+  Tokens so far (finished helpers): about 2,290,000.

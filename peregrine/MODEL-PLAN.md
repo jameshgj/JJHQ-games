@@ -72,3 +72,41 @@ Stepping up, as his rule has it: after a first miss the same helper tries once m
 Tokens: a big job (a round of building, a new level, a new kind of enemy: anything likely to pass about 300,000 tokens in helpers) gets a rough estimate and his yes first. Helpers run side by side when their jobs do not depend on each other and do not change the same files; the early job is checked before much is built on it; final tests run alone, with nothing else loading the machine (here and on the Mac, which other chats use too); no helper waits by polling. A job that passes about 300,000 tokens, or its agreed budget, is paused and planned again. A helper's token count is read from the usage its report carries. Replies to James stay short.
 
 Stay on brief: a helper does the job in its brief and nothing else, and so does the main chat with James's brief. Anything else that looks worth doing is written under "Noted for James, not built" in `BRIEF.md`. An unclear brief gets one plain question before tokens are spent. James is messaged only when he has something to do: a result to look at, a question, or a yes that is needed.
+
+## The programme of 30 Dec, 18:22: "we need to make it enjoyable"
+
+James took all six things the game chat named as missing. One builder at a time works in `game/game.js` (it is one file); mock-ups, sound and models are made beside it. Each stage ends in a tested page for him. Estimates are helper tokens as the app reports them, and rough.
+
+| Stage | What | Builds (model, effort) | Checks | What the checker looks at | Estimate |
+|---|---|---|---|---|---|
+| A0 | Clear the play area (rule A5) | Sonnet, medium | Opus, medium; then main chat | diff, `hud_test`, guards, four sizes, the suite on the Mac | 280,000 |
+| A1 | Danger: aimed bursts with a wind-up, a scout that dives in, one on the tail to shake off | Sonnet, high | Opus, medium; main chat | thumb tables (a casual thumb takes 3 to 5 hits and can lose), clip sheet | 310,000 |
+| A2 | Punch: fatter tracers, muzzle flash, shake, a beat's stop on a big kill, wreckage that hits the walls | Sonnet, medium | Opus, medium; main chat | frame cost beside the build before, clip sheet | 250,000 |
+| A3 | Sound effects in a file of their own (`game/sfx.js`), measured, since nobody here can hear | Sonnet, medium | main chat | the measures table and sheet; James hears it | 150,000 |
+| B0 | Mock-up board: missiles and power-ups | Sonnet, low, from the main chat's design | James | the board | 60,000 |
+| B1 | Missiles and power-ups built; touch spec and messy checks extended | Sonnet, high; tester Sonnet, medium | Opus, medium; main chat | guards, suite, clip sheet | 850,000 |
+| C0 | Beat sheet for the level; mock-ups of two enemy kinds, things to thread, the skull | Sonnet, low to medium, from the main chat's design | James | the boards | 150,000 |
+| C1 | Two enemy kinds (models and flying) and things to thread | Sonnet, high | Opus, medium; main chat | photos beside renders, guards, clip sheet | 700,000 |
+| C2 | The skull in 3D: model, moves, phases | Sonnet, high; Opus takes over where it cannot | Opus, medium; main chat | the same | 900,000 |
+| D0 | Colour: three looks as stills | Sonnet, medium | James | the stills | 80,000 |
+| D1 | The chosen look built | Sonnet, high | Opus, medium; main chat | frame cost, pictures on the Mac | 200,000 |
+
+About 3.9 million in all. The step-up ladder and the 300,000 line for one job hold as above: a job that reaches it is cut or planned again.
+
+
+## The top-down battle level (proposed 30 Dec, 19:25; nothing starts before James's yes)
+
+His ask of 19:01: a more traditional approach first, seen from above, no flying up and down, the battles first. Steps are named TD so they are not mistaken for the three cameras T1 to T3 of mock-up 18.
+
+| Step | What | Who builds, at what effort | Who checks | What they look at | Rough tokens |
+|---|---|---|---|---|---|
+| TD0 | Mock-ups 18 and 19 | Sonnet, medium; the main chat for 19 | James | the boards | 167,000 spent |
+| TD1 | The view from above and flying on a plane: the chosen camera, the ground drawing it needs, the thumb moving the ship left, right, forward and back at one height, guns straight ahead, obstacles placed for a ship that cannot climb, the HUD without height | Sonnet, high | Opus, medium; main chat | frame cost on the Mac beside round 5, the touch tests, stills at phone size, a clip judged by the main chat before TD2 is built on it | 280,000 |
+| TD2 | The battles: flights of 3D scouts that come down the screen in a few patterns, their bolts, capsules, the hand-over to the skull in the 28 Dec view | Sonnet, high | Opus, medium; main chat | thumb tables (hits taken, scouts downed, flights finished), a clip sheet | 300,000 |
+| TD3 | The touch spec and the messy checks for the new mode, random play, four phone sizes | Sonnet, medium, an independent tester | main chat | the suite here and on the Mac's real chip | 250,000 |
+| TD4 | A clip and a board for James | Sonnet, low | main chat | the clip | 80,000 |
+| | Opus checks of TD1 and TD2 | Opus, medium | main chat | the diff and the guards | 150,000 |
+
+About 1.06 million in all, said to James as 1 to 1.5 million because the last estimates ran about half over. TD1 and TD2 change the same files, so they run one after the other; TD3's spec work can run beside TD2. The final tests run alone. The step-up ladder and the 300,000 line for one job hold as above.
+
+30 Dec, 19:37: James picked T1. TD1 runs in two stages with a hand-back between them, so that no one job passes the 300,000 line and the early work is checked before more is built on it: A, the modes, the camera, the flight, the guns, stills and a clip sheet (about 200,000); B, rock for a ship at one height, damage, the picture, the bank, the version's own test and all the guards (about 150,000). He has said not to ask him for a build's token cost; the estimate above stands as the budget to re-plan against.

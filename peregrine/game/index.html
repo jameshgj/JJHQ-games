@@ -121,7 +121,7 @@ window.__rec=(function(){
   function up(e){ ids=ids.filter(function(q){return q.id!==e.pointerId;}); }
   addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
   function begin(G){ var E=window.__engine,gl=E.gl,x=gl.getExtension('WEBGL_debug_renderer_info'),P=window.__pace;
-    cur={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),view:G.fly?'chase':'raised',chip:String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).slice(0,120),end:'flying',
+    cur={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),view:G.top?'top':G.fly?'chase':'raised',chip:String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).slice(0,120),end:'flying',
       ms:new Uint32Array(101),n:0,sum:0,hist:[0,0,0,0,0,0,0],hitch:[],moves:0,playMs:0,roll2:0,cam2:0,rollCalm2:0,calmT:0,simT:0,low:0,ev:[],lostEv:0,gates:[],kills:0,changes:P?P.log.length:0,tr:new Uint8Array(MAXF*B),trN:0,saved:0,dirty:true};
     thumb.x=thumb.y=thumb.rx=thumb.ry=0;prev=null;cur.changes0=P?P.log.length:0; }
   function event(o){ if(cur.ev.length<60)cur.ev.push(o);else cur.lostEv++; }
@@ -153,7 +153,7 @@ window.__rec=(function(){
       c.moves+=thumb.n;c.simT+=dt;put(raw,dt,G,h,s);thumb.x=thumb.y=thumb.n=0;
       c.s=Math.round(s);c.score=G.score;c.kills=G.kills;c.fired=G.fired;c.landed=G.landed;if(G.why)c.why=String(G.why).slice(0,160);
       if(prev&&dt>0){ var q=h.roll-prev.roll,rr=q*q/dt,cr=cam.roll-prev.cam;c.roll2+=rr;c.cam2+=cr*cr/dt;if(!G.edge){c.rollCalm2+=rr;c.calmT+=dt;}
-        if(G.fly){ if(h.alive&&h.z-T.floorH(h.x,s)<5)c.low+=dt;
+        if(G.fly&&!G.top){ if(h.alive&&h.z-T.floorH(h.x,s)<5)c.low+=dt;
           if(G.dmg&&G.dmg!==prev.dmg)event({t:r(G.t),s:Math.round(s),x:r(h.x),what:String(G.dmg.head).slice(0,40),why:String(G.dmg.why||'').slice(0,80)});
           if(G.shield<prev.shield)event({t:r(G.t),s:Math.round(s),x:r(h.x),what:'SHIELD HIT',why:G.shield+' left'});
           T.GATES.forEach(function(g){ if(prev.s<g.s&&s>=g.s&&c.gates.length<8){var dx=h.x-g.x;c.gates.push({s:g.s,how:h.a>g.h?'over':Math.abs(dx)<6?(Math.abs(h.roll)>55?'threaded on edge':'through, not on edge'):'round',dx:r(dx),height:r(h.a),roll:Math.round(h.roll)});} }); } }
@@ -183,16 +183,18 @@ if(location.hash.indexOf('gpucheck')>=0){
       worst=Math.min(worst,r.ship);badMax=Math.max(badMax,bad);n++;r.shipDarkest=worst;r.bad=bad;r.badMax=badMax;if(bad)r.badBox=bx;r.checks=n;r.quality=E.quality.level;r.fps=Math.round(1000/(window.__frameMs||1e9));r.gfx=window.__gfx||E.quality;r.size=q.w+'x'+q.h;r.errors=errs;r.chip=chip;
       window.__gpucheck=r;var s='ship '+r.ship+' ground '+r.ground+' darkest '+worst+' | bad '+bad+' max '+badMax+(bad?' box '+bx:'')+' | '+r.quality+' '+r.fps+'fps '+r.size+' t'+r.t+' n'+n+' | errors '+(errs.join()||'none')+' | '+Object.keys(r.gfx).map(function(k){return k+':'+r.gfx[k];}).join(' ')+' | '+chip;
       document.title=s;d.textContent=s;};
+    // fly(t): jump to that second on the autopilot, in the game the address asks for (#top: the version seen from above, with a casual thumb)
+    var fly=/[#&]top(&|$)/.test(location.hash)?function(t){window.__flyTop(t,'casual');}:function(t){window.__fly(t,true);};window.__gcFly=fly;
     b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);
     // &at=6,38,54: after the first check, jump to each of those moments of the level on the autopilot, draw six frames there and add what was seen to the report (a scan of the whole level on a real chip)
     // &shot=40: jump to that moment on the autopilot, fly on for 1.8 s drawing every frame, and copy the picture out, so a screenshot taken afterwards shows it
     var mS=/shot=([\d.]+)/.exec(location.hash);if(mS)setTimeout(function(){var T=+mS[1],old=E.dbg.after,done=0;
       E.dbg.after=function(){old();if(!done&&window.__game.t>=T+1.6){done=1;try{var im=new Image();im.src=gl.canvas.toDataURL('image/jpeg',.85);im.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:998';document.body.appendChild(im);window.__gpushot=1;}catch(e){d.textContent+=' SHOT ERR '+e.message;}}};   // the picture is copied out straight after the frame: a page stepped by hand shows nothing afterwards on a real chip
       var mAl=/alt=([\d.]+)/.exec(location.hash),low=function(){if(mAl){var hh=window.__game.hero;hh.a=hh.ta=+mAl[1];}};   // &alt=3: hold the ship that low for the picture
-      window.__fly(T,true);next=0;for(var j2=0;j2<108;j2++){low();window.__simSkip(1/60-1e-6);window.__draw();}},600);   // every one of the last 108 frames is drawn, as in play: the camera follows the ship frame by frame, and a picture taken after a jump without them shows a camera that has not caught up
+      fly(T);next=0;for(var j2=0;j2<108;j2++){low();window.__simSkip(1/60-1e-6);window.__draw();}},600);   // every one of the last 108 frames is drawn, as in play: the camera follows the ship frame by frame, and a picture taken after a jump without them shows a camera that has not caught up
     // &live=47: jump to that moment on the autopilot and let the page run on by itself, so a screenshot shows the true page (picture, HUD and mirror together), not a copy of the picture alone
-    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){window.__fly(Math.max(0,+mL[1]-1.5),true);for(var i=0;i<90;i++){window.__simSkip(1/60);window.__aimCam();}next=0;window.__layout();window.__game.paused=false;},600);   // __layout: the frames stepped by hand above sized the page for themselves
-    var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad+(r.rear&&r.rear!=='off'?'/rear '+r.rear:''));}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
+    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){fly(Math.max(0,+mL[1]-1.5));for(var i=0;i<90;i++){window.__simSkip(1/60);window.__aimCam();}next=0;window.__layout();window.__game.paused=false;},600);   // __layout: the frames stepped by hand above sized the page for themselves
+    var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{fly(Ts[i]);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad+(r.rear&&r.rear!=='off'?'/rear '+r.rear:''));}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
       var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
 <script>
@@ -204,7 +206,7 @@ window.__bench=async function(spec,N){ var E=window.__engine,gl=E.gl,out=[],px=n
   var ht=gl.createTexture(),o={},one=function(){if(o.rear){window.__rear.show=1;window.__rear.res=o.r||1.5;}if(o.redo||o.pick||o.sun)E.dbg.redo(o.pick?'pick':o.sun?'sun':'');if(o.upd)return;if(o.bare)window.__game.mode='title';window.__draw();window.__game.mode='play';if(o.hud||o.bare){gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,ht);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,document.getElementById('hud'));gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
   var rows=spec.split(';'),best={},R=+(/passes=(\d+)/.exec(location.hash)||[0,1])[1],order=[];for(var z=0;z<R;z++)order=order.concat(z%2?rows.slice().reverse():rows);
   for(var row of order){ o={t:6,q:'h',s:devicePixelRatio,off:'',n:N||30};row.split(',').forEach(function(f){if(/^(step|hud|bare|upd|redo|pick|sun|soft|rear)$/.test(f))o[f]=1;else if(f.indexOf('off')===0)o.off=f.slice(3);else o[f[0]]=f[0]==='q'?f[1]:+f.slice(1);});
-    if(o.t!==last){window.__fly(o.t,true);last=o.t;}
+    if(o.t!==last){window.__gcFly(o.t);last=o.t;}
     if(o.a){var hh=window.__game.hero;for(var i2=0;i2<45;i2++){hh.a=hh.ta=o.a;window.__simSkip(1/60);}last=null;}        // a<metres>: hold the ship that low for three quarters of a second first, so the dust is up
     window.__hudMax=o.d||3;var hc=document.getElementById('hud').getContext('2d');hc.sharp=false;window.__layout();if(o.soft)delete hc.shadowBlur;E.dbg.off(o.off?o.off.split('+'):[]);window.__scene.quality=Q[o.q];E.resize(W,H,o.s);for(var i=0;i<4;i++)one();
     var q=null,a0=ac?ac.currentTime:0,t0=performance.now(),worst=0;if(tq){q=gl.createQuery();gl.beginQuery(tq.TIME_ELAPSED_EXT,q);}

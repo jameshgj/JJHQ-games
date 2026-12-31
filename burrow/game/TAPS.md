@@ -106,7 +106,7 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 - S5 (2.4). Too many lost to reach the pass mark (`G.hopeless`, rule R5): the level does NOT end. A card like the stuck
   card says the rules' reason ("Too many lost. 8 needed, only 7 left.") with "Start again" and "Show me", play goes on
-  behind it, and the level ends, lost, when nobody is left out. If the game is stuck as well, this card is the one shown.
+  behind it, and the level ends, lost, when nobody is left out. If the game is stuck as well, this card is the one shown. Its two buttons do not ask first (as on the stuck card, A3).
 
 ## Starting, watching, leaving
 
@@ -144,7 +144,7 @@ must do and a test must check. If the page and this file disagree, this file is 
 James, 30 Dec: "I think there's too many tooltips."
 
 - W1. The line is empty and hidden while there is nothing to say. It shows only: what a job does, the first time that job
-  is taken in hand in a visit (J1); the reason a tap was refused (L2, R1, R3); the guard lines (G1, G2, G4); the pass
+  is taken in hand in a visit (J1); the reason a tap was refused (L2, R1, R3); the word that a lemming is chosen (L3); the guard lines (G1, G2, G4); the pass
   line, once (S2); why a dig stopped (X1); and the speed hint, once in a visit (P3). A line stays for 4 seconds of
   watching and then goes, except G4's, which stays while only guards are left.
 - W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
@@ -183,9 +183,11 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Rules that changed with 2.2 (in `engine/rules.js`)
 
-- R1. A Dig, Tunnel or Slant that could remove nothing at all where the lemming stands (it is on ice or stone, or faces
-  it) is refused and not spent. The line says "Ice and stone cannot be dug." A job that removes something and then
-  meets ice or stone is spent, as before.
+- R1 (widened in 2.4). A Dig, Tunnel or Slant whose first bite could remove nothing at all is refused and not spent,
+  whatever the reason, and the line says which: ice or stone ("Ice and stone cannot be dug."), the edge of the level
+  ("That is the edge of the level."), or open air ("There is nothing there to dig."). Stair pieces in the bite do not
+  change this: if ice or stone would stop the whole bite, it is refused. (2.2 covered ice and stone only; the checker
+  found digs spent for nothing at the level's edge, over a drop, and where twigs and ice met.)
 
 ## Rules that change with 2.4 (in `engine/rules.js`)
 
@@ -194,6 +196,9 @@ James, 30 Dec: "I think there's too many tooltips."
   that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
   So a wrong-way Build can never wall the band in. Dig, Tunnel and Slant remove stair pieces as before. Earth, snow, ice
   and stone behave as before.
+  A walker on a stair that meets a roof too low to pass under does not turn round: it drops through the stair and walks
+  on, the same way, along the ground beneath. A builder stops laying when the next piece would leave no room for a
+  lemming to stand under the roof.
 - R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
   before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
   tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
@@ -225,7 +230,7 @@ James, 30 Dec: "I think there's too many tooltips."
 
 - T1. `window.__demo` is the game state `G`, as today. The page keeps these fields true at all times:
   `G.job`, `G.chosen`, `G.say`, `G.paused`, `G.auto` (true while the demo plays), and
-  `G.card`: null, or `{kind}` with kind one of `start`, `stuck`, `leave`, `watching`, `watched`, `end`.
+  `G.card`: null, or `{kind}` with kind one of `start`, `stuck`, `hopeless` (2.4), `leave`, `watching`, `watched`, `end`.
 - T2. `G.answers` is a list. The page adds exactly one entry for every tap on the level and every button press
   it handles: `{at, kind, id}` with kind one of `give`, `refuse`, `choose`, `letGo`, `guardChosen`, `release`,
   `inHand`, `putAway`, `noneLeft`, `empty`, `button`, `ignored` (a tap during the demo), and `id` the lemming
