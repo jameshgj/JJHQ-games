@@ -39,7 +39,9 @@ function HOOK(TRY) {
   };
   const cib = window.createImageBitmap;
   if (cib) window.createImageBitmap = function (src, ...a) { return cib.call(this, src, ...a).then((b) => { const i = src && (src.src || src.__src); if (i) b.__src = i; return b; }); };
-  const box = (m, x, y, w, h) => { const xs = [], ys = []; for (const [u, v] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { xs.push(m.a * u + m.c * v + m.e); ys.push(m.b * u + m.d * v + m.f); } const l = Math.min(...xs), t = Math.min(...ys); return {x: l, y: t, w: Math.max(...xs) - l, h: Math.max(...ys) - t}; };
+  const box = (m, x, y, w, h) => { const xs = [], ys = []; for (const [u, v] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { xs.push(m.a * u + m.c * v + m.e); ys.push(m.b * u + m.d * v + m.f); } const l = Math.min(...xs), t = Math.min(...ys); return {x: l, y: t, w: Math.max(...xs) - l, h: Math.max(...ys) - t,
+    // the feet point and the two sides as drawn, which hold also when the cell is drawn tilted
+    fx: m.a * (x + 0.5 * w) + m.c * (y + 0.86 * h) + m.e, fy: m.b * (x + 0.5 * w) + m.d * (y + 0.86 * h) + m.f, tw: Math.hypot(m.a, m.b) * Math.abs(w), th: Math.hypot(m.c, m.d) * Math.abs(h)}; };
   for (const X of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D].filter(Boolean)) {
     const {drawImage, clearRect} = X.prototype;
     X.prototype.clearRect = function (x, y, w, h) {
@@ -75,7 +77,7 @@ function HOOK(TRY) {
     };
   }
   // a sprite of a canvas that is in the page, in CSS pixels
-  V.css = (c, s) => { const r = c.getBoundingClientRect(), kx = r.width / c.width, ky = r.height / c.height; return {k: s.k, n: s.n, cell: s.cell, W: s.W, H: s.H, sw: s.sw, sh: s.sh, x: r.left + s.x * kx, y: r.top + s.y * ky, w: s.w * kx, h: s.h * ky, on: c.id || 'canvas', inEnd: !!c.closest('#end')}; };
+  V.css = (c, s) => { const r = c.getBoundingClientRect(), kx = r.width / c.width, ky = r.height / c.height; return {k: s.k, n: s.n, cell: s.cell, W: s.W, H: s.H, sw: s.sw, sh: s.sh, x: r.left + s.x * kx, y: r.top + s.y * ky, w: s.w * kx, h: s.h * ky, fx: r.left + s.fx * kx, fy: r.top + s.fy * ky, tw: s.tw * kx, th: s.th * ky, on: c.id || 'canvas', inEnd: !!c.closest('#end')}; };
   const seen = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false; } return e.getBoundingClientRect().width > 1; };
   // step the stopped clock and give back what was drawn in that step on canvases that are in the page
   V.frame = (dt) => { V.log = []; window.__qaStep(dt); const out = V.log.filter(({c}) => c.isConnected && seen(c)).map(({c, s}) => V.css(c, s)); V.log = null; return out; };
@@ -163,11 +165,11 @@ export function register(T) {
       for (const {c, s} of log) {
         if (c.id !== 'view' || s.k !== 'coat') continue;
         const d = V.css(c, s), R = c.getBoundingClientRect(), k = v.z / v.dpr;
-        const w = d.w / k, h = d.h / k, fx = (d.x + 0.5 * d.w - R.left) / k + v.x0, fy = (d.y + 0.86 * d.h - R.top) / k + v.y0;
+        const w = d.tw / k, h = d.th / k, fx = (d.fx - R.left) / k + v.x0, fy = (d.fy - R.top) / k + v.y0;
         const near = G.lems.filter((b) => V.known[b.id]?.coat === s.n && (b.alive || leaving.includes(b.id)) && Math.abs(b.x - fx) < 14 && Math.abs(b.y - fy) < 30);
         if (near.length !== 1) continue;                                    // nobody, or two of one coat together
         const b = near[0], out = leaving.includes(b.id) || b.state === 'exit';
-        if (s.sh < 300 || (!out && b.state === 'dead')) continue;           // only part of a cell (climbing out), or a puff
+        if (s.sh < 300 || (!out && b.state === 'dead') || (G.drawn.rising ?? []).includes(b.id)) continue;    // climbing out of the burrow (B1), or a puff
         // without leaveStage (an older page) the wave at the door is known by today's cells 13 and 15
         const pose = out ? 'door:' + (stages[b.id] ?? (s.cell === 13 || s.cell === 15 ? 'wave' : 'other')) : b.state;
         const a = poses[pose + (V.known[b.id].little === true ? '|little' : '|full')] ??= {n: 0, rw: [9, 0], rh: [9, 0], dx: 0, dy: 0, sum: 0, up: 0};
@@ -195,9 +197,9 @@ export function register(T) {
           const size = Math.round(s.sw) + 'x' + Math.round(s.sh); sizes[size] = (sizes[size] ?? 0) + 1;
           if (c.id !== 'view') continue;
           const d = V.css(c, s), R = c.getBoundingClientRect(), k = v.z / v.dpr;
-          const fx = (d.x + 0.5 * d.w - R.left) / k + v.x0, fy = (d.y + 0.86 * d.h - R.top) / k + v.y0;
+          const fx = (d.fx - R.left) / k + v.x0, fy = (d.fy - R.top) / k + v.y0;
           const near = G.lems.filter((b) => b.alive && co[b.id]?.coat === s.n && Math.abs(b.x - fx) < 8 && Math.abs(b.y - fy) < 8);
-          if (near.length === 1 && near[0].state === 'walk' && s.sh >= 300) walk.push({id: near[0].id, little: co[near[0].id].little === true, cell: s.cell, w: d.w / k, h: d.h / k, dx: fx - near[0].x, dy: fy - near[0].y});
+          if (near.length === 1 && near[0].state === 'walk' && s.sh >= 300 && !(G.drawn.rising ?? []).includes(near[0].id)) walk.push({id: near[0].id, little: co[near[0].id].little === true, cell: s.cell, w: d.tw / k, h: d.th / k, dx: fx - near[0].x, dy: fy - near[0].y});
         }
         if (Object.keys(sheets).length >= 9 && t > 20) break;
       }
@@ -296,9 +298,10 @@ export function register(T) {
     if (full === null) return check('C3', 'set up: a full-size walker on its own', false, 'none found');
     let far = null;
     for (let d = 46; d >= 10 && far === null; d--) if (await choosesAt(full, d)) far = d;
+    if (far !== null) far -= 1;                                  // a pixel inside: the furthest itself is on the edge
     const little = await loneWalker(p, true);
     if (far === null || little === null) return check('C3', 'set up: how far a tap still chooses a full-size one, and a little walker on its own', false, 'full ' + far + ' px, little ' + little);
-    check('C3', 'a tap as far from a little one\'s body middle as still chooses a full-size one chooses it too', await choosesAt(little, far), 'not chosen at ' + far + ' px above (the full-size one was)');
+    check('C3', 'a tap as far from a little one\'s body middle as still chooses a full-size one chooses it too', await choosesAt(little, far), 'not chosen at ' + far + ' px above (the full-size one is chosen from ' + (far + 1) + ')');
   });
 
   scenario26('C3d', 'stand-guard', async () => {
@@ -471,7 +474,7 @@ export function register(T) {
           for (const {c, s} of log) {
             if (c.id !== 'view' || s.k !== 'coat' || s.n !== coat) continue;
             const d = V.css(c, s), R = c.getBoundingClientRect(), k = v.z / v.dpr;
-            const fx = (d.x + 0.5 * d.w - R.left) / k + v.x0, fy = (d.y + 0.86 * d.h - R.top) / k + v.y0, off = Math.abs(fx - b.x);
+            const fx = (d.fx - R.left) / k + v.x0, fy = (d.fy - R.top) / k + v.y0, off = Math.abs(fx - b.x);
             if (off < 16 && Math.abs(fy - b.y) < 45 && (!best || off < best.off)) best = {cell: s.cell, rise: b.y - fy, off};
           }
           if (best) draws[id] = best;
