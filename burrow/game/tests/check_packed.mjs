@@ -25,7 +25,7 @@ const press = (sel) => p.click(sel);
 const step = (s) => p.evaluate((s) => window.__qaStep(s), s);
 // "Show me" on the start card, then the demo to its end: at most five minutes of page time
 const play = async (faster) => {
-  await press('#cardB');
+  await p.evaluate(() => window.__showMe());
   if (faster) { await step(3); await press('#fast'); await press('#fast'); }
   const r = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 600 && !G.over; i++) window.__qaStep(0.5); return {name: G.level.text.name, card: G.card?.kind, over: G.over, home: G.home, lost: G.lost, total: G.level.total, words: document.getElementById('cardText').textContent}; });
   return r;
@@ -61,13 +61,13 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
 }
 check(names.join() === A6.join(), 'ten levels in the order of A6: ' + names.join(', '));
 // the demo keeps its own pace whatever the speed button says
-const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await press('#cardB'); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
+const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await p.evaluate(() => window.__showMe()); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
 const paces = [await pace(0), await pace(1), await pace(2)];
 check(paces.every((t) => Math.abs(t - paces[0]) < 1e-9 && t > 0), 'demo pace with the speed button at 1x, 2x, 4x: ' + paces.map((t) => t.toFixed(2)).join(' / '));
 await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]);
 // five switches one after another, each in the middle of the demo, then as many more as it takes to be back on the first level
 let i = 0;
-const busy = async () => { await press('#cardB'); await step(8); };
+const busy = async () => { await p.evaluate(() => window.__showMe()); await step(8); };
 for (const id of ['next', 'next', 'prev', 'next', 'next']) {
   await busy(); await press('#' + id); i = (i + (id === 'next' ? 1 : -1) + names.length) % names.length; await at(names[i]);
 }

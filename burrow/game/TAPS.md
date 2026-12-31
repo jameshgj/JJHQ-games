@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.5, 2026-12-31)
+# Critter Escape: how taps and prompts work (version 2.6, 2026-12-31)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -116,7 +116,8 @@ must do and a test must check. If the page and this file disagree, this file is 
 ## Starting, watching, leaving
 
 - A1 (2.4). A level opens paused on a start card: the level's number and name ("Level 4", "Turn Back"), the pass
-  mark, and one button, "Play" (plus "All games" where A7 shows it). Nothing else: no "Show me" (2.5), no opening words and
+  mark, and one button, "Play" (plus "All games" where A7 shows it, and since 2.6 the sound button, SN4; while the
+  level's picture is on its way the button reads "Loading…", LD3). Nothing else: no "Show me" (2.5), no opening words and
   no instructions. James: "I don't know why it's telling us every time we go to the next level what to do. Just let
   people figure it out." No level plays itself unless the player asked to watch. The first level of a visit opens the
   same way.
@@ -161,7 +162,7 @@ James, 30 Dec: "I think there's too many tooltips."
 - W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
   play, not on the end card. (2.5) Nor is there a "Show me": the player works a level out.
 
-## The opening look (2.5)
+## The opening look (2.5; it starts closer since 2.6: Z2)
 
 - Z1. James, 31 Dec: "when the game loads you should start zoomed in to see the cute critter then zoom out. Some transition to make it
   clear you can zoom." When Play is pressed, the level does not start at once. The picture is zoomed in (the zoom button's own
@@ -176,7 +177,7 @@ James, 30 Dec: "I think there's too many tooltips."
   (no peek, a quick ease out). It never plays in film mode. With `?qa=1` it is skipped unless the address also has `intro=1`,
   and `G.intro` tells the tests where it is (`null`, `'peek'`, `'out'`).
 
-## Going home (2.5)
+## Going home (2.5; a jump for joy since 2.6: E2)
 
 - E1. James, 31 Dec: "The leaving animation could be improved too" (and on 29 Dec, of the first demo: "lots of room to improve
   animations especially exit"). A lemming that reaches the door does not just vanish into it. The door swings open (ajar, then
@@ -187,7 +188,7 @@ James, 30 Dec: "I think there's too many tooltips."
   rules count a lemming home when they always did, and the home count in the top bar ticks then; the end card waits until the
   last one's leaving has finished, and the door closes after it. `G.drawn.leaving` lists the lemmings being drawn leaving.
 
-## Coats (2.5)
+## Coats (2.5; woollies and the rounder shape since 2.6: C2)
 
 - C1. James: "we don't create variations of critters. They're all kind of identical. It would be good to create variations for their
   colorings and fur patterns", and of the nine shown to him: "Can you just include all the variations?" There are nine coats: snow
@@ -221,7 +222,7 @@ James, 30 Dec: "I think there's too many tooltips."
 - P3. Once in a visit, when lemmings are out, the speed is 1×, and the player has not touched the screen for 8 seconds,
   the line says "Waiting? Tap 1× at the top to speed up." and the speed button pulses.
 - P4 (2.4). Pause stops the game and shows a bar just under the top bar, always on ONE line at every phone size: a
-  "Resume" button and "All games" where A7 shows it (2.5: the slow-time switch is gone, J6). No word
+  "Resume" button, the sound button (2.6, SN4) and "All games" where A7 shows it (2.5: the slow-time switch is gone, J6). No word
   "Paused" (the pause button already shows it). Only the bar's buttons take taps: a tap on the bar between them goes
   through to the level. When the game is paused and a lemming is hidden under the bar, the view moves within a second
   so that none is; if the band is too spread out for that, the player can still drag the view. (The tester found on the
@@ -270,6 +271,90 @@ James, 30 Dec: "I think there's too many tooltips."
   level can be played. No blank field.
 - LD2. Changing level releases the old level's canvases (their width and height set to 0) before making new ones.
 
+- LD3 (2.6). The page carries no level picture. A level's pictures (`start.jpg`, and its door and built pictures where it has
+  them) are fetched from the files beside the page when that level is opened. Until they have arrived the start card stands
+  over a stand-in drawn from the level's own ground in flat colours (so its shape is already right), and its button reads
+  "Loading…" and does nothing but flash (P1); when the picture is here it reads "Play". No level is ever played on the stand-in.
+- LD4 (2.6). If a picture does not arrive the page tries once more by itself; if that fails too the card says "The picture did
+  not load." with one button, "Try again". It never waits silently.
+- LD5 (2.6). When the level in hand can be played, the next level's pictures are fetched behind the game, so "Next level" opens
+  at once; nothing else is fetched ahead. The coats and the close-ups load behind the game (C1, Z2) and never hold a level up.
+- LD6 (2.6). Files are asked for by the same plain address every time, so the browser's cache (and on the games site its
+  service worker) can answer: on a second visit a level already seen opens with no network at all. Aim, on a fast 3G line
+  (1.6 Mbit/s, 150 ms): Level 1 can be played within 6 seconds of a first visit and within 1 second of a second one.
+  `G.loading = {level, next}`: each is `'coming'`, `'here'` or `'failed'` (`next` also `'none'`).
+
+## Sound (2.6)
+
+James, 31 Dec: "Yes it cannot be silent we talked about that." All sound is made by the page as it plays: no sound files and
+nothing borrowed. It is the style called Musical with the tune called Kalimba walk from the sound board (`engine/sound.js`, the
+board's own module; what it plays for each name below is the board's).
+
+- SN1. No sound before the player's first tap in a visit (browsers allow none): the first tap on anything unlocks it. From
+  then on a quiet wind and the tune play on the start card and through the level. The tune's layer is `calm`, or `busy` while
+  at least one lemming is at work on a job (digging, tunnelling, slanting, building), changing no more often than once in
+  4 seconds; `end` on the end card of a level that is passed. On a lost level's end card the tune stops.
+- SN2. What sounds, by the module's names: `play` on Play; `out` as each lemming comes out of the burrow; `job_<job>` when a
+  job is given; `refused` when a tap or a job is refused with a reason; `pause` and `speed` on their buttons and `button` on
+  any other button; one `dig`, `tunnel` or `slant` for each stroke of a working lemming's picture; one `build` for each stair
+  piece laid, with `n` the piece's number so a stair climbs the scale; `glide` when a glide opens; `fall` when a fall has gone
+  far enough to hurt; `land` at the end of a fall that is survived and `land_hard` with the puff of one that is not; `turned`
+  when a guard turns a walker; `guard_walk` when a guard is sent walking; `home` as each one is counted home, with `n` how
+  many are home now; `pass` once when the pass mark is reached; `lost` for a lemming lost any other way; `toomany` with the
+  too-many-lost card; `stuck` with the stuck card; `win10` on the end card when all ten are home and `win8` when the level
+  is passed with fewer. The opening's close-up waves with one `out` (Z2).
+- SN3. Each lemming has its own voice (the module's `id`) and a sound comes from where its lemming is on the screen, left to
+  right. At 2× and 4× sounds are thinned, never sped up: no one name plays more than eight times a second.
+- SN4. The sound button: a round button with a speaker, on the start card (its top right corner) and on the pause bar between
+  "Resume" and "All games" (the bar still on one line at 360 wide, P4). A tap turns all sound off or on at once and the speaker
+  shows which. The choice is kept for the visit and remembered for next time where the browser allows. `#soundCard` and
+  `#sound`, each with `aria-pressed` true while sound is on; at least 44 pixels each way; pressed flash as P1.
+- SN5. Pause quietens: the tune and the wind fade out within 0.3 seconds when the game is paused or a leave card is up, and come
+  back on Resume. When the page is hidden (another tab, the phone locked) all sound stops at once and comes back when the page
+  is shown again.
+- SN6. The phone's silent switch: on phones that let a page say what kind of sound it makes (`navigator.audioSession`), the game
+  says "playback", so that a first play is not silent by accident with the phone on silent. The sound button and the phone's
+  own volume are how it is quietened.
+- SN7. For tests: with `?qa=1` the page makes no real sound at all (no audio context is made). It keeps `G.sounds`, a list with
+  one entry `{at, event, id, n}` for everything SN2 would have played (the newest 500), `G.music = {tune, layer, on}` and
+  `G.soundOn`. Film mode is silent too.
+
+## Cuter (2.6)
+
+James, 31 Dec: "Looks good anything you can do to make it cuter ?" Shown four ways (woollies, little ones, rounder, happy
+moments), he said: "Get it all done". All four are in.
+
+- C2. Woollies and the rounder shape. Every lemming wears a bobble hat and a scarf in its coat's own wool colours (nine coats,
+  nine wools), and has the rounder shape: a bigger head and eyes on a smaller body. The nine sheets are 2048 by 1600: the 31
+  cells of before in their places, then 31 `joy` (a jump for joy), 32 `wave_1` (the wave's other end) and 33 `front_blink`
+  (eyes closed, smiling). The job buttons show the new look. Nothing a lemming does changes: the cell, its feet point and the
+  size a cell is drawn at are as before.
+- C3. Little ones. The lemmings in three of the nine coats (the page's coat table says which; the same three in every level,
+  so a child can know "the little blue one") are little: drawn at 0.8 of full size about their feet, in every pose, all their
+  lives, and in the end card's row (H1). They walk, fall, work and count like any other: the rules, the reach of a tap, the
+  guard's mark and the chosen ring are as for the others. `G.drawn.coats` gives `little` (true or false) for each.
+- Z2. The close-up. The opening look (Z1) starts closer, so that the critter is really seen. When Play is pressed the first
+  thing on screen is one critter close up, in the coat and woollies of the level's first lemming, standing by the burrow (on
+  First Snow at the left side): its picture about three quarters of the screen across (a cell about 300 CSS pixels wide on a
+  phone), drawn from that coat's close-up sheet (`hero_N.webp`: `front`, `front_blink`, `wave`, `wave_1`, each 640 by 800), with
+  the level behind it at the pinch's greatest zoom (3.2) and softened, as a camera close to a small thing would see it. It
+  blinks once, then waves (the two wave pictures in turn) with a little sound: about 1.4 seconds in all. Then the picture pulls
+  back over about 1.2 seconds: the level eases out to the whole picture while the critter shrinks to its real size beside the
+  burrow, and it hops into the hole as the picture comes to rest. The zoom button's light and two pulses are as in Z1. All else
+  is as Z1: the clock waits, any tap skips it at once, a second play of the same level gets the 0.4 second version with no
+  close-up, never in film mode, skipped with `?qa=1` unless `intro=1`. `G.intro` is `'close'`, then `'out'`, then `null`. If
+  the close-up sheet has not arrived, the page uses the coat's ordinary cells enlarged and never waits for it.
+- E2. A jump for joy. At the door (E1) the hop is a real jump: the `joy` cell, about 14 units off the ground, with three short
+  pale strokes on the ground under it as it takes off; then the wave (`wave` and `wave_1` in turn) and in. While the door is
+  open a warm light lies on the ground in front of it, about 70 units wide, and brightens for a moment as each one goes in. As
+  the home count ticks, the counter in the top bar gives a small bump (to 1.15 of its size and back in a quarter of a second).
+  About 1.4 seconds a lemming; all else as E1. `G.drawn.leaveStage` gives for each id in `G.drawn.leaving` one of `'jump'`,
+  `'wave'`, `'in'`.
+- H1. The ones who got home. The end card of a level that is passed shows, above its title, a row of the lemmings that got
+  home, in their coats (little ones little), waving out of step with one another. Ten fit in one row at 360 wide, and the
+  card still fits without scrolling at 360 by 640. The lost are not shown, and a lost level's card has no row. The card's words
+  and buttons are unchanged (S4). `G.drawn.endRow` is the list of ids in the row.
+
 ## The demo's finger
 
 - D1. The ghost finger plays by these same rules: it takes a job in hand only when it is not already in hand,
@@ -307,6 +392,7 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Changes
 
+- 2.6 (31 Dec), from James: sound (SN1 to SN7, his "it cannot be silent"); loading by level (LD3 to LD6); and "cuter", all four ways he was shown: woollies and the rounder shape (C2), little ones (C3), the close-up at the opening (Z2), a jump for joy at the door (E2) and the ones who got home on the end card (H1). The start card and the pause bar gain the sound button (A1, P4).
 - 2.5 also brings the nine coats (C1).
 - 2.5, also from James on 31 Dec: slow time is removed altogether, with its switch (J6, P4, T5).
 - 2.5, from James on 31 Dec after the live preview: "Show me" is removed (A1, A2, S1, S4, S5, W2); the opening look (Z1); going home (E1).

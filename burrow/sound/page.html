@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Critter Escape: sound board</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#4a382b}
+body{margin:0;background:linear-gradient(#5f7288,#9aa9b8 500px,#4a382b 1200px,#4a382b);min-height:100vh;color:#fff;font:15px/1.35 -apple-system,Inter,"Segoe UI",Roboto,sans-serif;
+ padding:12px 10px calc(24px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+main{max-width:520px;margin:auto}
+section{background:rgba(22,17,14,.9);border-radius:18px;padding:12px;margin:0 0 10px}
+h1{font-size:20px;margin:0 0 2px;text-align:center}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#f5c253;margin:0 0 8px}
+h3{font-size:12px;color:#b9b0a6;margin:10px 0 6px;font-weight:600}
+p{margin:4px 0;color:#d8d0c6;font-size:13px}
+.g{display:grid;gap:7px;grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-weight:700;color:#fff;background:#2b241f;border:1px solid #6b6058;border-radius:14px;min-height:50px;padding:6px 4px;touch-action:manipulation}
+button small{display:block;font-weight:500;font-size:11px;opacity:.75}
+button.on,#scene{background:#f5c253;border-color:#f5c253;color:#241a08}
+button.hit{border-color:#f5c253;background:#4a3c22}
+#scene{width:100%;font-size:17px;border-radius:999px}
+#now{text-align:center;min-height:19px;margin-top:8px}
+#bar{height:5px;background:#3a322c;border-radius:3px;margin-top:6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#f5c253}
+.tune{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;margin-bottom:7px;align-items:center}
+.tune b{font-size:14px}.tune b small{display:block;font-weight:500;font-size:11px;color:#b9b0a6}
+label{display:flex;align-items:center;gap:10px;min-height:40px}
+input[type=range]{flex:1;accent-color:#f5c253}input[type=checkbox]{width:22px;height:22px;accent-color:#f5c253}
+</style></head><body><main>
+<section><h1>Sound board</h1><p style="text-align:center">Pick one style and one tune. Turn your phone up; if it is silent, switch silent mode off.</p></section>
+<section><h2>1. Style</h2><div class="g" id="styles">
+<button data-s="1" class="on">1 Squeaks<small>toy pips and chirps</small></button>
+<button data-s="2">2 Little voices<small>mip, pa, oh</small></button>
+<button data-s="3">3 Musical<small>notes that fit the tune</small></button></div></section>
+<section><h2>2. Hear a level</h2><button id="scene">Play a level</button><div id="bar"><i></i></div><p id="now">25 seconds, in the chosen style and tune</p></section>
+<section><h2>3. Tunes</h2><div id="tunes"></div><button id="quiet" style="width:100%">Stop the music</button>
+<p>Calm plays while you think. Busy joins when jobs are under way. End closes a level.</p></section>
+<section><h2>4. Every sound</h2><div id="events"></div></section>
+<section><label>Volume <input type="range" id="vol" min="0" max="100" value="80"></label>
+<label><input type="checkbox" id="wind"> Wind over the snow</label>
+<label><input type="checkbox" id="mute"> Mute</label></section>
+<section><p>To answer, just say two things, for example "style 2, tune B". Mixing is fine too: "voices, but the musical home sound".</p></section>
+</main>
+<script>/*SOUND*/</script>
+<script>
+(function(){
+'use strict';
+var $=function(q){return document.querySelector(q)},tune='A',timers=[],playing=false,raf=0;
+function ready(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}Sound.unlock()}
+function tap(el,fn){el.addEventListener('click',function(){ready();fn()})}
+function flash(b){b.classList.add('hit');setTimeout(function(){b.classList.remove('hit')},220)}
+var GROUPS=[['The band',[['out','Comes out'],['home','Home'],['turned','Turned back'],['guard_walk','Guard walks'],['fall','Fall'],['land','Soft landing'],['land_hard','Hard landing'],['lost','Lost in a puff']]],
+['Job taken',[['job_guard','Guard'],['job_dig','Dig'],['job_tunnel','Tunnel'],['job_slant','Slant'],['job_glide','Glide'],['job_build','Build'],['refused','Tap refused']]],
+['At work',[['dig','Digging'],['tunnel','Tunnelling'],['slant','Slanting'],['build','Building','12 steps'],['glide','Gliding']]],
+['The level',[['pass','Pass mark'],['win10','All ten'],['win8','Eight or nine'],['toomany','Too many lost'],['stuck','Stuck']]],
+['Buttons',[['button','Button'],['play','Play'],['pause','Pause'],['speed','Speed']]]];
+var REP={dig:[6,330],tunnel:[6,330],slant:[5,380],build:[12,260],glide:[3,520],home:[1,0]};
+GROUPS.forEach(function(g){
+  var h=document.createElement('h3');h.textContent=g[0];$('#events').appendChild(h);
+  var d=document.createElement('div');d.className='g';$('#events').appendChild(d);
+  g[1].forEach(function(e){
+    var b=document.createElement('button');b.textContent=e[1];b.dataset.e=e[0];d.appendChild(b);
+    if(e[2]){var s=document.createElement('small');s.textContent=e[2];b.appendChild(s)}
+    tap(b,function(){flash(b);var r=REP[e[0]]||[1,0],id=Math.floor(Math.random()*10);
+      Sound.play(e[0],{id:id,n:e[0]==='build'?0:undefined});
+      for(var i=1;i<r[0];i++)(function(i){setTimeout(function(){Sound.play(e[0],{id:id,n:e[0]==='build'?i:undefined})},i*r[1])})(i)});
+  });
+});
+(function(){var d=$('#events').children[1],b=document.createElement('button');b.id='tenhome';b.textContent='Ten home';d.appendChild(b);
+  tap(b,function(){flash(b);for(var i=0;i<10;i++)(function(i){setTimeout(function(){Sound.play('home',{id:i,n:i})},i*480)})(i)})})();
+var T=[['A','Snow lullaby','music box'],['B','Kalimba walk','kalimba, marimba'],['C','Whistle folk','whistle, strings']];
+function mark(n,l){tune=n||tune;document.querySelectorAll('.tune button').forEach(function(b){b.classList.toggle('on',b.dataset.t===n&&b.dataset.l===l)})}
+T.forEach(function(t){
+  var r=document.createElement('div');r.className='tune';r.innerHTML='<b>'+t[0]+' '+t[1]+'<small>'+t[2]+'</small></b>';
+  ['calm','busy','end'].forEach(function(l){
+    var b=document.createElement('button');b.textContent=l[0].toUpperCase()+l.slice(1);b.dataset.t=t[0];b.dataset.l=l;r.appendChild(b);
+    tap(b,function(){stopScene();tune=t[0];Sound.music(t[0],{layer:l});if(l==='end'){mark(null);flash(b)}else mark(t[0],l)});
+  });
+  $('#tunes').appendChild(r);
+});
+tap($('#quiet'),function(){stopScene();Sound.music(null);mark(null)});
+document.querySelectorAll('#styles button').forEach(function(b){tap(b,function(){
+  Sound.setStyle(+b.dataset.s);document.querySelectorAll('#styles button').forEach(function(x){x.classList.toggle('on',x===b)});Sound.play('home',{n:2})})});
+
+/* A scripted level: [seconds, event, options, caption] ; 'm' is a music layer */
+var S=[[0,'m','calm','The level opens'],[0.8,'play',0,'Play']];
+for(var i=0;i<10;i++)S.push([1.6+i*0.42,'out',{id:i,pan:-0.5},i?'':'Ten come out']);
+S.push([6.0,'button',0,'']);S.push([6.4,'job_dig',{id:0},'Dig']);S.push([6.5,'m','busy','']);
+for(i=0;i<8;i++)S.push([6.9+i*0.34,'dig',{id:0},'']);
+S.push([9.8,'refused',0,'A tap refused'],[10.6,'job_build',{id:1},'Build']);
+for(i=0;i<12;i++)S.push([11.1+i*0.26,'build',{id:1,n:i,pan:0.2},'']);
+S.push([14.3,'fall',{id:2},'A fall'],[14.8,'land',{id:2},'Lands'],[15.6,'turned',{id:3},'Turned back'],[16.2,'fall',{id:4,pan:0.5},'Another falls'],[16.7,'lost',{id:4,pan:0.5},'Lost in a puff']);
+[17.7,18.3,18.85,19.4,19.9,20.4,20.9,21.4,21.9].forEach(function(t,i){S.push([t,'home',{id:i,n:i,pan:0.4},i?'':'The others go home'])});
+S.push([21.45,'pass',0,'Pass mark'],[22.6,'m','end','Level won'],[22.7,'win8',0,''],[25,'done',0,'']);
+S.sort(function(a,b){return a[0]-b[0]});
+function stopScene(){
+  timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
+  if(playing){playing=false;Sound.music(null)}
+  $('#scene').textContent='Play a level';$('#bar i').style.width='0';
+}
+tap($('#scene'),function(){
+  if(playing){stopScene();$('#now').textContent='Stopped';return}
+  stopScene();mark(null);playing=true;$('#scene').textContent='Stop';
+  var t0=Date.now();(function f(){$('#bar i').style.width=Math.min(100,(Date.now()-t0)/250)+'%';if(playing)raf=requestAnimationFrame(f)})();
+  S.forEach(function(s){timers.push(setTimeout(function(){
+    if(s[3])$('#now').textContent=s[3];
+    if(s[1]==='m')Sound.music(tune,{layer:s[2]});
+    else if(s[1]==='done'){playing=false;stopScene();$('#now').textContent='The end. Try another style.'}
+    else Sound.play(s[1],s[2]||{});
+  },s[0]*1000))});
+});
+$('#vol').addEventListener('input',function(){Sound.volume(this.value/100)});
+$('#wind').addEventListener('change',function(){ready();Sound.ambience(this.checked)});
+$('#mute').addEventListener('change',function(){ready();Sound.mute(this.checked)});
+document.addEventListener('visibilitychange',function(){if(document.hidden){stopScene();Sound.music(null);mark(null)}});
+})();
+</script></body></html>

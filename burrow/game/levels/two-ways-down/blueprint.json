@@ -302,6 +302,16 @@
    "crisp": true
   },
   {
+   "mat": "snow",
+   "rect": [
+    130,
+    446,
+    150,
+    480
+   ],
+   "crisp": true
+  },
+  {
    "mat": "stone",
    "rect": [
     24,
