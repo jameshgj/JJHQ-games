@@ -63,7 +63,7 @@
   <div class="ov on" id="title">
     <p class="kick">TEST FLIGHT · LEVEL ONE</p>
     <h1>PEREGRINE</h1>
-    <p class="sub">Fly low over Mare Smythii on the Moon. Drag to steer, climb and dive. The guns fire while your finger is down and lock on to what is near your aim. Hold a second finger down to roll onto your side.</p>
+    <p class="sub">Fly low over Mare Smythii on the Moon. Your thumb moves the aim ring and the ship follows it. Scouts come from behind and pull out ahead of you: put the ring on them. Hold a second finger down to roll onto your side.</p>
     <div id="bar"><i></i></div>
     <button class="go" id="start" disabled>LOADING</button>
     <div class="old"><button class="mini" id="raised" disabled>OLD RAISED VIEW</button><button class="mini" id="toBoss" disabled>OLD VIEW: SKULL</button></div>
@@ -72,7 +72,7 @@
 
   <div class="ov" id="paused">
     <h2>PAUSED</h2>
-    <p class="sub">Drag to steer and climb, anywhere on screen. Turn toward a scout and green brackets lock your guns on it. A second finger rolls the ship onto its side. Rock breaks what it touches.</p>
+    <p class="sub">Drag anywhere: your thumb moves the aim ring and the ship follows it. Put the ring on a scout and it turns green: your guns are locked on. A second finger rolls the ship onto its side. Rock breaks what it touches.</p>
     <button class="go" id="resume">RESUME</button>
     <div class="seg" role="radiogroup" aria-label="Guns"><span>GUNS</span><button role="radio" data-guns="always" aria-checked="true">ALWAYS</button><button role="radio" data-guns="lock" aria-checked="false">ON LOCK</button></div>
     <p class="segnote" id="gunsnote"></p>
@@ -97,7 +97,7 @@
 <script src="game.js"></script>
 <script>
 // When the guns fire.  always: while a finger is down.  lock: only while the targeting computer holds something.  The choice is kept between flights; #guns=lock or #guns=always in the address wins over it, for tests.
-(function(){ var G=window.__game,B=[].slice.call(document.querySelectorAll('[data-guns]')),N={always:'They fire all the time your finger is down.',lock:'They fire only when the green brackets hold a scout, or a rock in your way.'};
+(function(){ var G=window.__game,B=[].slice.call(document.querySelectorAll('[data-guns]')),N={always:'They fire all the time your finger is down.',lock:'They fire only when the ring is green on a scout, or on a rock in your way.'};
   function set(v,keep){ G.guns=v==='lock'?'lock':'always';B.forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.guns===G.guns));});document.getElementById('gunsnote').textContent=N[G.guns];if(keep)try{localStorage.setItem('peregrine.guns',G.guns);}catch(e){} }
   var q=/guns=(lock|always)/.exec(location.hash),v=null;try{v=localStorage.getItem('peregrine.guns');}catch(e){}set(q?q[1]:v,false);
   B.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.guns,true);});}); })();
