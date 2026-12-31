@@ -1559,13 +1559,28 @@ for (const dir of [1, -1]) {
   check(stairCells(s) === was && groundSum(s) === g, what + ': no piece laid and nothing cut');
 }
 
-// ------------------------------------------------------------------ rules 8, H: a thin floor is a floor
-for (const dir of [1, -1]) for (const thick of [1, 5, 9]) {
-  const s = empty(), face = dir > 0 ? 200 : 120, what = 'R8 a floor ' + thick + ' thick, heading ' + dir;
+// ------------------------------------------------------------------ rules 8, H: thin plain ground is as it was
+// Not changed by rules 8, on purpose. A tunnel on plain ground up to 10 thick over open space takes its first bite and
+// stops, spent: the numbers are those of the rules before rules 8 (burrow/rules8/thin_compare.mjs prints them for any
+// rules file). Counting any ground within that depth as a floor would bore these through, but it also carries a tunnel
+// on over a thin floor mid-way: on Level 8 a misplaced tunnel then runs on into the deep cave. So that is a matter for
+// the level makers, not for this pass. A stair is different: it is a floor (R2), see A to G above.
+for (const dir of [1, -1]) for (const thick of [1, 5, 9, 10]) for (const back of [60, 3]) {
+  const s = empty(), face = dir > 0 ? 200 : 120, what = 'R8 a floor ' + thick + ' thick, heading ' + dir + ', given ' + back + ' before the wall';
   box(s, 4, 100 + thick, 316, 220, 0);
   box(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 40 : face, 100, 1);
-  const b = put(s, face - dir * 60, dir);
-  bores({s, dir, face, top: 100}, b, what);
+  const b = put(s, face - dir * back, dir), n = s.counts.tunnel, g = groundSum(s);
+  const ok = give(s, b, 'tunnel');
+  until(s, () => !b.aim && b.state !== 'tunnel', 30);
+  const got = [ok, n - s.counts.tunnel, g - groundSum(s)], was = [true, 1, back === 3 ? 105 : dir > 0 ? 147 : 168];
+  check(JSON.stringify(got) === JSON.stringify(was), what + ': as before rules 8 (taken, spent, ground cells gone) ' + JSON.stringify(got) + ', was ' + JSON.stringify(was));
+}
+// one row more under it and it has always been floor enough
+for (const dir of [1, -1]) {
+  const s = empty(), face = dir > 0 ? 200 : 120;
+  box(s, 4, 111, 316, 220, 0);
+  box(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 40 : face, 100, 1);
+  bores({s, dir, face, top: 100}, put(s, face - dir * 60, dir), 'R8 a floor 11 thick, heading ' + dir);
 }
 
 // ------------------------------------------------------------------ rules 8, I: nothing for nothing
@@ -1657,6 +1672,172 @@ for (const job of ['dig', 'tunnel', 'slant']) {
     const got = [ok, n - s.counts.slant, g - groundSum(s), t - stairCells(s), b.state, +b.x.toFixed(1), b.y];
     check(JSON.stringify(got) === JSON.stringify(was[name]), 'R8 a slant ' + name + ' is as before: ' + JSON.stringify(got) + ', was ' + JSON.stringify(was[name]));
   }
+}
+
+// ------------------------------------------------------------------ rules 8, L: stair pieces go only with ground
+// (The fuzz found pieces gone for nothing where two cutters met: a cut took them a moment before the ground behind them,
+// on the promise of the dry run, and the other's cut took that ground first. Now a cut holds them until it takes ground.)
+// listen to the events with a shadow of the grids: what went in each carve, and was it all reported?
+function carves(s) {
+  const w = s.level.size.w, what = () => s.grid.solid.map((v, c) => (!v ? 0 : s.grid.stair[c] ? 2 : 1));
+  let shadow = what();
+  const cleared = new Set(), out = {alone: 0, outside: 0, unsaid: 0, twigs: 0, dug: 0};
+  s.emit = (type, data) => {
+    if (type === 'woodCleared') cleared.add(data.j * w + data.i);
+    if (type !== 'dug') return;
+    out.dug++;
+    const now = what();
+    let ground = 0, twigs = 0;
+    for (let c = 0; c < now.length; c++) {
+      if (!shadow[c] || now[c]) continue;
+      const i = c % w, j = (c - i) / w;
+      if (shadow[c] === 2) { twigs++; if (!cleared.has(c)) out.unsaid++; } else ground++;
+      if (i < data.i0 || i > data.i1 || j < data.j0 || j > data.j1) out.outside++;
+    }
+    out.twigs += twigs;
+    if (twigs && !ground) out.alone++;
+    shadow = now;
+    cleared.clear();
+  };
+  return out;
+}
+// x0..x1 as given heading right, mirrored heading left
+const mirrored = (x, dir) => dir > 0 ? x : R8_W - x;
+const both = (fn, s, x0, y0, x1, y1, dir, v) => fn(s, dir > 0 ? x0 : R8_W - x1, y0, dir > 0 ? x1 : R8_W - x0, y1, v);
+// one cutter. The end of each is as it was when the pieces went a moment before the ground (got with
+// studio/burrow/rules8/held_compare.mjs): [ground cells gone, stair cells gone, jobs spent, state, x, y] 6 s on.
+{
+  const lid = (s) => { twigs(s, 120, 93, 200, 97); return put(s, 160, 1, 93); };      // (i)
+  const lean = (dir) => (s) => {                                                       // (ii)
+    both(box, s, 150, 20, 190, 100, dir, 1);
+    both(twigs, s, 144, 86, 147, 90, dir); both(twigs, s, 147, 81, 150, 86, dir);
+    return put(s, mirrored(139, dir), dir, 100);
+  };
+  const down = (dir) => (s) => { both(twigs, s, 80, 94, 200, 97, dir); return put(s, mirrored(100, dir), dir, 94); };      // (iii)
+  const courses = (dir) => (s) => { both(twigs, s, 140, 92, 180, 96, dir); both(twigs, s, 140, 97, 180, 100, dir); return put(s, mirrored(160, dir), dir, 92); };
+  const raised = (dir) => (s) => {
+    both(twigs, s, 100, 97, 150, 100, dir); both(box, s, 150, 20, 190, 100, dir, 1); both(twigs, s, 143, 88, 150, 92, dir);
+    return put(s, mirrored(141, dir), dir, 97);
+  };
+  const cases = [['a dig on a piece 3 above the ground', 'dig', lid, [854, 56, 1, 'dig', 160, 159]]];
+  for (const dir of [1, -1]) cases.push(
+    ['a tunnel with pieces leaning across its way, heading ' + dir, 'tunnel', lean(dir), [840, 27, 1, 'walk', dir > 0 ? 211.25 : 108.75, 100]],
+    ['a slant through a piece into ground, heading ' + dir, 'slant', down(dir), [1182, 87, 1, 'slant', dir > 0 ? 154 : 166, 148]],
+    ['a dig through two courses of pieces, heading ' + dir, 'dig', courses(dir), [840, 98, 1, 'dig', 160, 158]],
+    ['a tunnel from pieces 3 up into a wall, heading ' + dir, 'tunnel', raised(dir), [840, 28, 1, 'walk', dir > 0 ? 216.5 : 103.5, 100]]);
+  for (const [name, job, make, want] of cases) {
+    const s = empty(), b = make(s), n = s.counts[job], g = groundSum(s), t = stairCells(s), what = 'R8 held, ' + name;
+    const c = carves(s), ok = give(s, b, job);
+    run(s, 6);
+    const got = [g - groundSum(s), t - stairCells(s), n - s.counts[job], b.state, +b.x.toFixed(2), +b.y.toFixed(2)];
+    check(ok && JSON.stringify(got) === JSON.stringify(want), what + ': ends as before, ' + JSON.stringify(got) + ', was ' + JSON.stringify(want));
+    check(c.twigs === want[1] && !c.alone, what + ': no carve takes pieces without ground (' + c.alone + ' of ' + c.dug + ' did)');
+    check(!c.unsaid, what + ': every stair cell that goes is reported by woodCleared (' + c.unsaid + ' not)');
+    check(!c.outside, what + ': each dug box covers all that went in its carve (' + c.outside + ' cells outside)');
+  }
+}
+// two cutters at one place (as in the study's games): the other takes the ground that was promised behind the pieces
+for (const dir of [1, -1]) {
+  const s = empty(), what = 'R8 held, a tunnel from the far side takes the wall first, heading ' + dir;
+  both(box, s, 150, 40, 157, 100, dir, 1);
+  both(twigs, s, 145, 84, 148, 90, dir);
+  const a = put(s, mirrored(134, dir), dir), b = put(s, mirrored(162, dir), -dir), n = s.counts.tunnel, t = stairCells(s);
+  const c = carves(s);
+  check(give(s, a, 'tunnel') && give(s, b, 'tunnel'), what + ': both taken');
+  run(s, 6);
+  check(stairCells(s) === t && !c.alone, what + ': the pieces all stand (' + (t - stairCells(s)) + ' cells gone)');
+  check(s.counts.tunnel === n - 1 && a.state !== 'tunnel' && b.state !== 'tunnel', what + ': the first is given back, the other spent (' + s.counts.tunnel + '/' + n + ')');
+}
+{
+  const s = empty(), what = 'R8 held, a second digger takes the thin floor under the pieces first';
+  box(s, 4, 100, 316, 220, 0);
+  box(s, 120, 100, 200, 103, 1);
+  twigs(s, 120, 93, 200, 97);
+  const a = put(s, 160, 1, 93), b = put(s, 160, 1, 100), n = s.counts.dig, t = stairCells(s), c = carves(s);
+  check(give(s, a, 'dig') && give(s, b, 'dig'), what + ': both taken');
+  run(s, 6);
+  check(stairCells(s) === t && !c.alone, what + ': the pieces all stand (' + (t - stairCells(s)) + ' cells gone)');
+  check(s.counts.dig === n - 1 && a.state !== 'dig' && b.state !== 'dig' && a.alive && b.alive, what + ': the first is given back, the other spent (' + s.counts.dig + '/' + n + ')');
+}
+// (iv) ice, or the level's edge, met while pieces are held: they stay
+for (const dir of [1, -1]) {
+  const room = () => {
+    const s = empty();
+    both(box, s, 150, 40, 190, 100, dir, 1); both(twigs, s, 144, 84, 148, 90, dir);
+    return s;
+  };
+  const s = room(), b = put(s, mirrored(139, dir), dir), n = s.counts.tunnel, t = stairCells(s), g = groundSum(s), what = 'R8 held, the wall turns to ice, heading ' + dir;
+  give(s, b, 'tunnel');
+  run(s, 0.1);
+  both(box, s, 150, 40, 190, 100, dir, 3);
+  run(s, 3);
+  check(b.state === 'walk' && s.counts.tunnel === n && stairCells(s) === t && groundSum(s) === g && s.say === GIVEN('tunnel'),
+    what + ': the pieces stay, given back (' + (t - stairCells(s)) + ' cells gone, ' + s.counts.tunnel + '/' + n + ')');
+  const u = empty(), m = what.replace('the wall turns to ice', "the level's edge is met");
+  box(u, 0, 0, 4, 100, 0); box(u, 316, 0, 320, 100, 0);
+  both(box, u, 314, 40, 318, 100, dir, 1); both(twigs, u, 310, 84, 313, 90, dir);
+  const w = put(u, mirrored(303, dir), dir), k = u.counts.tunnel, t2 = stairCells(u), stops = [];
+  u.emit = (type, data) => { if (type === 'digStopped') stops.push(data.why); };
+  check(give(u, w, 'tunnel') === true, m + ': taken');
+  run(u, 0.1);
+  both(box, u, 314, 40, 318, 100, dir, 0);
+  run(u, 0.9);
+  check(stops[0] === 'edge' && u.counts.tunnel === k && stairCells(u) === t2 && u.say === GIVEN('tunnel'),
+    m + ': the pieces stay, given back (' + stops.join() + ', ' + (t2 - stairCells(u)) + ' cells gone, ' + u.counts.tunnel + '/' + k + ')');
+}
+// (v) held pieces that another's cut removes meanwhile, and the same laid again before the job reaches ground
+for (const dir of [1, -1]) for (const again of [false, true]) {
+  const s = empty(), what = 'R8 held, the pieces are cut by another' + (again ? ' and laid again' : '') + ', heading ' + dir;
+  both(box, s, 150, 40, 190, 100, dir, 1); both(twigs, s, 144, 84, 148, 90, dir);
+  const b = put(s, mirrored(139, dir), dir), n = s.counts.tunnel, t = stairCells(s), g = groundSum(s);
+  let said = 0;
+  s.emit = (type) => { if (type === 'woodCleared') said++; };
+  give(s, b, 'tunnel');
+  run(s, 0.1);
+  const held = stairCells(s) === t;
+  carve(s, dir > 0 ? 144 : 172, 84, dir > 0 ? 147.99 : 175.99, 89.99);
+  const taken = stairCells(s) === 0 && said === t;
+  if (again) both(twigs, s, 144, 84, 148, 90, dir);
+  run(s, 6);
+  check(held && taken, what + ': held, then cut by the other');
+  check(stairCells(s) === 0 && said === (again ? 2 * t : t) && g - groundSum(s) === 840 && s.counts.tunnel === n - 1,
+    what + ': each cell goes and is reported once' + (again ? ' each time it was laid' : '') + ', the job is done (' + said + ' reports, ' + (g - groundSum(s)) + ' ground)');
+}
+// (vi) the dry run no longer finds ground: the job ends at the pieces, which stay, and is given back
+for (const dir of [1, -1]) {
+  const s = empty(), what = 'R8 held, the wall is gone before the job reaches it, heading ' + dir;
+  both(box, s, 150, 40, 190, 100, dir, 1); both(twigs, s, 144, 84, 148, 90, dir);
+  const b = put(s, mirrored(139, dir), dir), n = s.counts.tunnel, t = stairCells(s);
+  give(s, b, 'tunnel');
+  run(s, 0.1);
+  carve(s, dir > 0 ? 150 : 130, 40, dir > 0 ? 189.99 : 169.99, 99.99);
+  run(s, 2);
+  check(b.state === 'walk' && s.counts.tunnel === n && stairCells(s) === t && s.say === GIVEN('tunnel'),
+    what + ': the pieces stay, given back (' + (t - stairCells(s)) + ' cells gone, ' + s.counts.tunnel + '/' + n + ')');
+}
+
+// ------------------------------------------------------------------ rules 8, M: no piece to be laid after all
+// (walking to the end of a stair to lay the last piece across: if it cannot, the tunnel is given back there, not begun there)
+for (const dir of [1, -1]) for (const [how, change, line] of [
+  ['the wall is carved away', (t) => carve(t.s, dir > 0 ? t.face : t.face - 40, 20, dir > 0 ? t.face + 39.99 : t.face - 0.01, 99.99), GIVEN('tunnel')],
+  ['only a lump is left of the wall', (t) => {
+    carve(t.s, dir > 0 ? t.face : t.face - 40, 20, dir > 0 ? t.face + 39.99 : t.face - 0.01, 99.99);
+    box(t.s, dir > 0 ? t.end + 3 : t.end - 4, t.top - 7, dir > 0 ? t.end + 5 : t.end - 2, t.top - 4, 1);
+  }, GIVEN('tunnel')],
+  ['the wall is turned to ice', (t) => { t.s.grid.solid.forEach((v, c) => { if (v && !t.s.grid.stair[c] && (c - c % R8_W) / R8_W < 100) t.s.grid.hard[c] = 1; }); }, REFUSAL.hard]]) {
+  const t = toWall(dir, 6), {s} = t, b = beforeStair(t), n = s.counts.tunnel, what = 'R8 ' + how + ' on its way to the stair end, heading ' + dir;
+  const ok = give(s, b, 'tunnel');
+  check(ok && b.aim?.sill === true, what + ': taken, on its way');
+  change(t);
+  const was = stairCells(s), g = groundSum(s);
+  let events = 0;
+  s.emit = (type) => { if (type === 'step' || type === 'dug' || type === 'tunnelling') events++; };
+  until(s, () => !b.aim, 20);
+  check(b.state !== 'tunnel' && s.counts.tunnel === n && s.say === line, what + ': given back there (' + b.state + ', ' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
+  until(s, () => b.state === 'fall' || (b.x - t.end) * dir > 12, 3);
+  const fell = b.state === 'fall' || b.y > t.top;
+  run(s, 2);
+  check(!events && stairCells(s) === was && groundSum(s) === g && b.alive && fell, what + ': no piece laid, nothing cut, it walks on off the end (' + events + ' events, ' + b.state + ' y ' + b.y + ')');
 }
 
 console.log(passed + ' checks passed, ' + failed + ' failed');

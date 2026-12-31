@@ -214,8 +214,9 @@ function inBox(state, x0, y0, x1, y1) {
 }
 
 // Take ground away in a box. Returns null if done, or why not ('hard' or 'edge'), removing nothing. With `keep`, stair
-// pieces stay: the tidying after a break through takes ground only.
-export function carve(state, x0, y0, x1, y1, baked, keep) {
+// pieces stay: the tidying after a break through takes ground only. `held`: cells of stair pieces a job has left standing
+// (see cut()); where the box holds ground, those still there go in this same carve, and the set is emptied.
+export function carve(state, x0, y0, x1, y1, baked, keep, held) {
   const {w: LW, h: LH} = state.level.size, {solid, hard, wood, dug} = state.grid;
   if (x0 < 2 || x1 > LW - 2) return 'edge';
   const i0 = Math.max(0, Math.floor(x0)), i1 = Math.min(LW - 1, Math.floor(x1));
@@ -223,7 +224,17 @@ export function carve(state, x0, y0, x1, y1, baked, keep) {
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++)
       if (solid[j * LW + i] && hard[j * LW + i] && !wood[j * LW + i]) return 'hard';
-  let any = false;
+  let any = false, a0 = i0, a1 = i1, c0 = j0, c1 = j1;       // a0..c1: the box to report
+  if (held?.size && inBox(state, x0, y0, x1, y1) === 'ground') {
+    for (const c of held) {
+      if (!solid[c] || !state.grid.stair[c]) continue;                  // gone meanwhile
+      const i = c % LW, j = (c - i) / LW;
+      solid[c] = 0; state.grid.stair[c] = 0; wood[c] = 0;
+      any = true; state.emit('woodCleared', {i, j});
+      a0 = Math.min(a0, i); a1 = Math.max(a1, i); c0 = Math.min(c0, j); c1 = Math.max(c1, j);
+    }
+    held.clear();
+  }
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
       const c = j * LW + i;
@@ -235,15 +246,25 @@ export function carve(state, x0, y0, x1, y1, baked, keep) {
       else if (!baked) dug[c] = 1;
     }
   }
-  if (any) state.emit('dug', {i0, j0, i1, j1, baked: !!baked});
+  if (any) state.emit('dug', {i0: a0, j0: c0, i1: a1, j1: c1, baked: !!baked});
   return null;
 }
 
-// carve() for lemming b's own job, noting on b whether the job has taken any ground yet (b.bit): stair pieces alone are not ground
+// carve() for lemming b's own job, noting on b whether the job has taken any ground yet (b.bit): stair pieces alone are not ground.
+// R1: a cut never takes stair pieces on a promise of ground, which another lemming's cut may take first. Where the job's own
+// bite (not its tidying, `keep`) holds pieces and no ground, they are left standing and remembered in b.held, and go with
+// the first ground the job takes after them, in the very same carve. A job that ends without taking ground leaves them.
 function cut(state, b, x0, y0, x1, y1, baked, keep) {
-  const ground = inBox(state, x0, y0, x1, y1) === 'ground';
-  const why = carve(state, x0, y0, x1, y1, baked, keep);
-  if (!why && ground) b.bit = true;
+  const found = inBox(state, x0, y0, x1, y1);
+  if (found === 'stair' && !keep) {
+    const {w: LW, h: LH} = state.level.size;
+    for (let j = Math.max(0, Math.floor(y0)); j <= Math.min(LH - 1, Math.floor(y1)); j++)
+      for (let i = Math.max(0, Math.floor(x0)); i <= Math.min(LW - 1, Math.floor(x1)); i++)
+        if (state.grid.stair[j * LW + i]) (b.held ||= new Set()).add(j * LW + i);
+    return carve(state, x0, y0, x1, y1, baked, true);        // nothing goes; the answer ('edge', or null) is the same
+  }
+  const why = carve(state, x0, y0, x1, y1, baked, keep, keep ? undefined : b.held);
+  if (!why && found === 'ground') b.bit = true;
   return why;
 }
 
@@ -325,7 +346,7 @@ function helped(state) {
 }
 
 function startDig(b, baked, dir = b.dir) {
-  b.state = 'dig'; b.t = 0; b.bit = false; b.baked = baked; b.dir = dir; b.aim = null;
+  b.state = 'dig'; b.t = 0; b.bit = false; b.held = null; b.baked = baked; b.dir = dir; b.aim = null;
 }
 
 function startBuild(state, b, baked, dir = b.dir) {
@@ -373,24 +394,27 @@ function begin(state, b, arrived) {
   if (b.aim.y - b.y > STEP && !(job === 'tunnel' && wallClose(state, b, dir))) { dropAim(state, b); return; }
   if (job === 'tunnel') {
     // R3: at the end of a stair that stops short of the wall it lays one more piece, level, across to the wall, and walks on to it
+    let found;
     if (arrived && b.aim.sill) {
       b.dir = dir;
       const far = sillTo(state, b.x, b.y, dir);
-      if (far && bite(state, b, 'tunnel', far.x, far.y) === 'cut') {
+      found = far ? bite(state, b, 'tunnel', far.x, far.y) : 'none';
+      if (found === 'cut') {
         laySill(state, b.x, b.y, dir, far);
         b.aim = {x: far.x, y: far.y, dir, baked: false, job: 'tunnel'};
         return;
       }
+      // no piece to be laid, or no wall to be had at its end: it does not start from the stair's end instead
+      b.aim = null;
+    } else {
+      b.aim = null;
+      b.dir = dir;
+      found = bite(state, b, 'tunnel');
+      if (found === 'cut') { startTunnel(b, 'tunnel'); return; }
     }
-    b.aim = null;
-    b.dir = dir;
-    const found = bite(state, b, 'tunnel');
-    if (found === 'cut') startTunnel(b, 'tunnel');
-    else {
-      // the wall is not there to be had: nothing could be dug, so the tunnel is not spent
-      state.counts.tunnel++;
-      say(state, found === 'hard' ? REFUSAL.hard : 'It never reached the wall, so the tunnel is given back.');
-    }
+    // the wall is not there to be had: nothing could be dug, so the tunnel is not spent
+    state.counts.tunnel++;
+    say(state, found === 'hard' ? REFUSAL.hard : 'It never reached the wall, so the tunnel is given back.');
   } else if (job === 'build') {
     if (roomToBuild(state, b, arrived && baked, dir)) startBuild(state, b, arrived && baked, dir);
     else dropAim(state, b);                  // R1: no piece could be laid here, so the build is not spent
@@ -454,10 +478,10 @@ function clearSpot(state, b) {
   return null;
 }
 
-// What would a dig, tunnel or slant begun by `b` at (x, y) take away first? 'cut': ground (stair pieces on the way go with
-// it). Else it holds no ground and is not to be had (R1): 'hard' (ice or stone stops it), 'edge' (the level's edge does),
-// 'stair' (stair pieces and air) or 'none' (open air). A dry run of dig() and tunnel(), in the same small steps and with
-// the same boxes. Ground must come within a second's work of the first stair piece: further off, the pieces are alone.
+// What would a dig, tunnel or slant begun by `b` at (x, y) take away first? 'cut': ground (stair pieces on the way are held
+// and go with it, see cut()). Else it holds no ground and is not to be had (R1): 'hard' (ice or stone stops it), 'edge'
+// (the level's edge does), 'stair' (stair pieces and air) or 'none' (open air). A dry run of dig() and tunnel(), in the same
+// small steps and with the same boxes. Ground must come within a second's work of the first stair piece: further off, the pieces are alone.
 // The game's own steps fall anywhere within 0.02 s of these, so a cell counts as taken only if every one of their boxes
 // near it would hold it: the trailing edge of each box is drawn in by that much travel. (A slant running down along a
 // slope clips only single corners, which one frame rate takes and another steps over.) For the same reason ice, stone and
@@ -475,7 +499,7 @@ function bite(state, b, job, x = b.x, y = b.y) {
       const nx = x + b.dir * run, ny = y + drop, fx = nx + b.dir * 7;
       x0 = Math.min(nx, fx); x1 = Math.max(nx, fx); y0 = ny - 21; y1 = ny - 0.01;
       // Where pieces are in the way, a job is taken only for ground had with a unit to spare: the job under way looks
-      // again with none, so its slightly different steps cannot lose the ground it was taken for, with pieces already cut.
+      // again with none, so its slightly different steps cannot lose the ground it was taken for, and be given back.
       const spare = twigs && b.state !== job ? 1 : 0;
       low = high = run + spare; deep = drop + (drop ? spare : 0);
     }
@@ -530,12 +554,14 @@ function atHand(state, b) {
   return false;
 }
 
-// Has a tunneller something under its feet at (x, y)? Ground or a stair piece within a step and a row below: a floor is a
-// floor however thin, and a stair is one (R2). (Until rules 8 the test was the one cell STEP + 1 below, so a tunnel
-// begun on top of a stair, or on ground thinner than that over open space, stopped after its first bite.)
+// Has a tunneller something under its feet at (x, y)? Ground a step and a row down, the test there has always been, or
+// a stair piece right under its feet: a stair is a floor (R2). (Until rules 8 a stair did not count, so a tunnel begun on
+// top of one took its first bite and stopped.) Plain ground thinner than that over open space is still no floor to a
+// tunnel: it stops there, as the levels were made and checked with. (Any ground within that depth,
+// `for (let k = 0; k <= STEP + 1; k++) if (isSolid(state, x, y + k + 0.5)) return true;`, would carry a tunnel on over a
+// thin floor: on Level 8 a misplaced tunnel then runs on into the deep cave. That is for the level makers to decide.)
 function floored(state, x, y) {
-  for (let k = 0; k <= STEP + 1; k++) if (isSolid(state, x, y + k + 0.5)) return true;
-  return false;
+  return isSolid(state, x, y + STEP + 1) || isStair(state, x, y + 0.5);
 }
 
 // Does ground stand in the way of a step on to nx with the feet at y: too high to step up on to, or leaving no room
@@ -599,7 +625,7 @@ function wallAhead(state, b) {
   return null;
 }
 
-function startTunnel(b, job) { b.state = job; b.t = 0; b.bit = false; b.baked = false; b.aim = null; }
+function startTunnel(b, job) { b.state = job; b.t = 0; b.bit = false; b.held = null; b.baked = false; b.aim = null; }
 
 // R3: is there ground at chest height within a tunneller's first reach?
 function wallClose(state, b, dir) {
@@ -839,6 +865,7 @@ function stopDigging(state, b, why) {
 
 // R1, R3: a Dig, Tunnel or Slant is over. One that took no ground at all was spent for nothing: it is given back, and the line says so.
 function jobOver(state, b, job) {
+  b.held = null;                                  // pieces it never took ground after are left standing
   if (b.bit) return;
   b.bit = true;                                   // once
   state.counts[job]++;

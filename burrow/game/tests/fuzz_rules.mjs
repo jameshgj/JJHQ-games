@@ -254,7 +254,7 @@ function play({level, cells, script}, seed) {
     for (const [b, c] of cutting) {
       if (b.state === c.job) {
         c.began = true;
-        // stair rows lying on ground go a moment before it does; longer than that with none is cutting pieces alone
+        // stair rows lying on ground are held and go in the same carve as it does; taken with none for this long is cutting pieces alone
         if (c.owes != null && state.time - c.owes > 1.5) fail('stair pieces went with no ground for over a second', c.job + ' given at ' + c.at + ', lemming ' + b.id);
         continue;
       }
