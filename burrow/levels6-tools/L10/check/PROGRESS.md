@@ -4,3 +4,4 @@
 - a, b, g, h measured (a.mjs, g.mjs). d.mjs running; f2.mjs random running; next c over all Build places, e.
 - c CONFIRMED (cd.mjs: c196.txt every frame; call.txt 19 Build places). e: e.mjs (e2_3_1.json, es2.txt) spare Build or spare Guard past the pool (x 320-396) turns followers back into the pool at x 276: up to 9-10 lost. far.mjs: slow first Dig drowns them too.
 - d.mjs, rescue.mjs running.
+- All points done. See REPORT.md.

@@ -1,0 +1,6 @@
+// the two Tunnel cases: where does everybody pace once stuck, and what does the wall look like?
+import fs from 'node:fs';import {R,F,clone,fresh} from './lib.mjs';import {play} from './full.mjs';import {top} from './e.mjs';
+const base=fresh(),did={};play((s,d)=>{top(s,d);for(const [id,t] of [[9,25.13],[2,25.33]])if(Math.abs(s.time-t)<.006){const c=clone(s);const b=c.lems[id];console.log('before',JSON.stringify(c.lems.filter(l=>l.alive&&l.state!=='walk').map(l=>[l.id,l.state,+l.x.toFixed(1),l.y])),'giver',id,b.x,b.y,'did',JSON.stringify(d));console.log(R.give(c,b,'tunnel'),b.state,b.aim&&b.aim.x);
+ let p='';for(let i=0;i<30*25;i++){R.step(c,F);const q=c.lems.filter(l=>['tunnel'].includes(l.state)).map(l=>l.id+':'+l.state+(p.includes(l.id+':')?'':' x'+l.x.toFixed(1))).join();const k=c.lems.filter(l=>l.state==='tunnel').map(l=>l.id+':').join();if(k!==p){console.log(c.time.toFixed(2),q,c.say);p=k;}}
+ for(const y of [421,425,430,435,439]){let o='';for(let x=280;x<345;x++)o+=c.grid.solid[y*480+x]?'#':'.';console.log(y,o);}
+ const e=play(top,{state:c,did:{...d,tunnel:'x'},any:1,limit:200});console.log('home',e.home,e.stuck,JSON.stringify(e.did),JSON.stringify(e.s.lems.filter(l=>l.alive).map(l=>[l.id,l.state,Math.round(l.x),Math.round(l.y)])));}},{state:base,did});
