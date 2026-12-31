@@ -21,7 +21,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 5. Big extras (co-op, a level editor) wait for version 2.
 6. The game chat tests, not James: a human-like thumb, every test script, phone screen sizes, and a real Apple chip with pictures looked at. Say plainly what was not tested.
 7. The private page is the "current production" demo. He is told once per round, when it is merged, tested and on that page.
-- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 13:25.
+- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 18:05.
 - Which model does what: James's rule of 30 Dec ("HOW MODELS SHOULD WORK"), his words and this game's table in `MODEL-PLAN.md`. Sonnet builds, Opus checks, Haiku writes notes, the main chat stays as he set it; an estimate and his yes before a big job; helpers side by side when their jobs are independent, final tests alone on an unloaded machine (his update of 16:51); re-plan past about 300,000 tokens.
 - No message to James unless there is an action for him (James, 30 Dec, 13:40: "Ok don't update so much if no action"; 15:05, after two more one-liners: "Don't message me unless there's an action"). Every turn of the chat ends in a line that lands on his phone, and an empty last line is not accepted, so: the turn stays open (short waits, then a look at the helpers' files) until there is a result for him to act on; a wake-up is kept only as a net against a silent stop and is turned off before the hand-over.
 
@@ -41,26 +41,27 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- Round 4 with the touch fixes is on the private page (30 Dec, 09:31, version `1798651870-0367`). James flew it at 10:00: "Very hard to play and aim naturally and gameplay is way too slow and aircraft got way too big." Round 5 answers that.
-- Close chase view (24 m behind, 10 m above, looking down 11 degrees): the ship fills most of the width, stays whole on the screen, and the camera swings behind it in bends. Cruise at 5 m; steering about twice as fast as in round 3; ground shown by dust, a ring, a height bar and PULL UP; a mirror shows scouts behind.
-- The deep canyon: walls about 155 m, wide stretches about 82 m, squeezes about 53 m (4 wingspans), every reachable rock solid; 5,480 m, 77 s. `#canyon=today` flies round 3's.
-- Enemies: the 3D scout in five encounters. Green brackets lock the guns on a scout inside an oval ahead; GUNS switch on the pause screen, ALWAYS (the default) or ON LOCK. Shield cells come back after six seconds without a hit.
-- Touches follow a written spec, `game/TOUCH.md`: the finger down longest steers, two or more roll, any finger arms the guns, also through pause and restarts; on its side the ship rises to keep its wing off the ground; every button needs a tap that starts and ends on it.
-- Measured: a casual thumb brings down 10 of 12 scouts, a skilled one 11, one that never aims 7 or 8; 18 of 18 thumb flights finish. 3.6 to 5.2 ms a frame on an Apple M2 at phone size.
-- Known faults: the casual thumb is hit 4 to 5 times a flight; about 15 s with scouts only behind; the rock is clean and flat beside his picture and smooth past the level's end; field notes come up over the fight; the ship slides low in a fast dive.
-- Sound: music stems and placeholder effects; nobody has heard them in the game. Flight recorder in the page, switched off. Peregrine still draws with its own copy of the post-processing (`toolkit/post/`).
-- Tests: the twelve flight tests, and the messy-player tests (`tests/messy_test.mjs` against the spec, `tests/messy_fuzz.mjs` for random play). Both kinds also run on James's Mac, on the real chip, in a fifth of the time (how: `tests/README.md`). Who checked what for round 4: STATUS.
-- Tested by nobody: the real page inside the Claude app, iPhone Safari, a real thumb, sound.
+- Round 5 is on the private page (30 Dec, 17:21, version `1798680080-f48c`), tested, and James has been told. It answers his verdict on round 4 from the study in `reference/flight-shooter-study.md`. Nothing runs until he answers: his rule asks for an estimate and his yes before a big job.
+- Two views, chosen on the pause panel: LEVEL (default: the ship a third as wide as in round 4, low on the picture, the horizon half way up) and HIGH (the ship seen more from above). 125 m/s, 7,800 m, 63 s. `#view=R4` is round 4's camera.
+- The thumb moves an aim ring, 1 px for 1 px, and the ship follows it; the ring turns green on a scout and the guns lock. GUNS switch: ALWAYS (default) or ON LOCK.
+- Scouts come from behind in 14 flights of 3 or 4 and hold formation 68 to 146 m ahead; two announced head-on pairs; about 53 scouts. Their bolts are slow, seen and heard.
+- The deep canyon of round 4 (walls about 155 m, squeezes about 53 m), now longer; every reachable rock solid; narrow gaps are flown on edge with a second finger.
+- Measured: a casual thumb brings down 42 to 49 scouts and is hit 0 to 3 times; 36 of 36 thumb flights finish. A frame costs what round 4's cost on an Apple M2 (about 3 to 4 ms at phone size).
+- Known: the feeling of speed is 1.6 times round 4's (2.5 was the aim; 145 m/s is flyable, behind `#speed=145`); the rock is clean and flat beside his picture; sound is music stems and placeholder effects nobody has heard in the game; the flight recorder is in the page, switched off.
+- Tests: the flight guards, the messy-player suite against `game/TOUCH.md` (now with the aim mark and the VIEW switch), random play, and `tests/sizes_test.mjs`; the last three also on James's Mac on the real chip (`tests/README.md`). Who checked what for round 5: STATUS.
+- Tested by nobody: the page inside the Claude app, iPhone Safari, a real thumb, sound.
 
 ## Queue ("James" marks what needs him)
 
-1. Running: round 5, from the study of other flight shooters (`reference/flight-shooter-study.md`), after James flew round 4 on 30 Dec at 10:00 and found it hard to aim, too slow and the ship too big. Ship about 28% of the width and low on the screen; the thumb moves an aim mark and the ship follows; two aim marks, lock and bent shots; formations ahead that stay in reach, about four times the targets; a wider, faster picture. Two builder jobs: framing, speed and aim; then formations and tests.
-2. The game chat's own checks (flight tests, the messy tests and the scan on the Mac, phone-sized pictures, a clip looked at), the page, and James told once.
-3. Then, as before: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
+1. James flies round 5 and answers the two choices (VIEW, GUNS). His verdict decides the next job; that job gets a rough token estimate and his yes first (`MODEL-PLAN.md`).
+2. Small, on his yes with the next job: the tester's F2 and P7 limits looked at by a second pair of eyes; a guard for the old canyon or its removal.
+3. Then, as before, each after an estimate and his yes: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
+
+Noted for James, not built: a small picture of the locked scout in the HUD (a target camera), so its rolls are seen close up; a SPEED choice (125 or 145 m/s) if 125 still feels slow.
 
 ## Waiting on James
 
-- Which way the guns should fire, ALWAYS or ON LOCK: round 4 lets him try both.
+- His try of round 5, and two choices on the pause screen: VIEW, LEVEL or HIGH; GUNS, ALWAYS or ON LOCK (asked 30 Dec at the hand-over).
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
