@@ -25,7 +25,7 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | P89 | The pictures of Levels 8 and 9 (`two-ways-down`, `long-way-round`), and the older five | same file, "## Step 3w"; those two levels "and the older five" | LV89 | `work/critter-escape-pictures-8-9` | `handoff/critter-escape-pictures-8-9.md` | taken (31 Dec 12:28 Pacific, by the hourly queue chat) |
 | LV10 | lead: the ground of Level 10 is final (job L10 checked and joined into `studio`) | | | | | lead: not yet |
 | P10 | The picture of Level 10 (`home-before-dark`) | same file, "## Step 3w"; that level only | LV10 | `work/critter-escape-picture-10` | `handoff/critter-escape-picture-10.md` | waiting |
-| R8b | Rules: four small things in one pass (the Tunnel on a stair, a stair begun at the brink, and two more) | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 1d" | nothing | `work/critter-escape-rules-8b` | `handoff/critter-escape-rules-8b.md` | waiting |
+| R8b | Rules: four small things in one pass (the Tunnel on a stair, a stair begun at the brink, and two more) | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 1d" | nothing | `work/critter-escape-rules-8b` | `handoff/critter-escape-rules-8b.md` | taken (31 Dec 13:02 Pacific, by the hourly queue chat) |
 | PACK | lead: the finished ten-level build is on `studio`, with `burrow/game/tests/FULL_RUN.md` | | | | | lead: not yet |
 | FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | waiting |
 | FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | waiting |
