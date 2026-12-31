@@ -14,7 +14,7 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | L10 | Level 10 gets its deadly drop back | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 2d" | nothing | `work/critter-escape-level-10` | `handoff/critter-escape-level-10.md` | taken (31 Dec 09:53, by a one-time chat started before this queue) |
 | P6 | The picture of Level 6 (`up-and-over`) | same file, "## Step 3w"; that level only | nothing | `work/critter-escape-picture-6` | `handoff/critter-escape-picture-6.md` | taken (31 Dec 09:54, by a one-time chat started before this queue) |
 | T1 | The browser tests brought up to date with TAPS 2.6 | same file, "## Step 5b" | nothing | `work/critter-escape-tests` | `handoff/critter-escape-tests.md` | taken (31 Dec 09:58, by a one-time chat started before this queue) |
-| R8 | Rules: the Tunnel on a stair, and two small things | same file, "## Step 1b" | nothing | `work/critter-escape-rules-8` | `handoff/critter-escape-rules-8.md` | taken (31 Dec 10:03 Pacific, by the hourly queue chat) |
+| R8 | Rules: the Tunnel on a stair, and two small things | same file, "## Step 1b" | nothing | `work/critter-escape-rules-8` | done (dropped: nothing pushed after its first note of 10:05; replaced by R8b on 31 Dec 12:52) |
 | KIT | lead: the cuter critter's bake kit (`burrow/critters/kit/`) and the chosen look (1.3, "rounder", with woollies) are on `studio`, with the brief "## Step K3" | | | | | done |
 | KA | Cuter critters rendered: coats asnow, smallcap, longcape (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | taken (31 Dec 11:21 Pacific, by the hourly queue chat) |
 | KB | Cuter critters rendered: coats rusty, golden, palebib (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | taken (31 Dec 11:22 Pacific, by the hourly queue chat) |
@@ -25,7 +25,7 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | P89 | The pictures of Levels 8 and 9 (`two-ways-down`, `long-way-round`), and the older five | same file, "## Step 3w"; those two levels "and the older five" | LV89 | `work/critter-escape-pictures-8-9` | `handoff/critter-escape-pictures-8-9.md` | taken (31 Dec 12:28 Pacific, by the hourly queue chat) |
 | LV10 | lead: the ground of Level 10 is final (job L10 checked and joined into `studio`) | | | | | lead: not yet |
 | P10 | The picture of Level 10 (`home-before-dark`) | same file, "## Step 3w"; that level only | LV10 | `work/critter-escape-picture-10` | `handoff/critter-escape-picture-10.md` | waiting |
-| R9 | Rules: a stair begun at the brink | same file, "## Step 1c" | R8 | `work/critter-escape-rules-9` | `handoff/critter-escape-rules-9.md` | waiting |
+| R8b | Rules: four small things in one pass (the Tunnel on a stair, a stair begun at the brink, and two more) | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 1d" | nothing | `work/critter-escape-rules-8b` | `handoff/critter-escape-rules-8b.md` | waiting |
 | PACK | lead: the finished ten-level build is on `studio`, with `burrow/game/tests/FULL_RUN.md` | | | | | lead: not yet |
 | FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | waiting |
 | FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | waiting |

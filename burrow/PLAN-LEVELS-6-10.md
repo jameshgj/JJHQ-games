@@ -414,3 +414,12 @@ worker owns.
   28). Looks: the 9.3 cure is a square-cornered block of snow in the door room; the coordinator looked at the mask
   picture and accepts it (the render rounds what it draws). So the ground of Levels 7, 8 and 9 is final: row LV89 done,
   and the chat for the pictures of 8 and 9 (with the older five re-encoded) is started.
+- 12:52, ROW R8 DROPPED: the chat that took the rules job at 10:03 (the queue's test run, on the top model) has pushed
+  nothing since its first note at 10:05, against the standing rule to push after every step: taken for lost. Its three
+  things and R9's one (a stair begun at the brink) are now one job, R8b (brief Step 1d: four separate commits, one set of
+  proofs, one Opus check), which saves a whole chat and an hour on the way to the final pack. The 13:02 run of the queue
+  takes it. If the first chat's branch shows work after all, R8b builds on what is sound.
+- 12:30 to 12:50: the pictures of Levels 8 and 9 (with the older five re-encoded) went to a chat at 12:28. The first coats
+  chat has all three coats rendered and packed (19 s a cell, about 100 s a close-up on two free cores); the coordinator
+  looked at the asnow contact sheet at full quality: all 34 cells and the four close-ups are right. The other chats are
+  in their independent checks.

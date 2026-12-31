@@ -851,3 +851,31 @@ through one, and no stair that starts inside the ground.
 Hand back as in Step 1b: the three files in `burrow/game/` on your branch; in the note what the change does (function
 names), the checks added and how many fail before, every number above, the sentence you propose for TAPS (R2 is where
 building is described), what you did not run.
+
+## Step 1d (queue job R8b, "Rules: four small things in one pass"). Folder `/home/claude/work/out/rules8/`
+This one job does everything in "## Step 1b" (three things: the Tunnel on a stair; the Tunnel spent for nothing that a
+designer met; the fuzz check's bookkeeping) AND the one thing in "## Step 1c" (a stair begun at the brink of water must
+join the ground its builder stands on). Read both sections in full, with "## Step 1" for how a rules pass is done here:
+they are your brief, word for word, except for what follows. (A chat that took Step 1b alone at 10:03 on 31 Dec pushed
+nothing after its first note; if its branch `work/critter-escape-rules-8` has work on it when you start, read it and build
+on what is sound; if it holds only a handoff note, ignore it.)
+- One branch: `work/critter-escape-rules-8b`; one handoff note: `handoff/critter-escape-rules-8b.md`; your scripts in
+  `burrow/rules8b/`. Setup: `bash toolkit/setup.sh --no-blender --no-assets`.
+- The same three files only: `engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs`.
+- Make the four changes as four separate commits on your branch, each with its own checks that fail before and pass
+  after, so that the lead can take three and leave one if one of them proves unsound.
+- One set of proofs at the end, on the rules with all four in: `node tests/rules_fair.mjs` (480 pass today, plus yours);
+  the ten sims before and after (same homes and times, or say which changed and why); for every level's own `demo.js` the
+  stair cells laid are the same before and after, cell for cell; `node tests/sweep.mjs --level <name> --all --spare`
+  before and after for `level1`, `up-and-over`, `hold-the-line`, `long-way-round` and `home-before-dark`: rows by
+  outcome, no new lost or stuck row; the checker's `fine.mjs` (in `/home/claude/work/out/check4/`) on Levels 7 and 9:
+  every first Build from the start of the good window right up to the brink gives ten home; the stair table of Step 1b
+  (`/home/claude/work/out/check3/tunstair2.mjs`): none spent on a sliver, none refused where a wall is within reach;
+  fuzz, 1000 games each, every level, on seeds 23 and 67, and `level1` also on 311 and 733: 0 failed, every failure
+  replayed and judged.
+- Levels on the branch you clone are as they stand today (7, 8 and 9 final; `home-before-dark` is still being reshaped by
+  another chat: never touch a level; if Level 10 fails a sim before you change anything, note it and go on).
+- One Opus helper that did not write the changes checks all four with probes of its own, as Steps 1b and 1c say.
+- Push your branch after each of the four commits and keep the handoff note current from the first hour: a chat that
+  pushes nothing for two hours is taken for lost and its job is given to another.
+Hand back as Step 1b says, per change.
