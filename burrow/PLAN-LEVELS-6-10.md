@@ -141,3 +141,19 @@ ice; the thump job and Climb; levels 11 to 20.
   `check_packed` 62 of 62. I looked at `coats.jpg` (Levels 1 and 6 in play, Level 10's demo, Level 1 zoomed): a mixed band,
   each coat clear at phone size. NOTE: decoded, nine sheets take about 94 MB of memory against 10 MB for one; nothing here
   can test a real phone, so James is asked to say if the game stutters or reloads on an older phone.
+- 07:20, THE STAIR RULE IS IN (the rules builder, resumed; about 91,000 tokens more; `out/rules7/DONE`). `bite()` counts
+  ground only; `endsAtStair()` ends a dig that comes to stair pieces with no ground; `giveTunnel`, `begin`, `giveDig`,
+  `whyNoBite` refuse or give back a stair-only bite. A Dig, Tunnel or Slant in the middle of a bridge over water or air is
+  refused and kept and the band crosses; at a stair's foot over ground it is taken as before. Its choices: ground must come
+  within about a second's work of the first stair piece for a job to be taken (so a Tunnel or Slant close to the bank end
+  of a bridge still cuts those last pieces); if ice or the edge lies behind the pieces the line names that. Eight old
+  checks rewritten (they asserted cutting a stair); 480 rule checks (39 fail on the rules before). Its new fuzz check
+  found two real faults, both mended with a check (pieces laid across a fresh tunnel spent it for nothing; a slant at the
+  level's edge cut pieces and never reached ground). Fuzz, every level, fresh seeds 17 and 71: 20,000 games, 0 failed.
+  WHAT IT BUYS: sweep rows that lose the level: Long Way Round 19 -> 2, Home Before Dark 29 -> 2 (helper B's shapes).
+  RE-CHECK by the coordinator: 480 of 480; ten sims ten home; 20 fuzz logs read; yesterday's scripts (`twigs` 0, `edge` case
+  10 is 0 of 2100, the builder-in-ground probe on seven levels: 0 in ground, 0 through a wall). Passed.
+- 07:27, pack `out/preview_ten` (index sha256 starts 81651878; 30 files; 6.3 MB page): `check_packed` 62 of 62.
+- 07:30, STEP 2b started (fresh Sonnet high; `out/levels6/B2/`): the deadly shafts go back on Levels 9 and 10, measured
+  against points a to e. STEP 6, ROUND 1 started beside it (Opus medium; `out/check3/`): the rules, Levels 6 to 8 and the
+  page; it is resumed for Levels 9 and 10 when they are final. The pictures (step 3) wait for the check.

@@ -142,6 +142,14 @@ sizes), what has never been run, and how long each takes. Report: checks added o
 you believe is wrong, what you did not do.
 
 ## Step 6 (Opus, medium): independent check of the 2.5 rules, the five new levels and the 2.5 page. Folder `/home/claude/work/out/check3/`
+TWO ROUNDS. Round 1 (now): A (rules), B for Levels 6, 7 and 8 only, C (page). Levels 9 and 10 are being reshaped while you
+work: leave them alone in round 1. Round 2 (I will send you a message when they are final): B for Levels 9 and 10.
+Since this brief was first written the rules gained one more 2.5 sentence, at the end of R1: stair pieces alone are nothing to
+dig (`bite`, `endsAtStair`, `inBox`, `breakThrough`, `giveTunnel`, `begin`, `giveDig`, `whyNoBite`; before:
+`/home/claude/work/out/rules7/before/`; its builder's choices: ground must come within about a second's work of the first
+stair piece for a job to be taken, so a Tunnel or Slant close to the bank end of a bridge still cuts those last pieces).
+`node tests/rules_fair.mjs` now gives 480. And the page gained the nine coats (TAPS C1; `COATS`, `coatOf`, `loadCoats` in
+`engine/view.js`): in part C also check that every band shows all nine coats and that a lemming keeps its coat.
 You did not see any of it being made. Run things yourself; trust no report. Edit nothing under `/home/claude/work/critter/`
 (scratch in your folder). No interim messages; one report at the end. Aim under 250,000 tokens: spend them on the levels.
 Read: `TAPS.md` (2.5): the "(2.5)" sentences, R1 to R6, G6, A6, S1, G4, G5; the helpers' reports are summarised in
