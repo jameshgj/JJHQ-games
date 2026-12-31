@@ -57,6 +57,16 @@ function plainlyOpen(state, b, aim) {
   return true;
 }
 
+// The rules do not say whose cut a 'dug' was, but the main cut of a job is followed at once by 'digging' or 'tunnelling'
+// with its lemming. Is this box the one that lemming has just cut? (The boxes of dig() and tunnel(), as carve() trims them.)
+function justCut(level, type, {lem: b, fx}, box) {
+  const {w, h} = level.size, col = (x) => Math.max(0, Math.min(w - 1, Math.floor(x))), row = (y) => Math.max(0, Math.min(h - 1, Math.floor(y)));
+  if (type === 'tunnelling')
+    return box.i0 === col(Math.min(b.x, fx)) && box.i1 === col(Math.max(b.x, fx)) && box.j0 === row(b.y - 21) && box.j1 === row(b.y - 0.01);
+  const hw = b.baked ? level.shaft.halfWidth : 6.5;
+  return box.i0 === col(b.x - hw) && box.i1 === col(b.x + hw) && box.j1 === row(b.y + 1);
+}
+
 async function load(name) {
   const dir = new URL('../levels/' + name + '/', import.meta.url);
   return {name, level: JSON.parse(fs.readFileSync(new URL('level.json', dir), 'utf8')),
@@ -71,10 +81,26 @@ function play({level, cells, script}, seed) {
   const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
   const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
   let had = {};
+  let held = [], named = null;                   // cuts not yet known to be anyone's, and who the rules named last
+  // What went in one cut, charged to the one lemming whose cut it was.
+  const charge = (b, {ground, twigs}) => {
+    const c = b && cutting.get(b);
+    if (!c) { if (twigs && !ground) fail('stair pieces went with no job and no ground', ''); return; }
+    if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time;
+  };
+  // Whatever is still held is the tidying after a break through, by the lemming named last.
+  const settle = () => { for (const cut of held) charge(named, cut); held = []; };
   const state = createGame(level, cells, (type, data) => {
     if (type in events) events[type]++;
     if (type === 'say' && /given back/.test(state.say))     // under way but with nothing taken yet, then handed back (R1)
-      for (const [b, c] of cutting) if (!c.took && b.state !== c.job && state.say.includes('the ' + c.job + ' is')) c.back = true;
+      for (const [b, c] of cutting) if (!c.took && !b.aim && b.state !== c.job && state.say.includes('the ' + c.job + ' is')) c.back = true;
+    if (type === 'digging' || type === 'tunnelling') {
+      const main = held.length && justCut(level, type, data, held.at(-1).box) ? held.pop() : null;
+      settle();
+      named = data.lem;
+      if (cutting.has(named)) cutting.get(named).began = true;
+      if (main) charge(named, main);
+    }
     if (type === 'step') note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12);
     if (type === 'dug') {                        // what went: ground, stair pieces or both (shadow holds what was there)
       let ground = 0, twigs = 0;
@@ -84,14 +110,7 @@ function play({level, cells, script}, seed) {
         if (shadow[c] === 2) twigs++; else ground++;
         shadow[c] = 0;
       }
-      let whose = 0;                             // count it for whoever is cutting right there
-      for (const [b, c] of cutting)
-        if (b.state === c.job && b.x >= data.i0 - 22 && b.x <= data.i1 + 22 && b.y >= data.j0 - 14 && b.y <= data.j1 + 6) {
-          whose++;
-          if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time;
-        }
-      // (the first bite of a job begun and ended in one step is made before the job is in the list)
-      if (twigs && !ground && !whose && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
+      held.push({box: data, ground, twigs});     // whose it was is known when the rules name somebody
     }
     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
     if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }
@@ -250,6 +269,8 @@ function play({level, cells, script}, seed) {
         continue;
       }
       if (b.aim?.job === c.job) continue;
+      // set out for, and no job of that kind handed back in this step: it was begun, though never seen at work
+      if (!c.back && state.counts[c.job] === had[c.job]) c.began = true;
       if (c.began && !c.took && !c.back) fail('a spent Dig, Tunnel or Slant removed no ground', c.job + ' given at ' + c.at + ', lemming ' + b.id);
       if (c.owes !== undefined && c.owes !== null) fail('stair pieces went and no ground with them or after', c.job + ' given at ' + c.at + ', lemming ' + b.id);
       cutting.delete(b);
@@ -322,6 +343,8 @@ function play({level, cells, script}, seed) {
       had = {...state.counts};
       step(state, dt);
       steps++;
+      settle();
+      named = null;
       check(dt / Math.max(1, Math.ceil(dt / 0.02)));
     }
     if (state.over) {
