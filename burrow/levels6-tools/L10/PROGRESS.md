@@ -242,7 +242,8 @@ i. Fuzz 1000 games each, seeds 13, 59, 17, 71, from run/: 0 failed (home-before-
   before its Build (this harness gives the Build to lemming 0 only, so none is given; see d), 3 are a Guard on lemming
   2 coming back at x 154..159, which leaves the solution's guard having turned nobody, so it walks into the shaft when
   sent: 9 home.
-  Left standing instead (196): 22; (160): 8, one of them from the stair, each losing 1.
+  Left standing instead: at 196, 22 lose someone (the 16 above and 6 that lose one); at 160, 8 lose one each, one of
+  them from the stair.
   Build 238: 55 of 5,148 (35 before the Build as above, 20 losing 1). Build 160: 3, each losing 1.
 - The one Build given to a walker going LEFT after a wrong first Guard (bl.mjs <L> -> r2/bl.txt): 8,396 tries, never
   refused, never a pass. Guard sent when stuck: all ten lost. Never sent: stuck, with whoever is left alive. It cannot
