@@ -46,10 +46,11 @@ const TAIL = 0.25, UP_S = 0.12, JUMP_END = 0.6, TURN_AT = 0.98, IN_AT = 1.05, JU
 const TUCK = 4.5;                          // the `joy` cell is already this far off the ground: its lowest pixel is 21 sheet pixels above the feet
 // Z1, Z2: the opening look. The close-up, then the pull back to the whole level; the short one after Start again is the ease alone, from
 // Z1's nearer scale. In the close-up it blinks once and then waves
-const CLOSE_S = 1.4, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05, CLOSE_Z = 3.2;
+const CLOSE_S = 1.34, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05, CLOSE_Z = 3.2;
 const CLOSE_CSS = 360,                   // Z2: the close-up cell's width; the critter fills about 45% of it
        BLINK = [0.34, 0.52], WAVE_AT = 0.66, WAVE_STEP = 0.17;
-const HOP_AT = 0.64, PEEK_DOWN = 33;       // the part of the pull back at which it hops; how far under the burrow's rim it sinks to be gone
+const HOP_AT = 0.64, PEEK_DOWN = 41;       // the part of the pull back at which it hops; how far under the burrow's rim it sinks to be gone (41: the critter with its hat, in the joy cell)
+// CLOSE_S is WAVE_AT and four whole WAVE_STEPs, so that the wave ends upright and the pull back starts without a jerk
 const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; };
 const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3

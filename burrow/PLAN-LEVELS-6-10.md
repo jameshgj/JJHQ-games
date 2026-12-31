@@ -537,3 +537,20 @@ worker owns.
   `WORKERS.md` now says how to commit without the link.
 - 14:08, Step 5c started (Sonnet, high): the checks for 2.6 run against the page that has 2.6; the helper mends the
   tests' own faults and lists the page's.
+- 14:16, COATS A JOINED (row KA done; chat on Opus, 11:21 to 13:58): asnow, smallcap and longcape passed by two Opus
+  checkers, one of them in the real page; the seven sheets are byte for byte those installed at 13:32. ALL NINE COATS
+  ARE NOW IN AND CHECKED. From its note, decided by the coordinator:
+  (1) the hop at the end of the opening: the taller critter's hat still stood over the burrow's rim in the last frame;
+  `PEEK_DOWN` 33 -> 41 in `engine/view.js` (its proof: `burrow/critters/check/page_a_hop.jpg`);
+  (2) a jerk in every opening, where the wave was cut off in mid-swing: `CLOSE_S` 1.4 -> 1.34, which is the wave's start
+  and four whole beats, so it ends upright (TAPS says "about 1.4 seconds");
+  (3) the scarf's front tail in three walk cells: its chat made a cure (a one-line change to the kit and new walk cells
+  for coats 1 to 3, in `burrow/critters/check/cure/`). The coordinator looked at `cure/walk_before_after.jpg` at twice
+  the near view's size: the difference is hard to find. NOT taken: all nine coats stay exactly as the kit makes them
+  (taking it would mean a second lossy save of every other cell of three coats, and a new bake of the other six for
+  something a player will not see). The cure stays there for later;
+  (4) the plain red door of Levels 7 to 10 cutting the bobble for a moment ends when those levels get their painted
+  doors; (5) the badge over 2 units of bobble, and the shadow across the hole during the hop: left.
+  Its chat wrote its branch again to take a link to its chat out of its commit messages; one commit on `studio` itself
+  (c3f68b5, the queue line it took) still carries one. Taking it out would mean writing the shared branch's history
+  again, which the coordinator does not do on its own: noted for James at delivery, as a thing he may leave.
