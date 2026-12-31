@@ -1511,17 +1511,26 @@ const LEVEL_ONE=[
   // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
   [50.4,()=>capsule('H',0,600),0]];
 const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
+// TH3: the one banner of this version, at the very top between the score and the pause button, above where the fight is, and clear enough to see through.
+// What broke comes first, then a call, then what a capsule gave: never two at once
+function topNote(x,k,font,ink,ls){ const d=G.dmg,c=G.lab;let n=null;
+  if(d)n={head:d.head,why:d.why,col:PCOL[d.st][0],al:clamp(Math.min(d.t*8,G.hero.alive?(3.2-d.t)*2:1),0,1)};
+  else if(G.banT>0&&G.ban)n={head:G.ban,why:'',col:ink(.96),al:clamp(Math.min(G.banT,1.8-G.banT)*3,0,1)};
+  else if(G.labT>0&&c)n={head:c[0],why:c[1],col:'rgb('+c[2].map(v=>Math.round(v*255)).join()+')',al:clamp(G.labT*3,0,1)};
+  if(!n)return;
+  // the pause button is 44 px wide and 14 px in from the right, whatever the picture's size
+  x.font=font(600,21);ls(.5);const l=18*k+Math.max(60*k,x.measureText(G.score.toLocaleString('en-US')).width)+10*k,r=W-66,cx=(l+r)/2,bw=Math.min(300*k,r-l),
+    by=H*.012,bh=Math.min(46*k,H*.088-by),m=bh/46;
+  const line=(t,w,px,y,col,sp)=>{ls(sp);do{x.font=font(w,px*m/k);}while(x.measureText(t).width>bw-10&&(px-=.5)>7);x.fillStyle=col;x.fillText(t,cx,by+y*m); };
+  x.globalAlpha=n.al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.42)';x.fillRect(cx-bw/2,by,bw,bh);x.fillStyle=n.col;x.fillRect(cx-bw/2,by,bw,2.5*m);
+  x.shadowColor='rgba(0,0,0,.85)';x.textAlign='center';line(n.head,800,16,n.why?21:30,n.col,1.4);if(n.why)line(n.why,500,12,38,ink(.96),.2);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
 // The instruments of this version.  Between 20% and 86% of the way down only the aim line is drawn here (and the small numbers of a score): notices go above, the instruments below.
 function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
   // the aim line: on the ground ahead, under the bolts' way, as far as they would get
   if(h.alive){ const a=G.tc.yaw*.0174533,ux=Math.sin(a),uy=Math.cos(a),nose=camPt(h.x+ux*7,h.y+uy*7,h.z).Y-12*k;let on=false;x.shadowColor='transparent';x.beginPath();
     for(let d=8;d<=TOP.reach;d+=d<150?5:20){ const px=h.x+ux*d,py=h.y+uy*d,g=floorH(px,s+py);if(g>topZ(py))break;const q=camPt(px,py,g+.2);if(q.Y>nose)continue;on?x.lineTo(q.X,q.Y):x.moveTo(q.X,q.Y);on=true; }
     if(on){x.strokeStyle='rgba(70,165,255,.55)';x.lineWidth=1.5*k;x.setLineDash([11*k,8*k]);x.stroke();x.setLineDash([]);} x.shadowColor='rgba(0,0,0,.6)'; }
-  // what broke, and what broke it: above the fight
-  if(G.dmg){ const d=G.dmg,al=clamp(Math.min(d.t*8,h.alive?(3.2-d.t)*2:1),0,1),by=Math.min(96*k,H*.2-50*k),tight=by<62,bw=Math.min(300*k,tight?W-72:W-24),cx=tight?(W-64)/2:W/2,col=PCOL[d.st][0];
-    const fit=(t,w,px)=>{do{x.font=font(w,px);}while(x.measureText(t).width>bw-10&&(px-=.5)>8);};
-    x.globalAlpha=al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(cx-bw/2,by,bw,46*k);x.fillStyle=col;x.fillRect(cx-bw/2,by,bw,2.5*k);
-    x.textAlign='center';ls(1.4);fit(d.head,800,16);x.fillText(d.head,cx,by+21*k);x.fillStyle=ink(.94);ls(.2);fit(d.why,500,12);x.fillText(d.why,cx,by+38*k);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
+  topNote(x,k,font,ink,ls);
   // dark plates, so that the rows and the hull picture read over pale ground
   x.shadowColor='transparent';x.fillStyle='rgba(8,10,16,.42)';x.fillRect(10*k,bot-63*k,118*k,64*k);x.beginPath();x.arc(W-40*k,H-60*k,27*k,0,6.2832);x.fill();x.shadowColor='rgba(0,0,0,.6)';
   x.textAlign='left';x.fillStyle=ink(.80);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
@@ -1543,8 +1552,6 @@ function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
   for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
     x.shadowColor='transparent';x.beginPath();x.moveTo(X-14*k,Y-8*k*d);x.lineTo(X,Y+9*k*d);x.lineTo(X+14*k,Y-8*k*d);x.lineTo(X,Y-2*k*d);x.closePath();x.lineJoin='round';x.lineWidth=4*k;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.fillStyle=on?'rgba(255,70,50,.98)':'rgba(255,170,60,.98)';x.fill(); }
   for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k==='H'?'+':p.k,q.X,q.Y+4.6*k); }
-  if(G.labT>0&&G.lab&&!G.dmg){ const c=G.lab[2],by=Math.min(96*k,H*.2-50*k);x.globalAlpha=clamp(G.labT*3,0,1);x.fillStyle='rgba(6,8,12,.66)';x.fillRect(W/2-110*k,by,220*k,42*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.fillRect(W/2-110*k,by,220*k,2.5*k);
-    x.textAlign='center';x.font=font(800,15);ls(2);x.fillText(G.lab[0],W/2,by+19*k);x.fillStyle=ink(.92);x.font=font(500,11);ls(.2);x.fillText(G.lab[1],W/2,by+34*k);x.globalAlpha=1; }
   // their bolts: a white core in bright green with a dark edge, from tail to head along the way they are going
   x.shadowColor='transparent';x.lineCap='round';for(const b of G.tb){ const sp=Math.hypot(b.vu,b.vy),ty=b.y-b.vy/sp*EB.len,tu=b.u-b.vu/sp*EB.len,a=camPt(laneX(b.y)+b.u,b.y,topZ(b.y)),c=camPt(laneX(ty)+tu,ty,topZ(ty)),w=clamp(a.F/178,.6,1.15);
     for(const [wd,col] of [[10,'rgba(0,40,8,.55)'],[6.4,'rgb(60,255,90)'],[2.4,'rgb(225,255,225)']]){x.lineWidth=wd*w*k;x.strokeStyle=col;x.beginPath();x.moveTo(c.X,c.Y);x.lineTo(a.X,a.Y);x.stroke();}
@@ -1706,7 +1713,7 @@ function drawHud(){
   { const put=[],band=Math.max(66,(G.fly&&RV.show>.02?RV.top+RV.h+6:110)*k);                              // below the score, the picture of the hull and the mirror; two at once stand one under the other
   for(const p of G.pops){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const a=clamp(1.2-p.t,0,1);
     x.globalAlpha=a;x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,p.beside>1?26:p.beside?13.5:p.big?20:13.5);ls(.5);{const h_=(p.beside>1?26:p.beside?13.5:p.big?20:13.5)*k,rg=G.hero.ring||[W/2,H/2],bs=p.beside?(p.sd||(p.sd=q[0]<rg[0]?-1:1))*(46*k+x.measureText(p.text).width/2):0;let [a_,b_]=keepIn(x,p.text,p.beside?q[0]+bs:q[0],Math.max(band+h_,q[1]-p.t*34*k),h_,k);if(p.beside&&Math.hypot(a_-rg[0],(b_-rg[1])*2)<70*k)b_-=44*k;if(G.top){const c_=camPt(G.hero.x,G.hero.y,G.hero.z);if(Math.abs(a_-c_.X)<62*k&&Math.abs(b_-c_.Y)<56*k)b_=c_.Y-58*k;}const w_=x.measureText(p.text).width;for(const u of put)if(Math.abs(u[1]-b_)<h_+2*k&&Math.abs(u[0]-a_)<(u[2]+w_)/2)b_=u[1]+h_+4*k;put.push([a_,b_,w_]);x.fillText(p.text,a_,b_);}x.globalAlpha=1; } }
-  if(G.banT>0&&G.ban){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
+  if(G.banT>0&&G.ban&&!G.top){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
     x.fillRect(W/2-34*k,H*.36+10*k,68*k,1.5*k);x.globalAlpha=1; }
   if(G.top){hudTop(x,k,font,ink,ls);return;}
   if(G.fly){hudFly(x,k,font,ink,ls);return;}

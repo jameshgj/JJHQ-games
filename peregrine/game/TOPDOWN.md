@@ -42,7 +42,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 - TH1. No height bar and no ALT line.
 - TH2. The hull picture leaves the top centre, where enemies come in: it sits low and to one side, clear of the box (TF3).
-- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, and small numbers that never cover the ship. Banners use one band above 20%.
+- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, and small numbers that never cover the ship. There is one banner at a time (what broke, a call, or what a capsule gave), in one short box at the very top between the score and the pause button, above 9% of the height, and clear enough to see through.
 - TH4. The pause panel shows no VIEW or GUNS row in this version. The title and the help lines say how this version is flown, in a few plain words.
 
 ## TK. Hooks for the tests
