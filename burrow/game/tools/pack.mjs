@@ -48,6 +48,10 @@ function squeeze(bytes) {
 }
 
 const burrow = fs.existsSync(path.join(root, 'assets', 'burrow.json')) && fs.existsSync(path.join(root, 'assets', 'burrow.webp')) ? JSON.stringify(JSON.parse(read('assets', 'burrow.json'))) : 'null';
+// pictures to lay over assets/ in this pack only (stand-ins): CRITTER_ASSETS=<folder>; its lem_*, hero_* and jobs.webp are taken
+const overlay = process.env.CRITTER_ASSETS ? fs.readdirSync(process.env.CRITTER_ASSETS).filter((f) => /^(lem(_\d)?|hero_\d|jobs)\.webp$/.test(f)) : [];
+// Z2: which coats have a close-up sheet, so that the page asks for no file that is not there
+const heroes = [...new Set([...fs.readdirSync(path.join(root, 'assets')), ...overlay].map((f) => /^hero_(\d)\.webp$/.exec(f)?.[1]).filter(Boolean).map(Number))].sort();
 const entry = [
   "import {startGame} from './engine/view.js';",
   ...names.map((n, k) => `import s${k} from './levels/${n}/demo.js';`),
@@ -71,7 +75,7 @@ const entry = [
   // which level: level=name anywhere in the address, as on the served page; else the first
   'const asked = /[?&#]level=([\\w-]+)(?=$|[?&#])/.exec(location.href);',
   // B1: the burrow picture's measures, inlined (the picture itself is copied with the other assets)
-  'startGame(asked && names.includes(asked[1]) ? asked[1] : names[0], {levels: names, data, burrow: ' + burrow + '});'
+  'startGame(asked && names.includes(asked[1]) ? asked[1] : names[0], {levels: names, data, burrow: ' + burrow + ', heroes: ' + JSON.stringify(heroes) + '});'
 ].join('\n');
 
 const bundle = await build({stdin: {contents: entry, resolveDir: root, sourcefile: 'entry.js'}, bundle: true, format: 'iife', charset: 'utf8', write: false, logLevel: 'warning'});
@@ -85,6 +89,9 @@ fs.mkdirSync(out, {recursive: true});
 for (const d of ['assets', 'levels']) fs.rmSync(path.join(out, d), {recursive: true, force: true});      // nothing left over from the last pack
 fs.writeFileSync(path.join(out, 'index.html'), page.replace(tag, () => '<script>\n' + code + '</script>'));
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), {recursive: true});
+for (const f of overlay) fs.copyFileSync(path.join(process.env.CRITTER_ASSETS, f), path.join(out, 'assets', f));
+// C2: coat 1's new sheet arrives as lem_1.webp; the page knows coat 1 as lem.webp
+if (fs.existsSync(path.join(out, 'assets', 'lem_1.webp'))) fs.renameSync(path.join(out, 'assets', 'lem_1.webp'), path.join(out, 'assets', 'lem.webp'));
 for (const n of names) {
   fs.mkdirSync(path.join(out, 'levels', n), {recursive: true});
   for (const [f, as] of pictures[n]) fs.copyFileSync(path.join(root, 'levels', n, f), path.join(out, 'levels', n, as));

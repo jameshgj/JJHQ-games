@@ -388,3 +388,18 @@ worker owns.
   at full close-up size; one hand by the nose on the climb; raised arms come through the scarf. Not checked by it: a
   fresh pip install on a clean machine (the three coat chats are that check), the other eight coats in every pose (the
   coat chats' contact sheets are that check).
+- 12:10, PAGE STEP 4f DONE (the cuter page parts; the page builder, 193,702 tokens; `out/p25/f/`, pack
+  `out/preview_ten_f` of 12:06, built on stand-in sheets). In: sheets of either height coat by coat (`cellOf`,
+  `FALLBACK`); little ones (golden, summer and brown, drawn at 0.8); the close-up opening (`drawCloseUp`, `introCam`,
+  `softenView`, `loadHero`: the critter about 160 CSS pixels wide over a softened level, a blink, a wave, then the pull
+  back); the jump for joy with its three strokes, the light on the ground and the counter's bump (`drawLeaving`,
+  `drawStrokes`, `drawGlow`); the row of those who got home on the end card (`drawEndRow`). Sounds thinned first: Level
+  1's first 30 seconds went from 76 sounds to 49 (`dig` 31 to 16, `land` 33 to 21). Its proofs: 53 of 53 new at both
+  sizes, the 4c checks 273 of 273, the packed check 62 ok on the final pack; sound 63 of 63, loading 21 of 21 and real
+  audio 10 of 10 on an earlier pack of the same code. Level 1 on fast 3G: 6.55 s before, 6.79 s after (the bigger coat
+  sheet). The coordinator looked at `opening2.jpg`, `leaving2.jpg`, `endrow.jpg` and `little.jpg` (copies in
+  `burrow/playtests/2026-12-31-cuter/`): the opening now truly shows the critter, eyes closed in a blink and then
+  waving; the jump, strokes and light read at phone size; ten fit in the end card's row at 360 wide; the little ones
+  are plainly smaller. Weak by the builder's own account, and accepted: the wave at the door (the paw is tiny), going in
+  is hidden when the next one walks up behind, the hop into the burrow is small. Installing the real renders is a copy
+  into `assets/` and one pack.

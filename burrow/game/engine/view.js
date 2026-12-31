@@ -6,8 +6,11 @@ import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
 import {Sound} from './sound.js';
 
 const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // one sprite frame in level units and in sheet pixels
+// C2: a sheet of five rows has three more cells. A coat whose sheet is still the four-row one shows these in their place
+const NEW_ROWS = 1600, FALLBACK = {31: 10, 32: 15, 33: 13};                  // joy: fall2; wave_1: wave; front_blink: front
+const HERO = {w: 640, h: 800, cells: {13: 0, 33: 1, 15: 2, 32: 3}};           // Z2: the close-up sheet: which of its four is which cell
 // the sheet: 0 to 7 walk; single poses; four frames each of digging down, tunnelling ahead and laying a step; then leaving by the door, seen from behind
-const FRAME = {guard: 8, fall: 9, fall2: 10, float: 11, climb: 12, front: 13, land: 14, wave: 15, dig: 16, tunnel: 20, build: 24, exitA: 28, exitB: 29, exitC: 30};
+const FRAME = {guard: 8, fall: 9, fall2: 10, float: 11, climb: 12, front: 13, land: 14, wave: 15, dig: 16, tunnel: 20, build: 24, exitA: 28, exitB: 29, exitC: 30, joy: 31, wave1: 32, blink: 33};
 // each job: its name, and for the three that dig a small arrow showing which way (how many there are comes from the level)
 const JOB_LOOK = {
   guard: ['Guard', ''], dig: ['Dig', 'M12 5v13M6.5 12.5L12 18l5.5-5.5'], tunnel: ['Tunnel', 'M5 12h13M12.5 6.5L18 12l-5.5 5.5'],
@@ -32,12 +35,21 @@ const BRIGHT_S = 3;                        // G5: a new guard's mark is bright f
 const MARK_W = 36, MARK_H = 22, HEAD = 36;        // G5: the mark's size on screen at zoom 1 (wider if its words need it), and how far above the feet it ends (level units; a head is 30 up)
 const MARK_TEXT = 19.5, MARK_END = 5;      // G5: where "×2" starts in the mark, and the room kept after it
 const CHIP_S = 0.55;                       // X1
-// Z1: the opening look. The peek, then the ease out to the whole level; the short one after Start again is the ease alone
-const PEEK_S = 1.15, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05;
-const PEEK_DOWN = 33, PEEK_CHEST = 6;     // how far under the burrow's rim the peeking lemming's feet are: hidden, and out to its chest
+// E2: a leaving: up to the threshold, the jump for joy, the wave, turn, in. The rules count it home at EXIT_TIME; the last TAIL of it is
+// drawn after that, so that it takes about 1.4 seconds
+const TAIL = 0.25, UP_S = 0.12, JUMP_END = 0.6, TURN_AT = 0.98, IN_AT = 1.05, JUMP_HIGH = 14;
+const TUCK = 4.5;                          // the `joy` cell is already this far off the ground: its lowest pixel is 21 sheet pixels above the feet
+// Z1, Z2: the opening look. The close-up, then the pull back to the whole level; the short one after Start again is the ease alone, from
+// Z1's nearer scale. In the close-up it blinks once and then waves
+const CLOSE_S = 1.4, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05, CLOSE_Z = 3.2;
+const CLOSE_CSS = 360,                   // Z2: the close-up cell's width; the critter fills about 45% of it
+       BLINK = [0.34, 0.52], WAVE_AT = 0.66, WAVE_STEP = 0.17;
+const HOP_AT = 0.64, PEEK_DOWN = 33;       // the part of the pull back at which it hops; how far under the burrow's rim it sinks to be gone
 const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; };
 const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
+// C3: the three coats whose wearers are little, the same in every level: golden, summer and brown. Drawn at LITTLE of full size about the feet
+const LITTLE_COATS = [5, 8, 9], LITTLE = 0.8;
 // C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
 // coming out. Every row holds all nine, one of them twice and not side by side. A fixed table: the same lemming of the same level wears
 // the same coat every time. Coat 1 is assets/lem.webp; coat n is assets/lem_n.webp.
@@ -63,6 +75,8 @@ const HOME = location.hostname.endsWith('github.io') || /[?&#]home=1(?![\w-])/.t
 
 // Sound (SN1 to SN7). Style 3 is "Musical", tune B "Kalimba walk". Under ?qa=1 and in film mode no sound is made at all
 const TUNE = 'B', STYLE = 3, SOUND_KEY = 'critter-sound', LAYER_S = 4, PER_S = 8, SOUNDS_KEPT = 500;
+const LAND_PER_S = 3, STROKE_PER_S = 2;          // SN3: a patter of landings; a worker's strokes, for each lemming
+const STROKES = ['dig', 'tunnel', 'slant'];
 const WORKING = ['dig', 'tunnel', 'slant', 'build'];
 // Loading. One try at a file is given this long (a dead connection must not hang unsaid), and a failed one is made once more after a moment
 const TRY_MS = 20000, RETRY_MS = 1000;
@@ -181,13 +195,14 @@ export function startGame(levelName, opts = {}) {
   }
   // where a lemming is across the screen, -1 to 1 (SN3)
   const panOf = (x) => (x === undefined || !G.view ? 0 : Math.max(-1, Math.min(1, (x - G.view.x0) * G.view.z / canvas.width * 2 - 1)));
-  // one sound of SN2, by its name. b is the lemming it comes from, n the step for 'build' and 'home'. No one name more than PER_S a second
+  // one sound of SN2, by its name. b is the lemming it comes from, n the step for 'build' and 'home'. Thinned (SN3): no one name more
+  // than PER_S a second, landings LAND_PER_S, and one worker's strokes STROKE_PER_S
   function sfx(event, b = null, n = null) {
     if (!heard || !soundOn || FILM || document.hidden) return;
-    const times = (recent.get(event) ?? []).filter((t) => t > fx - 1);
-    recent.set(event, times);
-    if (times.length >= PER_S) return;
-    times.push(fx);
+    const within = (key) => { const times = (recent.get(key) ?? []).filter((t) => t > fx - 1 + 1e-6); recent.set(key, times); return times; };
+    const all = within(event), own = STROKES.includes(event) ? within(event + ':' + b?.id) : null;
+    if (all.length >= (event === 'land' ? LAND_PER_S : PER_S) || (own && own.length >= STROKE_PER_S)) return;
+    all.push(fx); own?.push(fx);
     sounds.push({at: +fx.toFixed(3), event, id: b?.id ?? null, n});
     if (sounds.length > SOUNDS_KEPT) sounds.shift();
     if (AUDIO) Sound.play(event, {id: b?.id ?? 0, pan: panOf(b?.x), ...(n === null ? {} : {n})});
@@ -206,7 +221,7 @@ export function startGame(levelName, opts = {}) {
       const hurt = b.alive && b.state === 'fall' && !b.gliding && b.fall > rules.FATAL;
       if (hurt && !was.hurt) sfx('fall', b);
       if (b.alive && b.state === 'walk' && was.state === 'walk' && b.dir !== was.dir && G.lems.some((g) => g.alive && g.state === 'guard' && Math.abs(g.y - b.y) < 16 && Math.abs(g.x - b.x) < 14)) sfx('turned', b);
-      if (was.state === 'exit' && !b.alive) soundHome(b, ++ear.home);
+      if (was.state === 'exit' && !b.alive) { soundHome(b, ++ear.home); G.parting.push({b, t: b.t}); }
       ear.seen.set(b.id, {state: b.alive ? b.state : null, dir: b.dir, stroke, gliding, hurt});
     }
     if (G.passed && !ear.passed) { ear.passed = true; sfx('pass'); }
@@ -260,10 +275,12 @@ export function startGame(levelName, opts = {}) {
     showSound();
   }
 
-  let line = '', lineAt = 0, saying = false;       // W1: the words on the line, when they were said, and whether the page is the one saying
+  let line = '', lineAt = 0, saying = false, homeShown = 0;       // W1: the words on the line, when they were said, and whether the page is the one saying
   const handPath = new Path2D(HAND), ringPath = new Path2D(HAND_RING);
   const IMG = {}, G = {};
   const sheets = [];              // C1: the sheets of coats 2 to 9 that have arrived, by coat number; kept from level to level
+  const heroes = [];              // Z2: the close-up sheet of the level's first coat, once here
+  const littleCoat = (coat) => LITTLE_COATS.includes(coat);
   let level, cells, script, burrow, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
   let fx = 0;                      // seconds of page time, for flashes and the ripple; with ?qa=1 only __qaStep moves it
   let modal = null;                // the card that is up and holds the game: 'start', 'leave' or 'watched'
@@ -507,7 +524,8 @@ export function startGame(levelName, opts = {}) {
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
     line = ''; lineAt = 0;
-    Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: 0, line: null}, bursts: []});
+    Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], leaveStage: {}, closeUp: null, coats: [], fallback: [], endRow: [], chips: 0, line: null}, bursts: [], parting: []});
+    homeShown = 0;
     Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
       clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false, loading, sounds, music, soundOn});
@@ -516,7 +534,7 @@ export function startGame(levelName, opts = {}) {
     // Z1. introHold: the start card lies over the picture already zoomed in on the way in, so that nothing jumps when Play is pressed
     const opening = INTRO && how !== 'auto';
     Object.assign(G, {intro: null, introT: 0, introShort: false, introHold: opening && how === 'start', zoomed: opening});
-    if (opening && how === 'play') { G.introShort = looked.has(wanted); looked.add(wanted); G.intro = G.introShort ? 'out' : 'peek'; }
+    if (opening && how === 'play') { G.introShort = looked.has(wanted); looked.add(wanted); G.intro = G.introShort ? 'out' : 'close'; }
     flashes.delete($('zoom')); $('zoom').classList.remove('teach');
     UI.end.style.display = 'none'; UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); UI.ripple.style.display = 'none';
     $('zoom').classList.toggle('on', G.auto || opening); unnag();
@@ -524,16 +542,24 @@ export function startGame(levelName, opts = {}) {
     if (running) { aim(0); paint(); }
   }
   // Z1: the view `e` of the way (0 to 1) from zoomed in on the way in to the whole level. The width of what is seen and its middle change
-  // together, evenly, so it is one straight pull back with no sideways drift.
+  // together, evenly, so it is one straight pull back with no sideways drift. The first time (Z2) it starts at the pinch's greatest zoom,
+  // with the burrow to the right of where the critter stands.
   function introCam(e, fit, dpr) {
-    const at = level.burrow ? {x: level.burrow.x, y: level.burrow.y - 14} : {x: 36, y: level.spawn.y - 14}, m = menus(), o = overview();
-    const [x0, y0] = inside(at.x, at.y + (m.h - m.tray - m.top) / 2 * dpr / (fit * INTRO_Z), fit * INTRO_Z, dpr), [x1, y1] = inside(o.x, o.y, fit * o.z, dpr);
-    return {x: x0 + (x1 - x0) * e, y: y0 + (y1 - y0) * e, z: 1 / (1 / INTRO_Z + (1 / o.z - 1 / INTRO_Z) * e)};
+    const full = G.introHold ? !looked.has(wanted) : !G.introShort, z0 = full ? CLOSE_Z : INTRO_Z;
+    const at = level.burrow ? {x: level.burrow.x, y: level.burrow.y - (full ? 0 : 14)} : {x: 36, y: level.spawn.y - (full ? 0 : 14)}, m = menus(), o = overview();
+    const across = full && level.burrow ? (at.x - canvas.width / (fit * z0) * 0.26) : at.x;
+    const down = full ? at.y - canvas.height / (fit * z0) * 0.18 : at.y + (m.h - m.tray - m.top) / 2 * dpr / (fit * z0);
+    const [x0, y0] = inside(across, down, fit * z0, dpr), [x1, y1] = inside(o.x, o.y, fit * o.z, dpr);
+    return {x: x0 + (x1 - x0) * e, y: y0 + (y1 - y0) * e, z: 1 / (1 / z0 + (1 / o.z - 1 / z0) * e)};
   }
   const outFor = () => (G.introShort ? SHORT_S : OUT_S);
   function introStep(dt) {
+    const was = G.introT;
     G.introT += dt;
-    if (G.intro === 'peek' && G.introT >= PEEK_S - 1e-6) { G.intro = 'out'; G.introT -= PEEK_S; }
+    if (G.intro === 'close') {
+      if (was < WAVE_AT && G.introT >= WAVE_AT) soundCloseUpWave();
+      if (G.introT >= CLOSE_S - 1e-6) { G.intro = 'out'; G.introT -= CLOSE_S; }
+    }
     if (G.intro === 'out' && G.introT >= outFor() - 1e-6) endIntro();
   }
   // the picture is out, by itself or because of a tap: the clock may start. The zoom button's light fades and it pulses twice
@@ -568,7 +594,7 @@ export function startGame(levelName, opts = {}) {
 
   // ---------------------------------------------------------------- cards
 
-  const cardKind = () => modal ?? (G.over ? 'end' : G.auto ? 'watching' : G.hopeless ? 'hopeless' : G.stuck ? 'stuck' : null);       // S5 before S1
+  const cardKind = () => modal ?? (G.over ? (G.parting.length ? null : 'end') : G.auto ? 'watching' : G.hopeless ? 'hopeless' : G.stuck ? 'stuck' : null);       // S5 before S1
   const lowCard = (kind) => kind === 'stuck' || kind === 'hopeless' || kind === 'watching';        // those that lie above the job bar
   // A6: "Level N", from the level's own kicker
   const levelNo = () => /Level \d+/.exec(level.text.kicker ?? '')?.[0] ?? 'Level ' + (names.indexOf(wanted) + 1);
@@ -675,6 +701,8 @@ export function startGame(levelName, opts = {}) {
     if (!G.lems) return;
     UI.home.textContent = 'Home ' + G.home + ' of ' + level.total + (G.passed ? ' \u00b7 passed ' : ' \u00b7 need ') + level.need;
     UI.home.parentElement.classList.toggle('passed', !!G.passed);
+    if (G.home > homeShown) mark(UI.home.parentElement, 'bump', 0.25);       // E2
+    homeShown = G.home;
     UI.out.textContent = 'Out ' + G.lems.filter((b) => b.alive).length;
     const s = Math.floor(G.time);
     UI.time.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -785,11 +813,17 @@ export function startGame(levelName, opts = {}) {
     fx += dt;
     if (G.intro) { introStep(dt); return; }              // Z1: until the picture is out, the game's clock stands still
     if (!G.paused) G.clock += dt;
-    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine(); shutDoor(dt); hearState();
+    autoplay(); step(dt); part(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine(); shutDoor(dt); hearState();
+  }
+  // E2: the last of a leaving, after the rules have counted it home, on the game's pace
+  function part(dt) {
+    if (G.paused || !G.parting.length) return;
+    for (const p of G.parting) p.t += dt * (G.auto ? AUTO_SPEED : G.speed);
+    G.parting = G.parting.filter((p) => p.t < EXIT_TIME + TAIL + p.b.wave - 1e-6);
   }
   // E1: the level ends the moment the last one is home; the door still swings shut after it
   function shutDoor(dt) {
-    if (!G.over || !(G.door > 0)) return;
+    if (!G.over || !(G.door > 0) || G.parting.length) return;
     G.doorHold -= dt;
     if (G.doorHold <= 0) G.door = Math.max(0, G.door - dt / 0.4);
   }
@@ -841,6 +875,7 @@ export function startGame(levelName, opts = {}) {
     if (!G.view) return;
     unmark(); sync();
     draw(G.view.z);
+    drawEndRow();
     drawRipple();
     clearHints();
   }
@@ -921,18 +956,19 @@ export function startGame(levelName, opts = {}) {
     const y1 = G.view.y0 + canvas.height / z, iw = IMG.start.naturalWidth, ih = IMG.start.naturalHeight;
     if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
     if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
-    const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: G.bursts.length, line: null};
+    const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], leaveStage: {}, closeUp: null, coats: [], fallback: [], endRow: [], chips: G.bursts.length, line: null};
     ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
     drawDoor();
     drawGlow();
     // E1: one going in through the door is behind the others; one saying goodbye on the threshold is in front of them
-    const depth = (b) => (b.state !== 'exit' ? b.lane : b.t < IN0 + b.wave ? 2 + b.t : -b.t);
+    const depth = (b) => (b.state !== 'exit' ? b.lane : b.t < IN_AT + b.wave ? 2 + b.t : -b.t);
+    for (const p of G.parting) drawLeaving(p.b, p.t);
     for (const b of G.lems.filter((b) => b.alive).sort((a, b) => depth(a) - depth(b))) drawLemming(b);
-    if (G.intro && !G.introShort) drawPeek();
     drawEffects();
     drawBursts();
     for (const b of G.lems.filter((b) => b.alive && b.state === 'guard').sort((a, b) => (G.chosen?.id === a.id) - (G.chosen?.id === b.id))) drawMark(b);
     drawn.line = G.say && UI.talk.style.visibility !== 'hidden' ? G.say : null;
+    if (G.intro && !G.introShort) drawCloseUp();
   }
 
   // a box in level units as screen pixels (T7)
@@ -1049,10 +1085,20 @@ export function startGame(levelName, opts = {}) {
 
   function coatOf(b) { const row = COATS[Math.max(0, names.indexOf(wanted)) % COATS.length]; return row[b.id % row.length]; }
 
+  const sheetOf = (coat) => (coat === 1 ? IMG.lem : sheets[coat]);
+  // a lemming's coat as it can be drawn now: its own, or the first until that one's sheet is here
+  const wornBy = (b) => { const own = coatOf(b); return own === 1 || sheets[own] ? own : 1; };
+  // the cell to take from a coat's sheet: a four-row sheet has none of the three new ones
+  function cellOf(coat, f) {
+    if (f <= 30 || sheetOf(coat).naturalHeight >= NEW_ROWS) return f;
+    if (!G.drawn.fallback.some((x) => x.coat === coat && x.cell === f)) G.drawn.fallback.push({coat, cell: f});
+    return FALLBACK[f];
+  }
   // one cell of a coat's sheet, its feet at (x, y). dark: 0 to 1, how far into shadow
   let shade = null;
-  function sprite(f, coat, x, y, {face = 1, sc = 1, sy = 1, rot = 0, dark = 0} = {}) {
-    let im = coat === 1 ? IMG.lem : sheets[coat], sx = (f % SPR.cols) * SPR.fw, top = Math.floor(f / SPR.cols) * SPR.fh;
+  function sprite(cell, coat, x, y, {face = 1, sc = 1, sy = 1, rot = 0, dark = 0} = {}) {
+    const f = cellOf(coat, cell);
+    let im = sheetOf(coat), sx = (f % SPR.cols) * SPR.fw, top = Math.floor(f / SPR.cols) * SPR.fh;
     if (dark > 0.02) {
       shade ??= Object.assign(document.createElement('canvas'), {width: SPR.fw, height: SPR.fh});
       const s = shade.getContext('2d');
@@ -1063,93 +1109,159 @@ export function startGame(levelName, opts = {}) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face * sc, sc * sy);
     ctx.drawImage(im, sx + 0.5, top + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
   }
-  const shadow = (x, y, sc, a) => { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * a).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(x + 1.5, y + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); };
+  function shadow(x, y, sc, fade) { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * fade).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(x + 1.5, y + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); }
 
-  // Z1: a lemming that is not one of the band looks out of the burrow, sees us and waves; on a level with no burrow it walks a few
-  // steps into the picture from the side and waves there. As the picture pulls back it ducks down again, or walks off.
-  function drawPeek() {
-    const own = coatOf({id: 0}), coat = own === 1 || sheets[own] ? own : 1, peek = G.intro === 'peek', t = G.introT;
-    const waving = peek && t > 0.55, beat = Math.floor((t - 0.55) / 0.15) % 2;
-    let f = waving && !beat ? FRAME.wave : FRAME.front, rot = waving ? Math.sin((t - 0.55) * Math.PI / 0.3) * 0.08 : 0, x, y, face = 1;
-    if (level.burrow && burrow) {
-      const up = peek ? smooth(0, 0.34, t) : 1 - smooth(0.12, 0.66, t);
-      if (up <= 0) return;
-      const rim = level.burrow.y - burrow.meta.ay + burrow.meta.rimY;
-      x = level.burrow.x; y = level.burrow.y + PEEK_DOWN + (PEEK_CHEST - PEEK_DOWN) * up - (peek ? Math.sin(Math.min(1, t / 0.5) * Math.PI) * 2.5 : 0);
-      ctx.save(); ctx.beginPath(); ctx.rect(x - 40, rim - 90, 80, 90); ctx.clip();
-      sprite(f, coat, x, y, {rot}); ctx.restore();
-      G.drawn.peek = {x, y, coat, f};
-      return;
+  // Z2: the level behind the close-up, softened as a camera close to a small thing would see it, `a` of the way. Scaled down and up again:
+  // canvas filters are not to be had on every phone
+  const softs = [1, 2, 3].map(() => document.createElement('canvas'));
+  function softenView(a) {
+    if (a <= 0.01) return;
+    const w = canvas.width, h = canvas.height;
+    softs.forEach((c, i) => { const cw = Math.ceil(w / (2 << i)), ch = Math.ceil(h / (2 << i)); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } });
+    const into = (to, from) => { const g = to.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, to.width, to.height); };
+    const [half, quarter, eighth] = softs;
+    into(half, canvas); into(quarter, half); into(eighth, quarter); into(quarter, eighth); into(half, quarter);       // halves down and back up: even, not blocky
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(half, 0, 0, w, h); ctx.restore();
+  }
+  // Z2: one critter, drawn by the page in the first lemming's coat (it is not one of the band): close up by the burrow, a blink, a wave;
+  // then shrinking to its real size as the picture pulls back, and a hop into the hole. On First Snow it walks off to the left.
+  // Placed and sized in CSS pixels on the screen.
+  function drawCloseUp() {
+    const own = coatOf({id: 0}), coat = own === 1 || sheets[own] ? own : 1, t = G.introT, close = G.intro === 'close';
+    const {dpr, z, x0, y0} = G.view, W = canvas.width / dpr, H = canvas.height / dpr, unit = z / dpr, k = littleCoat(own) ? LITTLE : 1;
+    const at = (x, y) => [(x - x0) * unit, (y - y0) * unit];
+    const u = close ? 0 : t / OUT_S, big = Math.min(CLOSE_CSS, W * 0.923), A = [W * (level.burrow ? 0.43 : 0.5), H * 0.69];
+    const home = level.burrow ? {x: level.burrow.x - 21, y: level.burrow.y} : {x: 36, y: level.spawn.y};
+    let [x, y] = A, w = big, cell, face = 1, sink = null, rot = 0;
+    softenView(close ? smooth(0, 0.18, t) : 1 - smooth(0, 0.55, u));
+    if (close) {
+      const beat = Math.floor((t - WAVE_AT) / WAVE_STEP) % 2;
+      cell = t >= BLINK[0] && t < BLINK[1] ? FRAME.blink : t < WAVE_AT ? FRAME.front : beat ? FRAME.wave1 : FRAME.wave;
+      w *= 0.9 + 0.1 * smooth(0, 0.16, t) + Math.sin(Math.min(1, t / 0.36) * Math.PI) * 0.035;       // it pops up into view
+      if (t >= WAVE_AT) rot = Math.sin((t - WAVE_AT) * Math.PI / WAVE_STEP) * 0.045;
+    } else {
+      const m = ease(Math.min(1, u / HOP_AT)), [hx, hy] = at(home.x, home.y), real = SPR.w * k * unit;
+      w = Math.exp(Math.log(big) + (Math.log(real) - Math.log(big)) * m);
+      x = A[0] + (hx - A[0]) * m; y = A[1] + (hy - A[1]) * m;
+      cell = u < 0.2 ? FRAME.wave : FRAME.front;
+      const q = (u - HOP_AT) / (1 - HOP_AT);
+      if (q > 0 && level.burrow) {
+        const [bx] = at(level.burrow.x, 0);
+        x = hx + (bx - hx) * Math.min(1, q * 1.5);
+        y = hy - Math.sin(Math.PI * Math.min(1, q * 1.25)) * 17 * unit + smooth(0.55, 1, q) * PEEK_DOWN * unit;
+        cell = FRAME.joy;
+        if (q > 0.55 && burrow) sink = at(0, level.burrow.y - burrow.meta.ay + burrow.meta.rimY)[1];
+      } else if (q > 0) {
+        x = hx + (at(-34, 0)[0] - hx) * q; cell = Math.floor(t * 9) % 8; face = -1;
+      }
     }
-    const step = Math.floor(t * 8) % 8;
-    y = level.spawn.y;
-    if (peek) { x = -14 + 48 * smooth(0, 0.42, t); if (t < 0.4) { f = step; rot = 0; } }
-    else { x = 34 - 64 * smooth(0, 0.9, t); face = -1; f = step; if (x < -26) return; }
-    shadow(x, y, 1, 1);
-    sprite(f, coat, x, y, {face, rot});
-    G.drawn.peek = {x, y, coat, f};
+    const hero = cell in HERO.cells && w * dpr > SPR.fw * 1.15 ? heroes[coat] : null;
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingQuality = 'high';
+    if (sink !== null) { ctx.beginPath(); ctx.rect(0, sink - H, W, H); ctx.clip(); }
+    else { ctx.fillStyle = 'rgba(30,42,70,.2)'; ctx.beginPath(); ctx.ellipse(x, y, w * 0.2, w * 0.045, 0, 0, 7); ctx.fill(); }
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face, 1);
+    const h = w * SPR.fh / SPR.fw, top = -h * 275 / SPR.fh;
+    if (hero) ctx.drawImage(hero, HERO.cells[cell] * HERO.w, 0, HERO.w, HERO.h, -w / 2, top, w, h);
+    else { const f = cellOf(coat, cell); ctx.drawImage(sheetOf(coat), (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -w / 2, top, w, h); }
+    ctx.restore();
+    G.drawn.closeUp = {x, y, w, cell, coat, hero: !!hero, little: k < 1};
   }
 
-  // E1: a lemming reaching the door. The rules hold it in state 'exit' for EXIT_TIME (and b.wave more for the one who makes up the
-  // number) before they count it home, and the whole of its leaving is drawn inside that, on the game's clock:
-  // up to the threshold; a hop with a wave, facing us; a moment's waving; turn; and away into the doorway, smaller and darker.
-  const HOP0 = 0.14, HOP1 = 0.44, TURN0 = 0.68, IN0 = 0.76;
-  function leavingOf(b) {
-    const u = b.t, more = b.wave, end = EXIT_TIME + more;
-    const up = smooth(0, HOP0 + 0.04, u), tx = b.x + (doorway.cx - b.x) * up, ty = b.y - 2.5 * up;
-    const p = {f: 0, x: tx, y: ty, sc: (0.96 + 0.06 * b.lane) * (1 - 0.12 * up), sy: 1, rot: 0, face: 1, lift: 0, dark: 0, fade: 1, inside: false, q: 0};
+  // H1: those who got home, in a row above the end card's words, waving out of step; drawn on the card's own canvas
+  function drawEndRow() {
+    const el = $('endRow'), show = G.card?.kind === 'end' && G.home >= level.need;
+    el.hidden = !show; el.parentElement.classList.toggle('row', show);
+    if (!show) return;
+    const got = G.lems.filter((b) => !b.alive && b.state === 'exit'), dpr = Math.min(3, window.devicePixelRatio || 1);
+    const room = el.parentElement.clientWidth - 16, slot = Math.min(32, (room - 6) / Math.max(1, got.length)), s = slot / 118, w = Math.round(slot * got.length + 6), h = Math.round(232 * s + 4);
+    if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) { el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); el.style.width = w + 'px'; el.style.height = h + 'px'; }
+    const c = el.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.imageSmoothingQuality = 'high';
+    got.forEach((b, i) => {
+      const coat = wornBy(b), k = littleCoat(coatOf(b)) ? LITTLE : 1, turn = still.matches ? -1 : Math.floor((fx + i * 0.137) / 0.21) % 4;
+      const f = cellOf(coat, turn < 0 ? FRAME.front : turn % 2 ? FRAME.wave1 : FRAME.wave);
+      const x = 3 + slot * (i + 0.5), y = h - 3 - (still.matches ? 0 : Math.max(0, Math.sin(fx * 5 + i * 1.7)) * 2);
+      c.drawImage(sheetOf(coat), (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, x - 128 * s * k, y - 275 * s * k, SPR.fw * s * k, SPR.fh * s * k);
+    });
+    G.drawn.endRow = got.map((b) => b.id);
+  }
+
+  // E1, E2: a lemming reaching the door. The rules hold it in state 'exit' for EXIT_TIME (and b.wave more for the one who makes up the
+  // number) before they count it home; the page draws its leaving on the game's clock, and TAIL of it after the count:
+  // up to the threshold; a jump for joy, facing us; a wave in two pictures; turn; and away into the doorway, smaller and darker.
+  function leavingOf(b, u) {
+    const more = b.wave, end = EXIT_TIME + TAIL + more;
+    const up = smooth(0, UP_S + 0.04, u), tx = b.x + (doorway.cx - b.x) * up, ty = b.y - 2.5 * up;
+    const p = {f: 0, x: tx, y: ty, sc: (0.96 + 0.06 * b.lane) * (1 - 0.1 * up) * (littleCoat(coatOf(b)) ? LITTLE : 1), sy: 1, rot: 0, face: 1, lift: 0, dark: 0, fade: 1, inside: false,
+      stage: u < JUMP_END ? 'jump' : u < TURN_AT + more ? 'wave' : 'in', gx: tx, gy: ty, strokes: 0};
     const hop = (from, to, high) => {
       const q = (u - from) / (to - from);
       if (q < 0 || q > 1) return false;
-      p.lift = Math.sin(Math.PI * q) * high;
-      p.f = q > 0.12 && q < 0.86 ? FRAME.wave : FRAME.front;
-      p.sy = q < 0.12 ? 0.9 + q : q > 0.86 ? 1 - 0.8 * (q - 0.86) : 1.03;       // a little crouch before and after
+      p.lift = Math.sin(Math.PI * q) * (cellOf(wornBy(b), FRAME.joy) === FRAME.joy ? high - TUCK : high);       // high: ground to feet, as seen
+      p.f = FRAME.joy;
+      p.sy = q < 0.1 ? 0.88 + 1.5 * q : q > 0.9 ? 1 - 1.2 * (q - 0.9) : 1.03;       // a little crouch before and after
       return true;
     };
-    if (u < HOP0) { p.f = Math.floor(b.ph * 8 + u * 12) % 8; p.face = b.dir; }
-    else if (u < TURN0 + more) {
-      if (!hop(HOP0, HOP1, 11) && !(more && hop(HOP1 + 0.55, HOP1 + 0.85, 7))) {
-        const w = u - HOP1;
-        p.f = Math.floor(w / 0.12) % 2 ? FRAME.front : FRAME.wave; p.rot = Math.sin(w * Math.PI / 0.24) * 0.09;
-      }
-    } else if (u < IN0 + more) p.f = FRAME.exitA;
+    if (u < UP_S) { p.f = Math.floor(b.ph * 8 + u * 12) % 8; p.face = b.dir; }
+    else if (u < TURN_AT + more) {
+      const jumping = hop(UP_S, JUMP_END, JUMP_HIGH) || (more > 0 && hop(JUMP_END + 0.45, JUMP_END + 0.8, 11));
+      if (!jumping) { const w = u - JUMP_END; p.f = Math.floor(w / 0.13) % 2 ? FRAME.wave1 : FRAME.wave; p.rot = Math.sin(w * Math.PI / 0.26) * 0.07; }
+      if (u < JUMP_END) p.strokes = 1 - smooth(UP_S + 0.22, JUMP_END, u);        // the three strokes, as it takes off
+    } else if (u < IN_AT + more) p.f = FRAME.exitA;
     else {
-      const q = Math.min(1, (u - IN0 - more) / (end - IN0 - more)), e = smooth(0, 0.92, q);
-      p.q = q; p.f = Math.floor((u - IN0) / 0.09) % 2 ? FRAME.exitB : FRAME.exitC;
+      const q = Math.min(1, (u - IN_AT - more) / (end - IN_AT - more)), e = smooth(0, 0.92, q);
+      p.f = Math.floor((u - IN_AT) / 0.09) % 2 ? FRAME.exitB : FRAME.exitC;
       p.x = tx + (way.x - tx) * e; p.y = ty + (way.y - ty) * e; p.sc *= 1 + (way.s - 1) * e;
       p.lift = Math.abs(Math.sin(q * Math.PI * 3)) * 1.2 * (1 - e);
       p.dark = 0.62 * smooth(0.15, 0.95, q); p.fade = 1 - smooth(0.68, 1, q); p.inside = p.y <= doorway.sill + 0.8;
     }
     return p;
   }
-  function drawLeaving(b) {
-    const p = leavingOf(b), own = coatOf(b), coat = own === 1 || sheets[own] ? own : 1;
-    G.drawn.leaving.push(b.id); G.drawn.coats.push({id: b.id, coat});
+  // E2: three short pale strokes on the ground under one that has just left it
+  function drawStrokes(x, y, a) {
+    ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = a;
+    for (const [dx, lean] of [[-12, -1], [0, 0], [12, 1]]) {
+      const x0 = x + dx, y0 = y + (dx ? -1 : 1.5), x1 = x0 + lean * 5.5, y1 = y0 + (dx ? 3 : 5.5);
+      for (const [col, wide] of [['rgba(60,30,8,.5)', 3.8], ['#fff4cf', 2.2]]) { ctx.strokeStyle = col; ctx.lineWidth = wide; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  function drawLeaving(b, t = b.t) {
+    const p = leavingOf(b, t), coat = wornBy(b);
+    G.drawn.leaving.push(b.id); G.drawn.leaveStage[b.id] = p.stage; G.drawn.coats.push({id: b.id, coat, little: littleCoat(coatOf(b))});
     const no = G.no && G.no.id === b.id ? fx - G.no.at : 1;              // L5: tapped on its way out, it still shakes its head
     if (no < 0.45 && !still.matches) p.x += Math.sin(no * 42) * 2.6 * (1 - no / 0.45);
-    if (!p.inside) shadow(p.x, p.y, p.sc * (1 - p.lift / 30), p.fade);
+    if (!p.inside) shadow(p.x, p.y, p.sc * (1 - p.lift / 34), p.fade);
+    if (p.strokes > 0 && p.lift > 0.5) drawStrokes(p.gx, p.gy, p.strokes);
     ctx.save(); ctx.globalAlpha = p.fade;
     if (p.inside) clipToDoorway();
     sprite(p.f, coat, p.x, p.y - p.lift, p);
     ctx.restore();
   }
-  // E1: a soft warm light from the doorway, swelling as each one passes in and dying away behind it
+  // E1: a soft warm light from the doorway, swelling as each one passes in and dying away behind it.
+  // E2: while the door is open the light also lies on the ground in front, about 70 wide, and brightens as each one goes in
   function drawGlow() {
     let g = 0;
-    for (const b of G.lems) if (b.alive && b.state === 'exit') {
-      const from = TURN0 - 0.1 + b.wave, q = (b.t - from) / (EXIT_TIME + b.wave - from);
-      if (q > 0 && q < 1) g = Math.max(g, Math.sin(Math.PI * q));
+    const see = (b, t) => { const from = TURN_AT - 0.1 + b.wave, q = (t - from) / (EXIT_TIME + TAIL + b.wave - from); if (q > 0 && q < 1) g = Math.max(g, Math.sin(Math.PI * q)); };
+    for (const b of G.lems) if (b.alive && b.state === 'exit') see(b, b.t);
+    for (const p of G.parting) see(p.b, p.t);
+    const D = doorway, open = Math.min(1, G.door * 1.5);
+    if (open > 0.02) {
+      ctx.save(); ctx.translate(D.cx, D.sill + 2); ctx.scale(1, 0.27);
+      const R = 37 + 5 * g, pool = ctx.createRadialGradient(0, 0, 3, 0, 0, R), a = open * (0.62 + 0.38 * g);
+      pool.addColorStop(0, 'rgba(255,224,140,' + a.toFixed(3) + ')'); pool.addColorStop(0.6, 'rgba(255,196,90,' + (0.6 * a).toFixed(3) + ')'); pool.addColorStop(1, 'rgba(255,180,70,0)');
+      ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.restore();
     }
     if (g <= 0.01) return;
-    const D = doorway, x = D.cx, y = (D.sill + D.arch) / 2, R = D.r * (3.2 + 0.6 * g), glow = ctx.createRadialGradient(x, y, 2, x, y, R);
-    glow.addColorStop(0, 'rgba(255,196,96,' + (0.7 * g).toFixed(3) + ')'); glow.addColorStop(0.45, 'rgba(255,176,72,' + (0.32 * g).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,170,60,0)');
+    const x = D.cx, y = (D.sill + D.arch) / 2, R = D.r * (3.2 + 0.6 * g), glow = ctx.createRadialGradient(x, y, 2, x, y, R);
+    glow.addColorStop(0, 'rgba(255,196,96,' + (0.75 * g).toFixed(3) + ')'); glow.addColorStop(0.45, 'rgba(255,176,72,' + (0.36 * g).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,170,60,0)');
     ctx.save(); ctx.fillStyle = glow; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
     clipToDoorway(); ctx.fillStyle = 'rgba(255,214,140,' + (0.62 * g).toFixed(3) + ')'; ctx.fillRect(D.x0 - 2, D.arch - D.r - 2, D.x1 - D.x0 + 4, D.sill - D.arch + D.r + 4);
     ctx.restore();
   }
 
   function drawLemming(b) {
-    let fade = b.state === 'dead' ? 1 - smooth(0.1, 0.32, b.t) : 1, sc = (0.96 + 0.06 * b.lane) * (b.state === 'dead' ? 1 + 0.1 * smooth(0, 0.08, b.t) - 0.5 * smooth(0.1, 0.34, b.t) : 1), xx = b.x, yy = b.y - b.lane * 1.5, f, rot = 0, bob = 0, face = b.dir, inside = false;
+    const little = littleCoat(coatOf(b));
+    let fade = b.state === 'dead' ? 1 - smooth(0.1, 0.32, b.t) : 1, sc = (little ? LITTLE : 1) * (0.96 + 0.06 * b.lane) * (b.state === 'dead' ? 1 + 0.1 * smooth(0, 0.08, b.t) - 0.5 * smooth(0.1, 0.34, b.t) : 1), xx = b.x, yy = b.y - b.lane * 1.5, f, rot = 0, bob = 0, face = b.dir, inside = false;
     if (b.state === 'walk') f = b.turn > 0 ? FRAME.front : (b.land > 0 ? FRAME.land : Math.floor(b.ph * 8) % 8);
     else if (b.state === 'fall') { f = b.gliding ? FRAME.float : (Math.floor(b.t / 0.14) % 2 ? FRAME.fall2 : FRAME.fall); rot = b.gliding ? Math.sin(G.time * 2.2 + b.id) * 0.07 : 0; }
     else if (b.state === 'dig') { f = FRAME.dig + Math.floor(b.t * 9) % 4; bob = Math.sin(b.t * 18) * 0.5; }
@@ -1174,9 +1286,9 @@ export function startGame(levelName, opts = {}) {
     }
     ctx.translate(xx, yy + bob); ctx.rotate(rot); ctx.scale(face * sc, sc);
     // C1: every pose from this lemming's own coat; in the first coat until that one's pictures are here
-    const own = coatOf(b), coat = own === 1 || sheets[own] ? own : 1;
-    G.drawn.coats.push({id: b.id, coat});
-    ctx.drawImage(coat === 1 ? IMG.lem : sheets[coat], (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
+    const coat = wornBy(b), cell = cellOf(coat, f);
+    G.drawn.coats.push({id: b.id, coat, little});
+    ctx.drawImage(sheetOf(coat), (cell % SPR.cols) * SPR.fw + 0.5, Math.floor(cell / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
     if (b.state === 'build') drawBadge(b, yy);          // a guard carries its own mark (G5), drawn over everyone
     else if (b.aim && (b.state === 'walk' || b.state === 'fall')) drawAim(b, yy);       // R3: it keeps its mark while a stair drops it
     if (G.chosen?.id === b.id && b.state !== 'guard') { const t = yy - 41; ctx.fillStyle = '#F4C152'; ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - 4.5, t - 6); ctx.lineTo(b.x + 4.5, t - 6); ctx.lineTo(b.x, t); ctx.closePath(); ctx.stroke(); ctx.fill(); }
@@ -1442,14 +1554,25 @@ export function startGame(levelName, opts = {}) {
 
   // C1: the other eight sheets, fetched once, after the first level can be played, so that nothing waits for them. Each is decoded
   // before it is used, so its first frame does not stall the game. One that cannot be had leaves its lemmings in the first coat.
-  function loadCoats() {
-    for (let n = 2; n <= 9; n++) fetchFile('assets/lem_' + n + '.webp').done.then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
+  function loadCoats(first) {
+    for (const n of [first, 2, 3, 4, 5, 6, 7, 8, 9].filter((n, i, all) => n > 1 && all.indexOf(n) === i))
+      fetchFile('assets/lem_' + n + '.webp').done.then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
+  }
+  // Z2: the close-up sheet of this level's first coat; only that one is held on to. Never waited for: without it the close-up is drawn
+  // from the coat's ordinary cells. A packed page knows which there are
+  function loadHero(coat) {
+    const src = 'assets/hero_' + coat + '.webp';
+    for (const other of files.keys()) if (other.startsWith('assets/hero_') && other !== src) files.delete(other);
+    heroes.forEach((_, n) => { if (n !== coat) delete heroes[n]; });
+    if (INTRO && !heroes[coat] && (!opts.heroes || opts.heroes.includes(coat))) fetchFile(src).done.then((im) => im.decode().catch(() => {}).then(() => { heroes[coat] = im; })).catch(() => {});
   }
 
   // The level on screen can be played: now, and not before, the things nothing waits for are asked for, the next level's pictures among them
   function playable(mine) {
+    const first = coatOf({id: 0});
+    loadHero(first);
     fetchFile('assets/puff.webp').done.then((im) => { IMG.puff = im; }, () => {});
-    if (!coatsAsked) { coatsAsked = true; loadCoats(); }
+    if (!coatsAsked) { coatsAsked = true; loadCoats(first); }
     const here = wanted, next = names[names.indexOf(here) + 1];
     // only this level's pictures and the next one's are held on to; the others are in the browser's cache
     for (const src of files.keys()) if (src.startsWith('levels/') && ![here, next].some((n) => n && src.startsWith('levels/' + n + '/'))) files.delete(src);

@@ -115,6 +115,13 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #cardText p.no{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-bottom:-6px}
 #end p{font-size:15px;font-weight:700;line-height:21px;color:var(--ink);text-wrap:balance}
 #end h2[hidden],#end p[hidden]{display:none}
+/* H1: the card is a little wider when those who got home stand in a row on it */
+#end div.row{box-sizing:border-box;width:min(354px,97%);padding-left:8px;padding-right:8px}
+#endRow{display:block;max-width:100%}
+#endRow[hidden]{display:none}
+/* E2: the home count gives a small bump as it ticks */
+.chip.bump{animation:bump .25s ease-in-out}
+@keyframes bump{50%{transform:scale(1.15)}}
 #cardText p.big{font-size:15px;font-weight:700;color:var(--ink)}
 #cardButtons{display:flex;flex-direction:column;align-items:center;gap:10px}
 #card[data-kind=start],#card[data-kind=leave],#card[data-kind=watched]{left:50%;top:calc(50% - 20px);transform:translate(-50%,-50%);width:min(300px,86%)}
@@ -139,7 +146,7 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <div id="ripple"></div>
 <div id="finger"></div>
 <div id="card"><button id="soundCard" class="snd" aria-label="Sound on" aria-pressed="true" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M3.5 3.5l17 17"/></svg></button><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button><button id="homeCard" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button><button id="finish" class="quiet" hidden>Finish here</button></div></div>
-<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
+<div id="end"><div><canvas id="endRow" hidden></canvas><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
 <div id="fail"></div>
 </div>
 
