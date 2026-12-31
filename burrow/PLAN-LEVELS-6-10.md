@@ -211,3 +211,12 @@ ice; the thump job and Climb; levels 11 to 20.
   Level 8 loses its trap (8.1). STEP 2c started 09:00 (fresh Sonnet high, `out/levels6/A2/`; helper A was lost to the
   06:00 restart). A1 is mended after the designers finish, so that the rules do not change under their sweeps. Then
   round 2 of the check: Levels 7, 8, 9, 10 and A1.
+- 08:57 and 08:59, JAMES: "Much better now you're actually collaborating with me. What are the ideas? ... 10 X this overall
+  whole thing think creatively inexpensively ..." (ten ideas written in `burrow/IDEAS-10x.md` and given to him; he is asked
+  which to mock up first) and "I also noticed the rules page takes a long time to load. Latency of the overall dashboard
+  loading as well. See if you can work on these type of improvements functionally. Utilize cache where it makes sense."
+  The games site has no page called rules or dashboard (searched `main`: the home page is 710 KB with 13 game pages
+  fetched ahead by the service worker; `leaderboards/` is 73 KB), and his home-automation project has a dashboard, so the
+  message may have been meant for that chat. What is certain here: this game's page is 4.5 MB because it carries every
+  level's picture. STEP 4d added (brief written): pictures fetched per level and cached; target Level 1 playable in under
+  6 s on fast 3G, from 36 s. It goes to the page builder after 4c. He was told how I read his message.

@@ -430,3 +430,31 @@ tests/solve.mjs` (Level 7: say whether any win with ten home skips the Guard; it
 before helper A). Do Level 8 first (it is small), then Level 7.
 Report per level: what you changed, the numbers for each of the checker's faults before and after, the sweep rows by
 outcome before and after, a to e for Level 7, the solution and its time, the fuzz, and anything you could not cure.
+
+## Step 4d (Sonnet, medium; the page builder, resumed after 4c): loading. Folder `/home/claude/work/out/p25/d/`
+James, 31 Dec 08:59: "I also noticed the rules page takes a long time to load. Latency of the overall dashboard loading
+as well. See if you can work on these type of improvements functionally. Utilize cache where it makes sense." (It is not
+certain which pages he means; for this game the fact is plain: the live five-level page is one 4.5 MB file because every
+level's picture is carried inside `index.html`; the tester measured 36 s to playable on fast 3G, and 46 s with ten
+levels.) You may edit `index.html`, `engine/view.js`, `tools/pack.mjs`. Not the rules, levels or tests.
+Make the game load only what it needs:
+1. `index.html` carries no level picture. A level's `start.jpg` (and `built.jpg`, `door.webp`) is fetched from the files
+   beside the page when that level is opened. While it is on its way the start card shows over a soft stand-in drawn from
+   the level's own ground (snow, ice, water, soil as flat colours, so the shape is already right), and "Play" works only
+   once the picture has arrived (no level is played on the stand-in). If a picture fails, the page tries once more, then
+   says so on the card with a "Try again" button; it never hangs silently.
+2. Once the current level is playable, the next level's pictures are fetched in the background, so "Next level" is
+   instant; nothing else is fetched ahead. The coats load as they do now (after the first level is playable).
+3. Use the cache: the files are plain static files with stable names per build, so the browser cache and the site's
+   service worker (`sw.js`: assets are cache-first with background refresh) keep them; make sure the page asks for them in
+   a way both can serve (plain GET, same address every time, no cache-busting query), and that a second visit plays from
+   cache with no network at all for the levels already seen.
+4. The page must work in three places: the live site (`https://.../critter-escape/`, with the service worker), James's
+   private page (an artifact: the same files beside `index.html`, no service worker), and opened from a local folder
+   server. Do not assume a service worker.
+Measure before and after on a pack (`/home/claude/work/out/preview_ten_c` is yours): time to the start card and time to
+playable for Level 1 and for Level 6, on a fresh visit and on a second visit, at fast 3G (1.6 Mbit/s, 150 ms), at
+8 Mbit/s and locally; the bytes fetched before Level 1 is playable. Aim: Level 1 playable on fast 3G in under 6 seconds
+fresh and under 1 second on a second visit. `node tests/check_packed.mjs` and the tester's LD1 check will need to know
+that pictures now arrive separately: tell me exactly what changed for them; do not edit tests.
+Report the table, what changed (function names), what happens on a failed fetch (show a picture), and what you did not run.
