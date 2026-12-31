@@ -704,7 +704,7 @@ const bow=s=>{const d=VIEWS[G.view].d,c=canyonAt(s-d).c;return canyonAt(s).c-c-d
 function aimPx(tx,ta){ const v=VIEWS[G.view],g=aimGain(),m=rimPx(),y0=H/2-H/2/Math.tan(v.fov*.0087266)*Math.tan(Math.atan2(AT.rest-v.up,AT.far+v.d)-v.pitch*.0174533);return [clamp(W/2+(tx-canyonAt(TS()).c)/g[0],m,W-m),clamp(y0-(ta-CRUISE)/g[1],m,H-m),y0]; }
 function aimT(tx,ta){ const h=G.hero,s=TS(),v=VIEWS[G.view];if(tx==null){tx=h.tx;ta=h.ta;}
   if(vw!==v||Math.abs(G.t-vwT)>.125)return {x:canyonAt(s-v.d).c+bow(s)+(AT.far+v.d)*lookTan(s)+(tx-canyonAt(s).c)/AT.kx,y:AT.far,z:baseAt(s)+(h.ride||0)+CRUISE+AT.rest+(ta-CRUISE)/AT.kz};
-  const [X,Y]=aimPx(tx,ta),{f,cw,sw,cp,sp,cr,sr}=camPt(0,0,0),a=(X-W/2)/f,u=(H/2-Y)/f,ar=a*cr-u*sr,ur=a*sr+u*cr,fw=cp-ur*sp,t=(AT.far-CAM.y)/Math.max(.05,fw*cw-ar*sw);return {x:CAM.x+(ar*cw+fw*sw)*t,y:AT.far,z:CAM.h+(sp+ur*cp)*t}; }
+  const [X,Y]=aimPx(tx,ta),{f,cp,sp,cr,sr}=camPt(0,0,0),lk=lookTan(s),cw=1/Math.hypot(1,lk),sw=lk*cw,cx=CAM.x+(v.bx==null?0:canyonAt(s-v.d).c+bow(s)-v.bx),a=(X-W/2)/f,u=(H/2-Y)/f,ar=a*cr-u*sr,ur=a*sr+u*cr,fw=cp-ur*sp,t=(AT.far-CAM.y)/Math.max(.05,fw*cw-ar*sw);return {x:cx+(ar*cw+fw*sw)*t,y:AT.far,z:CAM.h+(sp+ur*cp)*t}; }                    // the camera's turn and place are those of this moment, not of the last picture, so uneven frames do not shake the nose
 function aimGain(){ const v=VIEWS[G.view],m=2*Math.tan(v.fov*.0087266)/H*(AT.far+v.d)*Math.cos(v.pitch*.01745);return [m*AT.kx/(1-v.out*AT.kx),m*AT.kz/(1-v.rise*AT.kz)*(1-.0037*Math.abs(v.pitch))*.97]; }       // metres of ship to a pixel of thumb, with what the camera's own following takes back
 const aimLim=s=>{const q=canyonAt(s),p=(W/2-Math.max(rimPx(),AT.edge*W/390))*aimGain()[0];return q.D>.5?Math.min(p,q.w-9):p;};                                                                               // as far aside as the picture and the walls allow: the wingtips stay 2.4 m off the edge of the floor
 const aimTop=()=>CRUISE+(aimPx(G.hero.tx,CRUISE)[2]-rimPx())*aimGain()[1];                                                                 // how high the ship may be asked to go before the ring meets the top of the picture
@@ -1146,7 +1146,7 @@ function flyCam5(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS
   for(const t of [0,.12,.25,.4]){const S=s+SCROLL*G.spd*t,cx=canyonAt(S-v.d).c+bow(S)+v.ox;for(const o of [-1.5,1.5])need=Math.max(need,floorH(cx+o,S+Y)+2-Z);
     if(h.alive&&t<.3){const hx=h.x-q.c+canyonAt(S).c+h.vx*t,hz=h.z+h.va*t+.5;for(let u=.16;u<1;u+=.07){const x=hx+(cx-hx)*u,w=3.4*(1-u)+1.4*u,f=Math.max(floorH(x-w,S+Y*u),floorH(x+w,S+Y*u))+.5;need=Math.max(need,(f-hz-(Z-hz)*u)/u);}}}
   glide(v,'lift',clamp(need,0,34),need>v.lift?11:2.6,dt);v.lift=Math.max(0,v.lift);
-  CAM.x=X;CAM.y=Y;CAM.h=Math.max(Z+v.lift,floorH(X-1.5,s+Y)+1.2,floorH(X+1.5,s+Y)+1.2);CAM.yaw=yw;CAM.fov=v.fov;E.ground.azHalf=v.az;E.ground.dNear=v.near;
+  v.bx=cb;CAM.x=X;CAM.y=Y;CAM.h=Math.max(Z+v.lift,floorH(X-1.5,s+Y)+1.2,floorH(X+1.5,s+Y)+1.2);CAM.yaw=yw;CAM.fov=v.fov;E.ground.azHalf=v.az;E.ground.dNear=v.near;
   CAM.pitch=v.pitch-(CAM.h-Z)*.37+sk*.3*Math.sin(G.t*41);CAM.roll=-clamp(h.roll,-60,60)*.05*(h.alive?1:0)+sk*.35*Math.sin(G.t*33);if(h.alive)v.room=keepWhole(v.m); }
 function flyCam(v,sk){ if(v.n){flyCam5(v,sk);return;}const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS();
   if(h.alive&&v.m&&Math.abs(h.z-v.z)>25){v.z=h.z;v._z=0;}                                              // put somewhere else (a test)
