@@ -12,7 +12,7 @@ running); summer is rendering.
   0.78,0.70,0.52 (`studio` at c0614eb).
 
 ## Not done
-- Coat 8 summer: rendering since 12:28. Wool row: charcoal, WOOL 0.020,0.022,0.030, WOOL2 0.78,0.70,0.52 (`studio` at
+- Coat 8 summer: rendered and packed (12:52), on this branch, but nobody has looked at it yet. Rendered from 12:28. Wool row: charcoal, WOOL 0.020,0.022,0.030, WOOL2 0.78,0.70,0.52 (`studio` at
   a6f1da3).
 
 ## Checked (what, how, by whom, the numbers)
