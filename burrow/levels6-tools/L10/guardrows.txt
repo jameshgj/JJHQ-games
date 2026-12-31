@@ -1,0 +1,5 @@
+A top floor, burrow to x 200 (in front of the band) walker going left : rows 8 x 164 .. 199 | t 3.1 .. 4.7 | home if nothing else is done [0] | best with second guard {10: 8}
+A top floor, burrow to x 200 (in front of the band) walker going right : rows 11 x 161 .. 200 | t 1.3 .. 4.1 | home if nothing else is done [0] | best with second guard {10: 11}
+B stair / over the water / far bank, x 205..320 walker going left : rows 23 x 204 .. 299 | t 5 .. 12.1 | home if nothing else is done [0] | best with second guard {10: 14, 9: 9}
+B stair / over the water / far bank, x 205..320 walker going right : rows 27 x 205 .. 320 | t 4.3 .. 13.3 | home if nothing else is done [0] | best with second guard {10: 14, 9: 11, 8: 2}
+C right chamber floor, x 324..395 walker going right : rows 16 x 324 .. 395 | t 12.4 .. 15.8 | home if nothing else is done [0] | best with second guard {8: 7, 7: 9}

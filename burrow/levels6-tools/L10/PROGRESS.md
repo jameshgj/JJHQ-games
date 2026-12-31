@@ -29,3 +29,95 @@ step 4 done: sweep of c3 (589 s) -> home-before-dark_after.{txt,json}; summ.py -
 why.mjs). Dig/tunnel lose nothing; Build lost only at x 240. rec.txt (d): release first + second guard near lip >= 8 at every x.
 cfine.txt, skip.txt (max 5), ae.txt, falls.txt (148), lb.txt. rescue440/580.txt: a spare Build to a left walker downstairs.
 in hand: step 5 (solve running in run/, then fuzz 13 59 17 71).
+step 5: solve done (8000 sims, 718 winning runs, 16 job sets kept, none without a Guard: wins.txt). fault.mjs: no tunnel
+from a stair removed nothing. fuzz 13 59 17 71 done: 0 failed. Final tables done. Nothing left in hand.
+
+## REPORT
+
+Level 10 (home-before-dark) has its deadly shaft back, installed and pushed. a to i are met. Two things fall short of
+"no way to strand the band": a spare Build used downstairs, and a Build with feet at the water (both below).
+
+SHAPE (gen10.py, built from before/)
+- Shaft x 14..54 (lip x 54), open down to y 560, a 260 fall (L=56, x0=14, depth=560). Its inner wall is ice x 54..68,
+  y 320..604. The hollow and ice ramp are gone.
+- Burrow and spawn 168 -> 160 (S). Pool x 232..292 -> 236..276 (W, w=40), for the 3.5 s and so that a late Build crosses.
+  pin (168,300) keeps the rest of the ground as it was.
+- spawn.every 1.5 -> 0.9, so a fourth lemming comes back and a Guard on the third can save 8.
+- Low snow roof from the shaft to the burrow (x 14..164, y 200..270; rx=150, ry=270, rt=200), as on Level 9: a stair
+  built back over the drop is refused or stops short.
+- Ice block on the far bank is now two steps: x 276..298 at top 290, x 292..298 at top 282 (was 292..314 at 280;
+  st=290, sw=22, st2=282, sw2=6). A taller first step cut late stairs short and drowned the band.
+- Floor of the second left chamber 580 -> 574 (f3): a spare Build to a left walker on floor 440 made a stair over the
+  dig hole and a deadly fall (7 lost at x 268..296; same in helper B's version).
+- Kept: ice shelf under the near lip, flush ice on the far bank (ie=372) and lower right chamber, staggered dig floors,
+  burrow hole, jobs 2/2/4/2, need 8. Old words restored. Water label moved. demo.js: Build x 196..208, Guard on a
+  returner x 120..146, third dig at floor 574.
+
+NUMBERS (installed level; files in L10/)
+a. Shaft open from the floor at y 300, fall 260, lip in view under the roof (masks png, sketch.png).
+b. No taps: first death 3.67 s after the first is out (water, x 241). ae.mjs <level> 54 -> ae.txt.
+c. Guard on returner, x from..to (seconds), home. cfine.mjs -> cfine.txt:
+   1st: 159.6..54.7 (4.87..9.17) 10. 2nd: 159.6..54.8 (7.67..12.20) 9. 3rd: 169.7..54.6 (9.37..13.93) 8.
+   4th: 170..54.4 (12.23..17.07) 7, lost. 5th: 6 (ae.txt).
+   Right of the burrow (wrong first Guard): 1st x 200..161 saves 1..5; 2nd x 220..163: 1..7; 3rd x 240..174: 1..7.
+   A second Guard then saves 9 or 10 (rec.mjs -> rec.txt).
+   Early/late Build (xb10.mjs <level> 1 54 -> xb.txt): at every Build x 160..238, Guard 1st/2nd/3rd/4th = 10/9/8/7
+   (Guard tried at six places on each walk back).
+d. Wrong first Guard on lemming 0 at every x 160..240 (rec.mjs <level> 54 196 208 -> rec.txt, recsum.py). Order: second
+   Guard on the first back, near the lip; send the first guard walking; then Build. Home 8 to 10 (8 at one x, 9 at 19,
+   10 at 61). For x >= 172, Build first then release gives 10. For x <= 171 release must come first.
+   A second Guard placed early (up to 70 from the lip) with release first gives only 6..7 at x 226..228 and 234..238.
+   Sweep Guard rows (ans.mjs -> ans.txt, guardrows.txt): 85 lost; second Guard saves 10 on 47, 9 on 20, 8 on 9.
+   Under 8 (best 7): 9 rows, a Guard on a walker in the right chamber going right, x 355..395, t 14..15.8. Three are
+   already dead or falling at that tap, so it was lost before the tap (why.mjs -> why.txt).
+e. See the sweep and "strands" below. Dig/Tunnel to left walkers on every floor: nothing lost (lb10.mjs -> lb.txt).
+f. solve.mjs report --sims 8000 (run/): 8000 games, 718 winning runs, 16 job sets kept, none without a Guard
+   (home-before-dark_solve.txt, wins.txt). A second Build in place of the Guard on the 1st/2nd/3rd back, every x:
+   at most 5 home (skip.mjs -> skip.txt). No Build position passes with no Guard: max 4 home (xb.txt).
+g. sim.mjs: 10 home, 103.204 s.
+h. Longest survived fall 148 (B2/falls.mjs -> falls.txt).
+i. Fuzz 1000 games each, seeds 13, 59, 17, 71: 0 failed (home-before-dark_fuzz<seed>.txt).
+
+SWEEP (sweep.mjs --all --spare; before = home-before-dark_before.txt, after = ..._after.txt, summ.py -> summ.txt)
+| job    | before                                             | after                                              |
+| build  | all 13, lost 1                                     | all 16, lost 1                                     |
+| guard  | all 474, refused 4, stuck 4, lost 4                | all 23, lost 85                                    |
+| dig1   | all 39, refused 97, stuck 2, not reached 1         | all 39, refused 118                                |
+| tunnel | all 25, refused 86, stuck 95, not reached 10       | all 25, refused 117, stuck 82, not reached 1       |
+| dig2   | all 38, refused 207, stuck 47, not reached 55      | all 38, refused 222, stuck 44, not reached 54      |
+| dig3   | all 43, refused 217, stuck 94, not reached 86      | all 37, refused 241, stuck 90, not reached 72      |
+Lost and stuck rows after:
+- build, 1 lost: x 240, feet at the water. Plain danger (too late); the demo's tap still wins when given in time.
+- guard, 85 lost: the Guard is used away from the drop, so the shaft is open. x 161..200 (19 rows) is the wrong first
+  Guard, second Guard saves 10. x 204..320 on the stair, water or far bank (50 rows): second Guard saves 8..10.
+  Right chamber x 324..395 (16 rows): 8 on 7 rows, 7 on 9 rows (above). Plain: nobody is guarding the drop.
+- tunnel 82, dig2 44, dig3 90 stuck: a second dig or tunnel in the wrong place (mostly the right chamber and far-right
+  holes). Nobody is lost and every row is "spare demo": the right tap still wins.
+
+SOLUTION (sol.mjs -> sol.txt): Build #0 x 196 at 2.2 s; Guard #1 x 146 at 5.4; Dig #0 x 400 at 16.1; Tunnel #0 x 339
+(floor 440) at 31.0; Dig #0 x 165 (floor 440) at 41.9; Dig #6 x 215 (floor 574) at 50.4; release the guard at 62.4.
+10 home. Uses Guard 1, Build 1, Dig 3, Tunnel 1.
+
+FOR THE LEAD
+1. Strands: the spare Build, given to a left walker downstairs, can leave the band stuck. Floor 440: some positions
+   between x 196 and 227, and x 364..432 and 444 (0 home). Floor 574: x 224..256 (6 home). A spare Dig or Tunnel got
+   10 home in every case tried (rescue440*.txt, rescue580.txt) except one, x about 225 on floor 440: none found in 954
+   tries. Helper B's version has the same stuck places (lbb_before.txt); the sweep does not reach them. I left it: it is
+   not near any sensible Build, and mending needs lower ceilings (changes the picture) or Build 1 (removes the retry).
+2. Build at x 239..240 gives 1 home: the stair starts 3 units ahead of the builder. I saw no shape that mends it.
+3. A spare Build to a left walker on the top floor can cost one lemming (9 home, x 144..164 and 176..184, lbb.txt).
+4. The roof leaves 30 units over the floor; a lemming is about 32 tall (Level 9 is the same). Check it on screen. The
+   mock-up has open sky above the drop; here snow covers it from the left as far as the burrow.
+5. The solver's late-tap test: Build window 1 s (helper B's version 2 s), Tunnel 1 s (same); 2 s sloppy taps pass 53%
+   (was 56%). The real Build stretch is x 160..238, about 3 s of walking.
+6. The possible rules fault: fault.mjs (Build and Tunnel by right walkers at the wall, later digs held back) found 0 of
+   187 second tunnels removing nothing, so I put no ice there.
+
+MY CHOICES where the brief was silent: the two-step ice block; floor 574; a 30-high roof copied from Level 9; demo
+Build at 196. I changed the co-author line in L10/save.sh to this model's name.
+
+NOT DONE / NOT RUN: no browser or phone check; the other tests in tests/ (beyond sim, sweep, solve, fuzz); no
+path-traced picture (start.jpg and start_flat.jpg are the flat one; it needs a new render); no handoff note; no
+independent check.
+
+DONE

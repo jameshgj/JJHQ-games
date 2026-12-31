@@ -34,6 +34,7 @@ for (const row of rows) {
   }
   out.push({row, best, how});
 }
+fs.writeFileSync('ans.json', JSON.stringify(out.map((o) => ({mode: o.row.mode, dir: o.row.dir, x: o.row.x, y: o.row.y, t: o.row.t, home: o.row.home, spare: o.row.spare, best: o.best, how: o.how}))));
 const bad = out.filter((o) => o.best < 8);
 console.log(rows.length + ' guard rows lost or stuck; answered with 10 home: ' + out.filter((o) => o.best === 10).length + ', 9: ' + out.filter((o) => o.best === 9).length + ', 8: ' + out.filter((o) => o.best === 8).length + ', under 8: ' + bad.length);
 for (const o of bad) console.log('  not answered:', o.row.mode, o.row.dir > 0 ? 'right' : 'left', 'x', o.row.x, 'y', o.row.y, 't', o.row.t, 'best', o.best);
