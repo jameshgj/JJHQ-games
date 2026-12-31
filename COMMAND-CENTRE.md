@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 9 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 13 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -24,6 +24,9 @@ Every Claude chat that works on a game for this site reads this file first, then
 9. Never idle (James, 2026-12-29: "you shouldn't just stop working"). Keep the work moving whether he is there or not. Before a turn ends, something must be running or the next unblocked job must be started. A chat stops only when every job left needs James, and then it says so in one line and names what it needs. Ask him as soon as his help would unblock or speed the work, and carry on with everything else meanwhile. Come to him with a result or a decision, not with a progress report.
 10. Rendering standard for anything drawn live in the page (James, 2026-12-29, given in the Peregrine chat): light from the surroundings, physically based materials, contact shadows, reflections, film-style tone mapping, soft glow, anti-aliasing and motion blur, the same on every object, with gameplay untouched and real time kept on a phone. Two conditions: each item must be true for the place (no haze where there is no air), and each is judged by James in a clip on his phone. Detail: `peregrine/reference/render-checklist.md`. Pictures that are path-traced before they reach the page already carry most of this; for them the standard bears on what is drawn live on top: sprites' contact shadows and light direction, tone, glow and anti-aliasing. How it applies to each game, and where it is planned in, is in that game's brief.
 11. Test before hand-over (James, 2026-12-29). A build is tested the way it will really run and feel on his phone before he is told about it: real taps on every level and every control, phone screen sizes, a slowed processor, the real viewer. Winning by the known solution proves only that a level can be won: also play as a messy player would (wrong moves, changed minds, taps in either order, fast taps; thousands of random games in the simulator), replay his own sessions, and watch clips of real-tap play. Finish the whole test before he is told about a build. He must never be the one who finds obvious breakage, or the one who does the testing. Say plainly what could not be tested, such as iPhone Safari.
+12. Write to memory every four hours. James, 30 Dec 2026: "make sure you're writing like the memory for all the things that you're doing, so we keep both projects ... every 4 hours to begin with, so we keep the high level quality bar, so I'm not having to repeat myself with the quality assurance and all these kind of things I'm asking for each time with each chat", and to the coordinator: "keeping on top of your job as CEO and how we're conducting it." "Memory" is both places: the studio notes here (brief, status, this command centre) and his account memory, which every chat of his sees. Each game chat keeps ONE status line for its game in the account memory's games file, replaced at each write (read the file first; change only your own line), writes it at every hand-over to him and at least every 4 hours while work runs, and adds anything he has said that the memory does not yet hold. The coordinator keeps one line for its own job the same way. A reminder every 4 hours is the simplest way to keep to it.
+13. Message James only when he has something to do (James, 2026-12-30: "Only update when I have an action"). No progress reports, no "still working" lines, no news of restarts, helpers or tests in hand. A message is due when: a tested build is on his page for him to try; a question needs his answer (he skim-reads: ask it plainly, in a paragraph of its own, so it cannot be missed); a go-ahead or decision is his to give; something he said yes to has gone live; or something has gone wrong that changes what he gets and that he can act on. Everything else goes into the notes here and into memory (rule 12), where he can read it if he wants it. A turn that has nothing for him ends in a few words. This replaces "say so in one line" wherever these notes ask for it (a stopped helper is still replaced at once; he is not told).
+14. Models, effort and tokens: James's own sheet, "HOW MODELS SHOULD WORK", is in the section of that name below and holds for every chat. Where it differs from an older line in this file, his sheet wins. Two earlier lines of his on the same day, for the record: "I need you to take charge, not just of making sure that you're using the right models, but also this chat is set to the right model and the right level of each model" and "I'm not really worried about waiting. I just don't want to waste." Waste the coordinator has seen and now avoids: wake-ups that end in nothing; helpers sending interim messages (they write a PROGRESS file and report once); a helper waiting on a file by polling (start it when its inputs exist instead); the same check run twice; several helpers at once that each need stand-ins for the others' work.
 
 ## 3. How a game chat works
 
@@ -63,7 +66,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 
 | Game | Folder | Chat | Where it stands | Next |
 |---|---|---|---|---|
-| Critter Escape | `burrow/` | Critter Escape chat | Five levels on James's private preview page, rebuilt on 30 Dec after his first play: pass mark 8 of 10 with every level winnable with all ten home, a guard can be released, the game says when it is stuck, taps follow a written spec (`burrow/game/TAPS.md`); rules, solver, messy-game fuzz and an independent real-tap test in `burrow/game/tests/` | James tries the rebuilt preview on his phone; then the next batch in `burrow/BRIEF.md` (dig on ice, load time, level arrows); preview 1 on the live site with his go-ahead |
+| Critter Escape | `burrow/` | Critter Escape chat | Five levels on James's private preview page, rebuilt on 30 Dec after his first play ("looks good"): pass mark 8 of 10 with every level winnable with all ten home, a guard can be released, the game says when it is stuck, taps follow a written spec (`burrow/game/TAPS.md`, now 2.3); rules, solver, messy-game fuzz and an independent real-tap test in `burrow/game/tests/`. Levels 6 to 10 are designed and proved in the simulator, and James said yes to their mock-ups (30 Dec, 14:00) | In order (30 Dec, 14:10): the fix build from his second play finishes its final real-tap test and goes on his page; an "All games" button is added and tested, and the five-level preview goes on the live site (his yes of 30 Dec covers that one release); then the ten-level build: rules R2 to R4, final art for levels 6 to 10, all nine coats; then levels 11 to 20, built without mock-ups first. Nothing is waiting on James. Detail: `burrow/BRIEF.md`, paragraphs `0-live`, `0-yes610`, `0-rules3` |
 | Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo. Kept: James calls it "the 3D version that we're building" (2026-12-29) | A look test at the rendering standard (rule 10 applies in full), built on Peregrine's post-processing once that is in `toolkit/`. James: a run between seasons, or a game of its own? |
 | Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon in a close chase view: a 3D ship flown with height and roll, collisions by its true shape with wing damage, a deep canyon of fallen-block rock where what is drawn is what is hit, enemy flights (3D scouts flying real moves) in five encounters, targeting with a lock that is seen and a gun-mode switch, a rear-view mirror, ground warnings, the rendering standard, music. Round 4 on James's private page since 30 Dec, 09:31, after a messy-player test (a touch spec, `peregrine/game/TOUCH.md`, an independent tester, random play) that found and mended faults with several fingers, buttons, restarts and the ship on its side. Every build is run on an Apple M2 before James sees it: the flight scan, true phone-sized pictures, and now the messy tests too | James flies round 4 and picks the gun mode. Then round 4's known faults, the rock's third pass, power-ups after a mock-up, the skull in 3D, sound. The post-processing is in `toolkit/post/`. Queue: `peregrine/BRIEF.md` |
 | Nerf | `nerf/` | Nerf chat | Feasibility: prototype on `main` (coming soon); its hit detection is weak in simulation, a better method found; bottle mock-up made | James films about 20 real shots; both methods run on the clip. `nerf/BRIEF.md` |
@@ -96,12 +99,53 @@ One list for all games, so he is asked once.
 - Previews for James: a private page he opens on his phone, before anything goes to `main`. Pack it into one page with no modules and no fetch (`burrow/game/tools/pack.mjs`), and check that it starts in the real viewer before telling him.
 - Where: every tool is in `toolkit/` and listed in `toolkit/INDEX.md`. Setup in a fresh workspace and the known traps are in `README.md`.
 
+## HOW MODELS SHOULD WORK (James's rule for all his Claude chats, 30 Dec 2026)
+
+His sheet, word for word as he sent it to the Critter Escape chat at 15:23 (Pacific). It arrived cut off after "STAY ON BRIEF"; the rest is to be added when he sends it.
+
+> Goal: the right model at the right time, lowest token use, and I shouldn't have to ask or switch anything myself.
+>
+> ROLES
+> - Main chat: stays on the model and effort I've set. It plans, briefs helpers, checks results and talks to me. Don't ask me to change it unless there is truly no other way.
+> - Fable is the CEO. Consult it on the approach, on taste or likeness, and on big go/no-go moments. Use a short, fresh brief, not the whole chat. Not for routine work.
+> - Sonnet does most of the building: code, scripts, searches, tests.
+> - Opus checks the work, and takes over a build when Sonnet can't get there.
+> - Haiku does summaries and simple notes.
+>
+> AT THE START
+> Ask Fable for a short table: each step, who builds it and at what effort, who checks it, and what they look at. Save it in the project's notes and follow it without being asked.
+>
+> WHEN TO STEP UP
+> - 1st miss: retry once at the same level, with notes.
+> - 2nd miss: raise the effort one notch, or if it's already high, move to a stronger model.
+> - 3rd miss: stop and ask me one plain question. No 4th round.
+> - Once a step passes, go back down to the cheaper setting.
+>
+> TOKENS
+> - Before a big job, give me a rough token estimate and wait for my yes.
+> - Run one helper at a time unless speed really matters.
+> - Pause and re-plan if one job passes about 300,000 tokens, or the agreed budget is reached.
+> - Keep my replies short. Long chats cost more every time.
+>
+> STAY ON BRIEF
+> -
+
+How the studio applies it:
+- The table "AT THE START" is one file per job in the game's folder (the first: `burrow/PLAN-2.4.md`).
+- A consult of the top model is a helper started on that model with a short brief and the pictures or tables it must judge, never the whole chat.
+- A job over about 300,000 tokens is split before it starts. A helper's token count comes back with its report; the coordinator adds it to the plan file.
+- What a chat's main seat is set to is James's to set. A chat says once, plainly, if its seat is on a setting his sheet makes wasteful, and then does not raise it again.
+
 ## 10. Changes to this file
 
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.
+- Version 12, 2026-12-30, Critter Escape chat, from James: the coordinator says which model and effort each chat and helper runs on, and tells him when to switch (rule 14).
+- Version 11, 2026-12-30, Critter Escape chat, from James: message him only when he has something to do (rule 13).
+- Version 10, 2026-12-30, Critter Escape chat, from James through the Peregrine chat: every chat writes its status to memory at least every 4 hours (rule 12).
 - Version 9, 2026-12-30, Critter Escape chat: a helper that is stopped from James's side is replaced at once without asking him (section 3). His words, after being asked whether to restart four of them: "can you just focus on that, get it done, keep going, and stop asking me for restart?"
 - Version 8, 2026-12-30, Critter Escape chat: a job that must outlast the manager's reply needs a helper that stays with it (section 3); Critter Escape's row brought up to date.
 - Version 7, 2026-12-29, Critter Escape chat: rule 11 sharpened after James found faults in his first minute of play ("looks badly tested"): test as a messy player, and finish the test before hand-over.

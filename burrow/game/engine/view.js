@@ -20,7 +20,10 @@ const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', '
 const word = (n) => NUMBER[n] ?? String(n);
 const Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
 // the page's own timers, in seconds. CHOSEN and SLOW do not run while the game is paused
-const CHOSEN_S = 6, SLOW_S = 5, SLOW = 0.35;
+const CHOSEN_S = 6, SLOW_S = 2, SLOW = 0.5;
+const SPEEDS = [1, 2, 4];                  // P2
+const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
+const SLOW_KEY = 'critter.slowOn';
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
 const GUARD_PX = 12;          // G2: a chosen guard still counts as the one tapped with someone this much nearer standing on it
 const FILM = /[?&]film=1/.test(location.search), QA = /[?&#]qa=1(?![\w-])/.test(location.href);
@@ -69,13 +72,25 @@ export function startGame(levelName, opts = {}) {
   const $ = (id) => document.getElementById(id);
   const UI = {hint: $('hintText'), who: $('whoText'), home: $('cHome'), out: $('cOut'), time: $('cTime'), tray: $('tray'),
     finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {},
-    card: $('card'), cardText: $('cardText'), cardA: $('cardA'), cardB: $('cardB'), finish: $('finish'), ripple: $('ripple'), loading: $('loading'), talk: $('talk')};
+    card: $('card'), cardText: $('cardText'), cardA: $('cardA'), cardB: $('cardB'), finish: $('finish'), ripple: $('ripple'), loading: $('loading'), talk: $('talk'),
+    pauseBar: $('pauseBar'), slow: $('slowSwitch'), fast: $('fast')};
   const answers = [];       // T2: one entry for every tap on the level and every button press, kept across restarts and levels
   const IMG = {}, G = {};
   let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
   let fx = 0;                      // seconds of page time, for flashes and the ripple; with ?qa=1 only __qaStep moves it
   let modal = null;                // the card that is up and holds the game: 'start', 'leave' or 'watched'
   let ask = null, shown = '', nudgeUntil = 0, ripple = null;
+  let slowOn = true, waited = false;       // the slow-time setting (J6), kept for the visit; whether "Waiting?" has been said (P3)
+  try { slowOn = localStorage.getItem(SLOW_KEY) !== 'off'; } catch { /* no storage here */ }
+  const flashes = new Map();               // buttons showing a flash or a pulse: element -> {class: when it ends}
+  function mark(el, cls, seconds) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); (flashes.get(el) ?? flashes.set(el, {}).get(el))[cls] = fx + seconds; }
+  function unmark() {
+    for (const [el, ends] of flashes) {
+      for (const [cls, until] of Object.entries(ends)) if (fx >= until) { el.classList.remove(cls); delete ends[cls]; }
+      if (!Object.keys(ends).length) flashes.delete(el);
+    }
+  }
+  function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -87,7 +102,8 @@ export function startGame(levelName, opts = {}) {
   function menus() {
     const chips = $('chips'), h = stage.clientHeight;
     const low = UI.card.dataset.kind === 'stuck' || UI.card.dataset.kind === 'watching';
-    return {h, w: stage.clientWidth, top: chips.offsetTop + chips.offsetHeight, tray: low ? UI.card.offsetTop : UI.tray.offsetTop, talk: UI.talk.offsetTop};
+    const bar = UI.pauseBar.hidden ? null : UI.pauseBar;
+    return {h, w: stage.clientWidth, top: bar ? bar.offsetTop + bar.offsetHeight : chips.offsetTop + chips.offsetHeight, tray: low ? UI.card.offsetTop : UI.tray.offsetTop, talk: UI.talk.offsetTop};
   }
   // Where the middle of the view may be, in level units, at a scale of z canvas pixels to the unit. Up and down it may go past the level by the
   // height of the menus, so the top of the level can be brought below the top menus and its foot above the tray.
@@ -277,10 +293,12 @@ export function startGame(levelName, opts = {}) {
     rules.createGame(level, cells, emit, G);
     Object.assign(G, {say: level.text.start, door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
-      clock: 0, slowUntil: 0, flash: null, no: null, played: false, card: null, answers});
+      clock: 0, slowUntil: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, slowOn, idle: 0, looked: false});
+    // T5: true while J6 is slowing time
+    Object.defineProperty(G, 'slowed', {configurable: true, enumerable: true, get: () => !!(G.slowOn && G.job && !G.auto && !G.over && G.clock < G.slowUntil - 1e-6)});
     modal = how === 'start' ? 'start' : null; ask = null; ripple = null; shown = '';
     UI.end.style.display = 'none'; UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); UI.ripple.style.display = 'none';
-    G.speed = $('fast').classList.contains('on') ? 2.5 : 1; $('zoom').classList.toggle('on', G.auto);
+    $('zoom').classList.toggle('on', G.auto); unnag();
     hud();
     if (running) { aim(0); paint(); }
   }
@@ -310,6 +328,12 @@ export function startGame(levelName, opts = {}) {
     G.card = kind ? {kind} : null;
     const finish = !!G.passed && !G.over && !G.auto;
     if (UI.finish.hidden === finish) UI.finish.hidden = !finish;
+    const bar = G.paused && !modal && !G.over;
+    if (UI.pauseBar.hidden === bar) UI.pauseBar.hidden = !bar;
+    if (bar) { const top = ($('chips').offsetTop + $('chips').offsetHeight + 6) + 'px'; if (UI.pauseBar.style.top !== top) UI.pauseBar.style.top = top; }       // under the counters, which may wrap
+    if (bar) { const t = 'Slow time when I pick a job: ' + (G.slowOn ? 'On' : 'Off'); if (UI.slow.textContent !== t) { UI.slow.textContent = t; UI.slow.setAttribute('aria-pressed', String(G.slowOn)); } }
+    const speed = G.speed + '\u00d7';
+    if (UI.fast.textContent !== speed) { UI.fast.textContent = speed; UI.fast.classList.toggle('on', G.speed > 1); UI.fast.setAttribute('aria-label', 'Speed ' + speed); }
     UI.pauseIcon.setAttribute('d', G.paused && !modal ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', G.paused && !modal ? 'Play' : 'Pause');
     const nudge = fx < nudgeUntil;
     UI.card.classList.toggle('nudge', nudge); UI.end.classList.toggle('nudge', nudge);
@@ -356,14 +380,13 @@ export function startGame(levelName, opts = {}) {
   const idleLine = () => G.guardsOnly ? SAY.guardsOnly : G.job ? tip(level, G.job) : G.passed ? G.home + ' home.' : level.text.start;
   function unchoose() {
     if (!G.chosen) return;
-    G.chosen = null; G.sel = -1; G.slowUntil = 0; G.no = null;
+    G.chosen = null; G.sel = -1; G.no = null;
     if (G.say === SAY.chosen || G.say === SAY.guard) say(idleLine());
   }
-  function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; G.slowUntil = G.clock + SLOW_S; say(line); }
-  function putAway() { G.job = null; G.slowUntil = 0; say(idleLine()); }
+  function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; say(line); }
   function expire() { if (G.chosen && (G.clock - G.chosen.at >= CHOSEN_S || !inPlay(chosenOne()))) unchoose(); }
-  // a job has been given: the choice is over, the clock is back to normal, and the one that got it flashes
-  function given(b) { G.played = true; G.chosen = null; G.sel = b.id; G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
+  // a job has been given: the choice is over, the clock is back to normal if it was the one in hand, and the one that got it flashes
+  function given(b, job) { G.played = true; G.chosen = null; G.sel = b.id; if (!G.job || G.job === job) G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
 
   function hud() {
     if (!G.lems) return;
@@ -379,21 +402,19 @@ export function startGame(levelName, opts = {}) {
 
   function pickJob(k) {
     if (!G.lems) return;
-    const btn = UI.jobs[k];
-    btn.classList.add('press'); setTimeout(() => btn.classList.remove('press'), 140);
     if (G.auto) { nudge(); answer('ignored', k); return; }                      // A2
     if (modal || G.over) { nudge(); answer('button', k); return; }
     expire();
     const c = chosenOne();
     if (c) {       // L4, before J1 to J3: the button is for the chosen one, and whatever was in hand stays so
       if (G.counts[k] <= 0) { say(SAY.none); answer('noneLeft', k); }
-      else if (give(c, k)) { given(c); answer('give', c.id); }
+      else if (give(c, k)) { given(c, k); answer('give', c.id); }
       else { say(G.refusal.text); if (c.state !== 'guard') G.no = {id: c.id, at: fx}; answer('refuse', c.id); }
       return;
     }
-    if (G.job === k) { putAway(); answer('putAway', k); return; }                // J2
     if (G.counts[k] <= 0) { G.job = null; G.slowUntil = 0; say(SAY.none); answer('noneLeft', k); return; }      // J4
-    G.job = k; G.slowUntil = G.clock + SLOW_S; say(tip(level, k)); answer('inHand', k);      // J1, J3
+    if (G.job === k) mark(UI.jobs[k], 'pulse', 0.4);                            // J2: it stays in hand
+    G.job = k; G.slowUntil = G.clock + SLOW_S; say(tip(level, k)); answer('inHand', k);      // J1, J3, J6
   }
 
   // a tap on the level, at (px, py) on the screen
@@ -408,13 +429,13 @@ export function startGame(levelName, opts = {}) {
     const [d0, first] = near[0], c = chosenOne();
     // G2
     if (c && c.state === 'guard' && near.some(([d, b]) => b === c && d <= d0 + GUARD_PX * unit)) {
-      if (rules.release(G, c)) { G.chosen = null; G.sel = c.id; G.slowUntil = 0; G.flash = {id: c.id, at: fx}; answer('release', c.id); return; }
+      if (rules.release(G, c)) { G.chosen = null; G.sel = c.id; G.flash = {id: c.id, at: fx}; answer('release', c.id); return; }
     }
     if (G.job) {
       for (const [d, b] of near) {                                               // L1: give() changes nothing when it says no
         if (d > d0 + CLOSE_PX * unit) break;
         const job = G.job;
-        if (give(b, job)) { given(b); if (G.counts[job] <= 0) G.job = null; answer('give', b.id); return; }
+        if (give(b, job)) { given(b, job); if (G.counts[job] <= 0) G.job = null; answer('give', b.id); return; }
       }
       give(first, G.job);                                                        // L2: for the reason the nearest one cannot
       if (first.state === 'guard') { choose(first, SAY.guard); answer('guardChosen', first.id); }       // G1: its own line, and no "no"
@@ -441,12 +462,12 @@ export function startGame(levelName, opts = {}) {
 
   function step(dt) {
     if (G.paused || G.over) return;
-    // time slows while a job is being handed out (J6). The demo keeps its own pace, whatever Faster says (A5)
-    const slow = !G.auto && (G.job || G.chosen) && G.clock < G.slowUntil;
-    const game = dt * (G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed * (slow ? SLOW : 1));
-    rules.step(G, game);
-    moveEffects(game);
-    if (Math.floor(G.time * 2) !== Math.floor((G.time - game) * 2)) hud();
+    // The demo keeps its own pace, whatever the speed button says (A5). At 2x and 4x the game is stepped more often, never in bigger
+    // steps (P2). Half speed for a moment after a job is picked (J6).
+    const rate = G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed * (G.slowed ? SLOW : 1);
+    const n = G.auto ? 1 : Math.max(1, Math.ceil(rate)), game = dt * rate / n, before = G.time;
+    for (let i = 0; i < n && !G.over; i++) { rules.step(G, game); moveEffects(game); }
+    if (Math.floor(G.time * 2) !== Math.floor(before * 2)) hud();
   }
 
   // ---------------------------------------------------------------- one frame
@@ -463,7 +484,14 @@ export function startGame(levelName, opts = {}) {
     if (!G.lems) return;
     fx += dt;
     if (!G.paused) G.clock += dt;
-    autoplay(); step(dt); expire();
+    autoplay(); step(dt); expire(); waiting(dt);
+  }
+  // P3: once a visit, someone sitting and watching them walk is told about the speed button
+  function waiting(dt) {
+    if (waited || G.paused || G.over || G.auto || modal) return;
+    G.idle += dt;
+    if (G.idle < IDLE_S - 1e-6 || G.speed !== 1 || G.stuck || G.guardsOnly || !G.lems.some((b) => b.alive)) return;
+    waited = true; say(WAITING); mark(UI.fast, 'nag', 6);
   }
   // where the camera is now
   function aim(dt) {
@@ -479,7 +507,7 @@ export function startGame(levelName, opts = {}) {
   }
   function paint() {
     if (!G.view) return;
-    sync();
+    unmark(); sync();
     draw(G.view.z);
     drawRipple();
     clearHints();
@@ -522,9 +550,19 @@ export function startGame(levelName, opts = {}) {
     to.x += by(x - to.x); to.y += by(y - to.y);
   }
 
+  function underBar() {
+    const v = G.view, c = canvas.getBoundingClientRect(), s = v.z / v.dpr, rects = [UI.pauseBar.getBoundingClientRect()];
+    return G.lems.some((b) => {
+      const x = c.left + (b.x - v.x0) * s, y = c.top + (b.y - 14 - v.y0) * s;
+      return b.alive && rects.some((r) => x > r.left - 4 && x < r.right + 4 && y > r.top - 12 && y < r.bottom + 12);
+    });
+  }
+
   // While you are playing and have not dragged or pinched lately, the view keeps the lemmings out from under the menus.
   function follow(dt) {
-    if (G.auto || G.paused || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
+    // while paused the view holds still to be aimed at, unless the pause bar is on top of one of them
+    if (G.auto || (G.paused && (modal || G.looked || !underBar())) || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
+    if (!G.paused) G.looked = false;
     const list = action();
     if (!list.length) return;
     const {dpr, fit} = G.view, z = fit * G.camTo.z, [x0, y0] = inside(G.camTo.x, G.camTo.y, z, dpr);
@@ -711,7 +749,7 @@ export function startGame(levelName, opts = {}) {
       if (onButton) {
         const r = UI.jobs[T.button].getBoundingClientRect();
         px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; down = t > TAP_AT.press;
-        if (down && !T.pressed) { T.pressed = true; if (T.release) { G.job = null; say(level.text.start); } else { G.job = T.job; say(tip(level, T.job)); } hud(); }
+        if (down && !T.pressed) { T.pressed = true; G.job = T.job; say(tip(level, T.job)); hud(); }
       } else {
         [px, py] = toScreen(b.x, b.y - 14); down = t > TAP_AT.again;
         if (T.release) {
@@ -723,14 +761,15 @@ export function startGame(levelName, opts = {}) {
       if (t > TAP_AT.done) {
         G.tap = null;
         if (T.release) { if (rules.release(G, b)) { G.chosen = null; G.sel = b.id; G.flash = {id: b.id, at: fx}; } }
-        else { G.job = T.job; if (give(b, T.job)) given(b); if (G.counts[T.job] <= 0 || !nextWants(T.job)) G.job = null; }
+        else { G.job = T.job; if (give(b, T.job)) given(b, T.job); if (G.counts[T.job] <= 0 || !nextWants(T.job)) G.job = null; }
         hud();
       }
       return;
     }
     f.style.opacity = 0;
     const next = nextTap(G, script);
-    if (next) G.tap = {...next, at: now, button: next.release ? G.job : (G.job === next.job ? null : next.job)};
+    if (next && next.release) G.job = null;
+    if (next) G.tap = {...next, at: now, button: next.release || G.job === next.job ? null : next.job};
   }
 
   // ---------------------------------------------------------------- pointer, wheel and buttons
@@ -740,7 +779,7 @@ export function startGame(levelName, opts = {}) {
     const v = G.view, r = canvas.getBoundingClientRect(), Z = v.fit * zc, vw = canvas.width / Z, vh = canvas.height / Z;
     const [cx, cy] = inside(wx - (px - r.left) * v.dpr / Z + vw / 2, wy - (py - r.top) * v.dpr / Z + vh / 2, Z, v.dpr);
     G.cam.z = G.camTo.z = zc; G.cam.x = G.camTo.x = cx; G.cam.y = G.camTo.y = cy;
-    G.zoomed = zc > 1.02; G.camHold = fx + 5; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
+    G.zoomed = zc > 1.02; G.camHold = fx + 5; if (G.paused) G.looked = true; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
   }
   function levelPoint(px, py) { const v = G.view, r = canvas.getBoundingClientRect(); return [v.x0 + (px - r.left) * v.dpr / v.z, v.y0 + (py - r.top) * v.dpr / v.z]; }
 
@@ -763,7 +802,7 @@ export function startGame(levelName, opts = {}) {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.hypot(dx, dy) > 8) drag.moved = true;
-      if (drag.moved) { const u = G.view.dpr / G.view.z, [x, y] = inside(drag.cx - dx * u, drag.cy - dy * u, G.view.z, G.view.dpr); G.cam.x = G.camTo.x = x; G.cam.y = G.camTo.y = y; G.camHold = fx + 5; if (QA) { aim(0); paint(); } }
+      if (drag.moved) { const u = G.view.dpr / G.view.z, [x, y] = inside(drag.cx - dx * u, drag.cy - dy * u, G.view.z, G.view.dpr); G.cam.x = G.camTo.x = x; G.cam.y = G.camTo.y = y; G.camHold = fx + 5; if (G.paused) G.looked = true; if (QA) { aim(0); paint(); } }
     });
     canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null; });
     canvas.addEventListener('pointerup', (e) => {
@@ -780,8 +819,17 @@ export function startGame(levelName, opts = {}) {
     for (const el of [$('shade'), UI.end]) el.addEventListener('click', (e) => { if (e.target !== el || !G.lems) return; showRipple(e.clientX, e.clientY); nudge(); answer('ignored'); });
     // every button: does its thing, then leaves its one entry
     const press = (id, then) => $(id).addEventListener('click', (e) => { if (!G.lems) return; then(e.currentTarget); answer('button', id); });
-    press('pause', () => { if (modal || G.over) nudge(); else G.paused = !G.paused; });
-    press('fast', (el) => { const on = !el.classList.contains('on'); el.classList.toggle('on', on); G.speed = on ? 2.5 : 1; });
+    // P1: every button flashes when tapped, whatever else it does
+    stage.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mark(b, 'pressed', 0.2); if (b && QA) paint(); }, true);
+    // P3 counts from the last time the screen was touched
+    window.addEventListener('pointerdown', () => { if (G.lems) G.idle = 0; }, true);
+    press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; } });
+    press('resume', () => { if (!modal && !G.over) G.paused = false; });
+    press('slowSwitch', () => {
+      slowOn = G.slowOn = !G.slowOn;
+      try { localStorage.setItem(SLOW_KEY, slowOn ? 'on' : 'off'); } catch { /* kept for this visit only */ }
+    });
+    press('fast', () => { G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; unnag(); });
     press('zoom', (el) => {
       if (G.auto) { G.wide = !G.wide; G.camHold = 0; el.classList.toggle('on', !G.wide); return; }
       G.zoomed = !G.zoomed;

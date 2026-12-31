@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.2, 2026-12-30)
+# Critter Escape: how taps and prompts work (version 2.4, 2026-12-30)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -22,7 +22,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Jobs
 
-- J1. Tap a job button that has some left: that job is in hand, its button is lit, the line says what it does.
+- J1. Tap a job button that has some left: that job is in hand and its button is lit. The first time each job is taken
+  in hand in a visit, the line says what it does; after that it says nothing (W1).
+
 - J2. Tap the lit button again: the job stays in hand and the button gives a short pulse. A job is never put away by
   tapping it. (Until 2.2 this tap put the job away. James tapped the job before each lemming, as most people do, so his
   second tap switched it off and the lemming he then tapped was only chosen.)
@@ -60,38 +62,60 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Guards
 
-- G1. A tap whose nearest lemming is a guard, where L1 gives nothing, chooses the guard: it gets the ring and
-  the line says "Tap the guard again to send it walking." That is the only line shown for it, with or without
-  a job in hand: L2's reason and its "no" are not shown for a guard, and the answer is `guardChosen`. (With Glide in hand and a guard that has no glider,
-  L1 gives it the glider and it stays a guard.)
+- G1 (2.4). A tap that lands on a guard goes to the guard. If a guard is the nearest lemming to the touch, or no more
+  than 12 pixels further from it than the nearest lemming of all, the tap chooses that guard: it gets the ring, its mark
+  goes bright (G5), and the line says "Tap the guard again to send it walking." This holds with or without a job in hand,
+  and even when a walker in reach could have taken the job: nothing is given and nothing is spent. The answer is
+  `guardChosen`. One exception, as before: with Glide in hand and a guard that has no glider, the tap gives it the glider
+  and it stays a guard. (Until 2.4 a job in hand went to a walker passing the guard.)
+
 - G2. A tap on a chosen guard releases it. It walks after the band it was holding. The line says "Walking on."
   This works whether or not a job is in hand, and it comes before L1 and L3: if the chosen guard is in reach
   and no more than 12 pixels further from the touch than the nearest lemming of all, the tap releases it,
   even with a walker standing on top of it.
 - G3. A guard whose ground is dug away falls and walks on (the rules do this; the page draws it).
 - G4. When only guards are left out (`G.guardsOnly`), the line says
-  "Only your guard is left. Tap it twice to send it home." and the guards' rings pulse.
+  "Only your guard is left. Tap it twice to send it home." and stays while that is so, and the guards' rings pulse.
+- G5 (2.4). The guard's mark. James: "some sort of visual needs to make it clear that double tap stops the critter doing
+  his job, like guard, unguard." Every standing guard carries a small mark just above its head, drawn by the page: a
+  tapping fingertip with "×2" beside it, on a dark round badge like the top bar's. It is faint (about a third as strong)
+  in ordinary play, and bright with a slow pulse whenever the player may need it: for the first 3 seconds after a
+  lemming becomes a guard, while that guard is chosen (G1), while only guards are left (G4), and while the game is
+  stuck or hopeless (S1, S5). While a guard is chosen, a short arrow at its feet shows which way it will walk. The mark
+  never covers the guard's face, and it is part of the guard for taps: a tap on the mark is a tap on the guard.
 
 ## Stuck, passed, over
 
 - S1. Stuck (`G.stuck`): a card appears just above the job bar. It says "No way on from here." and has two
   buttons, "Start again" and "Show me". If any guard is standing it adds
-  "Or tap a guard twice to send it walking." The card never blocks taps on the level, and it goes as soon as
-  the game is no longer stuck.
-- S2. Pass mark reached (`G.passed`): the home counter shows it is passed, a Finish button appears, and the
-  line says once "Eight are home. Bring the rest in, or tap Finish." (with the level's own number). The pass
+  "Or tap a guard twice to send it walking." Once the pass mark is reached it has a third button, "Finish here" (S3).
+  The card never blocks taps on the level, and it goes as soon as the game is no longer stuck.
+
+- S2 (2.4). Pass mark reached (`G.passed`): the home counter shows it is passed and the line says once
+  "Eight are home. Bring the rest in." (with the level's own number). There is no Finish button in play. The pass
   mark is on screen for the whole level, before and after it is reached.
-- S3. Finish ends the level with the result so far.
+
+- S3 (2.4). A level ends only when nobody is left out: every lemming is home or lost (rule R5). James: "it should only
+  finish when you've, like, killed your last lemming or sent the last one home." The one other way is "Finish here" on
+  the stuck card, which shows only once the pass mark is reached and ends the level with the result so far. `#finish` is
+  that button and exists nowhere else.
+
 - S4. Level over: the end card. All home: "All ten home!" Passed with some lost or left behind:
-  "9 of 10 home." (its numbers). Lost: the rules' reason (`G.endReason`), then the level's hint.
+  "9 of 10 home." (its numbers). Lost: the rules' reason (`G.endReason`) and nothing else: no hint (W2).
   Buttons: "Next level" when passed and there is a next level, "Play again", and "Show me" when lost.
-- S5. Too many lost to reach the pass mark: the level ends at once with that reason (the rules do this).
+
+- S5 (2.4). Too many lost to reach the pass mark (`G.hopeless`, rule R5): the level does NOT end. A card like the stuck
+  card says the rules' reason ("Too many lost. 8 needed, only 7 left.") with "Start again" and "Show me", play goes on
+  behind it, and the level ends, lost, when nobody is left out. If the game is stuck as well, this card is the one shown.
 
 ## Starting, watching, leaving
 
-- A1. A level opens paused on a start card: its name, its opening words, the pass mark, and two buttons,
-  "Play" and "Show me". No level plays itself unless the player asked to watch. The first level of a visit
-  opens the same way.
+- A1 (2.4). A level opens paused on a start card: the level's number and name ("Level 4", "Turn Back"), the pass
+  mark, and two buttons, "Play" and "Show me" (plus "All games" where A7 shows it). Nothing else: no opening words and
+  no instructions. James: "I don't know why it's telling us every time we go to the next level what to do. Just let
+  people figure it out." No level plays itself unless the player asked to watch. The first level of a visit opens the
+  same way.
+
 - A2. "Show me" plays the level's solution with the ghost finger. While it plays, a bar says
   "Watching. Tap Play to try it yourself." with a Play button. Taps on the level do nothing during it except
   drag and pinch. When it ends: "That is one way." with "Play" and "Watch again".
@@ -101,7 +125,42 @@ must do and a test must check. If the page and this file disagree, this file is 
   card and the end card do not ask again.
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
 - A5. The speed button does not change the demo. The demo plays at its own pace.
-- A6. The levels come in this order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow.
+- A6 (2.4). The levels are called Level 1 to Level 5, in this order: Dig Down, Stand Guard, Soft Landing, Turn Back,
+  First Snow. The word "Lesson" is not used anywhere (James: "why is it called lessons?").
+
+- A7 (2.3). The way back to the games site. It shows only when the page is on the live games site (the page's host
+  name ends with `github.io`) or the address has `home=1`. Anywhere else none of it shows and the page is exactly as in 2.2.
+  It is a quiet button with the words "All games" (not "Home": the house mark in the top bar already means lemmings
+  home), in three places and nowhere else: on the start card after "Show me"; on the pause bar after the slow-time
+  switch; on the end card after its other buttons. It is never in the top bar or the play area (A4), and never on the
+  stuck card, the leave card or the watching bar. It goes to the games home page, one folder up from the game (`../`),
+  in the top window. From the start card and the end card it goes at once. From the pause bar it ALWAYS asks first (2.4), whether or not a job has been given: the leave card "Leave this game?" with
+  "Leave" (goes) and "Keep playing" (back to the paused game, pause bar still showing).
+  Each button is at least 44 pixels high and flashes when pressed (P1). At 360 by 640 the start card and the end card
+  still fit without scrolling, and the pause bar stays on one line (P4).
+
+## Fewer words (2.4)
+
+James, 30 Dec: "I think there's too many tooltips."
+
+- W1. The line is empty and hidden while there is nothing to say. It shows only: what a job does, the first time that job
+  is taken in hand in a visit (J1); the reason a tap was refused (L2, R1, R3); the guard lines (G1, G2, G4); the pass
+  line, once (S2); why a dig stopped (X1); and the speed hint, once in a visit (P3). A line stays for 4 seconds of
+  watching and then goes, except G4's, which stays while only guards are left.
+- W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
+  play, not on the end card. "Show me" is the way to see how a level is done.
+
+## The way in, and a dig that stops (2.4)
+
+- B1. James: "the critters are just coming out of midair." Where the lemmings come out there is a burrow hole in the
+  snow: a picture, `assets/burrow.webp`, drawn at the place the level gives (`level.burrow = {x, y, flip}`, in level
+  units; `flip` mirrors it for a band that sets off to the left). A lemming climbs out of it: for its first 0.4 seconds
+  it is drawn rising out of the hole, cut off at the hole's rim, and then it walks. It is never seen appearing in
+  mid-air. A level whose band walks in from the edge of the picture (First Snow) has no `burrow` and draws none. The
+  rules do not change: the lemming is there, and can be tapped, from the moment it comes out.
+- X1. When a Dig, Tunnel or Slant stops because it met ice, stone or the edge of the level (the rules say so: `digStopped`,
+  R6), a small burst of chips flies from that spot for about half a second and the line says why ("Ice and stone cannot
+  be dug." or "That is the edge of the level.").
 
 ## Speed, pause and buttons
 
@@ -111,8 +170,13 @@ must do and a test must check. If the page and this file disagree, this file is 
   from 1×. Every game starts at 1×. The demo plays at its own pace whatever the button says (A5).
 - P3. Once in a visit, when lemmings are out, the speed is 1×, and the player has not touched the screen for 8 seconds,
   the line says "Waiting? Tap 1× at the top to speed up." and the speed button pulses.
-- P4. Pause stops the game and shows a bar just under the top bar: "Paused", a "Resume" button, and the switch
-  "Slow time when I pick a job: On" or "Off" (J6). The bar never covers the job bar or blocks taps on the level, and jobs
+- P4 (2.4). Pause stops the game and shows a bar just under the top bar, always on ONE line at every phone size: a
+  "Resume" button, the switch "Slow time: On" or "Slow time: Off" (J6), and "All games" where A7 shows it. No word
+  "Paused" (the pause button already shows it). Only the bar's buttons take taps: a tap on the bar between them goes
+  through to the level. When the game is paused and a lemming is hidden under the bar, the view moves within a second
+  so that none is; if the band is too spread out for that, the player can still drag the view. (The tester found on the
+  2.3 build, at 360 by 640, a two-line bar hiding five lemmings for as long as the pause lasted, and a tap meant for a
+  lemming landing on "All games" and leaving the game.) The bar never covers the job bar or blocks taps on the level, and jobs
   can still be taken in hand and given (L8). The setting is kept for the visit, and remembered for next time where the
   browser allows it.
 - P5. The two level arrows are at least 44 pixels wide and 44 high, at every phone size.
@@ -122,6 +186,28 @@ must do and a test must check. If the page and this file disagree, this file is 
 - R1. A Dig, Tunnel or Slant that could remove nothing at all where the lemming stands (it is on ice or stone, or faces
   it) is refused and not spent. The line says "Ice and stone cannot be dug." A job that removes something and then
   meets ice or stone is spent, as before.
+
+## Rules that change with 2.4 (in `engine/rules.js`)
+
+- R2. A stair is a floor, never a wall. The pieces a builder lays hold up a lemming that walks or lands on top of them,
+  and a walker steps up onto them as onto any small step. They never turn a walker round and never box one in: a walker
+  that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
+  So a wrong-way Build can never wall the band in. Dig, Tunnel and Slant remove stair pieces as before. Earth, snow, ice
+  and stone behave as before.
+- R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
+  before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
+  tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
+  "No wall ahead to tunnel." If the first wall ahead is ice or stone, R1 stands ("Ice and stone cannot be dug.").
+- R4. A Slant that breaks into open space finishes cleanly. It never stops on a crust thinner than one step (9 units):
+  it breaks through, and the lemming falls or walks on as the ground allows.
+
+- R5 (2.4). A level ends only when nobody is left out. Reaching the pass mark does not end it (as before). When the pass
+  mark can no longer be reached, the level does not end either: `state.hopeless` becomes true, with the reason
+  ("Too many lost. 8 needed, only 7 left."), and `hopeless` is emitted once. When every lemming has come out and none is
+  left out, the level is over: won if the pass mark was reached, lost if not, with the same reason. `finish(state)` still
+  ends a level at once with the result so far.
+- R6 (2.4). When a Dig, Tunnel or Slant stops on ice, stone or the edge of the level, `digStopped` is emitted with the
+  lemming and why (`hard` or `edge`), as well as the line.
 
 ## Loading
 
@@ -151,6 +237,15 @@ must do and a test must check. If the page and this file disagree, this file is 
 - T5. `G.speed` is 1, 2 or 4 (P2). `G.slowOn` is true or false (the setting of J6). `G.slowed` is true while J6 is slowing
   time. `#fast` shows the text `1×`, `2×` or `4×`. `#pauseBar` (with `#resume` and `#slowSwitch`) shows while paused.
   A button that has just been pressed carries the class `pressed` for about 0.2 seconds (P1).
+- T6 (2.3). The three "All games" buttons are `#homeCard`, `#homePause` and `#homeEnd`. When A7 does not show them they
+  are absent or `hidden`. A press on one adds one answer `{kind: 'button', id}` like any button. With `?qa=1` the page
+  does not leave: it sets `G.wentHome` to the full address it would have gone to. Without `?qa=1` it really goes.
+- T7 (2.4). `G.hopeless` is true once the pass mark cannot be reached (S5). `#finish` is on the stuck card only (S3). The
+  card's `data-kind` is `hopeless` for S5's card. `G.drawn` is what the page drew in the last frame, for things that are
+  only drawn: `G.drawn.guardMarks`, a list of `{id, bright, x, y, w, h}` (screen pixels of each guard's mark);
+  `G.drawn.arrow`, the id of the guard whose walking arrow is drawn, or null; `G.drawn.burrow`, null or `{x, y, w, h}` on
+  screen; `G.drawn.rising`, the ids being drawn climbing out; `G.drawn.chips`, how many chip bursts are showing;
+  `G.drawn.line`, the words of the line when it is showing and null when it is hidden.
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
   beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
@@ -158,6 +253,14 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Changes
 
+- 2.4 (30 Dec), from James's play of the 2.2 build. His words are quoted at each rule. A level ends only when nobody is
+  left out, and the Finish button is gone from play (S2, S3, S5, R5); far fewer words (A1, J1, W1, W2, S4); levels, not
+  lessons (A6); a tap on a guard goes to the guard, and a mark on the guard shows the two taps (G1, G5); a burrow hole
+  where the band comes out (B1); a dig that stops says and shows why (X1, R6). With it, the rules batch R2 to R4: his
+  slant on Turn Back "stopped digging before he gets to the end" because of the fault R4 mends.
+- 2.3 (30 Dec), for the live games site: A7 and T6, a way back to the games home page ("All games" on the start card,
+  the pause bar and the end card). The installed home-screen app has no Back button, so without it the game was a dead
+  end. Nothing else changes from 2.2.
 - 2.2 (30 Dec), from James's first play of the rebuilt page: "I seem to select a job for them, then tap the lemming, then they
   slow down, and then I seem to have to tap again", "part of the fun is the chaos", "there needs to be a button to speed the
   gameplay up". J2 no longer puts a job away; J6 is a brief half-speed after a job button tap only, and can be switched off;
@@ -172,3 +275,7 @@ must do and a test must check. If the page and this file disagree, this file is 
   (b) the level arrows wrap round at the first and last level. (c) A tap on a card's shade is answered `ignored`; T2 should say so.
   (d) Job buttons while the leave card is up are answered `button` and do nothing. (e) A Dig given on ice is taken and spent,
   with the line "Ice and stone cannot be dug.": it should be refused without spending the job.
+
+- Open since 2.2 (the page helper's note, 30 Dec): a job now always stays in hand, so there is no way to put it down. A tap meant
+  for a guard, while a walker passes over it, gives that walker the job (L1). Decide for the next version: a way to put a job
+  down (for example a tap on the lit button held for a moment), or guards taking the tap first when they are under the finger.

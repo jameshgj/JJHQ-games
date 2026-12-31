@@ -29,6 +29,7 @@ function play({level, cells, script}, seed) {
     if (type === 'released' && data.fell) { out.fell++; if (data.lem.state !== 'fall') fail('a fallen guard is not falling', data.lem.state); }
   });
   const sent = new Map(), dirs = new Map();       // the way each guard should walk when released; walkers' last directions
+  const stood = new Map();                        // each guard's and builder's height at the last check
   const aired = new Map();                        // since when a guard has had nothing under it
   const met = new Set();                        // lemmings seen at least once: a new one may be turned in its first step
   const {w, h} = level.size, has = JOB_KEYS.filter((j) => (level.jobs[j] ?? 0) > 0);
@@ -114,14 +115,31 @@ function play({level, cells, script}, seed) {
     for (const b of state.lems) {
       const was = met.has(b) ? dirs.get(b) : level.spawn.dir;
       met.add(b);
-      if (b.alive && b.state === 'walk' && !b.aim && was && b.dir === -was) {
-        const g = state.lems.find((o) => o !== b && o.alive && (o.state === 'guard' || o.state === 'build') &&
-          Math.abs(o.y - b.y) < 16 && (o.x - b.x) * was > 0 && Math.abs(o.x - (b.x + was * b.v * sub)) < 8     /* as walk() looks: one substep ahead */);
-        if (g && g.state === 'guard') { now.set(g, now.has(g) && now.get(g) !== b.dir ? 0 : b.dir); sent.set(g, now.get(g)); }
+      // (the left limit turns a walker before any guard does: walk() looks at it first)
+      const limit = was < 0 && b.x + was * b.v * sub < level.backLimit;
+      if (b.alive && b.state === 'walk' && !b.aim && was && b.dir === -was && !limit) {
+        // A guard or builder can move during the step (settling on dug ground), so where it was when the walker met it
+        // lies between its height at the last check and its height now. In reach at both: it was the blocker. In reach
+        // at only one: it may have been, so who turned at that guard last is not known until its next turn.
+        let unsure = false;
+        for (const o of state.lems) {
+          if (o === b || !o.alive || (o.state !== 'guard' && o.state !== 'build')) continue;
+          if (!((o.x - b.x) * was > 0 && Math.abs(o.x - (b.x + was * b.v * sub)) < 8)) continue;          // as walk() looks: one substep ahead
+          const before = Math.abs((stood.get(o) ?? o.y) - b.y) < 16, after = Math.abs(o.y - b.y) < 16;
+          if (!before && !after) continue;
+          const sure = before && after && !unsure;
+          if (o.state === 'guard') {
+            now.set(o, !sure || (now.has(o) && now.get(o) !== b.dir) ? 0 : b.dir);
+            sent.set(o, now.get(o));
+          }
+          if (before && after) break;
+          unsure = true;
+        }
       }
       if (!b.aim) dirs.set(b, b.dir); else dirs.delete(b);
       if (b.state !== 'guard') sent.delete(b);
     }
+    for (const o of state.lems) if (o.state === 'guard' || o.state === 'build') stood.set(o, o.y); else stood.delete(o);
     const onlyGuards = state.spawned >= level.total && alive > 0 && state.lems.every((b) => !b.alive || b.state === 'dead' || b.state === 'guard');
     if (state.guardsOnly !== (onlyGuards && !state.over)) fail('guardsOnly is wrong', state.guardsOnly + ' when ' + onlyGuards);
     if (state.passed !== (state.home >= level.need) || events.passed !== (state.passed ? 1 : 0)) fail('passed is wrong', state.passed + ' ' + events.passed);

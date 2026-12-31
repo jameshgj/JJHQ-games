@@ -1,5 +1,5 @@
 // Checks a packed page opened straight from disk: from its start card every level plays its own solution ("Show me") to all ten home,
-// also with Faster pressed, rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
+// also with the speed button at 4x (which does not change the demo's pace), rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
 // errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
 // Usage: node tests/check_packed.mjs <packed folder>
 import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
@@ -20,9 +20,8 @@ const step = (s) => p.evaluate((s) => window.__qaStep(s), s);
 // "Show me" on the start card, then the demo to its end: at most five minutes of page time
 const play = async (faster) => {
   await press('#cardB');
-  if (faster) { await step(3); await press('#fast'); }
+  if (faster) { await step(3); await press('#fast'); await press('#fast'); }
   const r = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 600 && !G.over; i++) window.__qaStep(0.5); return {name: G.level.text.name, card: G.card?.kind, over: G.over, home: G.home, lost: G.lost, total: G.level.total, words: document.getElementById('cardText').textContent}; });
-  if (faster) await press('#fast');
   return r;
 };
 const report = (r, what) => check(r.over && r.home === r.total && r.card === 'watched' && /That is one way\./.test(r.words), what + r.name + ': home ' + r.home + ' of ' + r.total + ', lost ' + r.lost);
@@ -38,7 +37,7 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
   const was = (await state()).name;
   await press('#next'); await p.waitForFunction('window.__demo.level.text.name !== ' + JSON.stringify(was) + ' && ' + idle);
   await press('#prev'); await at(was);
-  report(await play(true), 'with Faster, ');
+  report(await play(true), 'with the speed at 4x, ');
   await press('#next'); await p.waitForFunction('window.__demo.level.text.name !== ' + JSON.stringify(was) + ' && ' + idle);
   const s = await state();
   check(s.card === 'start' && s.time === 0 && s.lems === 0 && s.parts === 0 && !s.over && !s.auto, 'starts clean: ' + s.name);
@@ -46,6 +45,11 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
   names.push(s.name);
 }
 if (names.length === 5) check(names.join() === 'Dig Down,Stand Guard,Soft Landing,Turn Back,First Snow', 'level order: ' + names.join(', '));
+// the demo keeps its own pace whatever the speed button says
+const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await press('#cardB'); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
+const paces = [await pace(0), await pace(1), await pace(2)];
+check(paces.every((t) => Math.abs(t - paces[0]) < 1e-9 && t > 0), 'demo pace with the speed button at 1x, 2x, 4x: ' + paces.map((t) => t.toFixed(2)).join(' / '));
+await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]);
 // five switches one after another, each in the middle of the demo, then as many more as it takes to be back on the first level
 let i = 0;
 const busy = async () => { await press('#cardB'); await step(8); };
