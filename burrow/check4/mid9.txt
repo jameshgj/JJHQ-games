@@ -1,0 +1,18 @@
+good game 10 1.5 build#0 x181 ; 4.1 guard#1 x147 ; 13.1 tunnel#0 x335 ; 25.3 slant#0 x418
+build#2 x323 y360 L t18.7 -> 0 home 3 lost  water@273 {"guard":1,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0} | 
+build#0 x461 y459 L t23.5 -> 1 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 25.3 slant#4 x423
+build#4 x439 y468 L t27.1 -> 1 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 
+build#2 x457 y467 L t28.3 -> 1 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 
+build#2 x429 y467 L t29.5 -> 1 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 
+build#9 x462 y459 L t30.7 -> 3 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 
+build#0 x192 y612 L t41.5 -> 0 home 0 lost STUCK  {"guard":1,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":0} | 
+replay home 9
+guard R {"10":50,"ref: That is the edge of the level.":1}
+tunnel R {"10":21,"ref: No wall ahead to tunnel.":13,"ref: There is nothing there to dig.":17}
+slant R {"10":15,"ref: Ice and stone cannot be dug.":21,"ref: There is nothing there to dig.":15}
+build R {"10":39,"ref: No room to build here.":12}
+guard L {"10":45,"ref: That is the edge of the level.":3}
+tunnel L {"10":11,"ref: No wall ahead to tunnel.":25,"ref: Ice and stone cannot be dug.":12}
+slant L {"10":16,"ref: Ice and stone cannot be dug.":26,"ref: There is nothing there to dig.":6}
+build L {"10":28,"pass":6,"FAIL":7,"ref: No room to build here.":7}
+release L {"10":28}

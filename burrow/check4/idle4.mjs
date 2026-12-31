@@ -1,0 +1,3 @@
+import {R,load,make,DT} from './lib.mjs';
+for(const n of ['stand-guard','turn-back','soft-landing','up-and-over','hold-the-line','two-ways-down','long-way-round']){const L=load(n),s=make(L);const m=[];let tH,maxAir=0,t0=null;while(!s.over&&s.time<120&&!s.stuck){const l=s.lost,sp=s.spawned;R.step(s,DT);if(sp===0&&s.spawned)t0=s.time;if(s.lost>l)m.push(+(s.time-t0).toFixed(2));if(s.hopeless)tH??=s.time-t0;for(const b of s.lems)if(b.state==='fall'&&Math.abs(b.x-L.level.spawn.x)<15)maxAir=Math.max(maxAir,b.fall);}
+console.log(n,JSON.stringify(L.level.jobs),'first out',t0.toFixed(2),'deaths after first out',m.slice(0,4).join(),'hopeless',tH?.toFixed(2),'fall at spawn',maxAir,'stuck',s.stuck,s.deaths[0]);}

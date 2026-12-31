@@ -19,11 +19,13 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | KA | Cuter critters rendered: coats asnow, smallcap, longcape (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | taken (31 Dec 11:21 Pacific, by the hourly queue chat) |
 | KB | Cuter critters rendered: coats rusty, golden, palebib (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | taken (31 Dec 11:22 Pacific, by the hourly queue chat) |
 | KC | Cuter critters rendered: coats winter, brown, summer (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | waiting |
-| LV789 | lead: the ground of Levels 7, 8 and 9 is final (the independent check, round 2, passed) | | | | | lead: not yet |
-| P78 | The pictures of Levels 7 and 8 (`hold-the-line`, `two-ways-down`) | same file, "## Step 3w"; those two levels | LV789 | `work/critter-escape-pictures-7-8` | `handoff/critter-escape-pictures-7-8.md` | waiting |
-| P9 | The picture of Level 9 (`long-way-round`), and the older five | same file, "## Step 3w"; that level "and the older five" | LV789 | `work/critter-escape-picture-9` | `handoff/critter-escape-picture-9.md` | waiting |
+| LV7 | lead: the ground of Level 7 is final (the independent check, round 2, passed it on 31 Dec) | | | | | done |
+| P7 | The picture of Level 7 (`hold-the-line`) | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 3w"; that level only | LV7 | `work/critter-escape-picture-7` | `handoff/critter-escape-picture-7.md` | waiting |
+| LV89 | lead: the ground of Levels 8 and 9 is final (the checker's four cures installed and confirmed) | | | | | lead: not yet |
+| P89 | The pictures of Levels 8 and 9 (`two-ways-down`, `long-way-round`), and the older five | same file, "## Step 3w"; those two levels "and the older five" | LV89 | `work/critter-escape-pictures-8-9` | `handoff/critter-escape-pictures-8-9.md` | waiting |
 | LV10 | lead: the ground of Level 10 is final (job L10 checked and joined into `studio`) | | | | | lead: not yet |
 | P10 | The picture of Level 10 (`home-before-dark`) | same file, "## Step 3w"; that level only | LV10 | `work/critter-escape-picture-10` | `handoff/critter-escape-picture-10.md` | waiting |
+| R9 | Rules: a stair begun at the brink | same file, "## Step 1c" | R8 | `work/critter-escape-rules-9` | `handoff/critter-escape-rules-9.md` | waiting |
 | PACK | lead: the finished ten-level build is on `studio`, with `burrow/game/tests/FULL_RUN.md` | | | | | lead: not yet |
 | FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | waiting |
 | FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | waiting |

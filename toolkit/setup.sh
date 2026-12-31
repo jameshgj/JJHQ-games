@@ -174,6 +174,7 @@ copy_tree "$REPO/toolkit/blend" "$WORK/blend"
 [ -d "$REPO/burrow/levels6-tools" ] && copy_tree "$REPO/burrow/levels6-tools" "$WORK/out/levels6"
 [ -d "$REPO/burrow/tests-notes" ] && copy_tree "$REPO/burrow/tests-notes" "$WORK/out/messy"
 [ -d "$REPO/burrow/check3" ] && copy_tree "$REPO/burrow/check3" "$WORK/out/check3"
+[ -d "$REPO/burrow/check4" ] && copy_tree "$REPO/burrow/check4" "$WORK/out/check4"
 [ -e "$WORK/x.js" ] || echo "// scripts call createRequire on this path to find the node_modules beside it" > "$WORK/x.js"
 [ -e "$WORK/package.json" ] || printf '{\n  "name": "work",\n  "private": true,\n  "dependencies": {"puppeteer-core": "%s", "esbuild": "%s"}\n}\n' "$PUPPETEER_VERSION" "$ESBUILD_VERSION" > "$WORK/package.json"
 

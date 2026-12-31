@@ -1,0 +1,8 @@
+T 20 dig1 x 166 lost 0/195 within 2 s of landing 0/10 within 14 units of the first shaft 0/12 last deadly tap 0 s after dig1
+T 20 dig1 x 172 lost 0/210 within 2 s of landing 0/16 within 14 units of the first shaft 0/19 last deadly tap 0 s after dig1
+T 20 dig1 x 178 lost 0/209 within 2 s of landing 0/16 within 14 units of the first shaft 0/28 last deadly tap 0 s after dig1
+T 20 dig1 x 184 lost 0/206 within 2 s of landing 0/12 within 14 units of the first shaft 0/35 last deadly tap 0 s after dig1
+T 45 dig1 x 166 lost 0/171 within 2 s of landing 0/14 within 14 units of the first shaft 0/15 last deadly tap 0 s after dig1
+T 45 dig1 x 172 lost 0/148 within 2 s of landing 0/11 within 14 units of the first shaft 0/17 last deadly tap 0 s after dig1
+T 45 dig1 x 178 lost 0/148 within 2 s of landing 0/11 within 14 units of the first shaft 0/29 last deadly tap 0 s after dig1
+T 45 dig1 x 184 lost 0/139 within 2 s of landing 0/8 within 14 units of the first shaft 0/32 last deadly tap 0 s after dig1

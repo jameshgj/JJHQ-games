@@ -822,3 +822,32 @@ Machine: two cores shared with a renderer and a page builder: at most two long r
 more often than every 5 minutes. Keep PROGRESS.md current; write DONE at the end. Near 200,000 tokens, stop and report.
 Report: per cure, what you changed in the blueprint (the numbers), the proof's numbers, anything that did not come out as
 the checker said, and what you did not run.
+
+## Step 1c (queue job R9, "Rules: a stair begun at the brink"). Folder `/home/claude/work/out/rules9/`
+The same files, limits and way of working as "## Step 1b" above (read it, and "## Step 1"): you may edit
+`engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs` and nothing else. Job R8 (Step 1b) is on `studio` when
+you start: you build on its rules. Branch `work/critter-escape-rules-9`; handoff note `handoff/critter-escape-rules-9.md`;
+your scripts in `burrow/rules9/`. Setup: `bash toolkit/setup.sh --no-blender --no-assets`.
+The fault, found by the independent check of 31 Dec (`/home/claude/work/out/check4/REPORT.md`, "Shared small fault"; its
+script `fine.mjs` beside it walks a first Build along the bank a tenth of a unit at a time): a Build given to a lemming
+in the last 2 units before a drop into water (Level 7 `hold-the-line`: x 356.2 and up; Level 9 `long-way-round`: x 239
+and up) lays its first piece ahead of the builder's feet and leaves a gap of 1 to 3 units between the bank and the
+stair's foot. Those who follow fall through the gap and drown: 1 home, though the bridge looks whole. A player who taps
+Build at the last moment is doing a sensible thing a moment late and must not be punished by a bridge with a hole in it.
+What should happen: a stair's foot always joins the ground its builder stands on. Where the near end of the first piece
+would hang over nothing, the piece starts under the builder's feet (or reaches back to the edge of the ground), so that
+whoever follows can step on to it. If no piece can be laid at all, the Build is refused and kept, as R1 says today.
+Change nothing else about building: a Build begun with ground under its whole first piece must lay exactly the pieces it
+lays today. Prove that: for every level's own `demo.js` the stair cells laid are the same before and after, cell for
+cell, and the ten sims give the same homes and times (run them before you change anything; the list is in Step 1b).
+Then: checks in `tests/rules_fair.mjs` that fail on the rules as they are and pass after; the checker's `fine.mjs` on
+Levels 7 and 9: every first Build from the start of the good window right up to the brink gives ten home (say the old
+and the new last good x); `node tests/sweep.mjs --level <name> --all --spare` before and after for the levels that have
+Build (`level1`, `up-and-over`, `hold-the-line`, `long-way-round`, `home-before-dark`): rows by outcome, no new lost or
+stuck row; fuzz, 1000 games each, every level, on seeds 29 and 83: 0 failed, every failure replayed and judged.
+An Opus helper in your chat that did not write the change checks it with a probe of its own: 2,000 Builds given at random
+places within 6 units of every edge over water or a drop on Levels 5, 7, 9 and 10: no gap at any stair's foot, nobody lost
+through one, and no stair that starts inside the ground.
+Hand back as in Step 1b: the three files in `burrow/game/` on your branch; in the note what the change does (function
+names), the checks added and how many fail before, every number above, the sentence you propose for TAPS (R2 is where
+building is described), what you did not run.

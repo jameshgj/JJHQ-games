@@ -1,0 +1,15 @@
+good game 10 4.1 build#0 x288 ; 8.8 guard#1 x199
+build#0 x240 y439 R t1.9 -> 0 home 3 lost  water@367 fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0} | 4.7 guard#1 x203 ; 12.0 build#6 x343 ; 41.9 guard#2 x197
+build#1 x291 y443 L t4.9 -> 6 home 3 lost  fall@56 {"guard":1,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0} | 8.5 guard#2 x200
+build#1 x279 y439 L t5.5 -> 6 home 3 lost  fall@56 {"guard":1,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0} | 8.7 guard#3 x200
+build#2 x264 y438 L t9.1 -> 6 home 3 lost  fall@56 {"guard":1,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0} | 
+replay home 9
+guard R {"10":42,"pass":2}
+build R {"10":36,"pass":6,"FAIL":1,"ref: No room to build here.":1}
+guard L {"10":26}
+build L {"10":7,"FAIL":3,"pass":16}
+release L {"10":12,"pass":2}
+
+real	0m42.666s
+user	0m28.926s
+sys	0m0.393s
