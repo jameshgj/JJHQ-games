@@ -406,13 +406,18 @@ scenario('P3', 'dig-down', async () => {
   const p = await open('dig-down', {qa: false, play: false});
   if ((await S(p)).card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
   const plain = await fastLook(p);
-  await C.wait(6000);
+  // TAPS does not say whether the opening look (Z1), with its clock standing, counts towards the 8 s: either is taken
+  const tapped = Date.now();
+  await p.waitForFunction('!window.__demo.intro && window.__demo.time > 0', {timeout: 30000, polling: 50});
+  const begun = Date.now(), until = (t) => C.wait(Math.max(0, t - Date.now()));
+  await until(tapped + 6000);
   let s = await S(p);
   check('P3', 'not before 8 s without a touch', s.say !== WAITLINE, line(s) + ' at 6 s');
-  await C.wait(3500);
+  await until(begun + 9500);
   s = await S(p);
+  note('P3: the clock started ' + ((begun - tapped) / 1000).toFixed(1) + ' s after Play; the speed line is looked for 9.5 s after that');
   const look = await fastLook(p);
-  check('P3', 'after 8 s untouched, lemmings out, 1x: the line says it', s.say === WAITLINE && s.dom.lineShown, line(s) + ' at 9.5 s, ' + s.lems.length + ' out');
+  check('P3', 'after 8 s untouched, lemmings out, 1x: the line says it', s.say === WAITLINE && s.dom.lineShown, line(s) + ' 9.5 s after the clock started, ' + s.lems.length + ' out');
   check('P3', 'and the speed button pulses', look.anims > 0 || look.cls !== plain.cls || look.style !== plain.style, JSON.stringify(plain) + ' -> ' + JSON.stringify(look));
   await C.tapAt(p, ...(await C.centre(p, C.jobSel('dig'))));
   await C.wait(10000);
@@ -1169,7 +1174,7 @@ scenario('A6b', 'dig-down', async () => {
   for (let n = 0; n < C.LEVELS.length; n++) {
     const name = C.LEVEL[C.LEVELS[n]].text.name;
     await p.evaluate(() => { const G = window.__demo; G.spawned = G.level.total; G.home = G.level.total; for (const b of G.lems) b.alive = false; window.__qaStep(0.1); });
-    await C.step(p, 2);
+    await C.step(p, 2); await P.endUp(p);
     const s = await S(p), last = n === C.LEVELS.length - 1;
     check('A6', 'Level ' + (n + 1) + ' won: ' + (last ? 'no "Next level"' : '"Next level" is offered'), s.name === name && !!s.dom.end && (last ? !s.dom.end.next : s.dom.end.next === 'Next level'), s.name + ', ' + JSON.stringify(s.dom.end));
     if (last || !s.dom.end?.next) break;
@@ -1919,7 +1924,7 @@ scenario('A7r', 'dig-down', async () => {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const site = 'http://127.0.0.1:' + server.address().port + '/site/';
-  const ready = async (f) => { await f.waitForFunction('window.__demo && window.__demo.view && window.__demo.level', {timeout: 120000, polling: 100}); await C.wait(500); };
+  const ready = async (f) => { await C.ready(f, 120000); await C.wait(500); };
   const press = async (p, f, sel) => { const c = await f.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); await C.rawTap(p, ...c); await C.wait(400); };
   const went = async (p, what) => { await p.waitForFunction((u) => location.href === u && document.body.textContent.includes('STUB'), {timeout: 20000}, site).catch(() => {}); check('A7', what + ': the top window is on the games page, one folder up', p.url() === site, p.url()); };
   try {
@@ -2220,6 +2225,7 @@ scenario('C1b', 'dig-down', async () => {
   await p.waitForNetworkIdle({idleTime: 1200, timeout: 90000}).catch(() => {});
   const a = await gather(p);
   check('C1', 'the eight extra sheets are refused (the check really blocked them)', refused.size === 8, 'refused ' + refused.size + ': ' + [...refused].join(' '));
+  note('C1b: with the eight sheets refused every lemming is listed with coat ' + [...new Set(Object.values(a.coats))].join(', '));
   check('C1', 'with them refused everybody is drawn, all in one coat (the first)', Object.keys(a.coats).length === 10 && new Set(Object.values(a.coats)).size === 1, 'coats by id ' + orderSaw(a));
   // from the screen: a walker's place, with it there and with nobody there
   await C.step(p, 0.05);

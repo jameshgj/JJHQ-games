@@ -724,7 +724,9 @@ if (PART === 'v22') {
   await tapLem(await first()); b = await info(); const r3 = await rate(); check('giving the job: it stays in hand and the clock keeps its pace', b.counts.glide === a.counts.glide - 1 && b.job === 'glide' && r3 === 1, JSON.stringify({job: b.job, rate: r3, say: b.say}));
   await tap(p, jobSel('guard')); a = await info(); check('another job takes its place', a.job === 'guard');
   const n = a.counts.guard;
-  for (let k = 0; k < n; k++) { await tap(p, '#pause'); await tapLem(await p.evaluate(() => window.__demo.lems.filter((l) => l.alive && l.state === 'walk' && l.x > 24).at(-1).id)); await tap(p, '#resume'); await pass(1); }
+  for (let k = 0; k < n; k++) { await tap(p, '#pause'); const who = await p.waitForFunction(() => { const G = window.__demo, g = G.lems.filter((l) => l.alive && l.state === 'guard');          // clear of any guard (G1) and of the sides (G6)
+    const l = G.lems.filter((l) => l.alive && l.state === 'walk' && l.x > 40 && l.x < G.level.size.w - 40 && g.every((z) => Math.hypot(z.x - l.x, z.y - l.y) > 80)).at(-1); return l ? {id: l.id} : false; }, {timeout: 60000, polling: 'raf'}).then((h) => h.jsonValue()).catch(() => null);
+    if (who) await tapLem(who.id); await tap(p, '#resume'); await pass(1); }
   b = await info(); check('the last one given leaves nothing in hand', b.counts.guard === 0 && b.job === null, JSON.stringify({had: n, job: b.job, say: b.say, counts: b.counts}));
   await tap(p, jobSel('glide')); await restart(p); a = await info(); check('start again: nothing in hand', a.job === null);
   await wait(4500); await tapLem(await first()); a = await info(); const rc = await rate(); check('choosing a lemming does not slow time', a.chosen !== null && rc === 1, 'rate ' + rc);

@@ -47,7 +47,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 10:36 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 11:15 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -57,6 +57,13 @@ Waiting for the baseline run (pid 20534) to end, then trying each with --only, t
 Added to lib: C.ready, C.film, C.tappables, openPage({intro, film}), snap.intro; P.endUp.
 Decisions: end card waits for leaving (E1) -> P.endUp before reading it. A5/A5b now stepped with ?qa=1 + __showMe
 (the hook does not exist without ?qa=1). Real-time set should become P3,A5,LD1,J6,P4c,Z1r.
+
+## after first tries
+Z1, J6, E1, R1e, C1, C1b tried alone on pack26 390x844 --home: all pass after mends:
+ - E1: counter "still listed at the tick" not judged (page: rules count at end of the 1.15 s exit, picture ends at the same step);
+   one lemming (the pass-mark "wave", rules.js) may stay 2.0 s: allowed up to 2.7 s, noted.
+Baseline (old tests): 642 checks, 542 pass, 100 fail, 1259 s.
+Now: shake-down (full) running -> shake26/sc390_home.out
 
 ### Helper B (random play, phone test, clips, the full-run sheet)
 

@@ -22,6 +22,9 @@ const open = async (level, o = {}, at = opt.size) => {
 // a frame, with a mark where the finger has just been
 async function shot(label, at = finger) {
   if (at) await p.evaluate(([x, y]) => { const d = document.createElement('div'); d.id = 'messyMark'; d.style.cssText = 'position:fixed;left:' + (x - 17) + 'px;top:' + (y - 17) + 'px;width:30px;height:30px;border:2px solid #ff2fd0;border-radius:50%;z-index:9999;pointer-events:none'; document.body.appendChild(d); }, at);
+  // the cards fade in by CSS animations, which run on the real clock even with ?qa=1: a frame taken at once would miss them
+  await p.evaluate(() => Promise.race([Promise.all(['end', 'card'].flatMap((i) => document.getElementById(i)?.getAnimations({subtree: true}) ?? [])
+    .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]));
   frames.push({label, data: await p.screenshot({type: 'jpeg', quality: 85, encoding: 'base64'})});
   await p.evaluate(() => document.getElementById('messyMark')?.remove());
   finger = null;
