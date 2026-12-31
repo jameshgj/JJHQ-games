@@ -734,7 +734,7 @@ const onSlope=(x,s)=>{const q=canyonAt(s);return Math.abs(x-q.c)>q.w+(DEEP.on?-3
 function rockName(x,s){ const H=trkH(x,s);for(const k of STACKS)if(!k[5]&&k[7]!==undefined&&Math.abs(s-k[0])<k[2]+4&&Math.abs(x-k[7])<k[2]+4&&H>5)return 'a giant block';if(G.big&&H>1&&blockTop(x,s)>=H-.01)return onSlope(x,s)?'a boulder on the canyon wall':'a fallen block';
   const q=canyonAt(s),e=Math.abs(x-q.c)-q.w;return q.D>.15&&e>-8&&H>1.5?(H<17*q.D&&e<16?'the rubble slope':'the canyon wall'):H>1.6?'a fallen block':'the ground'; }
 const PART={L:'LEFT WING',R:'RIGHT WING',H:'HULL',E:'ENGINES'},STATE=['REPAIRED','DAMAGED','LOST'];
-function setPart(k,st,why){ G.parts[k]=st;G.partT[k]=G.t;G.dmg={head:PART[k]+' '+STATE[st],why,st,t:0};if(st){Snd.hurt();G.shake=Math.max(G.shake,.4);$('hurt').style.opacity=.8;G.mult=1;} }
+function setPart(k,st,why){ G.parts[k]=st;G.partT[k]=G.t;G.dmg={head:PART[k]+' '+STATE[st],why,st,t:0};if(st){Snd.hurt();G.shake=Math.max(G.shake,.4);$('hurt').style.opacity=.8;G.red=.26;G.mult=1;} }
 function mend(){ const P=G.parts,k=P.L>=P.R&&P.L?'L':P.R?'R':P.E?'E':null;if(k){setPart(k,0,'the capsule fixed it');return PART[k].toLowerCase()+' as good as new';}
   if(G.hull<G.hullMax){G.hull++;setPart('H',G.hull<G.hullMax?1:0,'hull '+G.hull+' of '+G.hullMax);if(P.H)G.dmg.head='HULL PATCHED';}return 'hull '+G.hull+' of '+G.hullMax; }
 function grit(p,n,side){ const h=G.hero;if(G.t-h.spk<.03&&n<12)return;h.spk=G.t;flash(p[1],p[2],p[3],2.4,9,.16,2,1,.75,.4,2.2);                               // sparks off the metal, chips off the rock
@@ -1251,26 +1251,46 @@ function topIn(O,x,y){ const X=camPt(x,y,topZ(y)),m=TOP.side*W+topHalf(O,x,y);re
 function topAside(O,x,y,sd){ for(const held of [true,false])for(let m=.25;m<=60;m+=.25)for(const [dx,dy] of [[sd,0],[-sd,0],[0,-1],[sd*.7,-.7],[-sd*.7,-.7],[0,1]])if(topFree(O,x+dx*m,y+dy*m)&&(!held||topIn(O,x+dx*m,y+dy*m)))return [x+dx*m,y+dy*m];return [x,y]; }
 // what the rock under a point of the ship is called
 const topName=(x,s,z)=>standTop(x,s)>z?'the standing rock':rockName(x,s);
-// Rock that has come to the ship (TO3).  Under the nose or the body: the ship flew nose-first into it and is lost.  Under a wing alone it holds the ship off by the least needed; a standing rock costs that wing, a wall costs nothing.
-function topRock(O,x,y){ if(topFree(O,x,y))return [x,y];const s=TS()+y,z=topZ(y);let wing=null,stand=false;
-  for(const p of O){ const X=x+p[1],S=s+p[2],low=z+p[3]-TOP.gap;if(floorH(X,S)<=low)continue;if(p[0]==='N'||p[0]==='B'){crash('You flew nose-first into '+topName(X,S,low)+'.');return [x,y];}
-    if(standTop(X,S)>low){stand=true;wing=p;}else wing=wing||p; }
-  const side=wing[1]<0?-1:1;if(stand)topHurt(side,'clipped the standing rock',[wing[0],x+wing[1],y+wing[2],z+wing[3]]);
-  return topAside(O,x,y,-side); }
+// Rock that has come to the ship (TO3).  Only rock standing in the channel can take it nose-first: the walls, and the blocks fallen against them, never do (topWall below slides the ship aside in time).
+// A standing rock under the nose or the body: lost.  Under a wing alone it holds the ship off by the least needed and costs that wing.  A wall costs nothing here.
+function topRock(O,x,y){ if(topFree(O,x,y))return [x,y];const s=TS()+y,z=topZ(y);let wing=null;
+  for(const p of O){ const X=x+p[1],S=s+p[2],low=z+p[3]-TOP.gap;if(floorH(X,S)<=low||standTop(X,S)<=low)continue;if(p[0]==='N'||p[0]==='B'){crash('You flew nose-first into the standing rock.');return [x,y];}wing=wing||p; }
+  if(wing){const side=wing[1]<0?-1:1;topHurt(side,'clipped the standing rock',[wing[0],x+wing[1],y+wing[2],z+wing[3]]);return topAside(O,x,y,-side);}
+  return topAside(O,x,y,x>canyonAt(s).c?-1:1); }
+// The walls' edge, seen ahead.  For every WALL.cell metres along the level: the stretches where the ship's middle is clear of the walls (standing rock left out: that is flown round), measured from the
+// canyon's middle there, because that is what a still ship holds to in a bend.  Worked out once, as it comes near.
+const WALL={cell:2,ahead:80,slide:.22,step:1.5};                        // metres a cell; metres looked ahead; metres of sideways room given up for every metre still to go (27 m/s of slide at 125 m/s)
+function wallRuns(O,i){ let r=G.wallC.get(i);if(r)return r;const s=i*WALL.cell,z=baseAt(s)+TOP.high,q=canyonAt(s),free=x=>{for(const p of O){const X=x+p[1],S=s+p[2],low=z+p[3]-TOP.gap;if(floorH(X,S)>low&&standTop(X,S)<=low)return false;}return true;},
+    edge=(a,b)=>{for(let k=0;k<4;k++){const m=(a+b)/2;free(m)?a=m:b=m;}return a;},lo=q.c-q.w-14,hi=q.c+q.w+14;r=[];let from=null,prev=lo,was=false;
+  for(let x=lo;x<=hi;x+=WALL.step){ const f=free(x);if(f&&!was)from=x===lo?lo:edge(x,prev);else if(!f&&was)r.push([from,edge(prev,x)]);was=f;prev=x; }if(was)r.push([from,prev]);for(const a of r){a[0]-=q.c;a[1]-=q.c;}G.wallC.set(i,r);return r; }
+// How far left and right the middle may be, y metres ahead of the home point, for a ship at x: every jag within WALL.ahead closes the way in gently before it arrives.  [left, right, where along the level the left one is, the right one]
+function topWall(O,x,y){ const s=TS()+y,i0=Math.floor(s/WALL.cell),n=WALL.ahead/WALL.cell,c=canyonAt(s).c;let L=-1e9,R_=1e9,sl=s,sr=s,a=x-c,b=x-c;
+  for(let k=0;k<=n;k++){ const runs=wallRuns(O,i0+k),next=wallRuns(O,i0+k+1);let best=null,bv=-1e9;for(const r of runs){const v=Math.min(r[1],b)-Math.max(r[0],a);if(v>bv){bv=v;best=r;}}if(!best)continue;
+    // between two cells the narrower counts
+    let l=best[0],r=best[1];let n1=null,nv=0;for(const m of next){const v=Math.min(m[1],r)-Math.max(m[0],l);if(v>nv){nv=v;n1=m;}}if(n1){l=Math.max(l,n1[0]);r=Math.min(r,n1[1]);}
+    const d=Math.max(0,(i0+k)*WALL.cell-s);if(l-WALL.slide*d>L){L=l-WALL.slide*d;sl=(i0+k)*WALL.cell;}if(r+WALL.slide*d<R_){R_=r+WALL.slide*d;sr=(i0+k)*WALL.cell;}a=l;b=r; }
+  if(L>R_){const m=(L+R_)/2;L=R_=m;}return [c+L,c+R_,sl,sr]; }
+// what the thumb has pushed into: the rock just past the edge that stopped it
+function wallName(O,w,sd,y){ const x=sd<0?w[0]:w[1],s=sd<0?w[2]:w[3],z=baseAt(s)+TOP.high;let half=0;for(const p of O)half=Math.max(half,sd*p[1]);for(let e=.5;e<8;e+=.5)for(const d of [0,3,-3,6]){const X=x+sd*(half+e),S=s+d;if(floorH(X,S)>z-1)return rockName(X,S);}return 'the canyon wall'; }
 // a wing pays for rock: one hull point, at most one a second.  side: -1 left, 1 right
 function topHurt(side,why,p){ const h=G.hero,k=side<0?'L':'R';if(!h.alive||G.t-G.hurtT<1)return;G.hurtT=G.t;G.nHits++;G.hull--;Music.muffle(G.hull<=1);setPart(k,1,why);grit(p,18,side);
   if(G.hull<=0)crash('Hull gone: you '+why+'.'); }
 // One frame of the ship: rock first, then the thumb.  The thumb's way is walked in short steps; at rock or at the box it slides along, and what is left over is thrown away.
 function topMove(dt){ const h=G.hero,O=topHull(),tp=G.tp;let [x,y]=topRay(tp.u*W,tp.v*H);[x,y]=topRock(O,x,y);
   if(!h.alive){h.x=x;h.y=y;h.z=topZ(y);return;}
+  {const w=topWall(O,x,y),to=clamp(x,w[0],w[1]);if(to!==x&&topFree(O,to,y))x=to;}                                  // a wall coming: slid aside, no harm
   const at=camPt(x,y,topZ(y));let X=at.X,Y=at.Y;const by=topBoxY(),ty=clamp(Y+(h.pxY||0),by[0],by[1]),bx=topBoxX(O,X,ty),tx=clamp(X+(h.pxX||0),bx[0],bx[1]);h.pxX=h.pxY=0;
   const dX=tx-X,dY=ty-Y,n=Math.min(400,Math.ceil(Math.max(Math.abs(dX),Math.abs(dY))/3));let into=0,hit=null;
-  const ok=(a,b)=>{const q=topRay(a,b);return topFree(O,q[0],q[1]);};
-  if(n&&(Math.abs(dX)>1e-6||Math.abs(dY)>1e-6)){ for(let i=0;i<n;i++){ const a=X+dX/n,b=Y+dY/n;if(ok(a,b)){X=a;Y=b;}else if(dX&&ok(a,Y))X=a;else{ if(dX){into+=Math.abs(dX/n);hit=hit||[a,Y];}if(dY&&ok(X,b))Y=b; } } [x,y]=topRay(X,Y); }
+  if(n&&(Math.abs(dX)>1e-6||Math.abs(dY)>1e-6)){ for(let i=0;i<n;i++){
+      if(dY){ const b=Y+dY/n,q=topRay(X,b),w=topWall(O,x,q[1]),to=clamp(q[0],w[0],w[1]);if(topFree(O,to,q[1])){ if(to!==q[0])X=camPt(to,q[1],topZ(q[1])).X;Y=b;x=to; } }
+      if(dX){ const a=X+dX/n,q=topRay(a,Y),w=topWall(O,x,q[1]);                                                     // held by the wall ahead, or by rock as it is
+        if((dX<0?q[0]>=Math.min(x,w[0])-1e-6:q[0]<=Math.max(x,w[1])+1e-6)&&topFree(O,q[0],q[1])){X=a;x=q[0];}else{into+=Math.abs(dX/n);hit=hit||[w,q[1]];} } }
+    [x,y]=topRay(X,Y); }
+  else y=topRay(X,Y)[1];
   // sideways into rock: a brush of a few pixels is forgiven; more costs the wing on that side
   G.press=(G.press||0)*Math.exp(-dt/.25)+into;
-  if(into&&G.press>TOP.press*W/390){ const q=topRay(hit[0],hit[1]),s=TS()+q[1],low=topZ(q[1])-TOP.gap;G.press=0;
-    const p=O.find(p=>floorH(q[0]+p[1],s+p[2])>low+p[3])||O[0];topHurt(dX<0?-1:1,'pushed it into '+topName(q[0]+p[1],s+p[2],low+p[3]),[p[0],x+p[1],y+p[2],topZ(y)+p[3]]);if(!h.alive)return; }
+  if(into&&G.press>TOP.press*W/390){ const sd=dX<0?-1:1,w=hit[0];G.press=0;const p=O.reduce((m,q)=>sd*q[1]>sd*m[1]?q:m,O[0]);
+    topHurt(sd,'pushed it into '+wallName(O,w,sd,hit[1]),[p[0],x+p[1],y+p[2],topZ(y)+p[3]]);if(!h.alive)return; }
   tp.u=X/W;tp.v=Y/H;h.x=x;h.y=y;h.z=topZ(y);h.a=TOP.high;h.yaw=G.tc.yaw;shipPose();if(!topFree(O,x,y))G.overlaps++; }
 // For the eye (TF8): the ship banks into a sideways move, dips its nose a little as it goes up the picture, and its plumes stretch.  vx, up: its speed on the picture, px/s at 390 wide
 function topLean(vx,up,dt){ const h=G.hero,k=1-Math.exp(-dt/.05);G.svx+=(vx-G.svx)*k;G.svy+=(up-G.svy)*k;const e=1-Math.exp(-dt/.06);
@@ -1288,16 +1308,17 @@ function topThumb(dt){ const h=G.hero,b=G.tbot;if(!b||b.kind==='still')return;b.
   else{ if((b.wait-=dt)<=0){const r=n=>hsh(b.seed+b.n*7,n);b.n++;b.wait=.5+.9*r(1);b.gx=.30+.40*r(2);b.gy=.52+.32*r(3);}
     const s=TS(),rk=STACKS.find(k=>k[11]&&!k[5]&&k[0]-s>-40&&k[0]-s<800),gx=rk?(rk[0]-s>150?.5:G.tp.u<.5?.2:.8):b.gx,k=1-Math.exp(-dt/.22);fx=b.fx+(gx-b.fx)*k;fy=b.fy+(b.gy-b.fy)*k; }
   h.pxX=(h.pxX||0)+(fx-b.fx)*W;h.pxY=(h.pxY||0)+(fy-b.fy)*H;b.fx=fx;b.fy=fy; }
-function topReset(){ G.tp={u:.5,v:TOPHOME};G.tc={yaw:0};G.overlaps=0;G.nHits=0;G.hurtT=-9;G.press=0;G.svx=G.svy=0;G.tbot=null;const h=G.hero;h.fire=0;h.y=0;h.roll=h.pitch=h.vy=0;topCam(0);const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.a=TOP.high;h.yaw=G.tc.yaw; }
+function topReset(){ G.tp={u:.5,v:TOPHOME};G.tc={yaw:0};G.overlaps=0;G.nHits=0;G.hurtT=-9;G.press=0;G.wallC=new Map();G.red=0;G.svx=G.svy=0;G.tbot=null;const h=G.hero;h.fire=0;h.y=0;h.roll=h.pitch=h.vy=0;topCam(0);const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.a=TOP.high;h.yaw=G.tc.yaw; }
 function updateTop(dt){ if(G.mode!=='play')return;const h=G.hero;G.t+=dt;G.scroll+=SCROLL*G.spd*dt;const s=TS();patchWork();topCam(dt);
   if(h.alive){ if(G.auto)topThumb(dt);const u=G.tp.u,v=G.tp.v;topMove(dt);if(h.alive){topLean((G.tp.u-u)*390/dt,(v-G.tp.v)*H*390/W/dt,dt);topGuns(dt);vents(dt);}cue(s>LEVEL-200?'open':canyonAt(s).D>.4?'canyon':'open'); }
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2&&h.alive)G.dmg=null;
+  if(G.red>0){G.red=Math.max(0,G.red-dt);$('hurt').style.opacity=Math.min(1,G.red/.16);}                              // gone in a quarter of a second
   flyBolts(dt);effects(dt);
   if(h.alive&&!G.endT&&s>LEVEL){G.endT=G.t+.6;Music.stop(2.5);}
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);} }
 // what a test asks: where the ship is, the limits it has at this moment (box and rock), the camera, and the floor's edges beside it.  All in CSS px of the picture
 function topState(){ if(!G.top||!G.tc)return null;const h=G.hero,keep={x:h.x,y:h.y,z:h.z},O=topHull();Object.assign(h,keep);h.yaw=G.tc.yaw;shipPose();
-  const p=camPt(h.x,h.y,h.z),ok=(X,Y)=>{const q=topRay(X,Y);return topFree(O,q[0],q[1]);},by=topBoxY(),bx=topBoxX(O,p.X,p.Y);
+  const p=camPt(h.x,h.y,h.z),ok=(X,Y)=>{const q=topRay(X,Y),w=topWall(O,h.x,q[1]);return q[0]>=Math.min(h.x,w[0])-.02&&q[0]<=Math.max(h.x,w[1])+.02&&topFree(O,q[0],q[1]);},by=topBoxY(),bx=topBoxX(O,p.X,p.Y);
   const go=(dx,dy,lim)=>{let X=p.X,Y=p.Y;for(let i=0;i<2000;i++){const a=dx?X+dx:X,b=dy?Y+dy:Y;if(dx&&(dx>0?a>lim:a<lim))return Math.abs(lim-X)<1&&ok(lim,Y)?lim:X;if(dy&&(dy>0?b>lim:b<lim))return Math.abs(lim-Y)<1&&ok(X,lim)?lim:Y;if(!ok(a,b))break;X=a;Y=b;}return dx?X:Y;};
   const q=canyonAt(TS()+h.y),base=baseAt(TS()+h.y);
   return {x:p.X,y:p.Y,box:{x0:go(-.5,0,bx[0]),x1:go(.5,0,bx[1]),y0:go(0,-.5,by[0]),y1:go(0,.5,by[1])},cam:{x:CAM.x,y:CAM.y,h:CAM.h,yaw:CAM.yaw,pitch:CAM.pitch,roll:CAM.roll,fov:CAM.fov},floor:{l:camPt(q.c-q.w,h.y,base).X,r:camPt(q.c+q.w,h.y,base).X}}; }
@@ -1353,6 +1374,8 @@ function aimCam(sk){ const v=VIEWS[G.view],h=G.hero;
   if(G.fly){flyCam(v,sk);return;}
   const dt=Math.min(G.t-vwT,.1);vwT=G.t;v.x+=(h.x*.9-v.x)*(1-Math.exp(-dt*5));v.y+=(h.y-v.y)*(1-Math.exp(-dt*3));v.r+=(-h.bank*.16-v.r)*(1-Math.exp(-dt*5));   // it trails the ship a little, and leans with it
   CAM.x=v.x;CAM.y=v.y-v.d;CAM.h=A+v.up;CAM.fov=v.fov;E.ground.azHalf=v.az;CAM.pitch=v.pitch+sk*.6*Math.sin(G.t*71);CAM.roll=v.r+sk*.8*Math.sin(G.t*53); }
+// a point pulled m metres toward the camera: [x, y, z, how much smaller a thing there must be drawn to look as it did].  For glows that the ground would cut off
+function topNear(x,y,z,m){ const d=Math.hypot(x-CAM.x,y-CAM.y,z-CAM.h),k=Math.max(.5,1-m/d);return [CAM.x+(x-CAM.x)*k,CAM.y+(y-CAM.y)*k,CAM.h+(z-CAM.h)*k,k]; }
 function draw(){
   const h=G.hero;if(G.big&&ROCKS.s0!==G.s0)settleRocks();S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
   const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);rearView();
@@ -1435,7 +1458,7 @@ function draw(){
   for(const p of G.sp){ const k=1-p.t/p.life;
     if(p.glint)E.glow(p.x,p.y,p.z,p.w*(.6+.8*Math.abs(Math.sin(p.t*23+p.x))),1,0,1,p.r,p.g,p.b,p.gain*k);
     else E.rib(p.x-p.vx*.04,p.y-p.vy*.04,p.z-p.vz*.04,p.x,p.y,p.z,p.w,0,p.r,p.g,p.b,p.gain*k); }
-  for(const f of G.fl){ const k=f.t/f.life;E.glow(f.x,f.y,f.z,f.size+f.grow*k,f.kind===4?.7:1,f.kind===2?f.roll:0,f.kind,f.r,f.g,f.b,f.gain*(f.kind===3?(1-k):(1-k)*(1-k))); }
+  for(const f of G.fl){ const k=f.t/f.life,n=G.top?topNear(f.x,f.y,f.z,(f.size+f.grow*k)*.8):null;E.glow(n?n[0]:f.x,n?n[1]:f.y,n?n[2]:f.z,(f.size+f.grow*k)*(n?n[3]:1),f.kind===4?.7:1,f.kind===2?f.roll:0,f.kind,f.r,f.g,f.b,f.gain*(f.kind===3?(1-k):(1-k)*(1-k))); }
   for(const p of G.pk){ const q=.75+.25*Math.sin(p.t*7),c=CAPS[p.k][2];E.glow(p.x,p.y,p.z,5.2,1,0,3,c[0],c[1],c[2],1.5*q);E.glow(p.x,p.y,p.z,2.0,1,p.t*60,2,c[0],c[1],c[2],2.4*q);E.glow(p.x,p.y,p.z,7,1,0,1,c[0],c[1],c[2],.35); }
   const sc=S.scars;sc.length=0;for(let i=0;i<G.sc.length;i++){const a=G.sc[i],o=scp[i];o.x=a.x;o.y=a.yw-G.scroll;o.r=a.r;o.k=a.k;if(o.y>-80)sc.push(o);}
   E.frame(S);drawHud();
@@ -1639,7 +1662,7 @@ function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
   if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){if(!(G.top&&G.mode==='title'&&TS()>LEVEL-300))G.scroll+=SCROLL*dt;G.t+=dt;if(G.top)topCoast(dt);for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
-  const o=+$('hurt').style.opacity||0;if(o>0)$('hurt').style.opacity=Math.max(0,o-dt*2.2);
+  const o=+$('hurt').style.opacity||0;if(o>0&&!(G.top&&G.mode==='play'))$('hurt').style.opacity=Math.max(0,o-dt*2.2);
   if(P.asks&&G.mode==='title'){ if(G.top)P.time(draw);else{const f=G.fly,v=G.view;G.fly=true;G.view='chase';P.time(draw);G.fly=f;G.view=v;} }            // the flight scene, timed; the title's own picture is drawn over it before anything reaches the screen.  Seen from above the title shows that scene itself
   draw();
   if(window.__rec)window.__rec.frame(raw,dt);
