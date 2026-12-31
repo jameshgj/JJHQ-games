@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 6 (`up-and-over`)
-NOT READY: the last look, by a helper that did not make the picture, is running on the third render.
+NOT READY: the last look and check, by a helper that did not make the picture, are running on the final render.
 
 ## Setup on this machine (first run of `toolkit/setup.sh` with Blender on a new machine)
 One run, from a fresh clone of `studio` at `811ee12`, on 31 Dec 2026: `bash toolkit/setup.sh` (with Blender and assets).
@@ -36,11 +36,11 @@ The picture of Level 6 is in `burrow/game/levels/up-and-over/` on this branch:
 
 | File | What | Size |
 |---|---|---|
-| `start.jpg` | 1075 by 2329, progressive JPEG, quality 82: the highest that fits (quality 83 is 404,187 bytes) | 388,212 bytes |
-| `door.webp` | 430 by 214: the door ajar and open, two tiles of 215 by 214 | 5,738 bytes |
+| `start.jpg` | 1075 by 2329, progressive JPEG, quality 82: the highest that fits (quality 83 is 404,108 bytes) | 388,153 bytes |
+| `door.webp` | 430 by 214: the door ajar and open, two tiles of 215 by 214 | 5,688 bytes |
 | `level.json` | `wayIn`, `doorPicture` and `doorway` added by the render tool; nothing else differs (`pictureWidth` was 1075 already) | 1,374 bytes |
 
-- Render time: 727 s for the picture, 39 s and 38 s for the two door tiles, **916 s in all** (15 min 16 s) with the scene
+- Render time: 688 s for the picture, 37 s and 37 s for the two door tiles, **873 s in all** (14 min 33 s) with the scene
   build and the alignment pass, on two cores.
 - Misalignment: **1.80 level units at worst** (limit 3; Turn Back's was 2.24). That is map edge to picture edge, at x 450,
   y 560, the foot of the cave's right wall. Picture edge to map edge: 1.50 at worst (x 134, y 324, a bump on the snow
@@ -51,34 +51,47 @@ The picture of Level 6 is in `burrow/game/levels/up-and-over/` on this branch:
 - The sheet: `burrow/playtests/2026-12-31-pictures/up-and-over.jpg`.
 
 ## What did not read right, and what I did about it
-I rendered the level three times. Only the inside of the cave differs between the three (measured, see Checked).
+I rendered the level four times. Only the cave differs between the pictures (measured, see Checked). A, B and C are side
+by side in `burrow/playtests/2026-12-31-pictures/up-and-over-compare.jpg`.
 
 1. **Picture A, as `tools/render_level.py` renders it: the cave looked half full of snow.** The cave is 125 units tall. The
    sun stands in front, up and to the left, and its light falls 1.58 units for each unit it goes back, so in any cave taller
-   than about 63 units it lights the lower back wall. That lit wall is as white as the cut snow round the cave (214 against
-   221, of 255), with a sharp top edge: it reads as a bank of snow standing in the cave, just where the band walks and
-   builds. The gap under it read as a slab of ice to walk across. This is "ground where there is none".
+   than about 63 units it lights the lower back wall. That lit wall is about as white as the cut snow round the cave (some
+   7 of 255 darker), with a sharp top edge: it reads as a bank of snow standing in the cave, just where the band walks and
+   builds, and the gap under it as a slab of ice to walk across. This is "ground where there is none".
    What I did: a new option on a COPY of the render tool, `--shade 32`. Inside caves the sun's own light then falls only
    on floors, and no further than 32 units back (the back wall stands 36 to 44 back). An unseen sheet across each cave
    mouth stops the sun's rays and nothing else; sky light is untouched. The cave becomes one blue hollow with a white
    floor, as in the mock-up James approved. That was picture B.
 2. **Picture B: the gap read as dark blue water.** The tool makes the back wall of a hollow cut into ice out of ice, and in
-   shade that ice is deep blue. The helper that checked B said "pool" before "gap" (about 70% sure a new player would too),
-   and Level 7's deadly water is drawn just so in the mock-up.
+   shade that ice is deep blue. The checker said "pool" before "gap" (about 70% sure a new player would too): Level 7's
+   deadly water is drawn just so in the mock-up. It also found the open gap and its ice hard to tell apart at phone size.
    What I did: a second option, `--lining 2`. Where air is cut out of ice, the ice is treated as a lining: further than
-   2 units from the ice that is left, the back wall is the snow the ice lies in. The gap now shows the cave's own blue
-   behind it, with pale ice down its sides and under its floor. That is picture C, **the one in the level folder**.
+   2 units from the ice that is left, the back wall is the snow the ice lies in. The gap then showed the cave's own blue
+   behind it.
+3. **That third render: the gap's floor looked like a little water.** The floor was still bare ice, and it mirrored the
+   sky in wavy lines. The checker passed the picture ("put it in as it is") but named the wavy strip; a second helper, who
+   had seen nothing, said "pool" first at phone size (pool 45, gap 33 of 100), and "gap" once it saw the game being played
+   (66) and the picture at full size (68), and named the same strip as its first fault.
+   What I did: `--lining` now also lays snow on the floor of such a hollow. The gap has a white floor like the cave's, a
+   step lower, with pale ice down its sides and under it. That is picture C, **the one in the level folder**.
 
-Both options are in `handoff/critter-escape-picture-6-shade.diff` (about 40 lines added to
+Both options are in `handoff/critter-escape-picture-6-shade.diff` (48 lines added to
 `burrow/game/tools/render_level.py`). I did NOT apply it: the tool is not my file. Without the options the tool makes
-picture A. All three are side by side in `burrow/playtests/2026-12-31-pictures/up-and-over-compare.jpg`.
+picture A.
 
 Smaller things that are not quite right and that I left:
-- The white floor strip stands 4 to 6 units above the collision floor (the floor seen going back). It is so on every level.
+- The gap is shallow to the eye: it looks an easy step down, not a trap. It is 12 units deep in the ground, which is final.
+- The ice of the gap is a neat square-cornered U, where the cave's other edges are rough. That is the ground's shape.
+- At full size, a dark blue dot about 3 units across at the foot of the gap's left wall, and a thin strong-blue sliver up
+  each side of the gap (the ice of its side walls, in shade).
+- The white floor strip stands 4 to 6 units above the collision floor (the floor seen going back), so the door seems to
+  hang a little above the floor. It is so on every level.
 - The right wall of the low part shows a pale side face about 2.6 units wide.
 - At full size only: a faint colour drift in the sky, and evenly beaded joints in the bedrock (the tool's look, as on
   the first five).
 - The page's burrow mound spills a little over the foot of the cave's left wall (the page's drawing, not the picture).
+- Level 6's cave is now evenly shaded, while the first five pictures have sunlit patches on their cave and shaft walls.
 
 ## Not done
 - "The older five" was not in my prompt: no re-encoded copies were made.
@@ -87,34 +100,41 @@ Smaller things that are not quite right and that I left:
   then save the PNG with Pillow as `start.jpg` with `quality=82, progressive=True, optimize=True`.
 
 ## Checked (what, how, by whom, the numbers)
-"Helper" is the Sonnet helper that ran the renders. "Checker" is an Opus helper that made nothing.
+"Helper" is the Sonnet helper that ran the renders. "Checker" is an Opus helper that made nothing. "Fresh viewer" is a
+second Opus helper that was shown the picture cold and told nothing about it.
 - Setup: its own self-test, above.
 - Misalignment of C: the render tool's own measure and `align.py` (helper): 1.80 and 1.50.
-- Misalignment by a second method, the cave's outline found from the picture's colours (checker, on picture B, whose
-  outline is the same): roof 1.35, left wall 1.03, the wall that steps down 0.90, the gap's sides 0.25 to 1.0 and its
-  bottom 1.5 to 1.75; roof and right wall of the low part 2.61 (3.09 at its strictest setting, which it put down to the
-  pale side face). It could not measure the floor line (white on white).
-- `sim.mjs` (helper, and again by the checker): ten home, unchanged.
-- Packed page (helper; the checker packed afresh and ran it again): 62 ok, 0 failed.
-- `start.jpg` (helper; the checker re-encoded the PNG): quality 82 gives the shipped bytes, quality 83 is over 400,000.
-- JPEG against PNG, on C (me): the 8-pixel block averages are off by 1.9 levels of 255 at most in the sky and 1.4 on snow
-  (typical 0.4 to 0.7). The checker's figures on B: typical error 0.88 in the sky, 1.2 on snow. Neither of us saw banding
-  or blocks at phone size; at full size the checker saw a faint colour drift in the sky.
-- Door tiles: the tool's "mean difference from the picture round the door" is 0.94 (ajar) and 1.37 (open) of 255. No
+- Misalignment by a second method, the cave's outline found from the picture's colours (checker, on the third render,
+  whose outline is the same): roof 1.35, left wall 1.03, the wall that steps down 0.90, the gap's sides 1.0 and its bottom
+  1.25; right wall and roof of the low part 2.61 (3.09 at its strictest setting, which it put down to the pale side
+  face). It could not measure the floor line (white on white).
+- `sim.mjs` (helper, and twice again by the checker): ten home, unchanged.
+- Packed page (helper; the checker packed afresh twice and ran it again): 62 ok, 0 failed.
+- `start.jpg` (helper; the checker re-encoded the PNG of the third render): quality 82 gives the shipped bytes, quality 83
+  is over 400,000.
+- JPEG against PNG (me, on the third render; grey values, averages over 8-pixel blocks, the whole sky and the snow face
+  above the cave): off by 1.9 of 255 at most in the sky and 1.2 on snow, typically 0.4 to 0.7. The checker's own figures:
+  typical error 0.88 in the sky and 1.2 on snow, largest 7 and 9. Neither of us saw banding or blocks at phone size; at
+  full size the checker saw a faint colour drift in the sky.
+- Door tiles: the tool's "mean difference from the picture round the door" is 0.94 (ajar) and 1.36 (open) of 255. No
   seam, shift or colour step in the sheet or in the page shots (me, checker).
-- The three pictures outside the cave (me): A against C and B against C differ by 5 of 255 at most, and no pixel by more
-  than 8.
-- The look, by me, at phone size and full size: stone as stone; ice as ice (pale, with cracks and a rim, not streaks); no
-  water on this level and nothing that reads as water in C; no deadly shaft on this level; the door plain to see.
-- The look by the checker, on A and B without being told which was which: it chose B and ruled A out (the snow bank, the
-  slab). On B: door, stone, snow, sky and mood passed; its one real fault was the gap as water, which C answers.
-- The level in the page (me, checker): page shots at 390 by 844 from headless Chrome, in
-  `burrow/playtests/2026-12-31-pictures/up-and-over-in-the-page.jpg`. Feet land on the floor line, the steps clear the
-  gap, the open door sits right.
-- The branch (checker): only the files listed below changed; `mask.bin` and `blueprint.json` untouched.
+- The pictures away from the cave (helper's run of my measure): C against A, leaving out the cave and 6 units round it,
+  differs by 6 of 255 at most, and no pixel by more than 8. At the cave's very edge and at the gap they do differ.
+- The look, by me, at phone size and full size, on every render: stone as stone; ice as ice (pale, with cracks and a
+  rim, not streaks); no water on this level; no deadly shaft on this level; the door plain to see.
+- The look by the checker. First on A and B, not told which was which: it chose B and ruled A out (the snow bank, the
+  slab); on B it passed stone, snow and sky, door, ground against open, and mood, and gave a doubt each to ice, water and
+  the gap. Then on the third render: every line passed but "no water", a mild doubt (the wavy strip); "put it in as it is".
+- The look by the fresh viewer, on the third render: as told under 3 above.
+- The level in the page (me; the checker on the second and third renders): page shots at 390 by 844 from headless
+  Chrome, in `burrow/playtests/2026-12-31-pictures/up-and-over-in-the-page.jpg`. Feet land on the floor line, the steps
+  clear the gap, the open door sits right.
+- The branch (checker, at `12a6c0f`): only the files listed below changed; `mask.bin`, `blueprint.json` and
+  `render_level.py` untouched; the patch applied to the tool gave, byte for byte, the copy that made the render. It found
+  one fault in the patch, a crash when `--shade` is under 4.5, which is mended in the patch as it now stands.
 
 ## Not checked
-- A real phone, other screen sizes than 390 by 844, a real new player. "Reads as" is the judgement of two viewers.
+- A real phone, other screen sizes than 390 by 844, a real new player. "Reads as" is the judgement of three viewers.
 - `--shade` and `--lining` on any other level. I only drew where the shade would lie on Levels 3, 4, 7 and 8 (no render):
   floors come out clean; the right-hand walls of tall rough shafts may keep small sunlit flecks.
 - The page with picture A or B in it.
@@ -130,18 +150,19 @@ To look at by eye: the comparison first, then the sheet.
 
 Yours to decide:
 1. **Whether the patch goes into `tools/render_level.py`.** Until it does, the picture in the level folder cannot be made
-   again from the repository. `git apply handoff/critter-escape-picture-6-shade.diff` applies cleanly at `811ee12`; with no
-   option given the tool renders as before. Levels 7 to 10 all have caves taller than 63 units, so their picture chats will
-   meet the same sunlit wall. The older five were rendered without it; their tall open shafts have sunlit back walls.
+   again from the repository. `git apply handoff/critter-escape-picture-6-shade.diff` applies cleanly at `811ee12`. Levels
+   7 to 10 all have caves taller than 63 units, so their picture chats will meet the same sunlit wall. To know before you
+   use it elsewhere: shafts open to the sky count as caves, so `--shade` darkens those too; `--lining` changes only air
+   cut out of ice, and ice behind water stays ice (Level 7); the older five were rendered without either.
 2. **If you would rather have the picture as the tool renders it:** copy the two files from `up-and-over-picture-A/` over
-   those in the level folder. `level.json` is the same for all three pictures.
+   those in the level folder. `level.json` is the same for every render.
 
 Also seen, not mine to mend: `tools/pack.mjs` still writes every level's picture into `index.html` as well as beside it
 (6.5 MB), so the 400 KB limit saves nothing there until the page fetches its pictures one at a time.
 
-What it cost: three full renders (17, 17 and 15 minutes), four test crops and one alignment-only pass (2 to 5 minutes
-each). Helpers: Sonnet about 59,000 tokens for its first round (later rounds not reported to me), Opus checker 108,000
-for its first round.
+What it cost: four full renders (17, 17, 15 and 15 minutes), six test crops and one alignment-only pass (2 to 5 minutes
+each). Helpers: Sonnet about 59,000 tokens for its first round (later rounds not reported to me); Opus checker 108,000
+for its first round; fresh viewer 55,000.
 
 ## For James (only what truly needs his decision; the lead asks him once)
 - Nothing that needs him. If the lead wants his eye on one thing, it is `up-and-over-compare.jpg`: A or C.
@@ -151,13 +172,15 @@ for its first round.
 
 ## Decisions I made and why
 - The `add_repo` tool is not in this chat's tools. The repository was already attached to the scheduled task, so I cloned
-  it as told and went on. Pushing works.
+  it as told and went on.
 - Commit messages carry no link to this chat: the repository is public, and a chat link is a private link.
-- No pull request: `WORKERS.md` says the lead fetches the branch, and a pull request would send James a notice.
+- No pull request: `WORKERS.md` has the lead fetch the branch. My own reading, not the file's: a pull request would also
+  send James a notice.
 - "At most 400 KB" read as 400,000 bytes. Read as 409,600 it would allow quality 83.
 - I used a patched copy of the render tool, kept outside the game folder, rather than hand over a picture I knew read
   wrong. The brief asks what I did about what does not read right, and it lets me write the picture, not the tool. The
   tool is untouched and the change is offered as a patch.
+- I stopped at four renders. The checker had passed the third; the fourth answers the one fault two viewers named in it.
 - Files beyond the brief's list, all in my own two folders: the comparison, the page shots, picture A's two files (so that
   choosing A costs no render) and the patch.
 - Helpers: Sonnet at medium effort ran the renders, the measurements and the sheets; Opus checked; I briefed, judged by
