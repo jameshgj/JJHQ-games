@@ -73,7 +73,7 @@ Their fire:
 
 The moves. Each is a named pattern whose numbers the level script sets:
 
-- TB9.
+- TB9. Every flight is spaced so that no two craft look joined when they first come into the picture: abreast in a line 22 m apart, and in a V, an echelon or a file in ranks 42 m or more apart.
   - `ambush`: a flight hovering over the floor in a V or a line. It comes down the picture with the ground and fires one volley on the way.
   - `pass`: a flight flying at the ship at 30 to 60 m/s over the ground, in a V, a line abreast or an echelon. It fires, and about 150 m from the ship's row half break left and half right, banking away over the walls.
   - `snake`: five in line astern, weaving from wall to wall as they come.

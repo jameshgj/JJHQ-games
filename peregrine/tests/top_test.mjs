@@ -269,6 +269,17 @@ async RM(){ await view(390,844);await load(SMALL,true);
   say('RM the flip is near: 36 px or more through the loop, on its back at the top of it, a mark for the charge, no bolt',seen,r.map(o=>({n:o.n,apex:o.apex,minPx:o.minPx,topPitch:o.topPitch,mark:o.mark,bolts:o.bolts})));
   say('RM the charge: standing in its lane is one hit, RAMMED, and the craft is destroyed; stepping aside or shooting it is none',
     ['stands','stands high in the box','stands, no shield'].every(n=>by(n).hits===1&&by(n).head==='RAMMED'&&by(n).downed===1&&by(n).warned>=1.2)&&by('steps aside').hits===0&&by('shoots').hits===0&&by('shoots').downed===1,r); },
+// round 2, 3: in every formation the level flies, no two craft look joined at the moment both first show (boxes on a 390 picture, depth foreshortened as the camera sees it there)
+async LN(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,H=844,F=H/2/Math.tan(24*Math.PI/180),c=Math.cos(35*Math.PI/180),s=Math.sin(35*Math.PI/180),out=[];
+    const L=[['V of 5 drones',{move:'ambush',form:'V',n:5,gap:10,role:'drone'}],['V of 4 drones',{move:'ambush',form:'V',n:4,q:-7,gap:10,role:'drone'}],['line of 3',{move:'ambush',form:'line',n:3,gap:22}],['line of 3 passing',{move:'pass',form:'line',n:3,q:8,gap:22,lead:'leader'}],
+      ['V of 3 passing',{move:'pass',form:'V',n:3,q:-14,gap:10,lead:'leader'}],['echelon',{move:'pass',form:'echelon',n:3,q:14,gap:11,lead:'leader'}],['snake',{move:'snake',form:'astern',n:5}],['pincer',{move:'pass',form:'astern',n:2,q:40,to:6,lead:'leader'}]];
+    for(const [name,o] of L){ __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.hullMax=G.hull=999;__simSkip(1.5);__send(o);const seen={};
+      for(let i=0;i<60*6;i++){ G.hero.fire=1e9;G.hull=999;__simSkip(1/60-1e-9);const v=__topSee(),f=v.foes.map(f=>{const d=(f.y+121)*c+138*s,ppm=F/d,a=Math.atan2(138,f.y+121),w=f.half*ppm;return {id:f.id,X:195+f.u*ppm,Y:H/2-F*((f.y+121)*s-138*c)/d,w,h:w*(12.4*Math.sin(a)+3*Math.cos(a))/11.8};}).filter(q=>q.Y>0&&q.Y<H);
+        for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){const a=f[i],q=f[j],k=a.id+'/'+q.id;if(!(k in seen))seen[k]=Math.max(Math.abs(a.X-q.X)-a.w-q.w,Math.abs(a.Y-q.Y)-a.h-q.h);} }
+      const g=Object.values(seen);out.push({name,pairs:g.length,leastPx:g.length?+Math.min(...g).toFixed(1):null}); }
+    return out;});
+  say('LN no two craft of a formation look joined when they first come into the picture',r.every(q=>q.pairs>0&&q.leastPx>=1),r); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');

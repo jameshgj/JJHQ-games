@@ -1372,7 +1372,7 @@ const laneX=y=>CAM.x+(y-CAM.y)*Math.tan(G.tc.yaw*.0174533);
 const qRoom=(s,sc)=>Math.max(3,canyonAt(s).w-CR.half*sc-3);
 // where the places of a formation are, the leader first: [metres across, metres further up the canyon]
 function places(form,n,gap){ const o=[];for(let i=0;i<n;i++){ const k=Math.ceil(i/2),sd=i%2?-1:1;
-    if(form==='V')o.push([sd*k*(gap||13),k*19]);else if(form==='line')o.push([sd*k*(gap||17),0]);else if(form==='echelon')o.push([(i-(n-1)/2)*(gap||13),i*17]);else o.push([0,i*(gap||27)]); }return o; }
+    if(form==='V')o.push([sd*k*(gap||13),k*44]);else if(form==='line')o.push([sd*k*(gap||22),0]);else if(form==='echelon')o.push([(i-(n-1)/2)*(gap||13),i*42]);else o.push([0,i*(gap||44)]); }return o; }
 // a craft: put ahead of the picture (y metres ahead of the home point)
 function craft(fl,role,move,y,q,o){ const R_=ROLE[role],s=TS()+y,e=Object.assign({fl,role,move,s,q,h:0,vx:0,vs:-10,vh:0,yaw:180,pitch:0,roll:0,t:0,seen:0,hp:R_.hp,max:R_.hp,sc:R_.sc,flash:0,fires:[],brk:0,side:q<0?-1:1,away:false,first:true},o||{});
   e.x=canyonAt(s).c+clamp(q,-qRoom(s,e.sc),qRoom(s,e.sc));e.y=y;G.tf.push(e);fl.left++;fl.all.push(e);return e; }
@@ -1391,7 +1391,7 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.7
     craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?46:50):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
-  G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
+  G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',690,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
 // an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon.
 // A scout pulls its loop near (`near` m ahead, more as the ship is up its box), so that the flip is seen, and then charges; the heavy pulls it far out (`at`), and fires
 const LOOP={at:335,near:210,time:1.25,v0:290,v1:20,flat:.34,low:.2,roll:.45,snap:.28,charge:55};
@@ -1498,8 +1498,9 @@ function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.b
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
 // metres between places: close enough that the whole flight is within reach of the ship's guns, which can go some 27 m either side of the middle
-// abreast there is no depth between neighbours, so a line is spaced wider than a wing's reach (drones 13.6 m across, scouts 16), and a line of scouts is three, so that all of it stays in the guns' reach
-const GAP_={V:10,line:16.4,echelon:11,ambush:11};
+// Where a craft first shows, at the far top of the picture, it is drawn no narrower than CR.px (some 19 m there) and depth is foreshortened to a quarter: so neighbours abreast stand 22 m apart (a line of three, to stay in the
+// guns' reach), and ranks in a V, an echelon or a file stand 42 m or more behind one another, so that no two ever look joined
+const GAP_={V:10,line:22,echelon:11,ambush:11};
 const drones=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'ambush',form,n,q,gap:GAP_[form],role:'drone',cap},o));
 const passes=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'pass',form,n,q,gap:GAP_[form],lead:'leader',fire:[460,340],who:[0],cap},o));              // who: the places that fire
 const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2],cap}),diver=t=>C_(t,{move:'diver',lead:'scout',fire:[470,360]}),overtake=t=>C_(t,{move:'overtake',lead:'leader'});
@@ -1507,13 +1508,13 @@ const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who
 const pincer=(t,sd,cap)=>C_(t,{move:'pass',form:'astern',n:2,q:sd*40,to:sd*6,lead:'leader',fire:[440,330],who:[0],cap});
 const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
-  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-7,'S',{gap:14}),drones(8.7,'V',5,5,'R'),
+  drones(4.0,'V',5,0,'P'),drones(6.4,'V',4,-7,'S'),drones(8.7,'V',5,5,'R'),
   // 12 to 24 s, the build: passes that fire, a snake, the first diver
-  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-15,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
+  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-2,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
   // 24 to 34 s: the heavy (announced a second before it is there)
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
-  C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-8,'S'),snake(38.7,'P'),overtake(40.2),
+  C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-3,'S'),snake(38.7,'P'),overtake(40.2),
   pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',3,0,'P'),passes(48.2,'V',3,7,'S'),
   // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
   [50.4,()=>capsule('H',0,600),0]];
