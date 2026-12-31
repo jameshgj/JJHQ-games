@@ -10,6 +10,8 @@
 //   true outline in rock (TF5); nothing moves while paused (TF7); paused exactly while the pause panel shows; and a button that leads back to play is on the screen, in
 //   reach and uncovered.  That the buttons really bring the game back is tried whenever six actions in a row have left it out of play, and at the end of every session.
 // The same is looked at in every frame the page draws between actions (those kinds say "in a frame"), and in every stepped frame.
+// A centre outside the box after the picture was turned or resized is a kind of its own: the page keeps the ship's share of the height through a turn, holds it there
+// while paused and eases it into the new box after RESUME (PROBE=turn in top_messy_probe.mjs shows it), which TF3 as written does not allow for.
 // "With a still finger the ship never moves more than 12 px in one frame" is judged in frames before which no finger has moved for two frames.  12 px is the allowance
 // for a frame of 1/60 s; a longer frame (this machine draws about 18 a second, and some stretches are stepped at 1/30 and 1/20 s) is allowed in proportion, since a wall
 // that sweeps across a still ship pushes it as fast as the level runs.  The most seen is printed with every session, in px for a 1/60 s frame.
@@ -27,7 +29,7 @@ if(OUT)fs.mkdirSync(OUT,{recursive:true});
 // ---- every limit goes through lim: the real one, or one that cannot be met
 const lim=(real,imp)=>IMP?imp:real;
 const LIM={px12:lim(12,-1),tolBox:lim(.6,-1e9),side:lim(4-.2,1e9),tolPic:lim(.5,-1e9),over:lim(0,-1),pausedPx:lim(.5,-1),errs:lim(0,-1),yes:lim(true,'impossible')};
-const K={err:'page error or console error',nan:"not a number in the ship's place",box:'TF3 the centre outside its box',side:'TF3 the whole ship less than 4% of the width inside a side',pic:'the ship not wholly on the picture',
+const K={err:'page error or console error',nan:"not a number in the ship's place",box:'TF3 the centre outside its box',boxTurn:'TF3 the centre outside its box after the picture was turned or resized',side:'TF3 the whole ship less than 4% of the width inside a side',pic:'the ship not wholly on the picture',
   own:'the ship outside the box the page reports',rock:'TF5 a point of the ship in rock',still:'still fingers and the ship moved more than 12 px in one frame',paused:'TF7 something moved while paused',
   panel:'paused without the pause panel, or the panel without pause',offer:'no button on the screen leads back to play',back:'the buttons on the screen do not bring the game back to play',
   slide:'a finger that slid off a button pressed it',clock:'the clock does not run while flying'};
@@ -35,21 +37,24 @@ const SIZES=[[393,852],[375,667],[852,393],[667,375]];
 
 // runs in the page once it is up: one look a frame after the page's own frame, the stepped stretches, and the state after an action
 function inPage(L,K){
-  const G=__game,bad=[],w={frames:0,judged:0,px:0,per60:0};let p1=null,p2=null;
+  const G=__game,bad=[],w={frames:0,judged:0,px:0,per60:0};let p1=null,p2=null,turned=false,shape='';
+  // turned: the picture has changed shape and the ship has not been seen inside the new box since.  The page keeps the ship's share of the height through a turn and eases it
+  // into the new box after RESUME (PROBE=turn), so until then a centre outside the box is told apart from one at any other time.
+  const reshaped=()=>{const k=innerWidth+'x'+innerHeight;if(k!==shape){if(shape)turned=true;shape=k;}};
   const fingers=()=>{let s='';for(const [k,v] of __tm_f)s+=k+':'+Math.round(v[0])+','+Math.round(v[1])+';';return s;},r1=v=>+(+v).toFixed(1);
   const note=(kind,x)=>{if(bad.length<30)bad.push([kind+' (in a frame)',x]);};
   const place=(s,r,at,say)=>{const yc=s.y-r.t,side=Math.min(s.l-r.l,r.l+r.w-s.r)/r.w*100,y0=.38*r.h,y1=r.h-112*r.w/390;
-    if(!(yc>=y0-L.tolBox&&yc<=y1+L.tolBox))say(K.box,{...at,y:r1(yc),box:[r1(y0),r1(y1)]});
+    if(!(yc>=y0-L.tolBox&&yc<=y1+L.tolBox))say(turned?K.boxTurn:K.box,{...at,y:r1(yc),box:[r1(y0),r1(y1)]});else turned=false;
     if(!(side>=L.side))say(K.side,{...at,sidePct:+side.toFixed(2),x:r1(s.x-r.l),y:r1(yc)});
     if(!(s.l>=r.l-L.tolPic&&s.r<=r.l+r.w+L.tolPic&&s.t>=r.t-L.tolPic&&s.b<=r.t+r.h+L.tolPic))say(K.pic,{...at,ship:[s.l-r.l,s.t-r.t,s.r-r.l,s.b-r.t].map(Math.round),picture:[Math.round(r.w),Math.round(r.h)]});};
-  const look=()=>{const h=G.hero,o={t:G.t,paused:!!G.paused,f:fingers(),W:innerWidth,H:innerHeight,ok:G.mode==='play'&&!!h.alive&&!!G.top};w.frames++;
+  const look=()=>{reshaped();const h=G.hero,o={t:G.t,paused:!!G.paused,f:fingers(),W:innerWidth,H:innerHeight,ok:G.mode==='play'&&!!h.alive&&!!G.top};w.frames++;
     if(o.ok){const s=__tm_ship(),r=__tm_rect(),at={t:+G.t.toFixed(2),m:Math.round(__terrain.TS()),size:o.W+'x'+o.H,paused:o.paused};o.x=s.x;o.y=s.y;
       const same=!!p1&&p1.W===o.W&&p1.H===o.H;                                   // the first frame at a new size is the page's to follow in (TOUCH.md V2)
       if((isFinite(s.x+s.y+s.l+s.r+s.t+s.b))!==L.yes)note(K.nan,at);
       if(same)place(s,r,at,note);
       const ov=__tm_over();if(!(ov<=L.over))note(K.rock,{...at,points:ov,x:r1(s.x-r.l),y:r1(s.y-r.t)});
       if(same&&p1.ok&&o.t>=p1.t){const d=Math.hypot(o.x-p1.x,o.y-p1.y),dt=o.t-p1.t;
-        if(o.paused&&p1.paused){if(dt===0&&!(d<=L.pausedPx))note(K.paused,{...at,px:+d.toFixed(2)});}
+        if(o.paused&&p1.paused){if(dt===0&&p2&&p2.W===o.W&&p2.H===o.H&&!(d<=L.pausedPx))note(K.paused,{...at,px:+d.toFixed(2)});}   // p2: the first look at a new size can fall before the page has heard of it
         else if(!o.paused&&!p1.paused&&dt>0&&dt<=.25&&p2&&p2.ok&&!p2.paused&&p2.W===o.W&&p2.H===o.H&&p2.f===p1.f&&p1.f===o.f){const k=Math.max(1,dt*60);w.judged++;
           if(d>w.px)w.px=+d.toFixed(2);if(d/k>w.per60)w.per60=+(d/k).toFixed(2);
           if(!(d<=L.px12*k))note(K.still,{...at,px:r1(d),frameSeconds:+dt.toFixed(4),allowedPx:r1(12*k),from:[r1(p1.x),r1(p1.y)],to:[r1(o.x),r1(o.y)],fingers:o.f||'none'});} } }
@@ -65,7 +70,7 @@ function inPage(L,K){
       if(!(q.x>=q.box.x0-L.tolBox&&q.x<=q.box.x1+L.tolBox&&q.y>=q.box.y0-L.tolBox&&q.y<=q.box.y1+L.tolBox))say(K.own,{...at,x:r1(q.x),y:r1(q.y),box:Object.values(q.box).map(r1)});
       const ov=__tm_over();if(!(ov<=L.over))say(K.rock,{...at,points:ov,x:r1(q.x),y:r1(q.y)});a=q;}
     G.paused=false;return out;};
-  window.__tf_state=()=>{const h=G.hero,r=__tm_rect(),o={mode:G.mode,paused:!!G.paused,alive:!!h.alive,t:G.t,m:Math.round(__terrain.TS()),peace:!!G.peace,hull:G.hull,hits:G.nHits,script:G.ti|0,downed:(G.stat&&G.stat.downed)|0,W:innerWidth,H:innerHeight,pic:r,
+  window.__tf_state=()=>{reshaped();const h=G.hero,r=__tm_rect(),o={mode:G.mode,paused:!!G.paused,alive:!!h.alive,t:G.t,m:Math.round(__terrain.TS()),peace:!!G.peace,hull:G.hull,hits:G.nHits,script:G.ti|0,downed:(G.stat&&G.stat.downed)|0,W:innerWidth,H:innerHeight,pic:r,
       panel:__tm_shown('#paused'),card:__tm_shown('#end'),title:__tm_shown('#title'),sound:(document.getElementById('sound')||{}).textContent||'',btn:{},bad:[]};
     if(G.mode==='play'&&h.alive){const q=__top(),s=__tm_ship(),at={t:+G.t.toFixed(2),m:o.m,size:o.W+'x'+o.H,paused:o.paused},say=(kind,x)=>o.bad.push([kind,x]);o.x=s.x;o.y=s.y;
       if(([q.x,q.y,h.x,h.y,h.z,G.tp.u,G.tp.v,q.box.x0,q.box.x1,q.box.y0,q.box.y1,s.x,s.y,s.l,s.r,s.t,s.b].every(v=>typeof v==='number'&&isFinite(v)))!==L.yes)say(K.nan,at);

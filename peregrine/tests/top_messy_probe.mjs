@@ -41,6 +41,21 @@ P.down=async(g,[W,H])=>{ const still=process.env.STILL!=='0';for(const [dir,step
     await g.hand.down(1,W*.5,H*.5);await g.hand.drag(1,W*.5,H*.5-H*.6,60,1);await g.hand.drag(1,W*.5+dir*W,H*.5-H*.6,60,1);await g.hand.up(1);const top=await read();await g.hand.down(1,W*.5,H*.2);await g.hand.drag(1,W*.5,H*.95,step,1);const low=await read();await g.hand.up(1);console.log('level',still?'standing':'flying',dir<0?'left':'right','drawn down',step,'px a step; high',JSON.stringify(top),'then low',JSON.stringify(low));} };
 // TF3: the ship high up against a side, then one quick drag out and down past the bottom corner: every frame's side room
 P.dive=async(g,[W,H])=>{ for(const dir of [-1,1]){ await g.start();await g.at(220,true);await g.hand.down(1,W*.5,H*.5);await g.hand.drag(1,W*.5,H*.5-H*.6,60,1);await g.hand.drag(1,W*.5+dir*W,H*.5-H*.6,60,1);await g.hand.up(1);await g.hand.down(1,W*.5,H*.2);await g.p.evaluate(()=>__tm_record(o=>{o.cx=__top().x;o.bx=__top().box;}));await g.hand.move(1,W*.5+dir*W*1.2,H*1.3,6);const rec=await g.p.evaluate(()=>__tm_stop());const out=rec.map(r=>[+r.cx.toFixed(1),Math.round(r.y),+(Math.min(r.l,W-r.r)/W*100).toFixed(2),+(dir<0?r.bx.x0:r.bx.x1).toFixed(1)]);console.log(dir<0?'left':'right','after one jump, frames [x,y,side % of width,box limit x]',JSON.stringify(out));await wait(300);await g.frames(5);console.log(' at rest',JSON.stringify(await g.p.evaluate(W=>{const s=__tm_ship(),t=__top();return [+t.x.toFixed(1),Math.round(t.y),+(Math.min(s.l,W-s.r)/W*100).toFixed(2)];},W)));await g.hand.up(1);} };
+// TF3 when the phone is turned on its side with the ship low in its box (found by random play, seed 3000): where the paused ship stands against the box of the new
+// picture, the box the page itself reports, and what RESUME does to the ship frame by frame.  Once with the finger lifted and once with it held.
+P.turn=async(g,[W,H])=>{ const read=()=>g.p.evaluate(()=>{const s=__tm_ship(),r=__tm_rect(),q=__top();return {paused:!!__game.paused,panel:__tm_shown('#paused'),alive:__game.hero.alive,x:+(s.x-r.l).toFixed(1),y:+(s.y-r.t).toFixed(1),picture:[Math.round(r.w),Math.round(r.h)],
+      boxBySpecY:[+(.38*r.h).toFixed(1),+(r.h-112*r.w/390).toFixed(1)],boxThePageReportsY:[+q.box.y0.toFixed(1),+q.box.y1.toFixed(1)],shareOfHeight:+__game.tp.v.toFixed(4),sidePct:+(Math.min(s.l-r.l,r.l+r.w-s.r)/r.w*100).toFixed(2)};});
+  for(const [name,held,to] of [['finger lifted, ship at the bottom',false,1.2],['finger held, ship at the bottom',true,1.2],['finger lifted, ship at the top',false,-.6]]){ await g.view(W,H);await g.start();await g.at(220,true);
+    await g.hand.down(1,W*.5,H*.4);await g.hand.drag(1,W*.5,H*to,60,1);if(!held)await g.hand.up(1);await g.frames(3);
+    console.log(name+': upright',JSON.stringify(await read()));
+    await g.view(H,W);await g.frames(4);console.log(' turned on its side',JSON.stringify(await read()));
+    await wait(500);await g.frames(2);console.log(' half a second later',JSON.stringify(await read()));
+    if((await g.S()).panel){ await g.p.evaluate(()=>__tm_record(o=>{o.yc=o.y-__tm_rect().t;}));await g.tap('#resume',77);await g.frames(8);const rec=await g.p.evaluate(()=>__tm_stop());
+      console.log(' after RESUME, frame by frame [paused, y of the centre]',JSON.stringify(rec.map(r=>[r.paused?1:0,+r.yc.toFixed(1)]))); }
+    console.log(' flying on its side',JSON.stringify(await read()));
+    await g.view(W,H);await g.frames(4);console.log(' turned upright again',JSON.stringify(await read()));
+    if((await g.S()).panel){await g.tap('#resume',78);await g.frames(4);console.log(' and resumed',JSON.stringify(await read()));}
+    await g.hand.all(); } };
 const name=process.env.PROBE;
 if(!P[name]){console.log('PROBE= one of: '+Object.keys(P).join(' '));}
 else for(const size of SIZES){const g=await open(b,{size});console.log('# '+name+' '+size.join('x'));await P[name](g,size);if(g.errs.length)console.log('errors',g.errs.slice(0,5));await g.ctx.close();}
