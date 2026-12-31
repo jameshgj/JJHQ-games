@@ -32,7 +32,7 @@ async TM2(){ await view(390,844);const r={};for(const [k,h] of [['gpucheck','#gp
 async TV3(){ await view(390,844);await load('#q=high&mp=.25');
   for(const t of [3,20,41,62]){ await p.evaluate(t=>__flyTop(t,'still'),t);
     for(const [w,h] of [[375,667],[393,852],[430,932],[844,390]]){ await view(w,h);await wait(100);
-      const r=await p.evaluate(()=>{const E=__engine,T=__terrain;__layout();E.dbg.off(['rib','glow','mesh','sprite']);__draw();      // only ground, rock and sky are left: ground and rock write an alpha, sky and the cleared picture none
+      const r=await p.evaluate(()=>{const E=__engine,T=__terrain;__layout();E.dbg.off(['rib','glow','mesh','sprite']);E.dbg.redo('pick');__draw();      // the list of blocks is chosen again, as it is every 14 m of flight (a new size alone does not ask for it)
         const q=E.dbg.scene();let bare=0,n=0;const at=[];for(let j=0;j<=40;j++)for(let i=0;i<=24;i++){const X=Math.min(q.w-1,Math.round(i/24*(q.w-1))),Y=Math.min(q.h-1,Math.round(j/40*(q.h-1)));n++;if(!(q.a[((q.h-1-Y)*q.w+X)*4+3]>0)){bare++;if(at.length<4)at.push([i/24,j/40]);}}
         // every block that shows, bigger than 4 px, is among the ones the engine picked to draw
         const cs=T.TS(),C=__scene.cam,W=E.cam.W,H=E.cam.H,px=H/2/Math.tan(C.fov*Math.PI/360),set=new Set(E.rocks.picked||[]);let seen=0,missing=0;
