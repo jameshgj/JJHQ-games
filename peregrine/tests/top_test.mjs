@@ -80,11 +80,11 @@ async TF3(){ await flight(220,true);await p.evaluate(overlaps);const W=390,H=844
     say(`TF4 ${name}: 10 px back after dragging far past`,Math.abs(r.moved-10)<=1.5,{moved:r.moved}); } },
 async TF5(){ for(const [w,h] of [[375,667],[390,844],[430,932]]){ await view(w,h);await load();await p.evaluate(overlaps);
     const r=await p.evaluate(()=>{const G=__game,H=innerHeight,W=Math.min(innerWidth,H*.62);const out={};
-      const judge=(name,kind,sec,seed,from,wild)=>{__flyTop(0,kind,seed);if(from)G.scroll=G.s0+from;if(wild||kind==='weave')G.hull=G.hullMax=999;const o=out[name]||(out[name]={frames:0,inRock:0,worst:0,offBox:0,counted:0,runs:[]});let i=0;
+      const judge=(name,kind,sec,seed,from,wild)=>{__flyTop(0,kind,seed);if(from)G.scroll=G.s0+from;G.hull=G.hullMax=wild||kind==='weave'?999:4;const o=out[name]||(out[name]={frames:0,inRock:0,worst:0,offBox:0,counted:0,runs:[]});let i=0;
         for(;i<sec*60&&G.mode==='play'&&G.hero.alive;i++){ if(wild&&i%18===0){const q=Math.sin(i*12.9898+seed)*43758.5453,r=q-Math.floor(q),q2=Math.sin(i*78.233+seed)*12345.678,r2=q2-Math.floor(q2);G.hero.pxX=(r-.5)*2*W;G.hero.pxY=(r2-.5)*H;}
           __simSkip(1/60-1e-9);if(!G.hero.alive)break;const n=__over();o.frames++;if(n){o.inRock++;o.worst=Math.max(o.worst,n);}const u=G.tp.u,v=G.tp.v;if(u<.04||u>.96||v<.38-.004||v>(H-112*W/390)/H+.004)o.offBox++; }
         o.counted+=G.overlaps;o.runs.push([from||0,+G.t.toFixed(1),G.hero.alive?'alive':'lost',G.hull]); };
-      for(const from of [0,1500,3000,4500,6000]){judge('weave','weave',10,11,from);judge('any finger','still',8,from+7,from,true);}
+      for(const from of [0,1500,3000,4500,6000])judge('weave','weave',10,11,from);for(let from=0;from<=6750;from+=450)judge('any finger','still',8,from+7,from,true);
       judge('casual','casual',70,7);judge('still','still',70,11);return out;});
     for(const [k,o] of Object.entries(r)) say(`TF5 ${w}x${h} ${k}: never in rock, never off the box`,o.inRock===0&&o.counted===0&&o.offBox===0&&o.frames>(k==='casual'||k==='still'?3600:900),o); } },
 async TF6(){ await flight(220,true);const t=await touch(150,620);await drag(t,[150,620],[190,590],10);const a=await top();await t.end();await frames(4);const lifted=await top();
@@ -125,6 +125,10 @@ async TF7(){ await view(390,844);await load();await p.tap('#start');await p.wait
   const shot=await p.evaluate(()=>{const G=__game;G.paused=true;G.scroll=G.s0+700;__simSkip(3);G.paused=false;G.score=999;G.hull=2;G.shield=1;return __terrain.STACKS.filter(k=>k[11]&&k[5]).length;});await frames(2);
   await p.tap('#pause');await frames(2);const at=await mid('#restart');await p.touchscreen.tap(...at);await p.touchscreen.tap(...at);await frames(2);const n=await state();await wait(300);const n2=await state();
   say('TF7 START AGAIN (a double tap): one clean start',shot===1&&n.mode==='play'&&!n.paused&&n.t<1&&n.score===0&&n.hull===fresh.hull&&n.shield===fresh.shield&&n.hits===0&&n.rocks===2&&n.u===.5&&Math.abs(n.v-fresh.v)<1e-3&&!n2.paused&&n2.t>n.t,{rocksShotBefore:shot,fresh:[fresh.t,fresh.hull,fresh.shield],again:n});
+  const sound=()=>p.evaluate(()=>document.querySelector('#sound').textContent);
+  await p.tap('#pause');await frames(2);const s0=await sound(),sat=await mid('#sound');await p.touchscreen.tap(...sat);await frames(1);const s1=await sound();await p.touchscreen.tap(...sat);await p.touchscreen.tap(...sat);await frames(1);const s2=await sound();
+  await p.tap('#restart');await frames(2);await p.tap('#pause');await frames(2);const s3=await sound();await p.tap('#sound');await p.tap('#resume');await frames(2);
+  say('TF7 SOUND answers one tap, a double tap leaves it, and it stays off through a restart',/ON/.test(s0)&&/OFF/.test(s1)&&/OFF/.test(s2)&&/OFF/.test(s3),{states:[s0,s1,s2,s3]});
   // lose the ship: the guns are held off, so the rock at 1080 m is still standing when the ship gets there
   await p.evaluate(()=>{const G=__game;G.scroll=G.s0+880;G.hero.fire=1e9;});await p.waitForFunction('!__game.hero.alive',{timeout:120000,polling:100});
   const why=await p.evaluate(()=>({why:__game.why,at:Math.round(__terrain.TS())}));
