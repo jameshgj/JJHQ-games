@@ -1313,7 +1313,7 @@ function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
     x.globalAlpha=al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(cx-bw/2,by,bw,46*k);x.fillStyle=col;x.fillRect(cx-bw/2,by,bw,2.5*k);
     x.textAlign='center';ls(1.4);fit(d.head,800,16);x.fillText(d.head,cx,by+21*k);x.fillStyle=ink(.94);ls(.2);fit(d.why,500,12);x.fillText(d.why,cx,by+38*k);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
   // dark plates, so that the rows and the hull picture read over pale ground
-  x.shadowColor='transparent';x.fillStyle='rgba(8,10,16,.42)';x.fillRect(10*k,bot-63*k,118*k,64*k);x.beginPath();x.arc(W-40*k,H-60*k,29*k,0,6.2832);x.fill();x.shadowColor='rgba(0,0,0,.6)';
+  x.shadowColor='transparent';x.fillStyle='rgba(8,10,16,.42)';x.fillRect(10*k,bot-63*k,118*k,64*k);x.beginPath();x.arc(W-40*k,H-60*k,27*k,0,6.2832);x.fill();x.shadowColor='rgba(0,0,0,.6)';
   x.textAlign='left';x.fillStyle=ink(.80);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
   for(let i=0;i<G.shieldMax;i++){ x.fillStyle=i<G.shield?'rgba(110,200,255,.98)':ink(.20);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
   x.fillStyle=ink(.80);x.fillText('POWER',18*k,bot-32*k);for(let i=0;i<4;i++){ x.fillStyle=i<G.pow?'rgba(255,205,70,.98)':ink(.22);x.fillRect(64*k+i*9*k,bot-39*k,6*k,7*k); }

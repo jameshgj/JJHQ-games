@@ -4,7 +4,7 @@ import {createRequire} from 'module';import {fileURLToPath} from 'url';import pa
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE='file://'+(process.env.PAGE||path.join(here,'../game/index.html'));
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:900000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;},errs=[];
-const open=async(p,hash)=>{await p.goto('about:blank');await p.goto(PAGE+(hash||''));await p.waitForFunction('window.__ready===true',{timeout:300000});};
+const open=async(p,hash)=>{await p.goto('about:blank');await p.goto(PAGE+'#chase'+(hash?'&'+hash.slice(1):''));await p.waitForFunction('window.__ready===true',{timeout:300000});};
 const state=p=>p.evaluate(()=>({guns:__game.guns,on:document.querySelector('[data-guns][aria-checked=true]').dataset.guns}));
 for(const [w,h] of [[375,667],[430,932]]){ const c=await b.createBrowserContext(),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});await open(p);
   say(w+'x'+h+': starts on ALWAYS',(await state(p)).guns==='always',await state(p));await p.tap('#start');await new Promise(r=>setTimeout(r,1500));await p.evaluate(()=>document.getElementById('pause').click());

@@ -11,7 +11,7 @@ const FAKE=kind=>{ window.__sets=[];window.__open=0;window.__overlap=0;if(kind==
   const db={doc:p=>({set:d=>{const s=JSON.stringify(d);if(window.__open)window.__overlap++;window.__open++;window.__sets.push({p,size:s.length,d:JSON.parse(s)});return new Promise((y,n)=>setTimeout(()=>{window.__open--;kind==='refuse'?n(new Error('refused')):y();},150));}})};
   window.claude={use:n=>{window.__asked=(window.__asked||0)+1;if(kind==='throws')throw new Error('no');if(kind==='never')return new Promise(()=>{});if(kind==='null')return Promise.resolve(null);return new Promise(y=>setTimeout(()=>y(db),kind==='slow'?2500:50));}}; };
 async function open(kind){ const p=await b.newPage(),errs=[];await p.setViewport({width:200,height:430,deviceScaleFactor:1,hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
-  await p.evaluateOnNewDocument(FAKE,kind);await p.goto((/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE)+'#q=low');await p.waitForFunction('window.__ready===true',{timeout:120000});return {p,errs}; }
+  await p.evaluateOnNewDocument(FAKE,kind);await p.goto((/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE)+'#q=low&chase');await p.waitForFunction('window.__ready===true',{timeout:120000});return {p,errs}; }
 const fly=async(p,ms)=>{ await p.tap('#start');await wait(400);const t=Date.now();let x=100,y=300;await p.touchscreen.touchStart(x,y);let n=0;while(Date.now()-t<ms){x+=n%8<4?6:-6;y+=n%2?1:-1;n++;await p.touchscreen.touchMove(x,y);await wait(30);}await p.touchscreen.touchEnd();return x-100; };
 // (a)
 { const {p,errs}=await open('slow');await fly(p,5000);await wait(300);
