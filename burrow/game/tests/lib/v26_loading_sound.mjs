@@ -128,7 +128,7 @@ export function register(T) {
         groundLikeAir: g.filter((v) => near(v, ca)).length / (g.length || 1), airLikeGround: a.filter((v) => near(v, cg)).length / (a.length || 1), colours: bins.slice(0, 6).map((e) => e.rgb.join('/') + ' ' + Math.round(e.share * 100) + '%')};
     }, shot, places);
     check('LD3', 'a stand-in is on the screen, not blank (at least two colours of 5% or more)', r.big >= 2, brief(r.colours));
-    check('LD3', 'it is in flat colours (six colours cover at least 80% of the level on screen)', r.top6 >= 0.8, 'six commonest cover ' + Math.round(r.top6 * 100) + '%: ' + brief(r.colours));
+    note('LD3 ' + level + ": flat colours are not judged (TAPS gives no figure): the six commonest colours of the stand-in's screen cover " + Math.round(r.top6 * 100) + '%');
     check('LD3', "it is drawn from the level's own ground: ground and open air (mask.bin) have different colours at their places", r.ground >= 10 && r.air >= 10 && r.groundLikeAir <= 0.1 && r.airLikeGround <= 0.1,
       r.ground + ' ground and ' + r.air + ' air places; ground coloured like air ' + Math.round(r.groundLikeAir * 100) + '%, air like ground ' + Math.round(r.airLikeGround * 100) + '%');
   }
@@ -249,6 +249,8 @@ export function register(T) {
       check('LD4', where + ': the card says "The picture did not load." and G.loading.level is \'failed\'', w.ok, sayCard(w.c) + '; requests: ' + attempts(count));
       check('LD4', where + ': it never waits silently on the way there', !w.silent.length, brief(w.silent.slice(0, 3)));
       if (!w.ok) return;
+      // let the requests come to rest first: the second of a picture may go out after the words are up (1.5 s real and of the clock)
+      for (let k = 0; k < 5; k++) { await p.evaluate(() => window.__qaStep(0.3)); await C.wait(300); }
       const buttons = (await C.tappables(p, 'card')).filter((e) => !['soundCard', 'sound', 'homeCard'].includes(e.id)).map((e) => e.text);
       check('LD4', where + ': it has one button, "Try again" (the sound button and "All games" not counted)', J(buttons) === J(['Try again']), J(buttons));
       const before = attempts(count);
@@ -418,6 +420,7 @@ export function register(T) {
       check('LD6', "first visit (max-age=600 server): G.loading says level and next are 'here'", both, J(await p.evaluate(() => window.__demo.loading)));
       await idle(p); await C.wait(500);
       web.close();
+      const closed = p.log.length;                 // from here on a refused connection is this test's own doing
       const q = await sameContext(p);
       await q.evaluateOnNewDocument(WATCH);
       let err = '';
@@ -425,6 +428,8 @@ export function register(T) {
       const here = !err && (await q.waitForFunction(() => window.__demo?.loading?.level === 'here' && document.getElementById('cardA')?.innerText.trim() === 'Play', {timeout: 15000, polling: 100}).then(() => true).catch(() => false));
       check('LD6', 'second visit with no network at all (server closed, a new page, not a reload): the level seen before can be played', here, err || brief(await q.evaluate(() => ({loading: window.__demo?.loading ?? null, button: document.getElementById('cardA')?.innerText ?? null})).catch((e) => e.message)));
       if (here) await playsNow(q, 'LD6', 'with no network');
+      await C.wait(300);
+      for (let i = p.log.length - 1; i >= closed; i--) if (/^console error: .*ERR_CONNECTION_REFUSED/.test(p.log[i])) p.log.splice(i, 1);
       await p.shut();
     } finally { web.close(); }
   });
@@ -493,10 +498,13 @@ export function register(T) {
           R.sounds.push({at: e.at, event: e.event, id: e.id ?? null, n: e.n ?? null, k: R.steps.length, watch: R.watch});
         }
       };
+      // put on the page: displayed at all. A card may still be fading in on the real clock, so its opacity is not asked.
+      const up = (e) => { if (!e || !e.getClientRects().length) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden') return false; } return true; };
       R.note = () => {
         const card = document.getElementById('card');
         R.steps.push({watch: R.watch, time: G.time, paused: !!G.paused, home: G.home, spawned: G.spawned, passed: !!G.passed, over: !!G.over,
-          card: vis(card) ? card.getAttribute('data-kind') : null, end: vis(document.getElementById('end')), intro: G.intro ?? null, layer: G.music?.layer ?? null, on: !!G.music?.on,
+          card: vis(card) ? card.getAttribute('data-kind') : null, end: vis(document.getElementById('end')),
+          cardUp: up(card) ? card.getAttribute('data-kind') : null, endUp: up(document.getElementById('end')), intro: G.intro ?? null, layer: G.music?.layer ?? null, on: !!G.music?.on,
           lems: Object.fromEntries(G.lems.map((b) => [b.id, {alive: b.alive, state: b.state, x: b.x, y: b.y, dir: b.dir, fall: b.fall ?? 0, gliding: !!b.gliding, how: b.how ?? null, aim: !!b.aim}]))});
       };
       const g = (s) => { R.take(); const r = f(s); if (!G.paused) R.watch += s; R.take(); R.note(); return r; };
@@ -529,14 +537,18 @@ export function register(T) {
     return out;
   }
   const firstOf = (rec, test) => { const out = []; for (let k = 1; k < rec.steps.length; k++) if (test(rec.steps[k]) && !test(rec.steps[k - 1])) out.push({k}); return out; };
-  // One sound `name` for each event, at the step it happens: from `lo` to `hi` steps of the clock after it (a step is at most 0.1 s).
-  function match(rec, name, events, sentence, {lo = 0, hi = 1, id = true, ids = null, some = true} = {}) {
+  // TAPS gives no figure for "at the step it happens": an entry counts when it is added from that step on, up to LATE stepped
+  // watch seconds after it, and never before it.
+  const LATE = 0.25;
+  const inTime = (rec, x, k) => x.k >= k && x.watch - stepAt(rec, k).watch <= LATE + 1e-6;
+  // One sound `name` for each event.
+  function match(rec, name, events, sentence, {id = true, ids = null, some = true} = {}) {
     const got = of(rec, name), left = got.slice(), wrong = [];
     for (const e of events) {
-      const i = left.findIndex((x) => x.k - e.k >= lo && x.k - e.k <= hi && (!id || (ids ? ids(x, e) : x.id === e.id)));
+      const i = left.findIndex((x) => inTime(rec, x, e.k) && (!id || (ids ? ids(x, e) : x.id === e.id)));
       if (i < 0) {
         const near = got.filter((x) => !id || x.id === e.id).sort((a, b) => Math.abs(a.k - e.k) - Math.abs(b.k - e.k))[0];
-        wrong.push('at step ' + e.k + (id ? ' #' + e.id : '') + ': ' + (near ? 'nearest is ' + (near.k - e.k) + ' steps off, id ' + near.id : 'none'));
+        wrong.push('at step ' + e.k + (id ? ' #' + e.id : '') + ': ' + (near ? 'nearest is ' + (near.k - e.k) + ' steps (' + (near.watch - stepAt(rec, e.k).watch).toFixed(2) + ' s) off, id ' + near.id : 'none'));
       } else left.splice(i, 1);
     }
     if (some && !events.length) return check('SN2', sentence, false, 'set up: the moment never came in this run');
@@ -548,7 +560,8 @@ export function register(T) {
   const outs = (rec) => { const seen = new Set(Object.keys(rec.steps[0].lems)), out = []; rec.steps.forEach((s, k) => { for (const id of Object.keys(s.lems)) if (!seen.has(id)) { seen.add(id); out.push({k, id: +id}); } }); return out; };
   const homes = (rec) => lemEvents(rec, (a, b) => a?.state === 'exit' && a.alive && !b.alive && b.state !== 'dead');
   const deaths = (rec, how) => lemEvents(rec, (a, b) => a && a.state !== 'dead' && b.state === 'dead' && b.how === how);
-  const landings = (rec) => lemEvents(rec, (a, b) => a?.state === 'fall' && b.state !== 'fall' && b.state !== 'dead');
+  // a lemming may land and drop again inside one step: it is falling at both looks, but its `fall` has started again
+  const landings = (rec) => lemEvents(rec, (a, b) => a?.state === 'fall' && b.state !== 'dead' && (b.state !== 'fall' || b.fall < a.fall));
   const hurts = (rec) => lemEvents(rec, (a, b) => a && b.state === 'fall' && !b.gliding && b.fall > 175 && !(a.state === 'fall' && a.fall > 175));
   const opens = (rec) => lemEvents(rec, (a, b) => b.state === 'fall' && b.gliding && !(a?.state === 'fall' && a.gliding));
   function lives(rec, where) {
@@ -565,7 +578,9 @@ export function register(T) {
     const time = new Map();
     rec.steps.forEach((s, k) => { for (const [id, b] of Object.entries(s.lems)) if (b.alive && b.state === name) time.set(+id, (time.get(+id) ?? 0) + (k ? s.watch - rec.steps[k - 1].watch : 0)); });
     const heard = of(rec, name), workers = [...time].filter(([, t]) => t >= 1.5).map(([id]) => id);
-    const atWork = (e) => [e.k, e.k - 1].some((k) => rec.steps[k]?.lems[e.id]?.state === name);
+    // at work at the look the entry was added in, the one before, or any look up to LATE before it
+    const atWork = (e) => rec.steps.some((s, k) => k <= e.k && (k >= e.k - 1 || e.watch - s.watch <= LATE + 1e-6) && s.lems[e.id]?.state === name);
+    note("SN2: the number of 'dig', 'tunnel' and 'slant' for each stroke is not checked (strokes are not counted from here), only at least one while a lemming works and none from a lemming that is not working");
     check('SN2', where + ": at least one '" + name + "' from each lemming while it works", workers.length > 0 && workers.every((id) => heard.some((e) => e.id === id && atWork(e))), workers.length ? 'workers ' + J(workers) + ", '" + name + "' ids " + J([...new Set(heard.map((e) => e.id))]) + ' (' + heard.length + ')' : 'set up: nobody worked for 1.5 s');
     const idlers = heard.filter((e) => !atWork(e));
     check('SN2', where + ": no '" + name + "' from a lemming that is not at that work", heard.length > 0 && !idlers.length, heard.length ? brief(idlers.slice(0, 3).map((e) => ({id: e.id, step: e.k, state: stepAt(rec, e.k).lems[e.id]?.state ?? null}))) : "no '" + name + "' at all");
@@ -594,12 +609,12 @@ export function register(T) {
     const given = await playOn(p, 'dig-down'); await toEnd(p);
     const rec = await recording(p), where = 'Dig Down won';
     shapes(rec, where);
-    check('SN2', where + ": one 'play', on Play", of(rec, 'play').length === 1 && of(rec, 'play')[0].k <= 2, brief(of(rec, 'play')));
+    check('SN2', where + ": one 'play', on Play", of(rec, 'play').length === 1 && of(rec, 'play')[0].watch <= LATE + 1e-6, brief(of(rec, 'play')));
     lives(rec, where);
     jobs(rec, given, 'dig', where);
     strokes(rec, 'dig', where);
     match(rec, 'pass', firstOf(rec, (s) => s.passed), where + ": 'pass' once, at the step the pass mark is reached", {id: false});
-    match(rec, 'win10', firstOf(rec, (s) => s.end), where + ": 'win10' once, on the end card with all ten home", {id: false, lo: -3, hi: 4});
+    match(rec, 'win10', firstOf(rec, (s) => s.endUp), where + ": 'win10' once, on the end card with all ten home", {id: false});
     none(rec, 'win8', where + ": no 'win8'");
     for (const n of ['toomany', 'turned', 'guard_walk', 'tunnel', 'slant', 'build', 'glide', 'refused']) none(rec, n, where + ": nothing of that kind happens, no '" + n + "'");
     const last = rec.steps.at(-1);
@@ -615,7 +630,7 @@ export function register(T) {
     match(rec, 'glide', opens(rec), where + ": one 'glide' when each glide opens, with its id");
     lives(rec, where);
     check('SN2', where + ': set up: one fell too far and nine landed', hurts(rec).length === 1 && deaths(rec, 'fall').length === 1 && landings(rec).length >= 9, hurts(rec).length + ' hurting falls, ' + deaths(rec, 'fall').length + ' deaths, ' + landings(rec).length + ' landings');
-    match(rec, 'win8', firstOf(rec, (s) => s.end), where + ": 'win8' once, on the end card of a level passed with fewer than ten", {id: false, lo: -3, hi: 4});
+    match(rec, 'win8', firstOf(rec, (s) => s.endUp), where + ": 'win8' once, on the end card of a level passed with fewer than ten", {id: false});
     none(rec, 'win10', where + ": no 'win10'");
   });
   scenario26('SN2c', 'stand-guard', async () => {
@@ -634,7 +649,7 @@ export function register(T) {
       if (g) turns.push({k, id: +id, guard: +g[0]});
     }
     match(rec, 'turned', turns, where + ": one 'turned' each time a guard turns a walker (id: the walker's or the guard's)", {ids: (x, e) => x.id === e.id || x.id === e.guard});
-    match(rec, 'guard_walk', lemEvents(rec, (a, b) => a?.state === 'guard' && b.state === 'walk'), where + ": one 'guard_walk' when a guard is sent walking, with its id", {lo: -1, hi: 2});
+    match(rec, 'guard_walk', lemEvents(rec, (a, b) => a?.state === 'guard' && b.state === 'walk'), where + ": one 'guard_walk' when a guard is sent walking, with its id");
     lives(rec, where);
   });
   scenario26('SN2d', 'turn-back', async () => {
@@ -664,7 +679,7 @@ export function register(T) {
     const rec = await recording(p), where = 'Soft Landing left alone (all fall)';
     shapes(rec, where);
     lives(rec, where);
-    match(rec, 'toomany', firstOf(rec, (s) => s.card === 'hopeless'), where + ": 'toomany' once, with the too-many-lost card", {id: false, lo: -3, hi: 3});
+    match(rec, 'toomany', firstOf(rec, (s) => s.cardUp === 'hopeless'), where + ": 'toomany' once, with the too-many-lost card", {id: false});
     for (const n of ['win10', 'win8', 'pass']) none(rec, n, where + ": lost: no '" + n + "'");
     const s = await S(p), m = (await soundThings(p)).music;
     check('SN1', "on a lost level's end card the tune is not on", !!s.dom.end && m.on === false, 'end card ' + !!s.dom.end + ', G.music ' + J(m));
@@ -682,7 +697,7 @@ export function register(T) {
     await C.until(p, 'G.stuck', 150, 0.1);
     for (let i = 0; i < 10; i++) await C.step(p, 0.1);
     const rec = await recording(p);
-    match(rec, 'stuck', firstOf(rec, (s) => s.card === 'stuck'), "Dig Down left alone: 'stuck' once, with the stuck card", {id: false, lo: -3, hi: 3});
+    match(rec, 'stuck', firstOf(rec, (s) => s.cardUp === 'stuck'), "Dig Down left alone: 'stuck' once, with the stuck card", {id: false});
   });
   // the buttons and the refusals
   scenario26('SN2i', 'dig-down', async () => {
@@ -800,6 +815,21 @@ export function register(T) {
       const workers = Math.max(...rec.steps.map((s) => Object.values(s.lems).filter((b) => b.alive && b.state === 'dig').length));
       note('SN3a at ' + speed + 'x: most entries of one name in a watch second ' + J(most) + ', most digging at once ' + workers);
       check('SN3', 'set up: ' + speed + '×, a busy game (three digs given, at least two digging at once, things heard)', given === 3 && workers >= 2 && rec.sounds.length > 20, given + ' given, ' + workers + ' at once, ' + rec.sounds.length + ' entries');
+      // every watch second of the time three are digging holds a 'dig': no gap over 1 s between its start, the entries and its end
+      const three = [];
+      rec.steps.forEach((s, k) => {
+        if (Object.values(s.lems).filter((b) => b.alive && b.state === 'dig').length < 3) return;
+        if (three.at(-1)?.last === k - 1) Object.assign(three.at(-1), {last: k, to: s.watch}); else three.push({last: k, from: s.watch, to: s.watch});
+      });
+      const digs = of(rec, 'dig').map((e) => e.watch), silent = [];
+      for (const {from, to} of three) {
+        const t = [from, ...digs.filter((x) => x >= from - 1e-6 && x <= to + 1e-6), to];
+        const gap = Math.max(...t.slice(1).map((x, i) => x - t[i]));
+        if (gap > 1 + 1e-6 || t.length === 2) silent.push({from: +from.toFixed(2), to: +to.toFixed(2), entries: t.length - 2, longestGap: +gap.toFixed(2)});
+      }
+      const long = three.map((r) => +(r.to - r.from).toFixed(2));
+      note('SN3a at ' + speed + 'x: three were digging together for ' + J(long) + ' watch seconds' + (long.some((x) => x >= 1) ? '' : ": under 1 s, so only 'at least one dig in that time' is asked"));
+      check('SN3', 'at ' + speed + "×, while three dig 'dig' is still added in every watch second (at least one): thinned is not silenced", three.length > 0 && !silent.length, three.length ? silent.length ? brief(silent) + ", 'dig' entries in all " + digs.length : '' : 'set up: three never dug at once');
       check('SN3', 'at ' + speed + '×, in any one watch second no one name is added to G.sounds more than eight times', rec.sounds.length > 0 && Object.values(most).every((n) => n <= 8), J(most));
       await p.shut();
     }

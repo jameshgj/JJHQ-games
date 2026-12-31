@@ -2174,10 +2174,12 @@ async function playHome(speed) {
 // are first listed at the same step, either of them.
 const ownTime = (g, lo = 0.9, hi = 1.8) => g !== null && g >= lo && g <= hi;
 const wavers = (list, need) => list.filter((x) => x.from === list[need - 1]?.from).map((x) => x.id);
-const stayTimes = (list, wave, k = 1) => {
+// the lemmings whose stay, in seconds of the game's clock, is outside what is allowed (of two that may wave, one only)
+const wrongStays = (list, wave) => {
   let longer = 0;
-  return list.length > 0 && list.every((x) => { const t = x.watch === null ? null : x.watch * k; return ownTime(t) || (wave.includes(x.id) && ownTime(t, 1.8, 2.7) && ++longer === 1); });
+  return list.filter((x) => !(ownTime(x.game) || (wave.includes(x.id) && ownTime(x.game, 1.8, 2.7) && ++longer === 1)));
 };
+const staySaid = (list, wrong, need) => wrong.map((x) => 'lemming ' + x.id + (x.game === null ? ' was never gone from the list' : ' was drawn leaving for ' + x.game.toFixed(2) + ' s of the game\'s clock') + '; it was number ' + (list.indexOf(x) + 1) + ' to reach the door, and the level needs ' + need).join('. ');
 const noteLong = (list, wave, k = 1) => {
   for (const x of list) if (x.watch !== null && x.watch * k > 1.8) note('E1: at ' + k + 'x lemming ' + x.id + ' was drawn leaving for ' + x.watch.toFixed(2) + ' watch s (' + x.game.toFixed(2) + ' game s), longer than the rest; ' + (wave.includes(x.id) ? 'it is the one that makes the pass mark' : 'it is NOT the one that makes the pass mark') + '; it was number ' + (list.indexOf(x) + 1) + ' to be listed (TAPS does not mention a longer stay)');
 };
@@ -2187,7 +2189,7 @@ scenario('E1', 'dig-down', async () => {
   const list = stays(rec);
   check('E1', 'G.drawn.leaving lists every lemming that goes home while it is drawn leaving', rec.every((e) => e.hasList) && s.home === 10 && list.length === 10, 'home ' + s.home + ', listed ' + list.length + ': ' + staySaw(list));
   const wave = wavers(list, rec[0].need);
-  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8; only the one that makes the pass mark, number ' + rec[0].need + ' to be listed, may wave longer)', stayTimes(list, wave), 'may wave: ' + wave + '; ' + staySaw(list));
+  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8; only the one that makes the pass mark, number ' + rec[0].need + ' to be listed, may be longer, up to 2.7)', list.length > 0 && !wrongStays(list, wave).length, staySaid(list, wrongStays(list, wave), rec[0].need) + ' (all: ' + staySaw(list) + ')');
   noteLong(list, wave);
   // every lemming the rules have on its way out through the door is listed from that very step (one step allowed)
   const late = [], outs = new Set();
@@ -2217,18 +2219,23 @@ scenario('E1', 'dig-down', async () => {
   const both = rec.filter((e) => e.lv.length >= 2);
   if (!both.length) return check('E1', 'set up: a moment with two leaving at once in this play of Dig Down (a stable level), to see that neither waits', false, 'none in ' + rec.length + ' steps: ' + staySaw(list));
   const ids = [...new Set(both.flatMap((e) => e.lv))], two = list.filter((x) => ids.includes(x.id));
-  const together = two.some((x) => two.some((y) => y !== x && y.from.t > x.from.t && y.from.t < x.to.t));
-  check('E1', 'two leaving at once overlap, neither waiting: one goes in while another is still at it, and each takes its own time (' + two.length + ' overlapped)', together && stayTimes(two, wave), staySaw(two));
+  // how long each takes is judged above, once: here only that one is first listed while another is still listed
+  const together = two.some((x) => two.some((y) => y !== x && y.from.t > x.from.t && (!x.to || y.from.t < x.to.t)));
+  check('E1', 'two leaving at once overlap, neither waiting: one is first listed while another is still listed (' + two.length + ' overlapped)', together, staySaw(two));
 });
 scenario('E1b', 'dig-down', async () => {
   const one = await playHome(1), base = stays(one.rec);
   noteLong(base, wavers(base, one.rec[0].need));
+  // the 0.9 to 1.8 band is E1's to judge: here only that the speed changes the watch time and not the game time
+  const sorted = (a) => a.map((x) => x.game).sort((x, y) => x - y);
+  const gone = (a) => a.every((x) => x.to), close = (a, b) => Math.abs(a - b) <= 0.12;
   for (const speed of [2, 4]) {
     const {rec, s} = await playHome(speed), list = stays(rec);
-    const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-    const wave = wavers(list, rec[0].need);
-    noteLong(list, wave, speed);
-    check('E1', 'at ' + speed + 'x the leaving takes ' + (speed === 2 ? 'half' : 'a quarter') + ' of the watch time, and the same game time', s.speed === speed && list.length >= 8 && stayTimes(list, wave, speed) && Math.abs(mid(list.map((x) => x.watch)) * speed / mid(base.map((x) => x.watch)) - 1) < 0.15, 'at 1x ' + staySaw(base.slice(0, 4)) + '; at ' + speed + 'x ' + staySaw(list));
+    noteLong(list, wavers(list, rec[0].need), speed);
+    const was = sorted(base), now = sorted(list);
+    const sameGame = gone(base) && gone(list) && now.length === was.length && now.every((g, i) => close(g, was[i]));
+    const onWatch = gone(list) && list.every((x) => close(x.watch * speed, x.game));
+    check('E1', 'at ' + speed + 'x each stays as long by the game\'s clock as at 1x, and ' + (speed === 2 ? 'half' : 'a quarter') + ' of that on the player\'s watch', s.speed === speed && list.length >= 8 && sameGame && onWatch, 'speed ' + s.speed + '; at 1x ' + staySaw(base) + '; at ' + speed + 'x ' + staySaw(list));
   }
 });
 scenario('E1c', 'dig-down', async () => {
