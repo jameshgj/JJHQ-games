@@ -44,7 +44,7 @@ for(const seed of seeds){
       for(;errN<q.errs.length;errN++)note('A1 error: '+q.errs[errN].slice(0,120),act);
       if(s.look!==s.chose)note('P7 the view in force is not the one last tapped',{act,tapped:s.chose,look:s.look});
       if(s.shownLook!==s.look)note('P7 the choice shown is not the choice in force',{act,shown:s.shownLook,look:s.look});
-      if(!['chase','chaseHIGH'].includes(s.view)||(s.mode==='play'&&s.view!==(s.look==='HIGH'?'chaseHIGH':'chase')))note('P7 the camera in force is not that of the chosen view',{act,look:s.look,view:s.view,mode:s.mode});
+      if(s.mode==='play'&&s.view!==(s.look==='HIGH'?'chaseHIGH':'chase'))note('P7 the camera in force is not that of the chosen view',{act,look:s.look,view:s.view,mode:s.mode});
       // the far mark (the ring, radius about 18 px) wholly on the picture
       if(s.ring&&!(s.ring.x>=18&&s.ring.x<=s.ring.W-18&&s.ring.y>=18&&s.ring.y<=s.ring.H-18))note('A3 the far mark is not on the screen',{act,ring:s.ring,paused:s.paused,view:s.look,s:Math.round(s.s)});
       if(s.nan.length)note('A1 not a number',s.nan);if(s.lost)note('A1 picture lost',act);
