@@ -21,7 +21,7 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | KC | Cuter critters rendered: coats winter, brown, summer (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | taken (31 Dec 11:24 Pacific, by the hourly queue chat) |
 | LV7 | lead: the ground of Level 7 is final (the independent check, round 2, passed it on 31 Dec) | | | | | done |
 | P7 | The picture of Level 7 (`hold-the-line`) | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 3w"; that level only | LV7 | `work/critter-escape-picture-7` | `handoff/critter-escape-picture-7.md` | taken (31 Dec 11:25 Pacific, by the hourly queue chat) |
-| LV89 | lead: the ground of Levels 8 and 9 is final (the checker's four cures installed and confirmed) | | | | | lead: not yet |
+| LV89 | lead: the ground of Levels 8 and 9 is final (the checker's four cures installed and confirmed on 31 Dec, 12:25) | | | | | done |
 | P89 | The pictures of Levels 8 and 9 (`two-ways-down`, `long-way-round`), and the older five | same file, "## Step 3w"; those two levels "and the older five" | LV89 | `work/critter-escape-pictures-8-9` | `handoff/critter-escape-pictures-8-9.md` | waiting |
 | LV10 | lead: the ground of Level 10 is final (job L10 checked and joined into `studio`) | | | | | lead: not yet |
 | P10 | The picture of Level 10 (`home-before-dark`) | same file, "## Step 3w"; that level only | LV10 | `work/critter-escape-picture-10` | `handoff/critter-escape-picture-10.md` | waiting |

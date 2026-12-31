@@ -403,3 +403,14 @@ worker owns.
   are plainly smaller. Weak by the builder's own account, and accepted: the wave at the door (the paw is tiny), going in
   is hidden when the next one walks up behind, the hop into the burrow is small. Installing the real renders is a copy
   into `assets/` and one pack.
+- 12:25, STEP 2e DONE (the cures on Levels 8 and 9; a Sonnet designer, 258,416 tokens; `out/levels6/C/`). All four are
+  in the blueprints and both built masks equal the checker's cured copies cell for cell. Proofs on the installed levels:
+  sims ten home in 83.909 s and 79.829 s as before; 9.1 all 760 first Builds from x 163 to 238.9 give ten; 9.2 a Tunnel is
+  taken after every second Build that had room; 9.3 0 bad of 309 in each direction; 8.2 0 Digs spent over the ice, 358
+  refused and kept; 8.1 still closed; sweeps: no tap newly lost or stuck (Level 8: 107 stuck rows became refusals);
+  Level 9's points a to e unchanged (first death 3.67 s; a Guard on the first, second, third back gives 10, 9, 8); fuzz
+  on four seeds: only the known check fault. Left as it is: 28 Guard rows on Level 9 that the sweep marks "spare 0"
+  (before and after alike) are answered by releasing the misplaced Guard, which the sweep never tries (sampled, not all
+  28). Looks: the 9.3 cure is a square-cornered block of snow in the door room; the coordinator looked at the mask
+  picture and accepts it (the render rounds what it draws). So the ground of Levels 7, 8 and 9 is final: row LV89 done,
+  and the chat for the pictures of 8 and 9 (with the older five re-encoded) is started.
