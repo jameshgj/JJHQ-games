@@ -1,0 +1,1 @@
+for b in 160 238 196; do node g.mjs $b 3 near r2,r10,stand,hold,both > g_${b}_near.log 2>&1; done; for b in 163 176 212 226 233; do node g.mjs $b 6 near r2,r10,stand,hold,both > g_${b}_near.log 2>&1; done; touch run1.done

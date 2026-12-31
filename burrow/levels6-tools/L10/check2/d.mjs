@@ -4,7 +4,7 @@
 import {R,F,clone,fresh} from './lib.mjs';import {play} from './full.mjs';import fs from 'node:fs';
 const [ST,OFF]=process.argv.slice(2).map(Number);
 const base=fresh();const out=[];let k=0;
-while(true){const b=base.lems[0];if(b&&b.x>241.5)break;
+while(true){const b=base.lems[0];if(base.time>5||b&&(b.x>240.5||!b.alive))break;
  if(b&&k++%ST===OFF){const gx=b.x;const s0=clone(base);if(R.give(s0,s0.lems[0],'guard')){
   const row={gx:+gx.toFixed(1),BR:{},RB:{}};
   for(const X2 of [110,70])for(const ord of ['BR','RB'])for(const DL of [.3,2])for(const BX of [165,185,200,215,228,236]){
