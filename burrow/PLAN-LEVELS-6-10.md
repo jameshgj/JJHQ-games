@@ -160,3 +160,12 @@ ice; the thump job and Climb; levels 11 to 20.
 - 08:03, JAMES: "Looks good anything you can do to make it cuter ?" (the live preview). Four mock-ups started at 08:10
   (Sonnet medium, `out/cuter/`): winter woollies, little ones, rounder, happy moments. Nothing is built from them until he
   picks. He was asked one question: does he want sound.
+- 08:06 to 08:09, JAMES, four more messages (word for word in `BRIEF.md`, paragraph `0-asks31`): sound is a must ("it cannot
+  be silent we talked about that"); remove "Show me"; start zoomed in on the critter and zoom out, so that it is clear one
+  can zoom; a better leaving animation; remove the slowing when a job button is tapped. All in TAPS 2.5 by 08:25 (A1, A2,
+  S1, S4, S5, W2; J6, P4, T5; Z1; E1). STEP 4c started 08:30: the page builder, resumed, builds the four (packs to
+  `out/preview_ten_c`; films and frame sheets of the opening and the leaving for my eye). SOUND BOARD started 08:30 (fresh
+  Sonnet medium, `out/sound/`): three styles of lemming sound, three tunes, all made in WebAudio, as one page for his
+  phone, on a module the game can adopt. Five helpers are running: levels 9 and 10, the Opus check, the cuter mock-ups, the
+  page, the sound board. The tests will need: no "Show me" (the demo by `window.__showMe()`), no slow switch, Z1, E1, C1,
+  the stair rule: all given to the tester of step 7.

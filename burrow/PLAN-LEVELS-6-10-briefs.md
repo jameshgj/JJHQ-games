@@ -303,3 +303,81 @@ thing (say it has no cuteness setting that changes the shape), say so and show t
 over a render by hand to fake a result. Save `A_woollies.jpg`, `B_little_ones.jpg`, `C_rounder.jpg`, `D_happy_moments.jpg`
 in your folder, each under 900 KB. Report: what each picture shows, how each was made (render or composite), what it
 would cost to put into the game (new frames to render for nine coats, page work), and what you could not do.
+
+## Sound board (Sonnet, medium). Folder `/home/claude/work/out/sound/`
+James, 31 Dec 08:06, asked whether he wants sound: "Yes it cannot be silent we talked about that" ("original sound" has
+been on the agreed Version 1 list since 28 Dec; the game has none yet). His standing rule: cheap, really different
+variations first, agreed before anything is built in. So this job makes a SOUND BOARD he can listen to on his phone and
+pick from. Do not edit anything under `/home/claude/work/critter/`. Nobody here can hear: you measure, he judges by ear.
+How this studio has made sound before (read for method, not to copy its sounds):
+`/home/claude/studio/peregrine/SOUND.md` (recipes for WebAudio effects as a table; notes on phone speakers) and
+`/home/claude/studio/toolkit/audio/music_sketch.py` (original loops from a written score, with checks).
+The game: small upright lemmings in real fur walk through snow and soil; the player gives them jobs; children play it.
+The sound must be cute, soft and never tiring. Everything is ORIGINAL: no tune or sound that quotes an existing one.
+DELIVER one self-contained page `/home/claude/work/out/sound/board/index.html` (portrait, for a phone; works in iPhone
+Safari; all sound made in WebAudio at run time, no audio files, no network, under 1 MB; nothing sounds before the first
+tap) built on one small module `sound.js` (inlined in the page and also saved beside it) that the game can adopt later
+unchanged: `Sound.unlock()` (first tap), `Sound.play(event, {id, pan})`, `Sound.music(name or null, {layer})`,
+`Sound.setStyle(n)`, `Sound.ambience(on)`, `Sound.mute(on)`, `Sound.volume(v)`.
+THREE STYLES for the lemmings and the game's events, each complete and really different:
+ 1. "Squeaks": toy-like pips and chirps (quick pitch glides on sine and triangle).
+ 2. "Little voices": tiny vowel-like voices ("mip", "pa", "oh") from a buzzy source through formant filters.
+ 3. "Musical": every lemming sound is a soft plucked or sung note from the music's scale, so the band's chatter fits the
+    tune, and ten going home in a row climb a little scale.
+The same events in each style: comes out of the burrow; job taken (six jobs, each recognisable: Guard, Dig, Tunnel,
+Slant, Glide, Build); digging, tunnelling, slanting (soft scoops, loopable); building (one "tok" a twig step, twelve
+rising); gliding; a fall begins; lands softly; lands hard; turned back by a guard; a guard sent walking; a tap refused;
+one gets home; the pass mark reached; one lost in a puff (gentle: a soft "oh" and a puff, never a scream or a splat);
+too many lost; stuck; level won with all ten; level won with eight or nine; a button; Play; pause; speed change.
+MUSIC: three original sketches, really different, each a seamless loop of 30 to 45 seconds that a parent can stand for
+twenty minutes: A, music box and celesta, a lullaby in a major key; B, kalimba and soft marimba, a walking tune; C, an
+ocarina or whistle over plucked strings, a small folk tune in a mode. Each has a calm layer and a busy layer (the busy
+one joins while jobs are under way) and a short closing phrase for the end of a level. Scheduled from a score in the page.
+AMBIENCE: soft wind over snow, on a tick box.
+THE PAGE: choose the style (1, 2, 3); a grid of big buttons, one per event; "Play a level": a scripted 25-second scene
+in the chosen style and tune (ten come out, a dig, a fall and a landing, one lost, the others home, the win); the three
+tunes with calm and busy; volume; ambience. Short labels, dark rounded cards and an amber button like the game's
+(`/home/claude/work/out/p25/sheet.jpg`).
+RULES FOR THE SOUND: phone speakers play almost nothing below about 200 Hz, so nothing that matters lives there; nothing
+piercing (no sustained energy above about 4 kHz); most effects under 0.4 seconds; a little variation in pitch and timing
+each time, so ten lemmings do not sound like one; a limiter on the master so that many sounds at once never clip (peak
+under -3 dBFS); effects and music balanced so that neither hides the other.
+MEASURE (render with OfflineAudioContext in headless Chrome, or the same synthesis in numpy): for every event in every
+style and for every tune: length, peak, loudness, where its energy sits; put the table in `measure.md`. Test in headless
+Chrome (`/usr/bin/google-chrome`; puppeteer-core as in `/home/claude/work/critter/tests/lib/`): no errors, no
+AudioContext before a tap, every button gives sound that is not silent, the scene plays through in each style.
+Report: each style and tune in words I can pass on (key, tempo, instruments), the table's headlines, the page's size,
+what you could not verify because you cannot hear, and which style and tune you would pick for small children and why.
+
+## Step 4c (Sonnet, medium; the page builder, resumed): James's four asks of 31 Dec. Folder `/home/claude/work/out/p25/c/`
+James played the live preview at 08:00 on 31 Dec and wrote, in four messages: "Can you remove the 'show Me'."; "when the
+game loads you should start zoomed in to see the cute critter then zoom out. Some transition to make it clear you can
+zoom."; "The leaving animation could be improved too"; "There's this slowing animation when you click a button? Remove
+that". The spec has them: `TAPS.md` A1, A2, S1, S4, S5, W2 (no "Show me"); J6, P4, T5 (no slow time); Z1 (the opening look);
+E1 (going home). Search for "(2.5)" and for "## The opening look" and "## Going home". You may edit `index.html`,
+`engine/view.js`, `tools/pack.mjs`; not the rules, levels or tests. Pack ONLY to `/home/claude/work/out/preview_ten_c`
+(a checker is driving `preview_ten` right now: do not write there).
+1. NO "SHOW ME". The button goes from the start card, the stuck card, the too-many-lost card and the end card; nothing a
+   player can tap starts the demo. The demo stays for film mode and, with `?qa=1`, behind `window.__showMe()` (the tests
+   use it to prove each level's solution through the page).
+2. NO SLOW TIME. Nothing slows the game when a job button is tapped. The switch leaves the pause bar (now "Resume" and,
+   where A7 shows it, "All games"); `G.slowOn`, `G.slowed`, `#slowSwitch` and any saved setting go.
+3. THE OPENING LOOK (Z1). Read it closely: the clock stands still until the picture is fully out; any tap skips it; it is
+   short after "Start again" or "Play again"; skipped with `?qa=1` unless `intro=1`; `G.intro`. The peeking lemming is
+   drawn by the page from the frames there are (front, wave), clipped at the hole's rim the way a lemming climbing out
+   is (B1), in the first lemming's coat. Make the easing gentle (ease in and out), and make sure nothing on screen jumps
+   when the clock starts.
+4. GOING HOME (E1). Read it closely: drawn by the page from walk, front and wave in the lemming's own coat; the hop is a
+   small arc; smaller and darker into the doorway; the glow is soft; it follows the game's clock; the rules and the home
+   count are untouched; the end card waits for the last one; the door closes after it; `G.drawn.leaving`.
+Prove each at 390x844 and 360x640 with your own script on the pack: no "Show me" anywhere in any card on any level (and
+`window.__showMe()` still gets ten home on all ten); time never slows after a job tap and the pause bar has no switch;
+Z1: with `intro=1` the clock is 0 and no lemming is out until the picture is at rest, a tap skips it, a restart gets the
+short one, no job can be given during it; E1: every lemming that gets home plays its leaving, the count ticks when the
+rules say, the end card comes after the last leaving and never before, at 4x and while paused it behaves.
+`node tests/check_packed.mjs` will now fail where it expects "Show me" or the switch: tell me which checks, do not edit tests.
+FOR MY EYE (I judge these two by looking, and James will on his phone): `opening.jpg`, six frames of the opening look
+on Level 1 and on First Snow at phone size (peek, wave, start of ease, mid, nearly out, at rest with the button pulsing);
+`leaving.jpg`, eight frames of three lemmings in different coats going home on one level, at phone size and the same
+frames enlarged three times; and two short films as animated WebP or GIF, `opening.webp` and `leaving.webp`, each under
+1.5 MB, phone size, real speed.
