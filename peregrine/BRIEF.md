@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-30, 01:55.
+Last updated: 2026-12-30, 19:25.
 
 ## What it is
 
@@ -21,7 +21,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 5. Big extras (co-op, a level editor) wait for version 2.
 6. The game chat tests, not James: a human-like thumb, every test script, phone screen sizes, and a real Apple chip with pictures looked at. Say plainly what was not tested.
 7. The private page is the "current production" demo. He is told once per round, when it is merged, tested and on that page.
-- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 18:05.
+- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 19:25.
 - Which model does what: James's rule of 30 Dec ("HOW MODELS SHOULD WORK"), his words and this game's table in `MODEL-PLAN.md`. Sonnet builds, Opus checks, Haiku writes notes, the main chat stays as he set it; an estimate and his yes before a big job; helpers side by side when their jobs are independent, final tests alone on an unloaded machine (his update of 16:51); re-plan past about 300,000 tokens.
 - No message to James unless there is an action for him (James, 30 Dec, 13:40: "Ok don't update so much if no action"; 15:05, after two more one-liners: "Don't message me unless there's an action"). Every turn of the chat ends in a line that lands on his phone, and an empty last line is not accepted, so: the turn stays open (short waits, then a look at the helpers' files) until there is a result for him to act on; a wake-up is kept only as a net against a silent stop and is turned off before the hand-over.
 
@@ -54,15 +54,15 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Queue ("James" marks what needs him)
 
-1. 30 Dec, 19:01: James branched the work. The chase-view game is parked at round 5, to come back to ("too much effort for now"). First comes a more traditional approach: seen from above, no flying up and down, the battles first. He asked for a mock-up of that: in hand (real renders from three steeper cameras; stills of the 28 Dec raised view that still runs behind `#dev`).
-2. Parked with the chase game, each to be picked up on his word: his answers on mock-ups 14 to 17 (missiles and canisters, danger and punch, the level in six beats, colour); the clean-up of the play area (branch peregrine-r6, built by a Sonnet helper, stopped at his change of direction, unchecked); wiring in `game/sfx.js`; the programme table in `MODEL-PLAN.md`.
+1. 30 Dec, 19:01: James branched the work. The chase-view game is parked at round 5, to come back to ("too much effort for now"). First comes a more traditional approach: seen from above, no flying up and down, the battles first. He asked for a mock-up of that. Shown at 19:25: `mocks/18-top-down-real-renders.jpg` (the same game seen from above, ship and scouts held at one height, three cameras: T1 looks down 35 degrees, T2 55, T3 75; staged stills from a scratch copy, nothing built) and `mocks/19-skull-fight-raised-view.jpg` (the skull fight in the 28 Dec raised view, as it still runs behind `#dev`). The chat's pick: T2, with the camera dropping to the 28 Dec view for the skull, whose art faces the player. James: which view, and a yes to building one battle level in it (rough estimate 1 to 1.5 million helper tokens; the table is in `MODEL-PLAN.md`). Nothing runs until he answers.
+2. Parked with the chase game, each to be picked up on his word: his answers on mock-ups 14 to 17 (missiles and canisters, danger and punch, the level in six beats, colour); the clean-up of the play area (branch `peregrine-r6` on the remote, commit 219889f, built by a Sonnet helper, stopped at his change of direction; checked by nobody, and run only against its own HUD test); wiring in `game/sfx.js`; the programme table in `MODEL-PLAN.md`.
 3. Older, still waiting: the rock's third pass; Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); preview 1 (James).
 
 Noted for James, not built: a small picture of the locked scout in the HUD (a target camera); a SPEED choice (125 or 145 m/s).
 
 ## Waiting on James
 
-- His view of the top-down mock-up (being made, 30 Dec evening): which camera, and whether to build on the 28 Dec raised view.
+- His answer on the top-down mock-ups 18 and 19 (shown 30 Dec, 19:25): which view (T1 35 degrees, T2 55, T3 75, or the flatter 28 Dec view), and a yes to building one battle level in it for roughly 1 to 1.5 million helper tokens.
 - Parked with the chase game: his answers on mock-ups 14 to 17.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - The name (Peregrine is the working title; Starskull suggested for the game).

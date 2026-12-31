@@ -92,3 +92,19 @@ James took all six things the game chat named as missing. One builder at a time 
 | D1 | The chosen look built | Sonnet, high | Opus, medium; main chat | frame cost, pictures on the Mac | 200,000 |
 
 About 3.9 million in all. The step-up ladder and the 300,000 line for one job hold as above: a job that reaches it is cut or planned again.
+
+
+## The top-down battle level (proposed 30 Dec, 19:25; nothing starts before James's yes)
+
+His ask of 19:01: a more traditional approach first, seen from above, no flying up and down, the battles first. Steps are named TD so they are not mistaken for the three cameras T1 to T3 of mock-up 18.
+
+| Step | What | Who builds, at what effort | Who checks | What they look at | Rough tokens |
+|---|---|---|---|---|---|
+| TD0 | Mock-ups 18 and 19 | Sonnet, medium; the main chat for 19 | James | the boards | 167,000 spent |
+| TD1 | The view from above and flying on a plane: the chosen camera, the ground drawing it needs, the thumb moving the ship left, right, forward and back at one height, guns straight ahead, obstacles placed for a ship that cannot climb, the HUD without height | Sonnet, high | Opus, medium; main chat | frame cost on the Mac beside round 5, the touch tests, stills at phone size, a clip judged by the main chat before TD2 is built on it | 280,000 |
+| TD2 | The battles: flights of 3D scouts that come down the screen in a few patterns, their bolts, capsules, the hand-over to the skull in the 28 Dec view | Sonnet, high | Opus, medium; main chat | thumb tables (hits taken, scouts downed, flights finished), a clip sheet | 300,000 |
+| TD3 | The touch spec and the messy checks for the new mode, random play, four phone sizes | Sonnet, medium, an independent tester | main chat | the suite here and on the Mac's real chip | 250,000 |
+| TD4 | A clip and a board for James | Sonnet, low | main chat | the clip | 80,000 |
+| | Opus checks of TD1 and TD2 | Opus, medium | main chat | the diff and the guards | 150,000 |
+
+About 1.06 million in all, said to James as 1 to 1.5 million because the last estimates ran about half over. TD1 and TD2 change the same files, so they run one after the other; TD3's spec work can run beside TD2. The final tests run alone. The step-up ladder and the 300,000 line for one job hold as above.
