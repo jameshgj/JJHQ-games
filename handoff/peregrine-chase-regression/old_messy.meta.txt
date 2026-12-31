@@ -1,0 +1,9 @@
+name old_messy
+dir /home/claude/old/peregrine/tests
+command FULL=1 node messy_test.mjs
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 0.75 1.03 1.11
+start 2026-12-31 21:10:18 UTC
+end 2026-12-31 23:59:10 UTC
+seconds 10132
+exit 1

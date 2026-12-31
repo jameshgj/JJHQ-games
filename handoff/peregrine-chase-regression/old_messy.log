@@ -1,0 +1,483 @@
+PASS F1 LEVEL: putting a finger down moves neither mark nor ship, at six places and while travelling [{"at":[20,200],"markPx":0,"dtx":0,"dta":0},{"at":[370,800],"markPx":0,"dtx":0,"dta":0},{"at":[195,420],"markPx":0,"dtx":0,"dta":0},{"at":[30,830],"markPx":0,"dtx":0,"dta":0},{"at":[195,600],"markPx":0,"dtx":0,"dta":0},{"at":[340,150],"markPx":0,"dtx":0,"dta":0},{"at":"while the ship is still travelling","markPx":0}]
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[30,0],"speed":"at once","markAtOnce":[30,0],"markAfter1s5":[30,0],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[-30,0],"speed":"slow","markAtOnce":[-30,0],"markAfter1s5":[-30,0],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[0,-40],"speed":"at once","markAtOnce":[0,-40],"markAfter1s5":[0,-40],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[0,40],"speed":"slow","markAtOnce":[0,40],"markAfter1s5":[0,40],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[60,-50],"speed":"at once","markAtOnce":[60,-50],"markAfter1s5":[60,-50],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[-60,30],"speed":"slow","markAtOnce":[-60,30],"markAfter1s5":[-60,30],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[100,0],"speed":"at once","markAtOnce":[100,0],"markAfter1s5":[100,0],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[-90,-60],"speed":"slow","markAtOnce":[-90,-60],"markAfter1s5":[-90,-60],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[10,6],"speed":"at once","markAtOnce":[10,6],"markAfter1s5":[10,6],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"open ground","s":5,"width":30,"finger":[-120,20],"speed":"slow","markAtOnce":[-120,20],"markAfter1s5":[-120,20],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[123,264,100,433],"mark":[193,267],"finger":[20,0],"speed":"at once","markAtOnce":[19.99,0.09],"markAfter1s5":[19.99,0.05],"errAtOnce":0.09,"errAfter":0.05}
+#   F1 LEVEL {"place":"canyon, 12 s in","s":1525,"width":25,"limitsPx":[123,264,100,433],"mark":[194,267],"finger":[-20,0],"speed":"slow","markAtOnce":[-20.01,-0.05],"markAfter1s5":[-20.01,-0.05],"errAtOnce":0.05,"errAfter":0.05}
+#   F1 LEVEL {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[123,264,100,433],"mark":[193,267],"finger":[0,-30],"speed":"at once","markAtOnce":[0,-30],"markAfter1s5":[0,-30],"errAtOnce":0,"errAfter":0}
+#   F1 LEVEL {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[123,264,100,433],"mark":[193,267],"finger":[15,20],"speed":"slow","markAtOnce":[15,20.03],"markAfter1s5":[15,20.03],"errAtOnce":0.03,"errAfter":0.03}
+#   F1 LEVEL {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[130,267,99,445],"mark":[199,272],"finger":[20,0],"speed":"at once","markAtOnce":[20.06,-0.04],"markAfter1s5":[20.06,-0.04],"errAtOnce":0.07,"errAfter":0.07}
+#   F1 LEVEL {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[130,267,99,445],"mark":[199,272],"finger":[-20,0],"speed":"slow","markAtOnce":[-20.05,0.04],"markAfter1s5":[-20.05,0.04],"errAtOnce":0.06,"errAfter":0.06}
+#   F1 LEVEL {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[130,267,99,445],"mark":[199,272],"finger":[0,-30],"speed":"at once","markAtOnce":[0,-30.04],"markAfter1s5":[0,-30.04],"errAtOnce":0.04,"errAfter":0.04}
+#   F1 LEVEL {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[130,267,99,445],"mark":[199,272],"finger":[15,20],"speed":"slow","markAtOnce":[15.04,20],"markAfter1s5":[15.04,20],"errAtOnce":0.04,"errAfter":0.04}
+PASS F1 LEVEL, open ground: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":10,"worstPxAtOnce":0,"worstPxAfter":0,"first":[]}
+PASS F1 LEVEL, canyon, 12 s in: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":4,"worstPxAtOnce":0.09,"worstPxAfter":0.05,"first":[]}
+PASS F1 LEVEL, canyon, 18 s in: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":4,"worstPxAtOnce":0.07,"worstPxAfter":0.07,"first":[]}
+PASS F1 LEVEL: after a drag that ran past what the mark can reach, moving the finger back moves the mark back at once (30 px, within 5) [{"place":"open ground","pastThe":"right","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"left","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"up","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"down","then30pxBackMovesMarkPx":30},{"place":"canyon, 12 s in","pastThe":"right","then30pxBackMovesMarkPx":29.93},{"place":"canyon, 12 s in","pastThe":"left","then30pxBackMovesMarkPx":30.05},{"place":"canyon, 12 s in","pastThe":"up","then30pxBackMovesMarkPx":30.04},{"place":"canyon, 12 s in","pastThe":"down","then30pxBackMovesMarkPx":30.03}]
+PASS F1 LEVEL: the ship flies to the mark's side and height [[[80,-50],17.57,7.58,[-0.34,-0.33]],[[-80,-50],-17.57,7.58,[0.34,-0.33]],[[80,50],17.57,-6.9,[-0.34,0.36]],[[-80,50],-17.57,-6.89,[0.34,0.36]]]
+PASS F1 LEVEL: the nose swings to the mark's side while the ship turns, and at rest its line runs to the mark (within 25 degrees seen from the ship) [[[80,-50],[89.6,78.4,76.3],52.16,0.86],[[-80,-50],[-89.6,-78.4,-76.3],52.16,-0.86],[[80,50],[89.6,77.9,76.3],47.76,1.11],[[-80,50],[-89.6,-77.9,-76.3],47.76,-1.11]]
+PASS F2 LEVEL: finger held still 3 s: no roll where the canyon runs straight (in a bend the ship may bank) [["open ground, held in place",0,0,0,0,0],["canyon, held 12 s in",0,0,0,0,0],["canyon, flying from 10 s",21.75,0,0,0,10.47],["canyon, flying from 12 s",14.83,0,0,0,15]]
+PASS F2 LEVEL: and the mark and ship hold still on the screen (mark within 4 px, ship within 8 px) {"judged":[["open ground, held in place",null,[0,0],[0,0.5]],["canyon, held 12 s in",12,[0,0],[0,0]],["canyon, flying from 10 s",10,[0,0],[0,0.5]],["canyon, flying from 12 s",11,[0,0],[0.5,0]]],"skippedBecauseStruckOrNearAGap":["open ground, flying"]}
+PASS F2 LEVEL: lifting the finger leaves the mark where it is, and the ship goes to it and stays (mark within 4 px, ship within 0.5 m) [{"place":"open ground, lifted at once","markOnLiftPx":0,"markNext2sPx":0,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.33],"shipLater2sM":[0,0],"shipMovedIfArrivedM":null},{"place":"open ground, lifted after arriving","markOnLiftPx":0,"markNext2sPx":0,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.33],"shipLater2sM":[0,0],"shipMovedIfArrivedM":[0,0]},{"place":"canyon 12 s, lifted at once","markOnLiftPx":0.09,"markNext2sPx":0.02,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.34],"shipLater2sM":[0,0],"shipMovedIfArrivedM":null}]
+PASS F1 HIGH: putting a finger down moves neither mark nor ship, at six places and while travelling [{"at":[20,200],"markPx":0,"dtx":0,"dta":0},{"at":[370,800],"markPx":0,"dtx":0,"dta":0},{"at":[195,420],"markPx":0,"dtx":0,"dta":0},{"at":[30,830],"markPx":0,"dtx":0,"dta":0},{"at":[195,600],"markPx":0,"dtx":0,"dta":0},{"at":[340,150],"markPx":0,"dtx":0,"dta":0},{"at":"while the ship is still travelling","markPx":0}]
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[30,0],"speed":"at once","markAtOnce":[30,0],"markAfter1s5":[30,0],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[-30,0],"speed":"slow","markAtOnce":[-30,0],"markAfter1s5":[-30,0],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[0,-40],"speed":"at once","markAtOnce":[0,-40],"markAfter1s5":[0,-40],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[0,40],"speed":"slow","markAtOnce":[0,40],"markAfter1s5":[0,40],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[60,-50],"speed":"at once","markAtOnce":[60,-50],"markAfter1s5":[60,-50],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[-60,30],"speed":"slow","markAtOnce":[-60,30],"markAfter1s5":[-60,30],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[100,0],"speed":"at once","markAtOnce":[100,0],"markAfter1s5":[100,0],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[-90,-60],"speed":"slow","markAtOnce":[-90,-60],"markAfter1s5":[-90,-60],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[10,6],"speed":"at once","markAtOnce":[10,6],"markAfter1s5":[10,6],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"open ground","s":5,"width":30,"finger":[-120,20],"speed":"slow","markAtOnce":[-120,20],"markAfter1s5":[-120,20],"errAtOnce":0,"errAfter":0}
+#   F1 HIGH {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[115,271,26,402],"mark":[193,214],"finger":[20,0],"speed":"at once","markAtOnce":[19.99,0.08],"markAfter1s5":[19.99,0.03],"errAtOnce":0.08,"errAfter":0.03}
+#   F1 HIGH {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[115,271,26,402],"mark":[193,214],"finger":[-20,0],"speed":"slow","markAtOnce":[-20.01,-0.04],"markAfter1s5":[-20.01,-0.03],"errAtOnce":0.04,"errAfter":0.03}
+#   F1 HIGH {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[115,271,26,402],"mark":[193,214],"finger":[0,-30],"speed":"at once","markAtOnce":[-0.04,-30],"markAfter1s5":[-0.04,-30],"errAtOnce":0.04,"errAfter":0.04}
+#   F1 HIGH {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[115,271,26,402],"mark":[193,214],"finger":[15,20],"speed":"slow","markAtOnce":[15.03,20.02],"markAfter1s5":[15.03,20.02],"errAtOnce":0.04,"errAfter":0.04}
+#   F1 HIGH {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[124,275,25,415],"mark":[199,220],"finger":[20,0],"speed":"at once","markAtOnce":[20.07,-0.02],"markAfter1s5":[20.06,-0.03],"errAtOnce":0.07,"errAfter":0.07}
+#   F1 HIGH {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[124,275,25,415],"mark":[199,220],"finger":[-20,0],"speed":"slow","markAtOnce":[-20.05,0.03],"markAfter1s5":[-20.05,0.03],"errAtOnce":0.06,"errAfter":0.06}
+#   F1 HIGH {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[124,275,25,415],"mark":[199,220],"finger":[0,-30],"speed":"at once","markAtOnce":[-0.01,-30.04],"markAfter1s5":[-0.01,-30.04],"errAtOnce":0.04,"errAfter":0.04}
+#   F1 HIGH {"place":"canyon, 18 s in","s":2269,"width":25,"limitsPx":[124,275,25,415],"mark":[199,220],"finger":[15,20],"speed":"slow","markAtOnce":[15.05,20.01],"markAfter1s5":[15.05,20.01],"errAtOnce":0.05,"errAfter":0.05}
+PASS F1 HIGH, open ground: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":10,"worstPxAtOnce":0,"worstPxAfter":0,"first":[]}
+PASS F1 HIGH, canyon, 12 s in: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":4,"worstPxAtOnce":0.08,"worstPxAfter":0.04,"first":[]}
+PASS F1 HIGH, canyon, 18 s in: the mark moves as far as the finger, at once and 1.5 s later (within 5 px) {"drags":4,"worstPxAtOnce":0.07,"worstPxAfter":0.07,"first":[]}
+PASS F1 HIGH: after a drag that ran past what the mark can reach, moving the finger back moves the mark back at once (30 px, within 5) [{"place":"open ground","pastThe":"right","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"left","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"up","then30pxBackMovesMarkPx":30},{"place":"open ground","pastThe":"down","then30pxBackMovesMarkPx":30},{"place":"canyon, 12 s in","pastThe":"right","then30pxBackMovesMarkPx":29.93},{"place":"canyon, 12 s in","pastThe":"left","then30pxBackMovesMarkPx":30.06},{"place":"canyon, 12 s in","pastThe":"up","then30pxBackMovesMarkPx":30.03},{"place":"canyon, 12 s in","pastThe":"down","then30pxBackMovesMarkPx":30.03}]
+PASS F1 HIGH: the ship flies to the mark's side and height [[[80,-50],15.88,6.56,[-0.34,-0.33]],[[-80,-50],-15.88,6.56,[0.34,-0.33]],[[80,50],15.88,-5.87,[-0.34,0.36]],[[-80,50],-15.88,-5.87,[0.34,0.37]]]
+PASS F1 HIGH: the nose swings to the mark's side while the ship turns, and at rest its line runs to the mark (within 25 degrees seen from the ship) [[[80,-50],[93.6,81,78.4],65.81,0.3],[[-80,-50],[-93.6,-81,-78.4],65.81,-0.3],[[80,50],[92.7,80.2,78.1],56.61,0.12],[[-80,50],[-92.7,-80.2,-78.1],56.61,-0.12]]
+PASS F2 HIGH: finger held still 3 s: no roll where the canyon runs straight (in a bend the ship may bank) [["open ground, held in place",0,0,0,0,0],["canyon, held 12 s in",0,0,0,0,0],["canyon, flying from 10 s",21.75,0,0,0,10.47],["canyon, flying from 12 s",14.83,0,0,0,15]]
+PASS F2 HIGH: and the mark and ship hold still on the screen (mark within 4 px, ship within 8 px) {"judged":[["open ground, held in place",null,[0,0],[0,0]],["canyon, held 12 s in",12,[0,0],[0,0]],["canyon, flying from 10 s",10,[0,0],[0.5,0]],["canyon, flying from 12 s",11,[0,0],[1,0]]],"skippedBecauseStruckOrNearAGap":["open ground, flying"]}
+PASS F2 HIGH: lifting the finger leaves the mark where it is, and the ship goes to it and stays (mark within 4 px, ship within 0.5 m) [{"place":"open ground, lifted at once","markOnLiftPx":0,"markNext2sPx":0,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.33],"shipLater2sM":[0,0],"shipMovedIfArrivedM":null},{"place":"open ground, lifted after arriving","markOnLiftPx":0,"markNext2sPx":0,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.33],"shipLater2sM":[0,0],"shipMovedIfArrivedM":[0,0]},{"place":"canyon 12 s, lifted at once","markOnLiftPx":0.1,"markNext2sPx":0.02,"markThenPx":0,"targetMoved":[0,0],"shipToTargetM":[-0.34,-0.34],"shipLater2sM":[0,0],"shipMovedIfArrivedM":null}]
+PASS F1 the same at 375x667, 430x932 and 844x390 (within 5 px) [{"size":"375x667","finger":[30,-20],"mark":[30,-20]},{"size":"375x667","finger":[-40,15],"mark":[-40,15]},{"size":"430x932","finger":[30,-20],"mark":[30,-20]},{"size":"430x932","finger":[-40,15],"mark":[-40,15]},{"size":"844x390","finger":[30,-20],"mark":[30,-20]},{"size":"844x390","finger":[-40,15],"mark":[-40,15]}]
+# F1 F2: 2131 s
+PASS F3 LEVEL: right goes right, left goes left, up climbs, down dives, for mark and ship {"markX":[195,255,135],"shipX":[0,13.09,-13.09],"markY":[339.04,279.04,379.04],"height":[18.32,27.42,12.94]}
+PASS F3 HIGH: right goes right, left goes left, up climbs, down dives, for mark and ship {"markX":[195,255,135],"shipX":[0,11.83,-11.83],"markY":[306.41,246.41,346.41],"height":[16.49,24.36,11.93]}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":55.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":164.5,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"375x667","view":"LEVEL","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"left","frames":94,"shipOff":0,"markOff":0,"markMarginPx":55.4,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":55,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":55.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":148.9,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":55,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":55.4,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"downleft","frames":47,"shipOff":0,"markOff":0,"markMarginPx":43.9,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":57.3,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":164.5,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"375x667","view":"HIGH","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"left","frames":91,"shipOff":0,"markOff":0,"markMarginPx":44,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":43.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":163.3,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"downleft","frames":89,"shipOff":0,"markOff":0,"markMarginPx":5.5,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"375x667","view":"HIGH","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":43.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":77.4,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":173.5,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"393x852","view":"LEVEL","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"left","frames":94,"shipOff":0,"markOff":0,"markMarginPx":34.1,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":33.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":77.4,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":172.2,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":33.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":34.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"downleft","frames":89,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"393x852","view":"LEVEL","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":33.6,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":173.5,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"393x852","view":"HIGH","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":7.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"left","frames":91,"shipOff":0,"markOff":0,"markMarginPx":19.6,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":19.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":172,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"downleft","frames":89,"shipOff":0,"markOff":0,"markMarginPx":3.2,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"393x852","view":"HIGH","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":4.3,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":86.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":192,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"430x932","view":"LEVEL","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"left","frames":94,"shipOff":0,"markOff":0,"markMarginPx":39.6,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":39,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":86.8,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":190.5,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":39,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":39.5,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"downleft","frames":89,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":39,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":192,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"430x932","view":"HIGH","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":10.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"left","frames":91,"shipOff":0,"markOff":0,"markMarginPx":23.7,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":23.1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":190.4,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"downleft","frames":89,"shipOff":0,"markOff":0,"markMarginPx":5.7,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"430x932","view":"HIGH","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":6.9,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":22.9,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":98,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"844x390","view":"LEVEL","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"left","frames":88,"shipOff":0,"markOff":0,"markMarginPx":34.2,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":34,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":22.9,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":88.9,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":22.9,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":22.9,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"downleft","frames":47,"shipOff":0,"markOff":0,"markMarginPx":27.5,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"844x390","view":"LEVEL","at":14,"name":"downright","frames":0,"shipOff":0,"markOff":0,"markMarginPx":1000000000,"worst":null,"rockM":0,"alive":false,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"left","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":98,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"844x390","view":"HIGH","at":0,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"left","frames":88,"shipOff":0,"markOff":0,"markMarginPx":27.5,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"right","frames":150,"shipOff":0,"markOff":0,"markMarginPx":27.3,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"up","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginPx":97.3,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"upright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarginPx":1,"worst":null,"rockM":0,"alive":true,"hullLost":0}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"downleft","frames":86,"shipOff":0,"markOff":0,"markMarginPx":12.9,"worst":null,"rockM":0,"alive":false,"hullLost":4}
+#   F3 {"size":"844x390","view":"HIGH","at":14,"name":"downright","frames":150,"shipOff":0,"markOff":0,"markMarginPx":17.6,"worst":null,"rockM":0,"alive":true,"hullLost":1}
+PASS F3 375x667: drags off every edge, both views: whole ship and whole ring on the screen in every frame {"drags":32,"frames":4521,"shipOffFrames":0,"ringOffFrames":0,"leastRingMarginPx":2,"first":[]}
+PASS F3 375x667: and the ship stays inside the canyon (no point more than 0.5 m into rock) {"maxIntoRockM":0,"first":[]}
+PASS F3 393x852: drags off every edge, both views: whole ship and whole ring on the screen in every frame {"drags":32,"frames":4563,"shipOffFrames":0,"ringOffFrames":0,"leastRingMarginPx":3.2,"first":[]}
+PASS F3 393x852: and the ship stays inside the canyon (no point more than 0.5 m into rock) {"maxIntoRockM":0,"first":[]}
+PASS F3 430x932: drags off every edge, both views: whole ship and whole ring on the screen in every frame {"drags":32,"frames":4563,"shipOffFrames":0,"ringOffFrames":0,"leastRingMarginPx":5.7,"first":[]}
+PASS F3 430x932: and the ship stays inside the canyon (no point more than 0.5 m into rock) {"maxIntoRockM":0,"first":[]}
+PASS F3 844x390: drags off every edge, both views: whole ship and whole ring on the screen in every frame {"drags":32,"frames":4359,"shipOffFrames":0,"ringOffFrames":0,"leastRingMarginPx":1,"first":[]}
+PASS F3 844x390: and the ship stays inside the canyon (no point more than 0.5 m into rock) {"maxIntoRockM":0,"first":[]}
+# F3: 1317 s
+PASS F4 held on its side from cruise height with still fingers, 3 s: no sideways drift, no wobble, nothing hit, wings and hull unchanged [{"second":[300,620],"heightAtStartM":9.58,"frames":180,"x":0,"tx":0,"roll":0,"heightChange":4.888,"sidewaysSinceSecondFingerM":0,"hull":[4,4],"shield":[3,3],"parts":[{"L":0,"R":0,"H":0,"E":0},{"L":0,"R":0,"H":0,"E":0}]},{"second":[40,500],"heightAtStartM":9.47,"frames":180,"x":0,"tx":0,"roll":0,"heightChange":5.239,"sidewaysSinceSecondFingerM":0,"hull":[4,4],"shield":[3,3],"parts":[{"L":0,"R":0,"H":0,"E":0},{"L":0,"R":0,"H":0,"E":0}]}]
+PASS F4 a second finger anywhere rolls the ship onto its side for as long as it is held [[[330,620],90,90],[[40,620],-90,-90],[[195,120],90,90],[[370,830],90,90],[[120,590],-90,-90]]
+PASS F4 lifting it levels the ship (under 10 degrees) within a second [[[330,620],0.15],[[40,620],0.15],[[195,120],0.15],[[370,830],0.15],[[120,590],0.15]]
+# F4: 71 s
+PASS F5 every order of two and three fingers down and up: the ship never jumps when one goes down or comes up {"orders":8,"events":44,"count":0,"first":[]}
+PASS F5 the finger that has been down longest steers {"count":0,"first":[]}
+PASS F5 the other fingers do not steer {"count":0,"first":[]}
+PASS F5 roll is on exactly while two or more fingers are down {"count":0,"first":[]}
+PASS F5 a third finger coming or going changes nothing while two others are down {"count":0,"first":[]}
+# F5: 390 s
+PASS F9 ALWAYS: whichever finger is on the picture, the guns fire {"one finger":20,"the second finger alone, after the first lifted":18,"the first finger alone, after the second lifted":18,"two fingers":20,"the third finger alone, after two lifted":20,"no finger":0,"after a cancel":0,"a finger that started on the pause button":0}
+PASS F9 with no finger on the picture they are silent (both settings) {"always":[["no finger",0],["after a cancel",0],["a finger that started on the pause button",0]],"lock":[["no finger",0],["after a cancel",0],["a finger that started on the pause button",0]]}
+PASS F9 ON LOCK: silent while the brackets hold nothing and no rock is in the way (high over open ground) {"high":[{"finger":"the first","heightM":53.29,"shots":0,"bracketsHold":false},{"finger":"the second, alone","heightM":20.47,"shots":0,"bracketsHold":false}],"lowOverTheSameGround":0}
+PASS F9 ON LOCK: fires while the brackets hold a target, with the first finger or the second alone {"firstFinger":{"framesHeld":680,"shotsHeld":148,"framesNotHeld":2020,"shotsNotHeld":0},"secondAlone":{"framesHeld":639,"shotsHeld":134,"framesNotHeld":2061,"shotsNotHeld":0}}
+# F9: 199 s
+PASS F5 fingers still on the picture keep their places straight after RESUME (steering and roll) [{"fingers":1,"flying":true,"oldestSteers":6.08,"roll":false,"shots":16,"ok":true},{"fingers":2,"flying":true,"oldestSteers":6.08,"roll":true,"shots":16,"ok":true,"afterFirstLifts":{"roll":false,"jump":0,"secondSteers":-6.08}}]
+PASS F9 and they arm the guns straight after RESUME [[1,16],[2,16]]
+PASS F5 fingers still on the picture keep their places straight after START AGAIN (steering and roll) [{"fingers":1,"flying":true,"oldestSteers":6.08,"roll":false,"shots":16,"ok":true},{"fingers":2,"flying":true,"oldestSteers":6.08,"roll":true,"shots":16,"ok":true,"afterFirstLifts":{"roll":false,"jump":0,"secondSteers":-6.08}}]
+PASS F9 and they arm the guns straight after START AGAIN [[1,16],[2,16]]
+PASS F5 fingers still on the picture keep their places straight after FLY AGAIN (steering and roll) [{"fingers":1,"flying":true,"oldestSteers":6.08,"roll":false,"shots":16,"ok":true},{"fingers":2,"flying":true,"oldestSteers":6.08,"roll":true,"shots":16,"ok":true,"afterFirstLifts":{"roll":false,"jump":0,"secondSteers":-6.08}}]
+PASS F9 and they arm the guns straight after FLY AGAIN [[1,16],[2,16]]
+# F5 F9 after buttons: 100 s
+PASS F6 pointercancel of the only finger counts as a lift, and the next finger flies as usual {"cancelSeen":1,"after":{"firing":false,"edge":0},"next":{"edge":0,"moved":8.11}}
+PASS F6 pointercancel of two fingers ends roll and fire, no jump, and nothing is left held {"cancels":2,"after":{"firing":false,"edge":0},"newFingerEdge":0}
+PASS F6 one of two fingers cancelled (a made-up pointercancel: Chrome cannot cancel one real finger): roll ends, the other steers [{"cancelled":"first","edge":0,"firing":true,"leftSteers":6.08},{"cancelled":"second","edge":0,"firing":true,"leftSteers":6.08}]
+# F6: 65 s
+PASS F7 a touch that starts on the pause button and is dragged away never steers {"dtx":0,"dta":0,"firing":false,"pausedAfterLift":false}
+PASS F7 a steering drag over (and ending on) the pause button does not pause, and keeps steering {"paused":false,"tx":[-33.46,13.99,19.27]}
+PASS F7 a steering finger still down when the pause panel comes up, lifted over one of its buttons, presses nothing [{"over":"#restart","pausedFirst":true,"pressed":false,"then":{"panel":true,"t":[6.13,6.13],"settings":"SOUND: ON,always"}},{"over":"#resume","pausedFirst":true,"pressed":false,"then":{"panel":true,"t":[6.13,6.13],"settings":"SOUND: ON,always"}},{"over":"#sound","pausedFirst":true,"pressed":false,"then":{"panel":true,"t":[6.13,6.13],"settings":"SOUND: ON,always"}},{"over":"[data-guns=lock]","pausedFirst":true,"pressed":false,"then":{"panel":true,"t":[6.13,6.13],"settings":"SOUND: ON,always"}}]
+PASS F7 a second finger that starts on the pause button does not roll the ship {"edgeOnButton":0,"edgeAfterDrag":0,"paused":false}
+# F7: 154 s
+PASS F8 computed styles: every shown element has touch-action none above it and user-select none, on all four screens [["title",[]],["flight",[]],["pause",[]],["card",[]]]
+PASS F8 after drags across and in from the edges: no scroll (a drag does scroll a plain page here) {"plainPageScrolledPx":385,"rows":[["title",0,0,1,"",0],["flight",0,0,1,"",0],["pause",0,0,1,"",0],["card",0,0,1,"",0]]}
+SKIP F8 pinch zoom, long press selection and the menu by gesture: the gestures do nothing even on a plain page here, so only the styles above count {"plainPagePinchScale":1,"plainPageSelectedByLongPress":0}
+SKIP F8 the same on iPhone Safari (edge swipe back, callout, pinch despite the page) "only headless Chrome on Linux is available here"
+# F8: 452 s
+PASS P1 the start screen says LOADING, then a start button {"first":"LOADING","then":"TAP TO LAUNCH"}
+SKIP P1 taps made while it says LOADING start, pause and hit nothing {"mode":"play","fired":0,"whileLoading":0,"afterTheButtonWentLive":4,"taps":[{"madeBeforeReady":true,"on":"start","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"title","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"title","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"start","label":"TAP TO LAUNCH"}]}
+PASS P1 taps and drags on the title, off the button, start nothing {"mode":"title","fired":0,"paused":false}
+PASS P1 one tap starts the flight {"mode":"play","t":[0.25,0.4]}
+SKIP A1 old view button #raised throws no error "not shown on the title screen (only with #dev)"
+SKIP A1 old view button #toBoss throws no error "not shown on the title screen (only with #dev)"
+# P1: 119 s
+PASS P2 the pause button stops everything within a frame and shows the panel {"fight":{"at":4,"foes":4,"mine":12,"theirs":1},"gameSecondsFromReleaseToStop":0.05,"panel":true}
+PASS P2 2 s paused in mid-fight: no field of the game state changes (ship, enemies, shots, clock, score) {"fight":{"at":4,"foes":4,"mine":12,"theirs":1},"changed":[]}
+PASS P2 2 s paused: the picture on screen does not change {"bytes":[330800,330800]}
+PASS P2 dragging on the pause screen moves nothing {"changed":[]}
+PASS P2 RESUME carries on from exactly there {"changedAtTheTapOfResume":[],"t":[4.83,5.1]}
+PASS P2 a finger held through a pause and moved while paused: the ship does not jump on RESUME {"tx":[0,0,6.72],"ta":[5,5],"resumedBySecondFinger":true}
+PASS P2 two fingers lifted while paused: no roll and no fire left stuck after RESUME {"edge":0,"firing":false}
+# P2: 32 s
+PASS P3 START double tapped: one flight, running {"mode":"play","paused":false,"t":0.8}
+PASS P3 pause: one tap {"paused":true}
+PASS P3 RESUME: one tap {"paused":false}
+PASS P3 pause double tapped: paused once, panel shown {"paused":true,"panel":true}
+PASS P3 SOUND: one tap flips it, a double tap leaves it unchanged ["SOUND: ON","SOUND: OFF","SOUND: ON","SOUND: ON"]
+PASS P3 GUNS: one tap chooses, a double tap ends the same [["lock","lock"],["always","always"],["lock","lock"]]
+PASS P3 RESUME double tapped: flying {"paused":false,"mode":"play"}
+PASS P3 START AGAIN double tapped: one clean start, running {"t":0.77,"score":0,"paused":false}
+PASS P3 START AGAIN: one tap {"t":0.07}
+PASS P3 FLY AGAIN: one tap {"mode":"play","t":0.15}
+PASS P3 FLY AGAIN double tapped: one flight, running, not paused {"mode":"play","paused":false,"t":0.85}
+PASS P3 pause answers one tap from a second finger while the first is still steering {"paused":true,"panel":true,"edgeAtTap":0,"pausedAfterLifting":true}
+PASS P3 RESUME answers a tap while another finger rests on the screen {"paused":false}
+PASS P3 FLY AGAIN answers a tap while another finger rests on the screen {"mode":"play"}
+# P3: 96 s
+PASS P4 mid-flight ON LOCK takes hold at once and is shown as chosen (high over open ground, nothing in sight or in the way: no shots) {"firedAlwaysIn1s5":24,"firedOnLockNoTarget":0,"heightM":54.66,"state":{"g":"lock","shown":"lock","n":1,"stored":"lock"}}
+PASS P4 the choice survives START AGAIN {"g":"lock","shown":"lock","n":1,"stored":"lock"}
+PASS P4 the choice survives FLY AGAIN {"g":"lock","shown":"lock","n":1,"stored":"lock"}
+PASS P4 the choice survives a reload {"g":"lock","shown":"lock","n":1,"stored":"lock"}
+PASS P4 and back to ALWAYS survives a reload {"g":"always","shown":"always","n":1,"stored":"always"}
+# P4: 86 s
+PASS P5 SOUND: ON makes sound, SOUND: OFF silences music and effects (measured at the audio output) {"on":{"peakRms":0.11203,"contexts":["running","running"]},"off":{"peakRms":0,"contexts":["running","running"]},"label":"SOUND: OFF"}
+PASS P5 it stays off through START AGAIN {"after":{"peakRms":0,"contexts":["running","running"]},"label":"SOUND: OFF"}
+PASS P5 and through the end card and FLY AGAIN {"card":{"peakRms":0,"contexts":["running","running"]},"again":{"peakRms":0,"contexts":["running","running"]}}
+PASS P5 SOUND back on is heard again {"peakRms":0.16349,"contexts":["running","running"]}
+SKIP P5 what a person hears from a real phone speaker "headless: only the signal at the audio output was measured"
+# P5: 61 s
+PASS P7 with nothing stored: one choice shown, and it is the one in force {"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":null,"cam":{"pitch":-1,"fov":90.5,"up":13.1}}
+PASS P7 HIGH: one tap, shown as chosen and in force at once, behind the panel too {"before":{"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":null,"cam":{"pitch":-1,"fov":90.5,"up":13.9}},"after":{"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":34.1}},"pictureChanged":true}
+PASS P7 HIGH survives RESUME {"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":33.9}}
+PASS P7 HIGH survives START AGAIN {"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":33.3}}
+FAIL P7 HIGH survives FLY AGAIN after losing the ship {"lost":false,"why":"","card":false,"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":13.7}}
+PASS P7 HIGH survives a reload {"title":{"look":"HIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":33.5}}}
+PASS P7 LEVEL: one tap, shown as chosen and in force at once, behind the panel too {"before":{"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":34.1}},"after":{"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-1,"fov":90.5,"up":13.9}},"pictureChanged":true}
+PASS P7 LEVEL survives RESUME {"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-1,"fov":90.5,"up":13.8}}
+PASS P7 LEVEL survives START AGAIN {"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-1,"fov":90.5,"up":13.1}}
+PASS P7 LEVEL survives FLY AGAIN after losing the ship {"lost":true,"why":"You flew head-on into a fallen block.","card":true,"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-1,"fov":90.5,"up":13.3}}
+PASS P7 LEVEL survives a reload {"title":{"look":"LEVEL","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"look":"LEVEL","view":"chase","shown":["LEVEL"],"stored":"LEVEL","cam":{"pitch":-1,"fov":90.5,"up":13.3}}}
+PASS P7 a fast double tap on one button ends as chosen [{"doubleTapped":"HIGH","look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"ok":true,"panel":true},{"doubleTapped":"HIGH","look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"ok":true,"panel":true},{"doubleTapped":"LEVEL","look":"LEVEL","view":"chase","shown":["LEVEL"],"ok":true,"panel":true},{"doubleTapped":"LEVEL","look":"LEVEL","view":"chase","shown":["LEVEL"],"ok":true,"panel":true},{"doubleTapped":"HIGH","look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"ok":true,"panel":true},{"doubleTapped":"LEVEL","look":"LEVEL","view":"chase","shown":["LEVEL"],"ok":true,"panel":true}]
+PASS P7 a tap with another finger held on the screen works [{"finger":"steering all along","to":"HIGH","ok":true,"state":["HIGH","chaseHIGH",["HIGH"]]},{"finger":"resting on the panel","to":"HIGH","ok":true,"state":["HIGH","chaseHIGH",["HIGH"]]},{"finger":"steering all along","to":"LEVEL","ok":true,"state":["LEVEL","chase",["LEVEL"]]},{"finger":"resting on the panel","to":"LEVEL","ok":true,"state":["LEVEL","chase",["LEVEL"]]}]
+PASS P7 the VIEW buttons answer only a tap that starts and ends on them [{"how":"starts on HIGH, ends off it","look":"LEVEL"},{"how":"starts off, ends on HIGH","look":"LEVEL"},{"how":"a steering finger lifted over HIGH after the panel came up under it","panelCameUp":true,"look":"LEVEL"}]
+#   P7 case LEVEL, open ground, middle
+#   P7 case LEVEL, open ground, far right
+#   P7 case LEVEL, open ground, far left
+#   P7 case LEVEL, open ground, top
+#   P7 case LEVEL, open ground, bottom
+#   P7 case LEVEL, canyon 12 s, middle
+#   P7 case LEVEL, canyon 12 s, far right
+#   P7 case LEVEL, canyon 12 s, far left
+#   P7 case LEVEL, canyon 12 s, top
+#   P7 case LEVEL, canyon 12 s, bottom
+#   P7 case LEVEL, canyon 10 s, middle
+#   P7 case LEVEL, canyon 10 s, far left
+#   P7 case HIGH, open ground, middle
+#   P7 case HIGH, open ground, far right
+#   P7 case HIGH, open ground, far left
+#   P7 case HIGH, open ground, top
+#   P7 case HIGH, open ground, bottom
+#   P7 case HIGH, canyon 12 s, middle
+#   P7 case HIGH, canyon 12 s, far right
+#   P7 case HIGH, canyon 12 s, far left
+#   P7 case HIGH, canyon 12 s, top
+#   P7 case HIGH, canyon 12 s, bottom
+#   P7 case HIGH, canyon 10 s, middle
+#   P7 case HIGH, canyon 10 s, far left
+#   P7 {"from":"LEVEL","place":"open ground","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":0.01,"dtx":0,"dta":0},"after1s":{"x":-2.21,"a":-3.3,"tx":-5.62,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":-2.21,"a":-3.3,"tx":-5.62,"ta":0},"ringWhilePausedPx":[195,396.41],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"open ground","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":-0.04,"da":-0.07,"dtx":-3.48,"dta":0},"after1s":{"x":-2.76,"a":-1.84,"tx":-3.48,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":0.72,"a":-1.73,"tx":0,"ta":4.91},"ringWhilePausedPx":[364,396.41],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"open ground","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.11,"da":-0.05,"dtx":3.48,"dta":0},"after1s":{"x":3.55,"a":-0.39,"tx":3.48,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":0.07,"a":-0.39,"tx":0,"ta":0},"ringWhilePausedPx":[26,367.79],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"open ground","where":"top","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":0,"dtx":0,"dta":-1.38},"after1s":{"x":0,"a":-0.7,"tx":0,"ta":-1.38,"flewOnM":164.58},"sameWithNoChange":{"x":0,"a":0,"tx":0,"ta":0},"ringWhilePausedPx":[195,26],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"open ground","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":-0.07,"dtx":0,"dta":0},"after1s":{"x":-5.07,"a":-3.53,"tx":-5.59,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":-5.07,"a":-3.53,"tx":-5.59,"ta":0},"ringWhilePausedPx":[195,442.11],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 12 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.04,"da":0,"dtx":0.04,"dta":0},"after1s":{"x":2.98,"a":0,"tx":2.98,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":3.12,"a":0,"tx":3.12,"ta":0},"ringWhilePausedPx":[132.89,221.33],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 12 s","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":-0.02,"dta":0},"after1s":{"x":5.04,"a":0,"tx":2.97,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":5.04,"a":0,"tx":2.97,"ta":0},"ringWhilePausedPx":[348.17,221.33],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 12 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":0},"after1s":{"x":5.41,"a":0,"tx":7.44,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":5.41,"a":0,"tx":7.44,"ta":0},"ringWhilePausedPx":[47.1,221.33],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 12 s","where":"top","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":-1.38},"after1s":{"x":4.93,"a":-0.7,"tx":4.93,"ta":-1.38,"flewOnM":164.58},"sameWithNoChange":{"x":5.3,"a":0,"tx":5.3,"ta":0},"ringWhilePausedPx":[132.89,26],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 12 s","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":0},"after1s":{"x":8.51,"a":0.53,"tx":8.7,"ta":1.2,"flewOnM":164.58},"sameWithNoChange":{"x":8.51,"a":0.53,"tx":8.7,"ta":1.2},"ringWhilePausedPx":[132.89,325.33],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 10 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.27,"da":0,"dtx":0.27,"dta":0},"after1s":{"x":17.77,"a":0,"tx":17.77,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":17.77,"a":0,"tx":17.77,"ta":0},"ringWhilePausedPx":[151.5,231.87],"picture":[390,844],"alive":true}
+#   P7 {"from":"LEVEL","place":"canyon 10 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.27,"da":0,"dtx":0.27,"dta":0},"after1s":{"x":13.37,"a":0,"tx":13.37,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":13.37,"a":0,"tx":13.37,"ta":0},"ringWhilePausedPx":[120.04,231.87],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"open ground","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":0.02,"dtx":0,"dta":0},"after1s":{"x":-0.81,"a":-3.33,"tx":-4.31,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":-0.81,"a":-3.33,"tx":-4.31,"ta":0},"ringWhilePausedPx":[195,429.04],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"open ground","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":-0.08,"dtx":0,"dta":0},"after1s":{"x":4.17,"a":-1.75,"tx":3.48,"ta":5.67,"flewOnM":164.58},"sameWithNoChange":{"x":0.78,"a":-1.9,"tx":0,"ta":5.59},"ringWhilePausedPx":[344.45,429.04],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"open ground","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.04,"da":-0.15,"dtx":0,"dta":0},"after1s":{"x":0.15,"a":-3.54,"tx":0,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":0.15,"a":-3.54,"tx":0,"ta":0},"ringWhilePausedPx":[45.55,429.04],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"open ground","where":"top","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":0,"dtx":0,"dta":0},"after1s":{"x":0,"a":0,"tx":0,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":0,"a":0,"tx":0,"ta":0},"ringWhilePausedPx":[195,108.5],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"open ground","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0,"da":-0.06,"dtx":0,"dta":0},"after1s":{"x":-4.65,"a":-3.73,"tx":-5.59,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":-4.92,"a":-3.71,"tx":-5.59,"ta":0},"ringWhilePausedPx":[195,468.6],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 12 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.04,"da":0,"dtx":0.04,"dta":0},"after1s":{"x":2.98,"a":0,"tx":2.98,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":3.12,"a":0,"tx":3.12,"ta":0},"ringWhilePausedPx":[138.74,277.54],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 12 s","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":-0.02,"dta":0},"after1s":{"x":5.04,"a":0,"tx":2.97,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":5.04,"a":0,"tx":2.97,"ta":0},"ringWhilePausedPx":[333.73,277.54],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 12 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":0},"after1s":{"x":4.93,"a":0,"tx":4.93,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":5.41,"a":0,"tx":7.44,"ta":0},"ringWhilePausedPx":[61.04,277.54],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 12 s","where":"top","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":0},"after1s":{"x":5.3,"a":0,"tx":5.3,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":5.3,"a":0,"tx":5.3,"ta":0},"ringWhilePausedPx":[138.74,108.5],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 12 s","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.02,"da":0,"dtx":0.02,"dta":0},"after1s":{"x":9.26,"a":4.09,"tx":9.43,"ta":4.77,"flewOnM":164.58},"sameWithNoChange":{"x":8.72,"a":4.18,"tx":8.9,"ta":4.86},"ringWhilePausedPx":[138.74,355.42],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 10 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.27,"da":0,"dtx":0.27,"dta":0},"after1s":{"x":18.2,"a":0,"tx":18.2,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":17.77,"a":0,"tx":17.77,"ta":0},"ringWhilePausedPx":[155.6,286.66],"picture":[390,844],"alive":true}
+#   P7 {"from":"HIGH","place":"canyon 10 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,"dx":0.27,"da":0,"dtx":0.27,"dta":0},"after1s":{"x":13.37,"a":0,"tx":13.37,"ta":0,"flewOnM":164.58},"sameWithNoChange":{"x":13.37,"a":0,"tx":13.37,"ta":0},"ringWhilePausedPx":[127.1,286.66],"picture":[390,844],"alive":true}
+PASS P7 changing the view while paused moves neither ship nor target {"cases":24,"failed":0,"first":[]}
+PASS P7 after RESUME the first frame finds the ship where it was (along: one frame, at most 14 m; across and height: 0.8 m) {"cases":24,"failed":0,"worstM":[0.27,0.15],"first":[]}
+PASS P7 and it flies on: a second later it is alive and more than 100 m further on {"cases":24,"failed":0,"first":[]}
+PASS A3 the ring is on the screen behind the pause panel right after the view is changed there {"cases":24,"failed":0,"first":[]}
+PASS P7 a finger held down through pause, VIEW and RESUME makes neither ship nor mark jump (0.5 m), and then moves the ring as far as itself [{"to":"HIGH","at":0,"fingerMovedWhilePaused":false,"targetJumpM":[0,0],"shipJumpM":[0,0],"ringOnScreenPx":[[235,309.04],[239.16,257.74]],"next25pxMovesRing":[25,0],"inForce":true},{"to":"LEVEL","at":0,"fingerMovedWhilePaused":false,"targetJumpM":[0,0],"shipJumpM":[0,0],"ringOnScreenPx":[[235,276.41],[231.23,325.2]],"next25pxMovesRing":[25,0],"inForce":true},{"to":"HIGH","at":12,"fingerMovedWhilePaused":false,"targetJumpM":[0,0],"shipJumpM":[0,0],"ringOnScreenPx":[[177.15,157.47],[174.94,82.6]],"next25pxMovesRing":[25,0.13],"inForce":true},{"to":"LEVEL","at":12,"fingerMovedWhilePaused":false,"targetJumpM":[0,0],"shipJumpM":[0,0],"ringOnScreenPx":[[170.81,101.26],[173.34,173.62]],"next25pxMovesRing":[25,0.14],"inForce":true},{"to":"HIGH","at":0,"fingerMovedWhilePaused":true,"targetJumpM":[0,0],"shipJumpM":[0,0],"ringOnScreenPx":[[235,309.04],[239.16,257.74]],"next25pxMovesRing":[25,0],"inForce":true}]
+# P7: 1322 s
+#   P7p {"from":"LEVEL","to":"HIGH","place":"open ground","where":"middle","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[195,429],"shipAfter":[133,546,257,624],"ringAfter":[195,396],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"open ground","where":"right limit","moved":{"x":-2.8,"height":0.02},"targetMoved":{"x":-3.48,"height":0},"maxStepM":0.82,"ringBefore":[360,429],"shipAfter":[242,548,367,631],"ringAfter":[360,396],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"open ground","where":"left limit","moved":{"x":2.8,"height":0.06},"targetMoved":{"x":3.48,"height":0},"maxStepM":0.83,"ringBefore":[30,429],"shipAfter":[23,548,148,631],"ringAfter":[30,396],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"open ground","where":"top limit","moved":{"x":0,"height":-0.7},"targetMoved":{"x":0,"height":-1.38},"maxStepM":0.15,"ringBefore":[195,99],"shipAfter":[123,253,267,314],"ringAfter":[195,26],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"open ground","where":"bottom limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[195,473],"shipAfter":[135,583,255,657],"ringAfter":[195,448],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"canyon 12 s in","where":"middle","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[137,277],"shipAfter":[57,408,190,493],"ringAfter":[131,221],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"canyon 12 s in","where":"right limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[264,278],"shipAfter":[211,406,343,490],"ringAfter":[271,221],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"canyon 12 s in","where":"left limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[123,277],"shipAfter":[45,408,179,493],"ringAfter":[115,221],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"canyon 12 s in","where":"top limit","moved":{"x":0,"height":-0.7},"targetMoved":{"x":0,"height":-1.38},"maxStepM":0.18,"ringBefore":[137,99],"shipAfter":[46,253,192,314],"ringAfter":[131,26],"picture":[390,844],"alive":true}
+#   P7p {"from":"LEVEL","to":"HIGH","place":"canyon 12 s in","where":"bottom limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[137,485],"shipAfter":[68,594,191,669],"ringAfter":[131,461],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"open ground","where":"middle","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[195,396],"shipAfter":[134,477,256,518],"ringAfter":[195,429],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"open ground","where":"right limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[360,396],"shipAfter":[243,477,366,519],"ringAfter":[344,429],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"open ground","where":"left limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.01,"ringBefore":[30,396],"shipAfter":[24,477,147,519],"ringAfter":[46,429],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"open ground","where":"top limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[195,26],"shipAfter":[137,253,253,273],"ringAfter":[195,109],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"open ground","where":"bottom limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0,"ringBefore":[195,448],"shipAfter":[135,516,255,556],"ringAfter":[195,473],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"canyon 12 s in","where":"middle","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[131,221],"shipAfter":[67,337,190,381],"ringAfter":[137,277],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"canyon 12 s in","where":"right limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[271,221],"shipAfter":[212,338,333,382],"ringAfter":[264,278],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"canyon 12 s in","where":"left limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[115,221],"shipAfter":[54,337,178,381],"ringAfter":[123,277],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"canyon 12 s in","where":"top limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[131,26],"shipAfter":[73,253,190,275],"ringAfter":[137,108],"picture":[390,844],"alive":true}
+#   P7p {"from":"HIGH","to":"LEVEL","place":"canyon 12 s in","where":"bottom limit","moved":{"x":0,"height":0},"targetMoved":{"x":0,"height":0},"maxStepM":0.16,"ringBefore":[131,461],"shipAfter":[67,526,190,567],"ringAfter":[137,485],"picture":[390,844],"alive":true}
+PASS P7 ship held at one place: after the change of view and RESUME it is where it was (0.5 m), or at a limit has eased in by the least needed, without a jump {"cases":20,"failed":0,"list":[],"eased":[["LEVEL to HIGH","open ground","right limit",-2.8,0.02,[360,396]],["LEVEL to HIGH","open ground","left limit",2.8,0.06,[30,396]],["LEVEL to HIGH","open ground","top limit",0,-0.7,[195,26]],["LEVEL to HIGH","canyon 12 s in","top limit",0,-0.7,[131,26]]]}
+PASS A3 after a change of view and RESUME the ring is wholly on the screen, from every limit {"cases":20,"failed":0,"list":[],"picture":[390,844]}
+# P7p pinned: 446 s
+#   P6 {"name":"early (2 s)","before":{"mode":"play","alive":true,"hull":4,"shield":3,"score":0,"lists":{"sh":12,"fo":4,"hist":60},"cap":true,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"diff":{},"foe":{"t":0.53,"s":67,"encI":1},"hud":["SCORE","0","BEHIND","59 m","59 m","87 m","104 m","BANDITS BEHIND","They will pull out ahead of you: put the ring on them","SHIELD","POWER","MARE SMYTHII","SPD","125 m/s","5.8"]}
+PASS P6 START AGAIN from early (2 s): flying, not paused, score 0, full shield and hull, nothing left over {"from":{"mode":"play","alive":true,"hull":4,"shield":3,"score":0,"lists":{"sh":12,"fo":4,"hist":60},"cap":true,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"differsFromAFirstStart":{}}
+PASS P6 after early (2 s): the first enemies come at their usual time {"first":{"t":0.33,"s":42,"encI":1},"after":{"t":0.53,"s":67,"encI":1}}
+#   P6 {"name":"mid-fight, enemies and shots in the air","before":{"mode":"play","alive":true,"hull":4,"shield":3,"score":0,"lists":{"sh":6,"sp":47,"fl":2,"fo":7,"fs":1,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"diff":{},"foe":{"t":0.53,"s":67,"encI":1},"hud":["SCORE","0","BEHIND","59 m","59 m","77 m","107 m","BANDITS BEHIND","They will pull out ahead of you: put the ring on them","SHIELD","POWER","MARE SMYTHII","SPD","125 m/s","5.8"]}
+PASS P6 START AGAIN from mid-fight, enemies and shots in the air: flying, not paused, score 0, full shield and hull, nothing left over {"from":{"mode":"play","alive":true,"hull":4,"shield":3,"score":0,"lists":{"sh":6,"sp":47,"fl":2,"fo":7,"fs":1,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"differsFromAFirstStart":{}}
+PASS P6 after mid-fight, enemies and shots in the air: the first enemies come at their usual time {"first":{"t":0.33,"s":42,"encI":1},"after":{"t":0.53,"s":67,"encI":1}}
+#   P6 {"name":"late (60 s), after kills","before":{"mode":"play","alive":true,"hull":4,"shield":3,"score":21500,"lists":{"sh":12,"sp":13,"fl":3,"sc":8,"fo":5,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"diff":{},"foe":{"t":0.53,"s":67,"encI":1},"hud":["SCORE","0","BEHIND","65 m","65 m","77 m","108 m","BANDITS BEHIND","They will pull out ahead of you: put the ring on them","SHIELD","POWER","MARE SMYTHII","SPD","125 m/s","5.8"]}
+PASS P6 START AGAIN from late (60 s), after kills: flying, not paused, score 0, full shield and hull, nothing left over {"from":{"mode":"play","alive":true,"hull":4,"shield":3,"score":21500,"lists":{"sh":12,"sp":13,"fl":3,"sc":8,"fo":5,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"differsFromAFirstStart":{}}
+PASS P6 after late (60 s), after kills: the first enemies come at their usual time {"first":{"t":0.33,"s":42,"encI":1},"after":{"t":0.53,"s":67,"encI":1}}
+#   P6 {"name":"damaged: hull and shield down","before":{"mode":"play","alive":true,"hull":3,"shield":3,"score":9800,"lists":{"sp":27,"fl":2,"sc":8,"ch":3,"fo":6,"hist":60,"du":132},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"diff":{},"foe":{"t":0.53,"s":67,"encI":1},"hud":["SCORE","0","BEHIND","64 m","64 m","78 m","107 m","BANDITS BEHIND","They will pull out ahead of you: put the ring on them","SHIELD","POWER","MARE SMYTHII","SPD","125 m/s","5.8"]}
+PASS P6 START AGAIN from damaged: hull and shield down: flying, not paused, score 0, full shield and hull, nothing left over {"from":{"mode":"play","alive":true,"hull":3,"shield":3,"score":9800,"lists":{"sp":27,"fl":2,"sc":8,"ch":3,"fo":6,"hist":60,"du":132},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"differsFromAFirstStart":{}}
+PASS P6 after damaged: hull and shield down: the first enemies come at their usual time {"first":{"t":0.33,"s":42,"encI":1},"after":{"t":0.53,"s":67,"encI":1}}
+#   P6 {"name":"on its side with two fingers held, late","before":{"mode":"play","alive":true,"hull":4,"shield":3,"score":20300,"lists":{"sc":8,"fo":7,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"diff":{},"foe":{"t":0.53,"s":67,"encI":1},"hud":["SCORE","0","BEHIND","71 m","71 m","78 m","101 m","BANDITS BEHIND","They will pull out ahead of you: put the ring on them","SHIELD","POWER","MARE SMYTHII","SPD","125 m/s","5.8"]}
+PASS P6 START AGAIN from on its side with two fingers held, late: flying, not paused, score 0, full shield and hull, nothing left over {"from":{"mode":"play","alive":true,"hull":4,"shield":3,"score":20300,"lists":{"sc":8,"fo":7,"hist":60},"cap":false,"toast":false,"ban":false},"after":{"mode":"play","paused":false,"panel":false,"card":false,"t":0.12},"differsFromAFirstStart":{}}
+PASS P6 after on its side with two fingers held, late: the first enemies come at their usual time {"first":{"t":0.33,"s":42,"encI":1},"after":{"t":0.53,"s":67,"encI":1}}
+# P6: 50 s
+PASS V1 hidden by opening another tab (a real visibilitychange): the game pauses and the sound stops [["flying with a finger down","hidden",0.10815,0],["in a fight","hidden",0.11331,0],["already paused","hidden",0,0],["breaking up","hidden",0.05502,0]]
+PASS V1 coming back shows the pause panel, silent, with no game time passed and nothing moved [{"when":"flying with a finger down","vis":"hidden","paused":true,"panel":true,"soundBefore":0.10815,"soundHidden":0,"soundBackPaused":0,"changedWhileAway":false,"changedOnReturn":false},{"when":"in a fight","vis":"hidden","paused":true,"panel":true,"soundBefore":0.11331,"soundHidden":0,"soundBackPaused":0,"changedWhileAway":false,"changedOnReturn":false},{"when":"already paused","vis":"hidden","paused":true,"panel":true,"soundBefore":0,"soundHidden":0,"soundBackPaused":0,"changedWhileAway":false,"changedOnReturn":false},{"when":"breaking up","vis":"hidden","paused":true,"panel":true,"soundBefore":0.05502,"soundHidden":0,"soundBackPaused":0,"changedWhileAway":false,"changedOnReturn":false}]
+PASS V1 hidden on the end card and back: the card is still there and FLY AGAIN works {"card":true,"panel":false,"then":"play"}
+PASS V1 hidden on the title and back: nothing starts, and one tap still launches {"back":"title","panel":false,"then":["play",false]}
+SKIP V1 a phone screen lock, or a call over the app "only tab switching could be made here"
+# V1: 77 s
+PASS A3 375x667: pause button, shield and hull, height bar, mirror, captions and banners inside the screen {"drawnOutside":{},"pauseButton":[0,0,0,0],"picture":[375,667],"moments":{"mirror":24,"banner":0,"caption":4,"toast":10,"hunt":0,"samples":68}}
+PASS A3 375x667: nothing covers the pause button in flight []
+PASS V2 375x667: every panel and button of title, flight, pause and card is inside the screen {"outside":[],"elements":[8,6,22,14]}
+PASS A3 393x852: pause button, shield and hull, height bar, mirror, captions and banners inside the screen {"drawnOutside":{},"pauseButton":[0,0,0,0],"picture":[393,852],"moments":{"mirror":24,"banner":0,"caption":4,"toast":10,"hunt":0,"samples":68}}
+PASS A3 393x852: nothing covers the pause button in flight []
+PASS V2 393x852: every panel and button of title, flight, pause and card is inside the screen {"outside":[],"elements":[8,6,22,14]}
+PASS A3 430x932: pause button, shield and hull, height bar, mirror, captions and banners inside the screen {"drawnOutside":{},"pauseButton":[0,0,0,0],"picture":[430,932],"moments":{"mirror":24,"banner":0,"caption":4,"toast":10,"hunt":0,"samples":68}}
+PASS A3 430x932: nothing covers the pause button in flight []
+PASS V2 430x932: every panel and button of title, flight, pause and card is inside the screen {"outside":[],"elements":[8,6,22,14]}
+PASS A3 844x390: pause button, shield and hull, height bar, mirror, captions and banners inside the screen {"drawnOutside":{},"pauseButton":[0,0,0,0],"picture":[242,390],"moments":{"mirror":24,"banner":0,"caption":4,"toast":10,"hunt":0,"samples":68}}
+PASS A3 844x390: nothing covers the pause button in flight []
+PASS V2 844x390: every panel and button of title, flight, pause and card is inside the screen {"outside":[],"elements":[7,6,20,13]}
+#   V2 {"to":"844x390","state":"flying","picture":[301,0,242,390],"fits":true,"outside":[],"shipOn":true,"litShare":0.22,"jump":[10.63,-1.35],"stateKept":true,"nan":[]}
+#   V2 {"to":"390x844","state":"flying","picture":[0,0,390,844],"fits":true,"outside":[],"shipOn":true,"litShare":0.69,"jump":[9.08,-1.16],"stateKept":true,"nan":[]}
+#   V2 {"to":"844x390","state":"finger down","picture":[301,0,242,390],"fits":true,"outside":[],"shipOn":true,"litShare":0.18,"jump":[0,0],"stateKept":true,"nan":[]}
+#   V2 {"to":"390x844","state":"finger down","picture":[0,0,390,844],"fits":true,"outside":[],"shipOn":true,"litShare":0.58,"jump":[0,0],"stateKept":true,"nan":[]}
+#   V2 {"to":"844x390","state":"paused","picture":[301,0,242,390],"fits":true,"outside":[],"shipOn":true,"litShare":0.19,"jump":[0,0],"stateKept":true,"nan":[]}
+#   V2 {"to":"390x844","state":"paused","picture":[0,0,390,844],"fits":true,"outside":[],"shipOn":true,"litShare":0.59,"jump":[0,0],"stateKept":true,"nan":[]}
+#   V2 {"to":"375x667","state":"card","picture":[0,0,375,667],"fits":true,"outside":[],"shipOn":null,"litShare":0.59,"jump":[0,0],"stateKept":true,"nan":[]}
+#   V2 {"to":"844x390","state":"card","picture":[301,0,242,390],"fits":true,"outside":[],"shipOn":null,"litShare":0.18,"jump":[0,0],"stateKept":true,"nan":[]}
+PASS V2 turning and resizing while flying, with a finger down, paused and on the card: picture and panels follow within two frames, all on screen, no error {"turns":[["844x390","flying",true,true,0.22,[10.63,-1.35]],["390x844","flying",true,true,0.69,[9.08,-1.16]],["844x390","finger down",true,true,0.18,[0,0]],["390x844","finger down",true,true,0.58,[0,0]],["844x390","paused",true,true,0.19,[0,0]],["390x844","paused",true,true,0.59,[0,0]],["375x667","card",true,null,0.59,[0,0]],["844x390","card",true,null,0.18,[0,0]]],"errors":[]}
+PASS V2 turning with a finger down does not move the ship [[0,0],[0,0]]
+# A3 V2: 526 s
+#   A3m 375x667 LEVEL limits done
+#   A3m 375x667 LEVEL left flown
+#   A3m 375x667 LEVEL right flown
+#   A3m 375x667 LEVEL up flown
+#   A3m 375x667 LEVEL down flown
+#   A3m 375x667 HIGH limits done
+#   A3m 375x667 HIGH left flown
+#   A3m 375x667 HIGH right flown
+#   A3m 375x667 HIGH up flown
+#   A3m 375x667 HIGH down flown
+#   A3m 393x852 LEVEL limits done
+#   A3m 393x852 LEVEL left flown
+#   A3m 393x852 LEVEL right flown
+#   A3m 393x852 LEVEL up flown
+#   A3m 393x852 LEVEL down flown
+#   A3m 393x852 HIGH limits done
+#   A3m 393x852 HIGH left flown
+#   A3m 393x852 HIGH right flown
+#   A3m 393x852 HIGH up flown
+#   A3m 393x852 HIGH down flown
+#   A3m 430x932 LEVEL limits done
+#   A3m 430x932 LEVEL left flown
+#   A3m 430x932 LEVEL right flown
+#   A3m 430x932 LEVEL up flown
+#   A3m 430x932 LEVEL down flown
+#   A3m 430x932 HIGH limits done
+#   A3m 430x932 HIGH left flown
+#   A3m 430x932 HIGH right flown
+#   A3m 430x932 HIGH up flown
+#   A3m 430x932 HIGH down flown
+#   A3m 844x390 LEVEL limits done
+#   A3m 844x390 LEVEL left flown
+#   A3m 844x390 LEVEL right flown
+#   A3m 844x390 LEVEL up flown
+#   A3m 844x390 LEVEL down flown
+#   A3m 844x390 HIGH limits done
+#   A3m 844x390 HIGH left flown
+#   A3m 844x390 HIGH right flown
+#   A3m 844x390 HIGH up flown
+#   A3m 844x390 HIGH down flown
+PASS A3 375x667: both aim marks inside the screen with the mark dragged to each limit, both views {"frames":160,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":0,"offScreen":0,"leastFarPx":3.3,"leastNearPx":30.3,"leastInPicturePx":[3.3,30.3],"first":[]}
+PASS A3 375x667: and stay inside while the level is flown with the mark left at a limit {"frames":336,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":22,"offScreen":0,"leastFarPx":3.3,"leastNearPx":31,"leastInPicturePx":[3.3,31],"first":[]}
+PASS A3 393x852: both aim marks inside the screen with the mark dragged to each limit, both views {"frames":160,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":0,"offScreen":0,"leastFarPx":3.5,"leastNearPx":33.6,"leastInPicturePx":[3.5,33.6],"first":[]}
+PASS A3 393x852: and stay inside while the level is flown with the mark left at a limit {"frames":347,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":23,"offScreen":0,"leastFarPx":3.5,"leastNearPx":33.3,"leastInPicturePx":[3.5,33.3],"first":[]}
+PASS A3 430x932: both aim marks inside the screen with the mark dragged to each limit, both views {"frames":160,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":0,"offScreen":0,"leastFarPx":3.8,"leastNearPx":36.69999999999999,"leastInPicturePx":[3.8,36.69999999999999],"first":[]}
+PASS A3 430x932: and stay inside while the level is flown with the mark left at a limit {"frames":345,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":24,"offScreen":0,"leastFarPx":3.8,"leastNearPx":36.5,"leastInPicturePx":[3.8,36.5],"first":[]}
+PASS A3 844x390: both aim marks inside the screen with the mark dragged to each limit, both views {"frames":160,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":0,"offScreen":0,"leastFarPx":10,"leastNearPx":53.2,"leastInPicturePx":[10,23.299999999999955],"first":[]}
+PASS A3 844x390: and stay inside while the level is flown with the mark left at a limit {"frames":336,"farMissing":0,"nearMissing":0,"missingAtS":[],"notFlyingSamples":22,"offScreen":0,"leastFarPx":10,"leastNearPx":53.8,"leastInPicturePx":[10,23.600000000000023],"first":[]}
+# A3m marks: 1989 s
+FAIL E1 dragging into the wall with a real finger loses the ship {"alive":true,"why":"","mode":"play","s":4556}
+FAIL E1 the card says what happened and has a FLY AGAIN button {"card":false,"kick":"MARE SMYTHII","head":"CLEARED","note":"","button":"FLY AGAIN","score":"0"}
+PASS E3 taps and two-finger drags during the breaking-up beat: the beat ends in one card, which stays {"beat":"play","stillBeatAfterTouches":"play","pauseButtonDuringBeat":false,"card":true,"later":"end"}
+PASS P2 the pause button is not offered while the ship is breaking up {"pauseButtonShown":false,"mode":"play"}
+PASS E3 a finger put down during the beat, lifted on FLY AGAIN, does not restart {"before":{"mode":"play","alive":false,"cardShown":false},"cardBeforeLift":true,"afterLift":{"mode":"end","card":true,"t":22.45}}
+PASS E3 a finger the finger that was steering when the ship was lost, lifted on FLY AGAIN, does not restart {"before":{"mode":"play","alive":false,"cardShown":false},"cardBeforeLift":true,"afterLift":{"mode":"end","card":true,"t":22.72}}
+PASS P2 the pause button is not offered while the card shows {"card":true,"pauseButtonShown":false}
+PASS E3 on the card, taps and drags outside its buttons (also where the pause button was): no restart, no panel, no steering, shot, hit or score {"cardFirst":true,"brokeAt":[],"mode":"end","panel":false,"before":{"steer":[149.988358255756,28.16177594936403],"shots":[286,18],"hits":[0,0,1],"score":[5500,5]},"after":{"steer":[149.988358255756,28.16177594936403],"shots":[286,18],"hits":[0,0,1],"score":[5500,5]},"pictureDriftedOnM":75}
+PASS E3 a touch that starts on FLY AGAIN and ends off it does not restart {"mode":"end","card":true}
+# E1 E3: 188 s
+PASS E2 the end of the level shows the card with the score {"mode":"end","at":63.03,"metres":7879,"game":13100,"card":{"head":"CLEARED","score":"13,100","button":"FLY AGAIN"}}
+PASS E2 FLY AGAIN as after START AGAIN: from the first second, clean {"t":0.2,"score":0,"hull":4,"shield":3,"leftOver":{}}
+# E2: 26 s
+PASS A4 twenty restarts: no list, sound, GL object or page element piles up {"beforeAnyFlight":{"lists":51,"trails":[60,0],"each":{"sh":4,"sp":29,"fl":3,"sc":8,"fo":6,"fs":1,"hist":60},"sounds":4,"contexts":2,"gl":{"Program":12,"VertexArray":24,"Buffer":42,"Texture":40,"Framebuffer":4,"Renderbuffer":1},"nodes":67},"afterWarmUp":{"lists":0,"trails":[5,16],"each":{"hist":5,"du":16},"sounds":0,"contexts":2,"gl":{"Program":12,"VertexArray":24,"Buffer":43,"Texture":41,"Framebuffer":5,"Renderbuffer":2},"nodes":67},"after20":{"lists":0,"trails":[5,16],"each":{"hist":5,"du":16},"sounds":0,"contexts":2,"gl":{"Program":12,"VertexArray":24,"Buffer":43,"Texture":41,"Framebuffer":5,"Renderbuffer":2},"nodes":67},"everyRestart_lists_sounds_nodes_glObjects":[[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127],[0,0,67,127]]}
+PASS A4 and a frame costs no more than before (median ms, software drawing; allowed 1.5 times) {"drawMs":[275,280.9],"simulate5sMs":[330.5,329.9]}
+SKIP A4 frame cost on a real phone chip "software rendering only"
+PASS A2 while flying and not paused the clock runs, on real frames [[0.2,0.45,false,false],[20.2,20.4,false,false],[40.22,40.47,false,false]]
+PASS A2 paused if and only if the panel shows (flight and title); card if and only if the flight is over [["flying","play",false,false,false],["paused","play",true,true,false],["resumed","play",false,false,false],["end","end",false,false,true],["again","play",false,false,false]]
+# A2 A4: 235 s
+PASS A1 no page error or console error in any of the sections above {"count":0,"first":[]}
+PASS A1 no lost picture and no number that is not a number at the end {"nan":[],"lost":false}
+# A1: 0 s
+# 162 passed, 3 failed, 8 skipped
