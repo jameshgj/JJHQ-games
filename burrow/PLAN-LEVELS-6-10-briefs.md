@@ -140,3 +140,65 @@ Finish: `out/messy/TESTS_READY_25` with the exact commands for the full run (sce
 real-time checks alone; clips of the five new levels and of the 2.5 changes; `check_packed`; the ten real-tap wins at both
 sizes), what has never been run, and how long each takes. Report: checks added or reworded (count), anything in the page
 you believe is wrong, what you did not do.
+
+## Step 6 (Opus, medium): independent check of the 2.5 rules, the five new levels and the 2.5 page. Folder `/home/claude/work/out/check3/`
+You did not see any of it being made. Run things yourself; trust no report. Edit nothing under `/home/claude/work/critter/`
+(scratch in your folder). No interim messages; one report at the end. Aim under 250,000 tokens: spend them on the levels.
+Read: `TAPS.md` (2.5): the "(2.5)" sentences, R1 to R6, G6, A6, S1, G4, G5; the helpers' reports are summarised in
+`/home/claude/studio/burrow/PLAN-LEVELS-6-10.md` (the log at the end): read it as claims to test, not as facts.
+A. RULES (a third of your effort at most). The 2.5 changes in `engine/rules.js` (before: `/home/claude/work/out/rules6/before/`):
+   R1 for Build (`roomToBuild`, `nextPiece`, `giveBuild`, `begin`), R3 a stair across a pending job (`stillReaches`, `walk`,
+   `begin`), R5 the end reason (`checkEnd`). `node tests/rules_fair.mjs` gives 430 passes and the fuzz is clean on four
+   seeds: do not repeat those; write your own probes for what they may miss (a Build refused that could have laid a piece,
+   or taken that lays none; a pending job kept by a lemming that then never arrives; a job given back twice or not at all;
+   the builder's choice that a lemming drowning on its way to a job gives the job back).
+B. LEVELS (most of your effort): `up-and-over` (6), `hold-the-line` (7), `two-ways-down` (8), `long-way-round` (9),
+   `home-before-dark` (10) in `levels/`. The standard they were reshaped to is in `/home/claude/work/out/plan610/BRIEFS.md`,
+   section "Step 2" (read the paragraph that begins "The judge is"). For each level say FAIR or NOT, with the rows or
+   games that show it. Use `tests/sweep.mjs --all --spare` yourself, then go beyond it: jobs the solution does not use,
+   a second and third misplaced job, both directions, early and late taps, the timing windows the designers mention, a
+   guard released at the wrong moment. Look for: a sensible tap that loses the level or lemmings with no warning in the
+   picture; stuck with no way back; any way to win that skips the level's idea cheaply; the band in mid-air or falling as
+   it comes out (each level has `level.burrow` at its spawn); a level easier than the one before it. Claims to test: Level 6
+   "an extra Build on the far side can leave 7 home; a third Build rescues it"; Level 7 "the last Build just past the far lip
+   (about x 373) leaves nobody home with no rescue", "can be won by two Builds and no Guard", "the drop is no longer deadly:
+   an ice shelf 22 units down catches whoever falls in and the spare Build gets them out"; Level 8 "24 lost rows remain, all
+   the first Dig straight above the deep cave (x 389 to 445), kept as the level's plain danger"; and whatever the log says
+   of Levels 9 and 10. The mock-ups James approved: `/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`,
+   `49_levels_9_and_10.jpg`; the old shapes: `/home/claude/work/out/levels6/A/before/`, `B/before/`. Say where a level
+   has lost the idea he approved.
+C. PAGE (briefly; it has its own proofs, 83 of 83, and the tester's 709 checks): drive `/home/claude/work/out/preview_ten`
+   (ten levels, flat stand-in pictures for the new five) with your own script at 390x844 and 360x640 (how: `tests/lib/`,
+   `/home/claude/work/out/p25/check25.mjs`; `?qa=1` stops the clock, `window.__qaStep(s)` moves it, `window.__demo` is the
+   state): win Level 7 and Level 10 by real taps (job button, then lemming); lose a level and read the end card ("... only N
+   home."); the stuck card when only a guard is left (G4's words once, the line hidden); a Build with no room ("No room to
+   build here.", count kept); the arrows and "Next level" up to Level 10; every level name whole in the top bar.
+Report: A, B (per level), C: PASS or MISS with numbered faults, each with the script or rows that show it and the spec
+sentence or fairness point it breaks; matters of taste separately; what you did not run.
+
+## Step 3 (Sonnet, medium): pictures for Levels 6 to 10. Folder `/home/claude/work/out/art6/`
+You may write only: `levels/<name>/start.jpg`, `start_flat.jpg`, `door.webp` (and `level.json`'s `doorPicture` and
+`pictureWidth` fields if the render tool sets them) for `up-and-over`, `hold-the-line`, `two-ways-down`, `long-way-round`,
+`home-before-dark`; nothing else under `/home/claude/work/critter/`. The ground (`mask.bin`, `blueprint.json`) is final:
+do not change it; if a picture cannot be made to fit the ground, stop and tell me.
+How the first five were made: `tools/render_level.py` (path-traced; read its usage), the last art helper's notes and
+scripts in `/home/claude/work/out/levels4/` (PROGRESS.md, `align.py`, `full.sh`, the Turn Back run) and
+`/home/claude/work/out/burrow/`. Textures and sky are already on this machine; there is no network. What the page needs
+per level (from the page builder): `start.jpg` 1075 by 2329 (width must equal `pictureWidth`); `door.webp` 430 by 214
+(two 215 by 214 tiles, ajar and open) when `level.json` has `doorPicture.src` (`render_level.py --tiles` writes both).
+The burrow hole is drawn by the page, not painted in. Renders are slow: run one at a time, detached (`setsid nohup`), and
+look in no more often than every 10 minutes. FIRST: if `/home/claude/work/out/coats/PROGRESS.md` does not say all 248 frames
+are done and no `bake.py` is running, start it: `cd /home/claude/work/out/coats && (setsid nohup nice -n 19 python3 bake.py
+>> bake.log 2>&1 &)`.
+For each level: render; measure how well the picture lines up with the ground (`align.py`; worst misalignment must be
+under 3 units; Turn Back's was 2.24); look at the picture yourself at phone size (390 wide) for: ice that reads as ice and
+not as blue streaks (a note from Turn Back), water that reads as water, stone as stone, the door visible, nothing that
+looks like ground where there is none or the other way round. Level 7's shaft has an ice shelf near its top with the
+shaft still open below it: it must read as a sheet of ice across a crevasse.
+PICTURE WEIGHT. The page carries every level's picture, and ten levels would make it about 9 MB. Save each `start.jpg` as a
+progressive JPEG of at most 400 KB, at the highest quality that fits, and check the snow for banding at phone size. Then
+write re-encoded COPIES of the five older levels' `start.jpg` (and `levels/level1/built.jpg`) at the same setting into
+`/home/claude/work/out/art6/reencoded/<name>/` (do not touch the originals), with a sheet `reencoded.jpg` of matching
+crops at full size, old beside new (snow gradient, ice edge, soil detail), so I can decide.
+Give me `sheet.jpg`: the five new pictures side by side at phone size, each with its ground overlaid at half strength
+beside it. Report per level: render time, misalignment, file sizes, anything that does not read right.

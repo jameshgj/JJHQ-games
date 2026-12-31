@@ -85,3 +85,19 @@ ice; the thump job and Climb; levels 11 to 20.
   each shape James approved is kept.
 - ORDER CHANGED (his sheet: check the early job before building on it): the Opus check of rules, levels and page (step 6)
   now comes BEFORE the pictures (step 3), so that no picture is rendered for a shape that is about to change.
+- 04:20, STEP 5 DONE (Sonnet medium, 289,786 tokens; `out/messy/TESTS_READY_25`). The suite is at TAPS 2.5 and ten levels:
+  about 40 check lines added or reworded (31 in `scenarios.mjs`, 8 in `messy_taps.mjs`, 1 in `check_packed.mjs`), many run
+  once per level; `check_packed` reads the level list from the build; `phone_qa` knows ten levels. Shake-down on
+  `out/preview_ten` at 390x844 with All games: scenarios 709 checks, 702 passed; six failures were the checks' own or a
+  loaded machine (mended, reruns pass); the seventh is real and already mended by the designer: Home Before Dark had no
+  burrow. `check_packed` 62 ok; real-tap wins: ten home on all ten levels; random taps 2 a level: one flag, the check's.
+  Its notes, judged: the arrows wrap from Level 10 to Level 1 (as before: accepted); a tap 2.6 px above the guard's mark
+  released the guard (fine: a generous target); with Build in hand, a tap on a lemming with no room gives the Build to a
+  neighbour within 12 px (L1); on fast 3G the ten-level page took 46 s to be playable against 36 s for five (LD1 passes):
+  PAGE WEIGHT is now handled in step 3 (each picture at most 400 KB, the older five re-encoded if the copies look right).
+  Set by the test, not reached by play: the "Next level" chain, a given-back Build, the drop while a job is pending.
+  The coat bake, owned by this helper, reached 216 of 248 frames.
+- 04:23, briefs written for step 6 (Opus check; now also told to test each designer's claims) and step 3 (pictures, with
+  the weight budget). Waiting for helper B (Levels 9 and 10). ADDED to the plan, step 4b: the nine coats wired into the
+  page once the bake and its sheets are done, so that they go through the same full test (James asked for all nine on
+  30 Dec).
