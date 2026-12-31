@@ -115,23 +115,25 @@
      mesh_np("water%d" % n, BL(aim(Vw)), Fw, [wat.m], flat=False)
  
  # ---- the way home: a small weathered red door in the back wall
-@@ -621,6 +657,15 @@
+@@ -621,6 +657,17 @@
          landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
          flying &= ~hit
      del rj, ri, gj, gi
 +    if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
-+    patch_, n_ = label(landed)                                                        # a lit patch with no row as wide as 8 units (16 cells) is a bump in a wall, not a floor: no sun there
++    patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 8 units (16 cells) is a bump in a wall, not a floor: no sun there
 +    for k_ in range(1, n_ + 1):
 +        here_ = patch_ == k_; rows_ = np.where(here_.any(1))[0]; cols_ = np.where(here_.any(0))[0]
 +        step_ = np.diff(np.pad(here_[rows_].astype(np.int8), ((0, 0), (1, 1))), axis=1)
 +        wide_ = int((np.where(step_ == -1)[1] - np.where(step_ == 1)[1]).max())          # the longest unbroken run in any of its rows
 +        if wide_ >= 16: continue
 +        landed &= ~here_
++        if here_.sum() * 0.25 < 1.0: specks_ += 1; continue
 +        print("sun shade: no sun on a patch at x %.1f to %.1f, y %.1f to %.1f, widest row %.1f, %.1f square units" % (cols_[0] * 0.5, (cols_[-1] + 1) * 0.5, rows_[0] * 0.5, (rows_[-1] + 1) * 0.5, wide_ * 0.5, here_.sum() * 0.25))
++    if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
      core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
      shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky            # 3 units into the ground all round, so that no sun slips past its edge
      Vp, Fp = [], []
-@@ -683,6 +728,7 @@
+@@ -683,6 +730,7 @@
      dist = np.hypot(np.maximum(np.abs(X - DOOR["cx"]) - 17.0, 0), np.maximum(np.maximum(DOOR["sill"] - 36.0 - Y, Y - DOOR["sill"] - 6.0), 0))
      alpha = 1 - smooth(0.0, 14.0, dist)
      far = alpha == 0

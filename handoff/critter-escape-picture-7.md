@@ -1,6 +1,5 @@
 # Critter Escape: the path-traced picture of Level 7 (`hold-the-line`)
-NOT READY: a first picture is rendered, measured, independently checked and on this branch; the check found faults, and a second render that
-cures them is running.
+NOT READY: the second render, with the first check's faults cured, is measured and on this branch; the independent re-check is running.
 
 ## For any other picture chat (Levels 8, 9 and 10 have the same three things)
 Updated 14:40 after an independent check of the first render. `handoff/critter-escape-picture-7-render.diff` now fits the render tool as it is on
@@ -20,18 +19,17 @@ without the chip; the whole picture before and after).
 - Setup with Blender and assets: READY in 115 s; `check_packed` 62 ok, 0 failed (with the flat stand-in picture).
 - The ground rebuilt from `blueprint.json` in a side folder: `mask.bin`, `mask.png` and `level.json` byte for byte the same.
 
-- Rendered with `--shade 32 --deep --water 0.45,0.57,0.16,0.030`: 1955 s in all on two cores (picture 1616 s, door tiles 76 and 77 s).
-- `start.jpg` 1075 by 2329, progressive, quality 85, 397,058 bytes (quality 86 would be 418,208). `door.webp` 430 by 214, 7,484
-  bytes. `level.json`: only `wayIn`, `doorPicture`, `doorway` added (`pictureWidth` was 1075 already).
-- Sheet `burrow/playtests/2026-12-31-pictures/hold-the-line.jpg`; the tool as it is against the new picture:
-  `hold-the-line-compare.jpg` beside it.
+- Picture D (in the level folder): `--shade 32 --lining 2 --deep --water 0.667,0.583,0.133,0.030 --tile-from 423`, 1435 s. `start.jpg` 1075 by
+  2329, progressive, quality 85, 397,043 bytes; `door.webp` 6,006 bytes; `level.json` gains `wayIn`, `doorPicture`, `doorway` only.
+- Picture S (complete, beside it, in `burrow/playtests/2026-12-31-pictures/hold-the-line-picture-S/`): the standard look alone, `--shade 32 --lining 2`.
+- `hold-the-line.jpg` (the sheet), `hold-the-line-compare.jpg` (the tool as it was, S, D), `hold-the-line-in-the-page.jpg`.
 
 ## Not done
 - The independent look, the last checks, the final note.
 
 ## Checked (what, how, by whom, the numbers)
-- So far by the helper that made it (Sonnet): worst misalignment 2.12 units (limit 3); sim ten home, 44.753 s; packed page 62 ok,
-  0 failed, on this branch's page and on the newest page of `studio` (2e2ebfc). The independent check comes next.
+- By the helper that made them (Sonnet): both pictures 2.12 units off at worst (limit 3); sim ten home, 44.753 s; `check_packed` 62 ok, 0
+  failed, with D and with S, on the page of `studio` at a91c846. The independent re-check comes next.
 
 ## Not checked
 - Everything else.
