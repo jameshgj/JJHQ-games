@@ -1,195 +1,256 @@
 {
-  "name": "Hold the Line",
-  "kicker": "Level 7",
-  "start": "Cold water lies one way and a long drop the other. Eight must get home. Try for all ten.",
-  "allHome": "All ten are home.",
-  "lostHint": "One builds the steps. A guard holds the side by the drop.",
-  "total": 10,
-  "need": 8,
-  "jobs": {
-    "guard": 2,
-    "build": 2
+ "name": "Hold the Line",
+ "kicker": "Level 7",
+ "start": "Cold water lies one way and a deep hole the other. Eight must get home. Try for all ten.",
+ "allHome": "All ten are home.",
+ "lostHint": "One builds the steps. A guard holds the side by the drop.",
+ "total": 10,
+ "need": 8,
+ "jobs": {
+  "guard": 2,
+  "build": 2
+ },
+ "spawn": {
+  "x": 214,
+  "y": 440,
+  "dir": 1
+ },
+ "door": {
+  "x": 420,
+  "y": 440
+ },
+ "teaches": "A guard holds one side while another builds. Then send the guard home.",
+ "solution": [
+  {
+   "text": "Build with the first lemming, before the water.",
+   "at": [
+    250,
+    412
+   ]
   },
-  "spawn": {
-    "x": 214,
-    "y": 440,
-    "dir": 1
+  {
+   "text": "The others turn back. Make one a guard before the drop.",
+   "at": [
+    150,
+    412
+   ]
   },
-  "door": {
-    "x": 420,
-    "y": 440
-  },
-  "teaches": "A guard holds one side while another builds. Then send the guard home.",
-  "solution": [
-    {
-      "text": "Build with the first lemming, before the water.",
-      "at": [
-        250,
-        412
-      ]
-    },
-    {
-      "text": "The others turn back. Make one a guard before the drop.",
-      "at": [
-        150,
-        412
-      ]
-    },
-    {
-      "text": "Everyone crosses. Send the guard home last.",
-      "at": [
-        375,
-        370
-      ]
-    }
-  ],
-  "shapes": [
-    {
-      "mat": "snow",
-      "band": [
-        0,
-        480
-      ],
-      "top": 270,
-      "bottom": 780
-    },
-    {
-      "mat": "soil",
-      "band": [
-        0,
-        480
-      ],
-      "top": 700,
-      "bottom": 1040,
-      "wobble": [
-        7,
-        0
-      ]
-    },
-    {
-      "mat": "stone",
-      "band": [
-        0,
-        480
-      ],
-      "top": 975,
-      "bottom": 1040,
-      "wobble": [
-        8,
-        0
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          100,
-          329
-        ],
-        [
-          116,
-          315
-        ],
-        [
-          434,
-          315
-        ],
-        [
-          450,
-          329
-        ],
-        [
-          450,
-          440
-        ],
-        [
-          100,
-          440
-        ]
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          26,
-          329
-        ],
-        [
-          42,
-          315
-        ],
-        [
-          110,
-          315
-        ],
-        [
-          110,
-          436
-        ],
-        [
-          100,
-          450
-        ],
-        [
-          100,
-          740
-        ],
-        [
-          26,
-          740
-        ]
-      ]
-    },
-    {
-      "mat": "ice",
-      "rect": [
-        274,
-        442,
-        358,
-        484
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "air",
-      "rect": [
-        284,
-        436,
-        348,
-        446
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "water",
-      "rect": [
-        284,
-        446,
-        348,
-        474
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "air",
-      "rect": [
-        26,
-        436,
-        106,
-        740
-      ],
-      "crisp": true
-    }
-  ],
-  "labels": {
-    "water": [
-      316,
-      520
-    ],
-    "ice": [
-      380,
-      515
-    ]
+  {
+   "text": "Everyone crosses. Send the guard home last.",
+   "at": [
+    375,
+    370
+   ]
   }
+ ],
+ "shapes": [
+  {
+   "mat": "snow",
+   "band": [
+    0,
+    480
+   ],
+   "top": 270,
+   "bottom": 780
+  },
+  {
+   "mat": "soil",
+   "band": [
+    0,
+    480
+   ],
+   "top": 700,
+   "bottom": 1040,
+   "wobble": [
+    7,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "band": [
+    0,
+    480
+   ],
+   "top": 975,
+   "bottom": 1040,
+   "wobble": [
+    8,
+    0
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     100,
+     329
+    ],
+    [
+     116,
+     315
+    ],
+    [
+     434,
+     315
+    ],
+    [
+     450,
+     329
+    ],
+    [
+     450,
+     440
+    ],
+    [
+     100,
+     440
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     26,
+     329
+    ],
+    [
+     42,
+     315
+    ],
+    [
+     110,
+     315
+    ],
+    [
+     110,
+     436
+    ],
+    [
+     100,
+     450
+    ],
+    [
+     100,
+     740
+    ],
+    [
+     26,
+     740
+    ]
+   ]
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    274,
+    442,
+    346,
+    484
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    284,
+    436,
+    336,
+    446
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "water",
+   "rect": [
+    284,
+    446,
+    336,
+    474
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    26,
+    436,
+    106,
+    740
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    96,
+    430,
+    116,
+    462
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    22,
+    462,
+    106,
+    478
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "poly": [
+    [
+     344,
+     300
+    ],
+    [
+     456,
+     300
+    ],
+    [
+     456,
+     394
+    ],
+    [
+     366,
+     394
+    ],
+    [
+     354,
+     386
+    ]
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    336,
+    424,
+    346,
+    444
+   ],
+   "crisp": true
+  }
+ ],
+ "labels": {
+  "water": [
+   310,
+   520
+  ],
+  "ice": [
+   380,
+   515
+  ]
+ },
+ "burrow": {
+  "x": 214,
+  "y": 440,
+  "flip": false
+ }
 }

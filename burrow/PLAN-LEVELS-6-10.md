@@ -65,3 +65,23 @@ ice; the thump job and Climb; levels 11 to 20.
   TAPS: the 2.5 change note corrected (it contradicted S1), A6 now names ten levels and says a long name wraps.
 - 02:42, STEP 5 started (Sonnet medium; `out/messy/PROGRESS25.md`): the suite to 2.5 and ten levels, a shake-down pass at
   390x844 on `out/preview_ten`, then `out/messy/TESTS_READY_25`. It owns the coat bake.
+- 02:58, STEP 2, HELPER A DONE (Sonnet high, 219,085 tokens; `out/levels6/A/`): Levels 6, 7, 8 reshaped; each solution
+  brings ten home; fuzz on seeds 13 and 59, 1000 games each: 0 failed.
+  LEVEL 6 `up-and-over`: burrow added, gap 64 -> 52, roof lowered over the door (x 334 on) so a spare Build on the far side
+  cannot strand the band; one Build works from x 160 to 251; sweep: no lost rows before or after; 34.6 s, longest fall 36.
+  LEVEL 7 `hold-the-line`: before, a Build at the spawn drowned three and a late Guard let three walk to their death.
+  Now: burrow; water 64 -> 52; an ice lip on the far bank; the roof lowered over the door; and THE DROP IS NO LONGER
+  DEADLY: an ice shelf 22 units down the shaft catches whoever falls in, and the spare Build gets them out (the shaft is
+  still drawn below). Sweep: lost rows 68 -> 0; all 39 stuck rows without a spare Guard have a way back with the other job.
+  DECIDED by the coordinator: keep it. The mock-up James approved said "long drop: deadly", but one late tap then lost the
+  level (three dead leaves seven, under the pass mark); at Level 7 a mistake should cost a job, not the level. Deadly
+  drops come back in the later levels. Its opening words (not shown anywhere, W2) now say "a deep hole".
+  LEVEL 8 `two-ways-down`: burrow; a stone lining down the deep cave's left wall, so no Tunnel opens into it (25 lost rows
+  -> 0). Still lost: 24 rows, all the first Dig straight above the deep cave (x 389 to 445): kept, that choice is the level
+  and the cave is plain in the picture. Solution Dig, Dig, Tunnel, Dig, 83.9 s, longest fall 144.
+  For the Opus check: Level 6, an extra Build on the far side can leave 7 home (a third Build rescues); Level 7, the last
+  Build just past the far lip (about x 373) leaves nobody home with no rescue; Level 7 can be won by two Builds and no
+  Guard; one Build alone in a 0.13 s window gets exactly 8 home. I looked at the three before-and-after mask pictures:
+  each shape James approved is kept.
+- ORDER CHANGED (his sheet: check the early job before building on it): the Opus check of rules, levels and page (step 6)
+  now comes BEFORE the pictures (step 3), so that no picture is rendered for a shape that is about to change.
