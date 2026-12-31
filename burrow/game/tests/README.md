@@ -36,10 +36,10 @@ The scripts write into `out/` under the current folder, so run them from a scrat
 
 To compare with the old page, serve /home/claude/work/burrow on another port (8771) and run the same commands against it.
 
-## A packed page (no modules, no fetch)
+## A packed page (no modules, no fetch of code)
     cd /home/claude/work && npm install --no-save esbuild     # once
-    node critter/tools/pack.mjs /home/claude/work/out/preview level1 dig-down stand-guard
-    node critter/tests/check_packed.mjs out/preview           # from disk: every level wins its own solution, and switching is clean
+    node critter/tools/pack.mjs out/<folder>                  # all ten levels, in the page's order
+    node critter/tests/check_packed.mjs out/<folder>          # from disk: every level wins its own solution, and switching is clean
 With more than one level, small arrows beside the title step through them, and `level=<name>` in the address picks one.
 
 ## A new level
@@ -60,11 +60,13 @@ A level uses its own tiles when `doorPicture.src` names them; without it, assets
 
 ## The page: pack it, check it, win it by taps
 
-- Pack: `node critter/tools/pack.mjs out/<folder>` from `/home/claude/work` (no names: all five, in the page's order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow).
-- `node critter/tests/check_packed.mjs out/<folder>`: from the start card, every level's "Show me" to all ten home, also with Faster; film mode; level order; switching; no console errors.
+The full run of a finished build, split over four machines, is written out in `tests/FULL_RUN.md`.
+
+- Pack: `node critter/tools/pack.mjs out/<folder>` from `/home/claude/work` (no names: all ten, in the order of TAPS A6: Dig Down to Home Before Dark).
+- `node critter/tests/check_packed.mjs out/<folder>`: every level's own solution to all ten home (the test starts the demo with `window.__showMe()`; nothing a player can tap does, TAPS A2), also with the speed at 4x; film mode; level order; switching; no console errors.
 - `node critter/tests/phone_qa.mjs fix 390|360 [--order lemming] --build out/<folder>`, and the parts `play 360`, `chosen`, `controls`, `wrong`: every level won by real taps; a win means all ten home.
-- `?qa=1` stops the page clock; `__qaStep(seconds)` moves it (TAPS.md, T3). `?film=1` opens straight into the demo and is moved by `__film(dt)`. `?level=level1` picks First Snow.
-- Not run on the build of 29 Dec: phone_qa landscape, speed, lasting; `controls` was last run before TAPS 2.1.
+- `?qa=1` stops the page clock; `__qaStep(seconds)` moves it (TAPS.md, T3); `window.__showMe()` plays the demo. `?film=1` opens straight into the demo and is moved by `__film(dt)`. `?level=level1` picks First Snow.
+- phone_qa takes `--with26` for a page with TAPS 2.6 (loading words on the start card, sound button on the pause bar). phone_qa and check_packed take `--http` to serve the build from inside the test instead of opening it from disk. What of phone_qa has not been run is listed in `tests/FULL_RUN.md`.
 
 ## Order of work for a build that goes to James (command centre rule 11)
 
@@ -79,16 +81,23 @@ A level uses its own tiles when `doorPicture.src` names them; without it, assets
 Both open a packed build (served from inside the test itself, nothing to start or stop) in headless Chrome with real touch
 input, and need `?qa=1` on the page (TAPS.md, T1 to T4). Run from `/home/claude/work/critter`. Exit code 1 means something failed.
 
-    node tests/scenarios.mjs  --build DIR [--size 390x844] [--only J1,L3,REPLAY] [--level dig-down] [--json FILE]
-    node tests/messy_taps.mjs --build DIR [--size 390x844] [--games N] [--seed S] [--level name] [--actions 55] [--log FILE]
-    node tests/messy_taps.mjs --replay SEED --build DIR [--size WxH] [--out DIR]
+    node tests/scenarios.mjs  --build DIR [--size 390x844] [--only J1,L3,REPLAY] [--level dig-down] [--json FILE] [--home] [--with26]
+    node tests/messy_taps.mjs --build DIR [--size 390x844] [--games N] [--seed S] [--level name] [--actions 55] [--log FILE] [--home] [--with26]
+    node tests/messy_taps.mjs --replay SEED --build DIR [--size WxH] [--home] [--with26] [--out DIR]
 
-- `--build`: default `/home/claude/work/out/preview_next3`. `--size`: 390x844, 360x640 or 430x932.
+- Always give `--build` (the default is an old folder). `--size`: 390x844, 360x640 or 430x932. `--home` opens the page with `home=1` (TAPS A7).
+- `--with26`: the page has TAPS 2.6 (it has `window.__demo.sounds` and `window.__demo.loading` with `?qa=1`). Without it the 2.5 page is expected, and a sound button is reported.
+  With it `scenarios.mjs` also runs the 49 scenarios written for 2.6 before the page had it (tag `v26`; `--only v26 --with26` runs
+  just them): `tests/lib/v26_loading_sound.mjs` (LD3 to LD6, SN1 to SN7) and `tests/lib/v26_cuter.mjs` (C2, C3, Z2, E2, H1).
+- `--only` takes whole tags (`Z1c`) or a tag without its last small letter (`Z1` runs `Z1`, `Z1b`, `Z1c`, …).
 - `scenarios.mjs`: one scripted scenario per rule, plus the owner's First Snow game (REPa to REPd). Read the `PASS`/`FAIL`
   lines (rule number, what was tried, and on a failure what was seen); the last three lines sum up. `ERR` = console or page error.
-- `messy_taps.mjs`: seeded random play. `--games` is per level (default 4). Each distinct failure is printed once with its
+- `messy_taps.mjs`: seeded random play over all ten levels (seed % 10 is the level). `--games` is per level (default 4). Nothing a
+  player can tap starts the demo, so now and then the test starts it itself (`window.__showMe()`, written in the action list). Each distinct failure is printed once with its
   rule, how many games hit it, a replay command and the exact actions. `--replay` prints every action and the page's answer,
-  and saves a picture at each failing step. A seed plays the same game every time on the same build and size.
-- Time: the scenarios take about 8 minutes on two shared cores; a messy game takes about 20 s (60 per level = 1.5 to 2 hours).
-- LD1 and J6, A5 run in real time and can wobble on a loaded machine: rerun with `--only LD1,J6,A5` before believing a failure.
+  and saves a picture at each failing step. A seed plays the same game every time on the same build, size and switches.
+- Time (31 Dec, the 2.5 page, two cores): the full scenarios, 825 checks, took 26 minutes with nothing else running and 33 beside
+  another run; a messy game takes about 15 s (30 games in 430 to 470 s; 20 per level = about 50 minutes).
+- P3, LD1, J6c, P4c and Z1r (and with `--with26` LD6r and E2r) run in real time and can wobble on a loaded machine: rerun those
+  alone (`--only P3,A5,LD1,J6,P4c,Z1r,LD6r,E2r`) before believing a failure.
 - Pictures of the main moments: `node tests/lib/messy_clips.mjs --build DIR --out DIR`.

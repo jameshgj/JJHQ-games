@@ -81,6 +81,13 @@ export async function solve(p, name, {stop = 'false', releases = true, limit = 4
 // run on until the level is over or nothing more happens
 export const runOut = (p, max = 250) => C.until(p, 'G.over ? "over" : G.stuck ? "stuck" : G.guardsOnly ? "guards" : null', max, 0.25);
 
+// Once the level is over the end card waits for the last lemming to finish going in (E1): step until the card can be seen.
+export async function endUp(p, max = 8) {
+  const up = () => p.evaluate(() => { const e = document.getElementById('end'); if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return e.getBoundingClientRect().width > 1; });
+  for (let t = 0; t < max; t += 0.1) { if (await up()) { await C.step(p, 0.1); await C.wait(60); return true; } await C.step(p, 0.1); await C.settle(p, 20); }
+  return false;
+}
+
 // First Snow: a glider for everyone while they pace the upper gallery
 export async function glideAll(p, each) {
   for (let k = 0; k < 30; k++) {

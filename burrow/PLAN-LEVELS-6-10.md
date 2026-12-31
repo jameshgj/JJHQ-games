@@ -518,3 +518,22 @@ worker owns.
   into the full test as its own list.
 - 14:02, with the day's small changes in (trims, the coat table's two cells, `Object.hasOwn`): packed to
   `out/preview_ten_i`, `check_packed` 62 of 62, `rules_fair` 480 of 480.
+- 14:08, THE TESTS JOINED (row T1 done; its chat ran 09:58 to 13:57 on the lead's model): `tests/` is at TAPS 2.6 and
+  `tests/FULL_RUN.md` gives the four lists of the full test. On the 2.5 page it was cut from: 825 scenario checks, 824
+  pass (642 before, 100 of them failing); random play 30 games, 0 flags; every level won by real touches twice;
+  `check_packed` 62. The 49 scenarios written for 2.6 have never met a page with 2.6. Two Opus readers checked sixteen
+  of the new checks against TAPS; their MUST mends are in. Joined file by file (the working copies were the branch's
+  base for every file it changed; one report file the branch held in an older form was kept as on `studio`).
+  WHAT IT FOUND IN THE GAME: one fault of the rules, there since 28 Dec: the longer wave at the door (0.85 s) is meant
+  for the lemming that makes the pass mark and goes to the one before it (`engine/rules.js` line 731 counts itself in
+  against `need - 1`). Settled: it belongs to the one that makes the pass mark; the rules are mended after job R8b is
+  joined, in the same pass that proves the ten levels on the final rules (one chat on `rules.js` at a time).
+  TAPS IS NOW 2.7: a last section settles what the tests' authors listed as not said (the wave; P3's 8 seconds; taps on
+  buttons during the opening; the arrows going round; LD4's 20 seconds and its card; LD5 when the next level's pictures
+  failed; which taps sound `button`; `G.sounds` while sound is off; the sheets' layout; the little one's close-up; the
+  end row's order; what is "not judged"). 2.6 is kept as `out/TAPS.2.6.md`.
+  Its chat also saw that the Level 10 chat's commits carry a link to their chat in the commit message. This repository
+  is public and the rule is no private links: Level 10 is joined by copying files, never by taking its commits, and
+  `WORKERS.md` now says how to commit without the link.
+- 14:08, Step 5c started (Sonnet, high): the checks for 2.6 run against the page that has 2.6; the helper mends the
+  tests' own faults and lists the page's.

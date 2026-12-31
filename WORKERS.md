@@ -30,6 +30,11 @@ brief, branch and handoff note.
    "Common rules" at its top too, except where they say "no network, no git push": you push your own branch.
 
 ## While you work
+- **No link to your chat in a commit.** This repository is public. Some chats add a line `Claude-Session: https://...`
+  to every commit message by themselves. Before each push run `git log origin/studio..HEAD --format=%B | grep -c Claude-Session`:
+  it must print 0. If it does not, write the messages again without that line (for the last commit
+  `git commit --amend -m "<the message>"`; for more, make the commits again) before you push. `Co-Authored-By` lines
+  are fine. Never put a link to a chat in a file either.
 - Do the job in your brief and nothing else. If something else looks worth doing, write it in your handoff note.
 - Touch only the files your brief gives you. Another chat may own the others: one chat changes a shared file at a time.
 - Never push to `studio` or `main`. Never publish anything (no private page, no live site). Never message James and

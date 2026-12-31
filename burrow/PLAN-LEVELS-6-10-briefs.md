@@ -989,3 +989,54 @@ REPORT (short): a table of the numbers per level; every trouble found, with its 
 the module or in the page's calls (file and line), and a cure in one line (do not make it); what a render like this
 cannot tell (whether it is pleasant; a phone's small speaker cuts everything under about 300 Hz: say how much of the
 tune's and the effects' energy lies under 300 Hz). Budget: aim under 120,000 tokens; stop and report at 200,000.
+
+## Step 5c: the checks for 2.6 meet a page that has 2.6 (helper in the lead chat, Sonnet, high; added 31 Dec, 14:08)
+
+WHY. The browser tests were brought to TAPS 2.6 by another chat against a page that did not yet have 2.6 (loading by
+level, sound, the cuter critters). Its 49 new scenarios (tag `v26`) and the `--with26` forms of the older checks have
+never run against the real thing. The page now has all of 2.6. Your job: run them against it, mend the faults of the
+TESTS, and list, exactly, every fault of the PAGE and every place the spec does not settle. You change tests only.
+
+WHAT YOU HAVE
+- The game: `/home/claude/work/critter/` (page `index.html`, `engine/`, ten levels, all nine coats). The spec is
+  `TAPS.md`, now version 2.7: its last section, "Settled on 31 Dec, after the tests for 2.6 were written (2.7)", answers
+  the questions the tests' authors left open. READ THAT SECTION FIRST, then the rules a failing check names.
+- The tests: `tests/` (`scenarios.mjs`, `lib/v26_loading_sound.mjs`, `lib/v26_cuter.mjs`, `lib/messy_*.mjs`,
+  `messy_taps.mjs`, `phone_qa.mjs`, `check_packed.mjs`), `tests/README.md`, and `tests/FULL_RUN.md` (how each is run, the
+  traps already met, how to tell a test's fault from the page's: its section 6 is your rule).
+- The authors' note: `/home/claude/studio/handoff/critter-escape-tests.md` (607 lines). Read its parts "Not checked",
+  "What the first run on a 2.6 page should know", "Questions for 2.6" and appendix B (what each 2.6 check leans on that
+  TAPS does not promise): the first places to look when a check cannot read the page.
+- Pack your own copy and test that: `cd /home/claude/work && node critter/tools/pack.mjs out/t26/pack`. Pack again
+  only if a file of the page changes (it should not while you work). Chrome is `/usr/bin/google-chrome`.
+
+KNOWN BEFORE YOU START
+- ONE fault of the rules is known and is being mended elsewhere: the longer wave at the door goes to the seventh to
+  arrive, not to the one that makes the pass mark (TAPS 2.7, "E1, E2"). The check `E1 each is in it for about 1.2 s ...`
+  fails for it, and E2 may fail the same way. Leave those two red, say so in one line, touch neither the rules nor them.
+- Today's small changes the tests' authors never saw: the close-up is drawn down to row 684 of its 800 only; the blink
+  and the second wave picture of the close-up are composites; two cells of the coat table changed (every coat now opens
+  a level once); the sound trims changed (no test should know them).
+
+WHAT TO DO, in `/home/claude/work/out/t26/` (`PROGRESS.md` kept current, `DONE`, `report.md`, the logs)
+1. `node tests/scenarios.mjs --build <pack> --size 390x844 --home --with26 --only v26` first (the 49 new ones; minutes).
+   Judge every FAIL from its trace as FULL_RUN.md section 6 says. Mend what is the test's own fault, run that tag again.
+2. Then the whole of `node tests/scenarios.mjs --build <pack> --size 390x844 --home --with26` (about half an hour:
+   start it detached and look no more often than every five minutes), and judge the same way.
+3. Then `node tests/check_packed.mjs <pack>` and with `--http`; `node tests/phone_qa.mjs fix 390 --build <pack>
+   --with26 --http` (every level won by real touches, about 13 minutes); and random play, 3 games a level:
+   `node tests/messy_taps.mjs --build <pack> --size 390x844 --home --with26 --games 3 --seed 26001 --out <folder>`.
+4. If time is left inside the budget: the new scenarios once at 360x640 without `--home` (`--only v26`).
+Run one browser test at a time; nothing else is running on this machine.
+
+RULES
+- A check that reads more into TAPS than TAPS says, or reads the page at the wrong instant, is the test's fault: mend it,
+  and write down which check, what was wrong, what you changed. Do not bend a check to make it pass: if the page does not
+  do what TAPS says, leave the check red and report the rule's sentence, what the page did, and the exact steps.
+- Where TAPS (2.7 included) does not settle a thing: do not guess; report it as a question with what the page does today.
+- Never change the page, the engine, the levels or TAPS. Tests only (`tests/` and nothing else).
+- Keep a list of every file you change. Do not use git; the lead joins your work.
+
+REPORT (short, plain): for each of the runs: checks passed and failed before your mends and after; every mend (check,
+cause, change) in a table; every PAGE fault still red, with rule, evidence, steps; every question for the lead; what you
+did not run. Budget: aim under 250,000 tokens; at 300,000 stop, write where you are, and report.

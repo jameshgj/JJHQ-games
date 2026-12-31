@@ -82,7 +82,8 @@ function HOOKS() {
 
 // ------------------------------------------------------------------ a page
 
-export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2, noLevel = false, play = true, slow = false, home = env.home, base = null} = {}) {
+export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2, noLevel = false, play = true, slow = false, home = env.home, base = null, intro = false, film = false} = {}) {
+  if (film) qa = false;                                   // film mode is moved by __film(dt), never by __qaStep
   const [w, h] = SIZES[size];
   const ctx = await env.browser.createBrowserContext();
   const p = await ctx.newPage();
@@ -109,8 +110,18 @@ export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2,
   if (qa) q.set('qa', '1');
   if (!noLevel) q.set('level', level);
   if (home) q.set('home', '1');
+  if (intro) q.set('intro', '1');                          // the opening look, which ?qa=1 alone skips (Z1)
+  if (film) q.set('film', '1');
   p.url0 = (base ?? env.base) + '?' + q;
   if (slow) return p;                                     // LD1 drives the loading itself
+  if (film) {
+    await p.goto(p.url0, {waitUntil: 'load', timeout: 180000});
+    await p.waitForFunction('window.__demo && window.__demo.level && typeof window.__film === "function"', {timeout: 180000, polling: 50});
+    p.qa = false; await p.evaluate(() => window.__film(0));
+    await p.waitForFunction('window.__demo.view', {timeout: 60000, polling: 50});
+    await settle(p);
+    return p;
+  }
   await load(p, p.url0, qa);
   if (play) await startPlaying(p);
   return p;
@@ -130,8 +141,26 @@ export async function load(p, url, qa = true) {
       await p.waitForFunction('window.__demo.view', {timeout: 60000, polling: 50});
     } else throw new Error('this page has no window.__qaStep (T3): it cannot be driven with a stopped clock');
   }
+  await ready(p);
   await settle(p);
 }
+
+// The level is there to be played: the game and its view, and (2.6, LD3) a start card that no longer reads "Loading…".
+export async function ready(p, timeout = 60000) {
+  await p.waitForFunction('window.__demo && window.__demo.view && window.__demo.level', {timeout, polling: 50});
+  await p.waitForFunction(() => !/Loading/.test(document.getElementById('cardA')?.innerText ?? ''), {timeout, polling: 50}).catch(() => p.notes?.add('the start card still read "Loading…" after ' + timeout / 1000 + ' s'));
+}
+
+// film mode (?film=1): move the demo on by s seconds, in frames of a thirtieth
+export const film = (p, s) => p.evaluate((s) => { const n = Math.max(1, Math.round(s * 30)); for (let i = 0; i < n; i++) window.__film(s / n); }, s);
+
+// everything in the box (#card or #end) that a finger could be meant for: id and words of each, in page order
+export const tappables = (p, box) => p.evaluate((box) => {
+  const root = document.getElementById(box); if (!root) return [];
+  const vis = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const found = [...root.querySelectorAll('*')].filter((e) => vis(e) && (e.matches('button,a,input,select,textarea,summary,[role=button],[role=link],[role=switch],[onclick],[tabindex]:not([tabindex="-1"])') || (getComputedStyle(e).cursor === 'pointer' && getComputedStyle(e.parentElement).cursor !== 'pointer')));
+  return found.filter((e) => !found.some((o) => o !== e && o.contains(e))).map((e) => ({id: e.id, text: e.innerText.replace(/\s+/g, ' ').trim()}));
+}, box);
 
 export const settle = (p, ms = 8) => p.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
 export const step = async (p, s = 0) => { await p.evaluate((s) => window.__qaStep(s), s); };
@@ -169,7 +198,7 @@ export const snap = (p) => p.evaluate(() => {
     over: !!G.over, endReason: G.endReason ?? null, auto: !!G.auto, paused: !!G.paused, job: G.job ?? null,
     chosen: G.chosen ? {id: G.chosen.id, at: G.chosen.at} : null, say: G.say ?? '', card: G.card?.kind ?? null, hasCard: 'card' in G,
     hopeless: G.hopeless, drawn: G.drawn ? JSON.parse(JSON.stringify(G.drawn)) : null,
-    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, speed: G.speed, wentHome: G.wentHome ?? null, slowOn: G.slowOn, slowed: G.slowed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
+    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, intro: G.intro ?? null, speed: G.speed, wentHome: G.wentHome ?? null, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
     counts: {...G.counts}, hasAnswers: Array.isArray(G.answers), nAnswers: Array.isArray(G.answers) ? G.answers.length : 0,
     lems: G.lems.filter((b) => b.alive).map((b) => ({id: b.id, x: b.x, y: b.y, dir: b.dir, state: b.state, glide: !!b.glide, aim: b.aim?.job ?? null, sent: b.sent ?? null})),
     view: v ? {z: v.z, x0: v.x0, y0: v.y0, dpr: v.dpr, left: V.left, top: V.top} : null,
@@ -177,7 +206,7 @@ export const snap = (p) => p.evaluate(() => {
     dom: {
       card: vis(card) ? {kind: card.getAttribute('data-kind'), text: text(card), cardText: text(q('cardText')), a: text(q('cardA')), b: text(q('cardB')), rect: rect(card)} : null,
       end: vis(end) ? {title: text(q('endTitle')), text: text(q('endText')), all: text(end), again: text(q('endAgain')), watch: text(q('endWatch')), next: text(q('endNext'))} : null,
-      homes: Object.fromEntries(['homeCard', 'homePause', 'homeEnd'].map((i) => [i, rect(q(i))])), finish: rect(q('finish')), finishCount: [...document.querySelectorAll('#finish')].filter(vis).length, finishOnCard: !!q('finish') && !!q('card') && q('card').contains(q('finish')) && vis(q('finish')), finishText: text(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), slowSwitch: rect(q('slowSwitch')), switchText: text(q('slowSwitch')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
+      homes: Object.fromEntries(['homeCard', 'homePause', 'homeEnd'].map((i) => [i, rect(q(i))])), finish: rect(q('finish')), finishCount: [...document.querySelectorAll('#finish')].filter(vis).length, finishOnCard: !!q('finish') && !!q('card') && q('card').contains(q('finish')) && vis(q('finish')), finishText: text(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
       chips: ['top', 'chips'].map((i) => text(q(i))).join(' '), homeText: text(q('cHome')), outText: text(q('cOut')), timeText: text(q('cTime')),
       lineShown
     }

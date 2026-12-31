@@ -3,21 +3,35 @@
 // Parts: play (win every level by tapping, with pictures and layout measures), wrong (a wrong move, restart, win),
 //        controls ("controls 360"), chosen (lemming first), landscape, speed (frame times), load, lasting, sheet,
 //        fix (menus clear of the action; --order job|lemming|every: 'every' taps the job button before every lemming),
-//        v22 (TAPS 2.2: job in hand, slow time, pressed flash, speed button, pause bar, arrows; "v22 360"),
+//        v22 (job in hand, nothing slows the clock, pressed flash, speed button, pause bar, arrows; "v22 360"),
 //        same (each level by taps at 1x, 2x and 4x on a stopped clock: the same result). "play 360" runs one size only.
+// --with26: the page has TAPS 2.6 (the start card's button reads "Loading…" for a moment; a sound button on the pause bar).
+// --http: serve the build from inside the test and open that address (without it the build is opened from disk).
+// Nothing a player can tap starts the demo (TAPS A2). Where a check is about watching, it is made on a second page opened
+// with ?qa=1 (stopped clock) and the demo is started by the test itself, window.__showMe().
 // A level opens on its start card; a job stays in hand while any are left; a win here means all ten home.
 // Each part saves results_<part>.json and pictures under <out>. Jobs are only ever given by touching the screen.
 // Every level's own demo.js is used only to decide when to tap and whom.
-import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib';
+import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib'; import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process'; import {pathToFileURL, fileURLToPath} from 'node:url';
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(HERE, '..');
-const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
+const argv = process.argv.slice(2), flag = (n) => { const i = argv.indexOf('--' + n); if (i >= 0) argv.splice(i, 1); return i >= 0; }, WITH26 = flag('with26'), HTTP = flag('http'), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
 const BUILD = path.resolve(opt('build', '/home/claude/work/out/preview_next5')), OUT = path.resolve(opt('out', '/home/claude/work/out/qa'));
 const ORDER = opt('order', 'job');       // fix part: 'job' taps the job button first, 'lemming' the lemming first, 'every' the job again before every lemming
 const PART = argv[0] || 'play', ONLY = argv[1], ONLY2 = argv[2];
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
-const URL0 = pathToFileURL(path.join(BUILD, 'index.html')).href;
+// --http: the build served from inside this test instead of opened from disk (with TAPS 2.6 a level's pictures are fetched
+// from files beside the page, LD3, which a page opened from disk may not be allowed to do)
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream'};
+async function serve(dir) {
+  const server = http.createServer((q, r) => { let f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html';
+    if (!f.startsWith(dir) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, {'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size}); fs.createReadStream(f).pipe(r); });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); server.unref();
+  return {server, url: 'http://127.0.0.1:' + server.address().port + '/index.html'};
+}
+const SERVED = HTTP ? await serve(BUILD) : null, URL0 = SERVED ? SERVED.url : pathToFileURL(path.join(BUILD, 'index.html')).href;
 const SIZES = [[360, 640], [390, 844], [430, 932]];
 const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1', 'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
 const NAME = Object.fromEntries(IDS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8')).text.name]));
@@ -37,7 +51,7 @@ async function phone(w, h, {url = URL0, intercept = true, before} = {}) {
   const font = (s) => /fonts\.(googleapis|gstatic)\.com/.test(s);
   p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warn') && !font(m.location().url || '') && !font(m.text())) log.push(m.type() + ': ' + m.text().slice(0, 200)); });
   p.on('pageerror', (e) => log.push('pageerror: ' + e.message));
-  if (intercept) { await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):|^http:\/\/localhost:8788/.test(r.url()) ? r.continue() : r.abort())); }
+  if (intercept) { await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):|^http:\/\/localhost:8788/.test(r.url()) || (SERVED && r.url().startsWith(new URL('.', URL0).href)) ? r.continue() : r.abort())); }
   if (before) await p.evaluateOnNewDocument(before);
   p.log = log; p.cdp = await p.createCDPSession();
   await p.goto(url, {waitUntil: 'load', timeout: 180000});
@@ -47,13 +61,28 @@ async function phone(w, h, {url = URL0, intercept = true, before} = {}) {
 const READY = 'window.__demo && window.__demo.view && getComputedStyle(document.getElementById("loading")).display === "none"';
 const ready = (p) => p.waitForFunction(READY, {timeout: 180000});
 const kind = (p) => p.evaluate(() => window.__demo.card?.kind ?? null);
+// LD3 (2.6): the start card's button does nothing while it reads "Loading…"
+const playReady = (p) => (WITH26 ? p.waitForFunction(() => window.__demo.card?.kind !== 'start' || /^Play/.test(document.getElementById('cardA').textContent.trim()), {timeout: 60000, polling: 50}) : null);
+// Z1: the opening look. A tap during it would only skip it, so it is waited out
+const opened = (p) => p.waitForFunction('!window.__demo.intro', {timeout: 60000, polling: 50});
 // a fresh game in the player's hands, from whatever is on the screen
 async function restart(p) {
   const k = await kind(p);
+  if (k === 'start') await playReady(p);
   if (k === 'start' || k === 'watched' || k === 'watching') await tap(p, '#cardA');
   else if (k === 'end') await tap(p, '#endAgain');
   else { await tap(p, '#again'); if (await kind(p) === 'leave') await tap(p, '#cardA'); }
+  await opened(p);
 }
+// the demo, which only a tester can start, on its own page with the stopped clock
+async function demoPage(w, h, id) {
+  const q = await phone(w, h, {url: URL0 + '?qa=1&level=' + id});
+  await playReady(q);
+  await q.evaluate(() => { window.__showMe(); window.__qaStep(0); });
+  return q;
+}
+const step = (p, s) => p.evaluate((s) => window.__qaStep(s), s);
+const showMeWords = (p) => p.evaluate(() => /show\s*me/i.test(document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[title]')].map((e) => (e.getAttribute('aria-label') ?? '') + ' ' + (e.getAttribute('title') ?? '')).join(' ')));
 // an arrow, answering "Leave this game?" if it is asked
 async function arrow(p, id) {
   const was = await p.evaluate(() => window.__demo.level.text.name);
@@ -215,7 +244,7 @@ if (PART === 'play') {
         check('win by tapping ' + tag + ' ' + id, r.won, JSON.stringify(r));
       } catch (e) { check('win by tapping ' + tag + ' ' + id, false, 'harness: ' + e.message); await shot(p, tag + '_' + id + '_err'); }
     }
-    check('no console errors or warnings, five levels one after another ' + tag, !p.log.length, p.log.join(' | '));
+    check('no console errors or warnings, ten levels one after another ' + tag, !p.log.length, p.log.join(' | '));
     await p.close();
   }
 }
@@ -286,7 +315,7 @@ if (PART === 'chosen') {
   await gotoLevel(p, 'level1');
   const fresh = async (ms = 4500) => { await restart(p); await wait(ms); };
   let a, b, c, r1, r2, r3;
-  await fresh(); r1 = await rate(); await tap(p, jobSel('glide')); r2 = await rate(); check('a job just picked slows time to half', r2 < 0.65 && r2 > 0.4 && r1 > 0.85, 'game seconds per second: ' + r1 + ' without, ' + r2 + ' with');
+  await fresh(); r1 = await rate(); await tap(p, jobSel('glide')); r2 = await rate(); check('a job just picked does not slow the clock', r2 > 0.85 && r2 < 1.15 && r1 > 0.85 && r1 < 1.15, 'game seconds per second: ' + r1 + ' before, ' + r2 + ' after');
   await fresh(); await tapLem(0); a = await info(); r3 = await rate(); await shot(p, 'chosen_' + TAG + '_ring');
   check('tapping a lemming chooses it: ring and line', a.chosen === 0 && a.say === CH && !a.job, JSON.stringify({chosen: a.chosen, say: a.say}));
   check('choosing a lemming does not slow time', r3 > 0.85 && r3 < 1.15, String(r3));
@@ -294,12 +323,12 @@ if (PART === 'chosen') {
   check('lemming first, then job: that lemming gets it at once, nothing left in hand', (await lem(0)).glide && b.counts.glide === a.counts.glide - 1 && b.chosen === -1 && !b.job, 'glide ' + a.counts.glide + ' -> ' + b.counts.glide + ', "' + b.say + '"');
   await shot(p, 'chosen_' + TAG + '_given');
   await fresh(); const c0 = (await info()).clock; await tapLem(0); const who0 = (await info()).chosen; const until = (t) => p.waitForFunction((t) => window.__demo.clock >= t, {polling: 'raf', timeout: 60000}, t); await until(c0 + 5.3); a = await info(); await until(c0 + 6.9); b = await info();
-  check('the choice clears after 6 seconds', who0 >= 0 && a.chosen === who0 && b.chosen === -1 && b.say === b.start, 'at 5.3 s chosen ' + a.chosen + ', at 6.6 s ' + b.chosen + ', line "' + b.say + '"');
+  check('the choice clears after 6 seconds', who0 >= 0 && a.chosen === who0 && b.chosen === -1 && b.say !== b.start, 'at 5.3 s chosen ' + a.chosen + ', at 6.9 s ' + b.chosen + ', line "' + b.say + '"');
   await tap(p, jobSel('glide')); c = await info(); check('after it has cleared, a job button takes the job in hand', c.job === 'glide' && c.counts.glide === b.counts.glide, 'in hand ' + c.job);
   await fresh(7500); await tap(p, '#pause'); await tapLem(0); a = await info(); await tapLem(0); b = await info();
-  check('tapping the chosen lemming again lets it go', a.chosen === 0 && b.chosen === -1 && b.say === b.start, a.chosen + ' then ' + b.chosen);
+  check('tapping the chosen lemming again lets it go', a.chosen === 0 && b.chosen === -1 && b.say !== b.start, a.chosen + ' then ' + b.chosen + ', line "' + b.say + '"');
   await tapLem(0); const e = await empty(); if (e) { await tapAt(p, ...e); await wait(80); } c = await info();
-  check('tapping empty ground lets it go', !!e && c.chosen === -1 && c.say === c.start, 'tap at ' + e + ', chosen ' + c.chosen);
+  check('tapping empty ground lets it go', !!e && c.chosen === -1 && c.say !== c.start, 'tap at ' + e + ', chosen ' + c.chosen);
   await tapLem(0); await tap(p, jobSel('climb')); b = await info();
   check('a job with none left, with a lemming chosen: says so, spends nothing', b.chosen === 0 && !b.job && b.say === 'None of those left.', '"' + b.say + '"');
   await tap(p, jobSel('glide')); await tapLem(0); a = await info(); await tap(p, jobSel('glide')); b = await info(); await shot(p, 'chosen_' + TAG + '_refused');
@@ -309,7 +338,8 @@ if (PART === 'chosen') {
   await fresh(); await tap(p, '#pause'); await tapLem(0); await wait(6800); b = await info(); check('the 6 seconds do not pass while paused', b.chosen === 0); await tap(p, '#pause');
   await fresh(); await tapLem(0); await restart(p); a = await info(); check('start again drops the choice', a.chosen === -1);
   await wait(4500); await tapLem(0); await arrow(p, 'next'); a = await info(); check('changing level drops the choice', a.chosen === -1);
-  await tap(p, '#cardB'); await wait(4000); const l0 = await p.evaluate(() => window.__demo.lems.find((x) => x.alive)?.id); await tapLem(l0); a = await info(); check('a tap on a lemming while watching chooses nothing', a.auto && a.chosen === -1, 'auto ' + a.auto);
+  { const q = await demoPage(W, H, 'level1'); await step(q, 6); const l0 = await q.evaluate(() => window.__demo.lems.find((x) => x.alive)?.id); const at = await where(q, l0); await tapAt(q, at.x, at.y); await wait(80); await step(q, 0);
+    const d = await q.evaluate(() => ({auto: window.__demo.auto, chosen: window.__demo.chosen?.id ?? -1})); check('a tap on a lemming while watching chooses nothing', d.auto && d.chosen === -1, JSON.stringify(d)); await q.close(); }
   await gotoLevel(p, 'soft-landing'); await restart(p);
   const falling = await p.waitForFunction(() => { const b = window.__demo.lems.find((x) => x.alive && x.state === 'fall' && x.fall > 60); return b ? {id: b.id} : false; }, {polling: 'raf', timeout: 90000}).then((h) => h.jsonValue());
   await tap(p, '#pause'); await tapLem(falling.id); a = await info(); const tl = Date.now(); await tap(p, '#pause');
@@ -429,32 +459,39 @@ if (PART === 'controls') {
   }
   // speed is not carried over
   await tap(p, '#fast'); await arrow(p, 'next'); await restart(p); s = await state(p); check('every game starts at 1x', !s.fastOn && s.speed === 1, 'lit ' + s.fastOn + ', speed ' + s.speed);
-  // watching
-  await startCard(p); await tap(p, '#cardB'); await wait(5000); s = await state(p); check('Show me on the start card plays the demo under the watching bar', s.auto && s.card === 'watching' && s.time > 3);
-  await tap(p, '#zoom'); await wait(1500); a = await state(p); await tap(p, '#zoom'); await wait(1500); b = await state(p);
-  check('zoom button while watching: whole level and back', a.cam.z < 1.15 && b.cam.z > 1.6 && a.auto && b.auto, a.cam.z.toFixed(2) + ' then ' + b.cam.z.toFixed(2));
-  await tap(p, '#pause'); a = await state(p); await wait(1200); b = await state(p); check('pause while watching', a.time === b.time); await tap(p, '#pause');
-  await pinch(20, 80); s = await state(p); check('pinch while watching zooms and the demo keeps playing', s.auto && s.cam.z > 1.5, 'zoom ' + s.cam.z.toFixed(2));
-  a = await state(p); await tap(p, jobSel('glide')); b = await state(p); check('a job button while watching does nothing', b.auto && b.job === a.job && b.card === 'watching');
-  await tap(p, '#cardA'); s = await state(p); check('Play on the watching bar starts a game for the player', !s.auto && s.card === null && s.time < 1 && !s.paused);
-  await startCard(p); await tap(p, '#cardB'); await wait(500); await tap(p, '#again'); s = await state(p); check('start again while watching hands over to the player', !s.auto && s.card === null);
+  // watching: the test starts the demo itself; nothing on the start card does
+  await startCard(p); check('no "Show me" on the start card', !(await showMeWords(p)));
+  { const q = await demoPage(W, H, 'level1');
+    const pinchQ = async (from, to, cx = X(195), cy = Y(420)) => { await touch(q, 'touchStart', [[cx - from, cy, 0]]); await touch(q, 'touchStart', [[cx - from, cy, 0], [cx + from, cy, 1]]);
+      for (let k = 1; k <= 10; k++) { const d = from + (to - from) * k / 10; await touch(q, 'touchMove', [[cx - d, cy, 0], [cx + d, cy, 1]]); await wait(16); } await touch(q, 'touchEnd', []); await wait(150); };
+    const on = async (s) => { await step(q, s); await wait(60); return state(q); };
+    s = await on(5); check('the demo plays under the watching bar', s.auto && s.card === 'watching' && s.time > 3, JSON.stringify({auto: s.auto, card: s.card, time: s.time}));
+    await tap(q, '#zoom'); a = await on(1.5); await tap(q, '#zoom'); b = await on(1.5);
+    check('zoom button while watching: whole level and back', Math.abs(a.cam.z - b.cam.z) > 0.5 && a.auto && b.auto, a.cam.z.toFixed(2) + ' then ' + b.cam.z.toFixed(2));
+    await tap(q, '#pause'); a = await on(1); b = await on(1); check('pause while watching', a.time === b.time, a.time + ' -> ' + b.time); await tap(q, '#pause');
+    await pinchQ(20, 80); s = await on(0.5); check('pinch while watching zooms and the demo keeps playing', s.auto && s.cam.z > 1.5, 'zoom ' + s.cam.z.toFixed(2));
+    a = await state(q); await tap(q, jobSel('glide')); b = await on(0); check('a job button while watching does nothing', b.auto && b.job === a.job && b.card === 'watching' && JSON.stringify(a.counts) === JSON.stringify(b.counts), JSON.stringify({job: [a.job, b.job], card: b.card}));
+    await tap(q, '#cardA'); s = await on(0); check('Play on the watching bar starts a game for the player', !s.auto && s.card === null && s.time < 1 && !s.paused, JSON.stringify({auto: s.auto, card: s.card, time: s.time}));
+    await q.evaluate(() => { window.__showMe(); window.__qaStep(0.5); }); await tap(q, '#again'); s = await on(0); check('start again while watching hands over to the player', !s.auto && s.card === null, JSON.stringify({auto: s.auto, card: s.card}));
+    check('no console errors or warnings on the watching page', !q.log.length, q.log.join(' | ')); await q.close(); }
   await shot(p, 'controls_' + TAG + '_after_switching');
   // end card buttons: after a win and after a loss
   const toLoss = async () => { await gotoLevel(p, 'turn-back'); await restart(p); await tap(p, '#fast'); await tap(p, '#fast'); await p.waitForFunction('window.__demo.over', {polling: 200, timeout: 120000}); };
   const toWin = async () => { await gotoLevel(p, 'turn-back'); await restart(p); await solution(p, 'turn-back'); return playSolution(p); };
   for (const [kind, make] of [['loss', toLoss], ['win', toWin]]) {
     await make(); let m = await measure(p); await shot(p, 'card_' + kind + '_' + TAG);
-    const texts = await p.evaluate(() => ({title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent, buttons: [...document.querySelectorAll('#end button')].filter((b) => !b.hidden).map((b) => b.textContent)}));
+    const texts = await p.evaluate(() => ({title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent, buttons: [...document.querySelectorAll('#end button')].filter((b) => !b.hidden && getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden').map((b) => b.textContent.trim())}));
     note('end card ' + kind, {...texts, blocked: m.buttons.filter((b) => !b.reachable).map((b) => b.name)});
-    check('end card after a ' + kind + ': title and buttons', kind === 'win' ? texts.title === 'All ten home!' && texts.buttons.join() === 'Next level,Play again' : texts.buttons.join() === 'Play again,Show me', JSON.stringify(texts));
+    check('end card after a ' + kind + ': title and buttons', kind === 'win' ? texts.title === 'All ten home!' && texts.buttons.join() === 'Next level,Play again' : texts.buttons.join() === 'Play again', JSON.stringify(texts));
+    check('no "Show me" on the end card after a ' + kind, !(await showMeWords(p)));
     await tap(p, '#endAgain'); s = await state(p); check('end card after a ' + kind + ': play again restarts', !s.over && !s.end && !s.auto && s.time < 1);
-    if (kind === 'loss') { await make(); await tap(p, '#endWatch'); s = await state(p); check('end card after a loss: Show me', !s.over && !s.end && s.auto); }
-    else { await make(); const was = (await state(p)).name; await tap(p, '#endNext'); await wait(1200); await ready(p); s = await state(p); check('end card after a win: Next level opens its start card', s.name !== was && s.card === 'start', was + ' -> ' + s.name); }
+    if (kind === 'win') { await make(); const was = (await state(p)).name; await tap(p, '#endNext'); await wait(1200); await ready(p); s = await state(p); check('end card after a win: Next level opens its start card', s.name !== was && s.card === 'start', was + ' -> ' + s.name); }
     for (const id of ['#next', '#prev']) { await make(); const was = (await state(p)).name; await tap(p, id); await wait(1200); await ready(p); s = await state(p); check('end card after a ' + kind + ': ' + id.slice(1) + ' arrow changes level without asking', s.name !== was && !s.end && s.card === 'start', was + ' -> ' + s.name); }
   }
   // the end of the demo
-  await gotoLevel(p, 'turn-back'); await startCard(p); await tap(p, '#cardB'); await p.waitForFunction('window.__demo.over', {polling: 200, timeout: 240000});
-  await wait(6000); s = await state(p); check('the demo ends on "That is one way." and stays there', s.card === 'watched' && s.over && s.home === s.total, JSON.stringify({card: s.card, home: s.home}));
+  { const q = await demoPage(W, H, 'turn-back');
+    await q.evaluate(async () => { for (let i = 0; i < 600 && !window.__demo.over; i++) { window.__qaStep(0.5); if (i % 20 === 19) await new Promise((ok) => requestAnimationFrame(() => ok())); } window.__qaStep(3); });
+    s = await state(q); check('the demo ends on "That is one way." and stays there', s.card === 'watched' && s.over && s.home === s.total && /That is one way\./.test(await q.evaluate(() => document.getElementById('card').textContent)), JSON.stringify({card: s.card, home: s.home})); await q.close(); }
   check('no console errors or warnings in the controls run ' + TAG, !p.log.length, p.log.join(' | '));
   await p.close();
 }
@@ -496,15 +533,18 @@ if (PART === 'speed') {
     if (ONLY && +ONLY !== w) continue;
     const p = await phone(w, h);
     for (const id of IDS) {
-      await gotoLevel(p, id); await startCard(p); await tap(p, '#cardB');      // the demo from the start
+      if (ONLY2 && ONLY2 !== id) continue;
+      await gotoLevel(p, id); await restart(p); await solution(p, id);
       await p.cdp.send('Emulation.setCPUThrottlingRate', {rate: 4});
       const first = await sample(p, 20000);
       await p.cdp.send('Emulation.setCPUThrottlingRate', {rate: 1});
-      // and the busiest kind of moment: somebody digging, tunnelling or building
+      // and the busiest kind of moment: somebody digging, tunnelling or building, the level's own solution given by touch
+      const playing = playSolution(p).catch(() => null);
       let busy = null;
       const busyNow = await p.waitForFunction(() => window.__demo.lems.some((b) => b.alive && ['dig', 'tunnel', 'slant', 'build'].includes(b.state)), {polling: 'raf', timeout: id === 'soft-landing' ? 500 : 90000}).then(() => true).catch(() => false);
       if (busyNow) { await p.cdp.send('Emulation.setCPUThrottlingRate', {rate: 4}); busy = await sample(p, 4000); await p.cdp.send('Emulation.setCPUThrottlingRate', {rate: 1}); }
       note('frames ' + w + 'x' + h + ' ' + id, {first20s: first, whileDigging: busy, loadavg: os.loadavg()[0]});
+      await playing;
     }
     await p.close();
   }
@@ -554,16 +594,16 @@ if (PART === 'lasting') {
   note('heap MB at 0,5,10,15,20 switches', heaps); note('canvases alive', cv);
   check('20 level switches: JS heap does not climb without limit', heaps[4] - heaps[2] < 5 && heaps[4] < 80, heaps.join(', ') + ' MB');
   }
-  // five levels one after another, self-playing to their end at normal frame rate, without reloading
+  // ten levels one after another, each won by touch at normal frame rate, without reloading
   const after = [];
   for (const id of IDS) {       // each from its start card
-    await gotoLevel(p, id); await startCard(p); await tap(p, '#cardB');
-    const t0 = Date.now(), ended = await p.waitForFunction('window.__demo.over', {polling: 500, timeout: 240000}).then(() => true).catch(() => false);
-    const x = await state(p); if (!ended) await shot(p, 'selfplay_stuck_' + id);
-    after.push({id, ended, auto: x.auto, home: x.home, need: x.need, gameTime: +x.time.toFixed(0), realSeconds: Math.round((Date.now() - t0) / 1000), heap: await heap(), canvases: await canvases()}); note('five levels in a row', after);
+    await gotoLevel(p, id); await restart(p); await solution(p, id);
+    const t0 = Date.now(), r = await playSolution(p), ended = !!(await state(p)).over;
+    const x = await state(p); if (!r.won) await shot(p, 'lasting_not_won_' + id);
+    after.push({id, ended, won: r.won, home: x.home, need: x.need, gameTime: +x.time.toFixed(0), realSeconds: Math.round((Date.now() - t0) / 1000), heap: await heap(), canvases: await canvases()}); note('ten levels in a row', after);
   }
-  note('five levels in a row', after);
-  check('five levels in a row without reloading: each finishes, heap stays level', after.every((x) => x.home >= x.need) && Math.max(...after.map((x) => x.heap)) < 80, after.map((x) => x.id + ' ' + x.home + '/' + x.need + ' ' + x.heap + 'MB').join(', '));
+  note('ten levels in a row', after);
+  check('ten levels in a row without reloading: each is won, heap stays level', after.every((x) => x.won) && Math.max(...after.map((x) => x.heap)) < 80, after.map((x) => x.id + ' ' + x.home + '/' + x.need + ' ' + x.heap + 'MB').join(', '));
   check('no console errors or warnings in the lasting run', !p.log.length, p.log.join(' | '));
   await p.close();
 }
@@ -655,8 +695,8 @@ if (PART === 'fix') {
 if (PART === 'v22') {
   const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], TAG = W + 'x' + H, p = await phone(W, H);
   const info = () => p.evaluate(() => { const G = window.__demo, q = (id) => document.getElementById(id), a = G.answers.at(-1);
-    return {job: G.job, chosen: G.chosen?.id ?? null, speed: G.speed, slowOn: G.slowOn, slowed: G.slowed, say: G.say, time: G.time, paused: G.paused, last: a && a.kind, fast: q('fast').textContent, lit: q('fast').classList.contains('on'), nag: q('fast').classList.contains('nag'),
-      bar: getComputedStyle(q('pauseBar')).display !== 'none', words: q('pauseBar').innerText.replace(/\s+/g, ' ').trim(), counts: {...G.counts}}; });
+    return {job: G.job, chosen: G.chosen?.id ?? null, speed: G.speed, slow: ['slowOn', 'slowed'].filter((k) => k in G), slowSwitch: !!q('slowSwitch'), say: G.say, time: G.time, paused: G.paused, last: a && a.kind, fast: q('fast').textContent, lit: q('fast').classList.contains('on'), nag: q('fast').classList.contains('nag'),
+      bar: getComputedStyle(q('pauseBar')).display !== 'none', words: q('pauseBar').innerText.replace(/\s+/g, ' ').trim(), buttons: [...q('pauseBar').querySelectorAll('button,input')].filter((b) => getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden').map((b) => b.id), sound: q('sound')?.getAttribute('aria-pressed') ?? null, counts: {...G.counts}}; });
   const has = (sel, cls) => p.evaluate((s, c) => document.querySelector(s).classList.contains(c), sel, cls);
   const rate = async (ms = 1200) => { const c = () => p.evaluate(() => [window.__demo.time, window.__demo.clock]); const a = await c(); await wait(ms); const b = await c(); return +((b[0] - a[0]) / (b[1] - a[1])).toFixed(2); };   // game seconds per second of the page's clock
   const press = async (sel) => { await tapAt(p, ...(await centre(p, sel))); await wait(30); return has(sel, 'pressed'); };
@@ -668,53 +708,55 @@ if (PART === 'v22') {
   const WAIT = 'Waiting? Tap 1\u00d7 at the top to speed up.';
   let a, b, f;
   await gotoLevel(p, 'level1'); await fresh(100);
-  a = await info(); check('a new game: nothing in hand, 1x, slow setting On', a.job === null && a.speed === 1 && a.fast === '1\u00d7' && !a.lit && a.slowOn === true && !a.slowed, JSON.stringify(a));
+  a = await info(); check('a new game: nothing in hand, 1x, no slow-time field or switch', a.job === null && a.speed === 1 && a.fast === '1\u00d7' && !a.lit && !a.slow.length && !a.slowSwitch, JSON.stringify(a));
   // P3, the first time only
-  await pass(8.6); a = await info(); await shot(p, 'v22_waiting_' + TAG);
+  await p.waitForFunction((w) => window.__demo.say === w, {polling: 'raf', timeout: 30000}, WAIT).catch(() => {}); a = await info(); await shot(p, 'v22_waiting_' + TAG);
   check('after 8 s without a touch the line points to the speed button, which pulses', a.say === WAIT && a.nag, '"' + a.say + '", nag ' + a.nag);
-  await fresh(100); await pass(9); a = await info(); check('the waiting hint comes once a visit', a.say !== WAIT && !a.nag, '"' + a.say + '"');
+  await fresh(100); await pass(10); a = await info(); check('the waiting hint comes once a visit', a.say !== WAIT && !a.nag, '"' + a.say + '"');
   // J2, J6, P1
   await fresh(); const base = await rate(1500);
-  f = await press(jobSel('glide')); await wait(150); a = await info();
-  check('a job button flashes and takes the job in hand; time slows', f && a.job === 'glide' && a.slowed && a.last === 'inHand', JSON.stringify({flash: f, job: a.job, slowed: a.slowed}));
+  f = await press(jobSel('glide')); await wait(150); a = await info(); const r1 = await rate();
+  check('a job button flashes and takes the job in hand; the clock does not slow', f && a.job === 'glide' && a.last === 'inHand' && base === 1 && r1 === 1, JSON.stringify({flash: f, job: a.job, before: base, after: r1}));
   await wait(400); check('the flash is over after a moment', !(await has(jobSel('glide'), 'pressed')));
-  await pass(2.1); b = await info(); check('slow time ends after 2 s, the job stays', !b.slowed && b.job === 'glide' && (await rate()) === 1, JSON.stringify({slowed: b.slowed, job: b.job}));
-  await tap(p, jobSel('glide')); a = await info(); const pulse = await has(jobSel('glide'), 'pulse');
-  check('tapping the lit job keeps it, pulses, and slows again', a.job === 'glide' && pulse && a.slowed && a.last === 'inHand', JSON.stringify({job: a.job, pulse, slowed: a.slowed, last: a.last}));
+  await tap(p, jobSel('glide')); a = await info(); const pulse = await has(jobSel('glide'), 'pulse'), r2 = await rate();
+  check('tapping the lit job keeps it and pulses; the clock does not slow', a.job === 'glide' && pulse && a.last === 'inHand' && r2 === 1, JSON.stringify({job: a.job, pulse, rate: r2, last: a.last}));
   await tap(p, jobSel('glide')); await tap(p, jobSel('glide')); a = await info(); check('any number of taps never puts it away', a.job === 'glide');
-  await tapLem(await first()); b = await info(); check('giving the job ends the slow time; the job stays in hand', b.counts.glide === a.counts.glide - 1 && b.job === 'glide' && !b.slowed, JSON.stringify({job: b.job, slowed: b.slowed, say: b.say}));
+  await tapLem(await first()); b = await info(); const r3 = await rate(); check('giving the job: it stays in hand and the clock keeps its pace', b.counts.glide === a.counts.glide - 1 && b.job === 'glide' && r3 === 1, JSON.stringify({job: b.job, rate: r3, say: b.say}));
   await tap(p, jobSel('guard')); a = await info(); check('another job takes its place', a.job === 'guard');
   const n = a.counts.guard;
-  for (let k = 0; k < n; k++) { await tap(p, '#pause'); await tapLem(await p.evaluate(() => window.__demo.lems.filter((l) => l.alive && l.state === 'walk' && l.x > 20).at(-1).id)); await tap(p, '#resume'); await pass(1); }
-  b = await info(); check('the last one given leaves nothing in hand', b.counts.guard === 0 && b.job === null && !b.slowed, JSON.stringify({had: n, job: b.job, say: b.say, counts: b.counts}));
-  await tap(p, jobSel('glide')); await restart(p); a = await info(); check('start again: nothing in hand', a.job === null && !a.slowed);
-  await wait(4500); await tapLem(await first()); a = await info(); const rc = await rate(); check('choosing a lemming does not slow time', a.chosen !== null && !a.slowed && rc === 1, 'rate ' + rc);
+  for (let k = 0; k < n; k++) { await tap(p, '#pause'); const who = await p.waitForFunction(() => { const G = window.__demo, g = G.lems.filter((l) => l.alive && l.state === 'guard');          // clear of any guard (G1) and of the sides (G6)
+    const l = G.lems.filter((l) => l.alive && l.state === 'walk' && l.x > 40 && l.x < G.level.size.w - 40 && g.every((z) => Math.hypot(z.x - l.x, z.y - l.y) > 80)).at(-1); return l ? {id: l.id} : false; }, {timeout: 60000, polling: 'raf'}).then((h) => h.jsonValue()).catch(() => null);
+    if (who) await tapLem(who.id); await tap(p, '#resume'); await pass(1); }
+  b = await info(); check('the last one given leaves nothing in hand', b.counts.guard === 0 && b.job === null, JSON.stringify({had: n, job: b.job, say: b.say, counts: b.counts}));
+  await tap(p, jobSel('glide')); await restart(p); a = await info(); check('start again: nothing in hand', a.job === null);
+  await wait(4500); await tapLem(await first()); a = await info(); const rc = await rate(); check('choosing a lemming does not slow time', a.chosen !== null && rc === 1, 'rate ' + rc);
   // P2
   await fresh(); const seen = [], rates = [await rate()];
   for (let k = 0; k < 3; k++) { f = await press('#fast'); a = await info(); seen.push(a.fast + (a.lit ? ' lit' : '') + (f ? '' : ' no-flash')); rates.push(await rate()); }
   check('speed button: 2x lit, 4x lit, 1x', seen.join() === '2\u00d7 lit,4\u00d7 lit,1\u00d7', seen.join(', '));
   check('the game runs at that speed', rates.join() === '1,2,4,1', rates.join(' / '));
-  await tap(p, '#fast'); await tap(p, jobSel('glide')); const half = await rate(); check('at 2x a job just picked runs at half of that', half === 1, half + ', ' + base + ' at 1x');
+  await tap(p, '#fast'); await tap(p, jobSel('glide')); const at2 = await rate(); await tap(p, '#fast'); await tap(p, jobSel('glide')); const at4 = await rate(); check('at 2x and 4x a job just picked does not slow the clock', at2 === 2 && at4 === 4, at2 + ' and ' + at4);
   await restart(p); a = await info(); check('a new game starts at 1x', a.speed === 1 && a.fast === '1\u00d7' && !a.lit);
   // P4
   await fresh(); await tap(p, jobSel('glide')); await tap(p, '#pause'); a = await info(); await shot(p, 'v22_pause_' + TAG);
-  check('pause shows the bar: Paused, Resume, the switch', a.bar && a.paused && a.words === 'Paused Resume Slow time when I pick a job: On', '"' + a.words + '"');
-  const box = await p.evaluate(() => { const r = (id) => { const q = document.getElementById(id).getBoundingClientRect(); return {t: q.top, b: q.bottom, l: q.left, r: q.right, h: q.height, w: q.width}; }; return {bar: r('pauseBar'), top: r('pause'), chips: r('chips'), tray: r('tray'), resume: r('resume'), sw: r('slowSwitch'), iw: innerWidth}; });
-  check('the bar is under the top bar, clear of the job bar, its buttons 44 high and on screen', box.bar.t >= box.top.b && box.bar.t >= box.chips.b && box.bar.b < box.tray.t - 100 && box.resume.h >= 43.5 && box.sw.h >= 43.5 && box.sw.r <= box.iw && box.resume.l >= 0, JSON.stringify(box));
+  check('pause shows the bar with its own buttons and no other words', a.bar && a.paused && a.words === 'Resume' && a.buttons.join() === (WITH26 ? 'resume,sound' : 'resume') && !a.slowSwitch, JSON.stringify({words: a.words, buttons: a.buttons}));
+  const box = await p.evaluate(() => { const r = (id) => { const e = document.getElementById(id); if (!e) return null; const q = e.getBoundingClientRect(); return {t: q.top, b: q.bottom, l: q.left, r: q.right, h: q.height, w: q.width}; }; return {bar: r('pauseBar'), top: r('pause'), chips: r('chips'), tray: r('tray'), resume: r('resume'), sound: r('sound'), iw: innerWidth}; });
+  check('the bar is under the top bar, clear of the job bar, its buttons 44 high and on screen', box.bar.t >= box.top.b && box.bar.t >= box.chips.b && box.bar.b < box.tray.t - 100 && box.resume.h >= 43.5 && box.resume.r <= box.iw && box.resume.l >= 0 && (!WITH26 || (box.sound.h >= 43.5 && box.sound.w >= 43.5 && box.sound.r <= box.iw && box.sound.l >= box.resume.r)), JSON.stringify(box));
   note('pause bar layout ' + TAG, await measure(p));
-  await wait(3000); await tap(p, '#resume'); b = await info(); check('the slow seconds do not pass while paused; Resume resumes', !b.paused && !b.bar && b.slowed, JSON.stringify({paused: b.paused, bar: b.bar, slowed: b.slowed}));
+  b = await info(); await wait(1500); const t1 = (await info()).time; await tap(p, '#resume'); await wait(800); a = await info(); check('the clock stands while paused; Resume goes on', t1 === b.time && !a.paused && !a.bar && a.time > t1, JSON.stringify({paused: [b.time, t1], after: a.time}));
   await tap(p, '#pause'); await tap(p, jobSel('guard')); a = await info(); await tapLem(await first()); b = await info(); check('jobs are taken and given while the bar shows', b.paused && b.bar && b.job === 'guard' && b.counts.guard === a.counts.guard - 1, JSON.stringify({counts: b.counts, say: b.say}));
-  f = await press('#slowSwitch'); a = await info(); check('the switch turns slow time off', f && a.slowOn === false && /: Off$/.test(a.words), '"' + a.words + '"');
-  await tap(p, '#resume'); await tap(p, jobSel('glide')); b = await info(); const off = await rate(); check('Off: a job picked does not slow time', !b.slowed && off === 1, 'rate ' + off);
-  await arrow(p, 'next'); a = await info(); check('the setting is kept for the visit', a.slowOn === false);
-  await p.reload({waitUntil: 'load'}); await ready(p); a = await info(); check('and remembered for next time', a.slowOn === false);
-  await restart(p); await tap(p, '#pause'); await tap(p, '#slowSwitch'); await p.reload({waitUntil: 'load'}); await ready(p); a = await info(); check('On again is remembered too', a.slowOn === true);
+  if (WITH26) {       // SN4: the sound choice, kept for the visit and for next time
+    f = await press('#sound'); a = await info(); check('the sound button on the bar turns sound off and flashes', f && a.sound === 'false' && a.paused && a.bar, JSON.stringify({flash: f, pressed: a.sound}));
+    await arrow(p, 'next'); await restart(p); await tap(p, '#pause'); a = await info(); check('the sound choice is kept for the visit', a.sound === 'false', String(a.sound));
+    await p.reload({waitUntil: 'load'}); await ready(p); await restart(p); await tap(p, '#pause'); a = await info(); check('and remembered for next time', a.sound === 'false', String(a.sound));
+    await tap(p, '#sound'); await p.reload({waitUntil: 'load'}); await ready(p); await restart(p); await tap(p, '#pause'); a = await info(); check('On again is remembered too', a.sound === 'true', String(a.sound));
+  }
   // P1: a second tap on the lit job pulses, and neither the pulse nor the flash stays on
   await restart(p); await tap(p, jobSel('glide')); await tap(p, jobSel('glide')); await wait(800);
   check('after a second tap on the lit job no flash or pulse is left on it', !(await has(jobSel('glide'), 'pressed')) && !(await has(jobSel('glide'), 'pulse')));
   // P1: the rest of the buttons
   await restart(p); const flashes = {};
-  for (const [n, sel] of [['pause', '#pause'], ['zoom', '#zoom'], ['empty job', jobSel('climb')], ['resume', '#resume'], ['again', '#again']]) flashes[n] = await press(sel);
+  for (const [n, sel] of [['pause', '#pause'], ['zoom', '#zoom'], ['empty job', jobSel('climb')], ...(WITH26 ? [['sound', '#sound']] : []), ['resume', '#resume'], ['again', '#again']]) flashes[n] = await press(sel);
   check('every button flashes when tapped', Object.values(flashes).every(Boolean), JSON.stringify(flashes));
   await p.close();
   // P5, at every size and level
@@ -732,13 +774,14 @@ if (PART === 'v22') {
   }
   // no storage at all
   const s = await phone(W, H, {before: () => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('no storage'); }; }});
-  await restart(s); await tap(s, '#pause'); await tap(s, '#slowSwitch');
-  check('without storage the switch still works and nothing errors', (await s.evaluate(() => window.__demo.slowOn)) === false && !s.log.length, s.log.join(' | '));
+  await restart(s); await tap(s, '#pause'); if (WITH26) await tap(s, '#sound'); else await tap(s, '#fast');
+  const kept = await s.evaluate((v26) => (v26 ? document.getElementById('sound').getAttribute('aria-pressed') === 'false' : window.__demo.speed === 2), WITH26); await tap(s, '#resume');
+  check('without storage the buttons still work and nothing errors', kept && !(await s.evaluate(() => window.__demo.paused)) && !s.log.length, s.log.join(' | '));
   await s.close();
   check('no console errors or warnings in the 2.2 checks ' + TAG, !p.log.length, p.log.join(' | '));
 }
 
-// the same taps at the same moments of the game, at 1x, 2x and 4x, on a stopped clock (?qa=1). Slow time is switched off for it.
+// the same taps at the same moments of the game, at 1x, 2x and 4x, on a stopped clock (?qa=1).
 if (PART === 'same') {
   const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], p = await phone(W, H, {url: URL0 + '?qa=1'});
   await p.setViewport({width: W, height: H, deviceScaleFactor: 1, hasTouch: true, isMobile: true});       // a small canvas: thousands of frames are drawn
@@ -749,7 +792,6 @@ if (PART === 'same') {
       for (const speed of [1, 2, 4]) {
         await gotoLevel(p, id); await restart(p); await solution(p, id);
         for (let k = 1; k < speed; k *= 2) await tap(p, '#fast');
-        await p.evaluate(() => { window.__demo.slowOn = false; });
         const used = [], missed = []; let steps = 0;       // steps of the game, each 1/30 s: a qaStep(1/30) makes `speed` of them, so qaStep(4 / speed / 30) makes four
         for (;;) {
           // in short runs with a real frame between them: drawing piles up in one long loop until the tab dies
@@ -796,3 +838,4 @@ sheet.save(out,quality=82);print(sheet.size)
 }
 save();
 await browser.close();
+SERVED?.server.close();
