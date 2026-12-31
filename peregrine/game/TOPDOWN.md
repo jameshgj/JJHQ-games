@@ -42,7 +42,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 - TH1. No height bar and no ALT line.
 - TH2. The hull picture leaves the top centre, where enemies come in: it sits low and to one side, clear of the box (TF3).
-- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, and small numbers that never cover the ship. Banners use one band above 20%, and a banner never hides a craft or a bolt: it sits at the very top, between the score and the pause button, or it is clear enough to see through (amended 31 Dec).
+- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, small numbers that never cover the ship, and on a hit a red rim at the picture's edges that fades in well under a second (the page's `#hurt`; listed 31 Dec after the flight tester found it unlisted). Banners use one band above 20%, and a banner never hides a craft or a bolt: it sits at the very top, between the score and the pause button, or it is clear enough to see through (amended 31 Dec).
 - TH4. The pause panel shows no VIEW or GUNS row in this version. The title and the help lines say how this version is flown, in a few plain words.
 
 ## TK. Hooks for the tests
@@ -50,7 +50,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 - `__game.top` is true in this version.
 - `__top()` gives `{x, y}` (the ship's centre in CSS px), `box: {x0, x1, y0, y1}` (its limits now, rock included), `cam` (the camera, as `__aimCam` gives it) and `floor: {l, r}` (the floor's edges at the ship's row, in CSS px).
 - `__flyTop(seconds, thumb, seed)` flies it without a finger: `thumb` is `'still'`, `'weave'` or `'casual'`. It gives `{finished, t, hull, hits, lost, overlaps, shots}`.
-- `__simSkip`, `__draw`, `__shipBox`, `__terrain` and `__layout` work as they do today.
+- `__simSkip`, `__draw`, `__terrain` and `__layout` work as they do today. (`__shipBox` was listed here by mistake: it is not a page hook. The chase game's test library `peregrine/tests/messy_lib.mjs` defines it for itself. Struck 31 Dec.)
 
 ## TB. The battles
 
