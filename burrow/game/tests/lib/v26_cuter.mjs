@@ -449,7 +449,7 @@ export function register(T) {
   async function critter(p, where, seen, sheet, coat) {
     const close = seen.filter((e) => e.intro === 'close');
     // no close-up sheet seen at all: say that, and what was seen, in place of words that would blame the critter
-    const lost = sheet === 'hero' && !close.some((e) => e.who.some((d) => d.k === 'hero'))
+    const lost = sheet === 'hero' && close.length && !close.some((e) => e.who.some((d) => d.k === 'hero'))
       ? 'close-up sheet not recognised; pictures seen: ' + J([...new Set(close.flatMap((e) => e.who.map((d) => d.k + ' ' + d.n + ' on ' + d.on)))]) + ', others drawn ' + J(await p.evaluate(() => [...window.__v26.other])) + ', shown as elements ' + J(await p.evaluate(() => window.__v26.domNames())) + '. ' : '';
     const none = close.filter((e) => !e.who.length).length, many = close.filter((e) => e.who.length > 1).length;
     check('Z2', where + ': one critter is drawn all through the close-up', close.length > 0 && !none && !many, (close.some((e) => e.who.length) ? '' : lost) + close.length + ' looks, ' + none + ' with none, ' + many + ' with more than one: ' + J(close.find((e) => e.who.length !== 1)?.who.slice(0, 3)));
@@ -462,6 +462,7 @@ export function register(T) {
   }
   // "standing by the burrow (on First Snow at the left side)": read leniently, at the first look that shows it
   function standing(where, close) {
+    if (!close.length) return;                                  // no 'close' at all: that has failed already
     const at = close.find((e) => e.who.length), d = at?.who.at(-1);
     if (where !== 'First Snow') {
       const b = at?.burrow ?? close.find((e) => e.burrow)?.burrow;

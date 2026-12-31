@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 13:08 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 13:16 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -485,4 +485,24 @@ I searched both files. Things only an eye or ear can judge are left out.
 Trials in fix26/trial/ (copy of check26/scratch with my file): SN2a 26/26 PASS.
 today.txt: 36 FAIL 0 PASS, 38 s. j3.txt: J3 alone, 1 PASS, nothing of mine.
 Not exercised: mend 6 (no page shows the failure words).
+
+### Helper F3 (mends to the Cuter checks)
+
+# Helper F3: mends to tests/lib/v26_cuter.mjs (all eight made)
+
+Decisions
+- 2: "at rest" = opacity 1 up the chain and no animation running or pending on #end or inside it, 3 samples in a row. Endless
+  animations (iterations Infinity) are not waited for. After 3 s: a "set up:" FAIL (H1), then measuring goes on.
+- 3: top bar = bottom of #top / #chips; job bar = top of #tray; "the card's own content" = inside the padding of the nearest
+  element holding title, text and buttons. A row lemming is its body box (0.32-0.76 across, 0.42-0.86 down).
+- 4: matched = a lemming beside the draw wears that sheet's coat; under 8 in 10, a coat never drawn from, or no coat-sheet
+  draw -> fail after the first level. Each level is played twice (second: working jobs wait for little ones); a guard is
+  given to a little one only if still none has worked. Door not seen for both: NOTE (was a FAIL).
+- 5: one place = centres within 0.3 of a cell width. Left half = middle <= half the screen + 1 px. No 'close' looks at all:
+  the burrow and left-side judgements and the "not recognised" words are left out.
+- 7: made at registration (so --only cannot drop it), not when run without --with26.
+
+FOR THE LEAD (mend 6): engine/rules.js line 731 counts the lemming itself among those leaving, so the one held back to wave
+is number need-1 to reach the door (7th of Dig Down), not the need-th. The check says need-th, as told. On today's page the
+existing E1 (scenarios.mjs, same rule) FAILS for this: lemming 1, 2.00 s, number 7, need 8.
 <!-- helpers' progress: end -->
