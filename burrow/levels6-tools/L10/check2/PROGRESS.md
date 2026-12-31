@@ -5,3 +5,7 @@
 - 2b in hand: extra Guard/Dig (g.mjs).
 - 2b: extra Guard near the pool, Build 160/196/238 every 3rd frame: 0 drowned, 10 home in r2/r10/stand/hold (g_*_near.log). Sending the shaft's own guard first while the extra one stands loses up to 10 to the shaft.
 - 1 random p1c_101: 15000 plays, 0 passes.
+- 3 done: c, d, d2 re-run (cs.txt, d_3_0.json, d2.log): same as before; RB order reaches 10 at 36/36 places.
+- 4: e4 (Dig/Tunnel anywhere, Build 196): 0 lost, moved 100/100 ten home; dbl 196 (double taps) 13858 plays, 8 stuck (two Digs at x 100 floor 574, both wasted on ice); tt2 0 walls; dl 10 home to 40 s; g_196_all 14178 plays 9 lose one.
+- 4 Build misplaced (b1, early): after a wrong first Guard a Build walking LEFT = 0 home always; walking RIGHT from x<=147 = stair too short, 0 home.
+- running: run2.sh (stairdig, e4 238/160, dbl 238 at 60 fps, p1c 202), run3.sh (mash2, g all 238/160)

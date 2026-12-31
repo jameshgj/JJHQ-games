@@ -1,5 +1,5 @@
 // the spare Tunnel given while the first is under way: every frame, every walking lemming; does it leave a wall?
-import {R,F,clone,fresh} from './lib.mjs';import {play} from './full.mjs';import {top} from './e.mjs';
+import {R,F,clone,fresh} from './lib.mjs';import {play} from './full.mjs';import {top} from './e_top.mjs';
 for(const fps of [30,60,50]){
 const base=fresh(),did={};let n=0;const st=[],lead={};let first=null;
 play((s,d)=>{top(s,d);if(!d.tunnel||s.time>d.tunnel+9)return;first??=s.lems.find(b=>b.state==='tunnel');
