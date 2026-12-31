@@ -783,3 +783,42 @@ is yours), the contact sheets as JPEG in `burrow/critters/check/`, and `times.tx
 `burrow/game/assets/`: the lead installs the sheets after looking at them. The rendered PNG frames are not pushed.
 In the handoff note, per coat: cells and close-ups rendered, seconds per cell and per close-up, the feet comparison's
 worst cell, and every cell that looks wrong with what you did about it.
+
+## Step 2e (Sonnet, high): the checker's cures installed on Levels 8 and 9. Folder `/home/claude/work/out/levels6/C/`
+Levels: `two-ways-down` (Level 8) and `long-way-round` (Level 9). You may edit only those two level folders
+(`blueprint.json` and what `tools/blueprint.py` builds from it; `demo.js` only if a proof below shows it must change, and
+then say why). Not the rules, the page, the tests or the tools.
+An independent checker went through both levels this morning. Its report: `/home/claude/work/out/check4/REPORT.md`; its
+notes, scripts and logs: `/home/claude/work/out/check4/` (PROGRESS.md; `fine.mjs`, `trace.mjs`, `c224c.mjs`, `wall9.mjs`,
+`wall9b.mjs`, `door9.mjs`, `door9b.mjs`, `second8.mjs`, `two8.txt`, `line8b.mjs`, `line8c.mjs`, `cure9.mjs`, `lib.mjs`);
+its trial copies with the cures in: `/home/claude/work/out/check4/cured/`. How these levels are built and measured: the
+designers' folders `/home/claude/work/out/levels6/B2/` (Level 9: `gen9.py`, `ae.mjs` for points a to e, PROGRESS.md) and
+`/home/claude/work/out/levels6/A2/` (Level 8: REPORT.md, `my/`). What FAIR means: "## Step 2" (the paragraph that begins
+"The judge is") and "## Step 2b" (points a to e) above.
+Install exactly four cures, as shape edits in `blueprint.json` (the lasting source), rebuilt with `tools/blueprint.py`,
+and nothing else:
+- 8.2, Level 8: the ice under the first cave's floor is brought flush up to the floor over x 150 to 334, so that a Dig
+  over it is refused and kept everywhere (never spent on 2 to 4 units of snow).
+- 9.1, Level 9: an ice toe at x 270 to 276, y 352 to 366, so that a bridge whose last piece stops a unit short still joins
+  the far bank.
+- 9.2, Level 9: the underside of the ice in the tunnel wall on the far bank raised from y 339 to y 330, so that a stair
+  built against that wall cannot bring the band in above the snow a Tunnel needs.
+- 9.3, Level 9: the roof of the door room lowered to y 576 over x 96 to 170, so that a stair built leftwards there cannot
+  end flush at the wall above the door.
+Your built masks should match the checker's cured copies cell for cell: compare, and explain any difference.
+Then prove, on the installed levels (copies of the files as they were go to `C/before/` first):
+1. `node tests/sim.mjs two-ways-down` and `long-way-round`: ten home, 83.909 s and 79.829 s as before (or say why not).
+2. The checker's own scripts, run by you from its folder against the installed levels: 9.1 `fine.mjs` (every first Build
+   from x 163 to 238.9 gives ten); 9.2 `wall9b.mjs`; 9.3 `door9.mjs` and `door9b.mjs`; 8.2 `second8.mjs` (0 spent, all
+   refused and kept over x 150 to 328); 8.1 still closed (`line8b.mjs`, `line8c.mjs`: 0).
+3. `node tests/sweep.mjs --level <name> --all --spare --json <file>` for both, before and after: rows by outcome; no new
+   lost or stuck row; every lost or stuck row has a spare.
+4. Level 9's points a to e again with the designer's `ae.mjs` (first death with no taps at least 3.5 s; a Guard on the
+   first, second, third lemming coming back gives ten, nine, eight): unchanged.
+5. Fuzz, 1000 games each on seeds 13, 59, 17 and 71, both levels: 0 failed (Level 9, seed 17, game 1700358 is a known
+   fault of the check itself: stair cells charged to a second lemming; it does not count; any other failure does).
+6. `<name>_masks.png` for both: before and after side by side, with the changed cells marked.
+Machine: two cores shared with a renderer and a page builder: at most two long runs at a time, detached, looked at no
+more often than every 5 minutes. Keep PROGRESS.md current; write DONE at the end. Near 200,000 tokens, stop and report.
+Report: per cure, what you changed in the blueprint (the numbers), the proof's numbers, anything that did not come out as
+the checker said, and what you did not run.

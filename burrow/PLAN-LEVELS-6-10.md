@@ -345,3 +345,21 @@ worker owns.
   packed check 62 ok. For tests: wait for `G.loading.level === 'here'` before playing. For a release: the site's worker
   serves pictures cache-first, so its cache name must change whenever a level's picture changes. Not tried: the real
   private page (the coordinator checks it in the viewer), a real phone.
+- 11:05, STEP 6b DONE (the Opus check, round 2, 234,058 tokens; report `out/check4/REPORT.md`). Level 7: PASS, fair.
+  Level 8: PASS, fair, trap 8.1 closed; one small mend advised (8.2: over the ice a Dig is sometimes refused and sometimes
+  spent on a sliver of snow). Level 9: MISS with three narrow traps the designer's 5-unit sweep could not see: 9.1 a bridge
+  that stops one unit short of the far step and drowns the band though it looks whole; 9.2 a stair against the tunnel
+  wall; 9.3 a stair flush at the wall above the door. The checker tried a cure for each on its own copy (an ice toe; the
+  wall's ice raised; a lower roof in the door room) and all work there. STEP 2e (a fresh Sonnet designer, high;
+  `out/levels6/C/`) installs the four cures and proves them; the checker then runs its fault scripts on the installed
+  levels. Also from the checker, a rules matter, not a miss: a Build in the last 2 units before water leaves a gap at the
+  stair's foot and the band drowns; the cure is in the rules (the first piece starts under the builder's feet): queued as
+  job R9 after R8.
+- 11:08, THE KIT IS READY (the modeller; tested from a copy in /tmp as a stranger would). On `studio` as
+  `burrow/critters/kit/`, proofs in `burrow/critters/proof/` (the pick, every pose in the chosen look, the nine wools,
+  the tunnel strip). The coordinator looked at all four: every one of the 34 poses reads; the hat was lowered and fits
+  closer, so a critter with its hat stands about 33 units against 30.5 today (a tunnel is bored 21 high, so critters
+  already stood taller than their tunnels); the nine wools (red, pink, white, mustard, purple, green, teal, charcoal, blue)
+  are told apart at phone size on soil and on snow: accepted as they are. One coat takes about half an hour on two free
+  cores (34 cells and four close-ups). Row KIT is done; the three coat chats (KA, KB, KC) are started together, as James
+  approved at 10:17, by running the queue task three times.

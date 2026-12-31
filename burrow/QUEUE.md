@@ -15,7 +15,7 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | P6 | The picture of Level 6 (`up-and-over`) | same file, "## Step 3w"; that level only | nothing | `work/critter-escape-picture-6` | `handoff/critter-escape-picture-6.md` | taken (31 Dec 09:54, by a one-time chat started before this queue) |
 | T1 | The browser tests brought up to date with TAPS 2.6 | same file, "## Step 5b" | nothing | `work/critter-escape-tests` | `handoff/critter-escape-tests.md` | taken (31 Dec 09:58, by a one-time chat started before this queue) |
 | R8 | Rules: the Tunnel on a stair, and two small things | same file, "## Step 1b" | nothing | `work/critter-escape-rules-8` | `handoff/critter-escape-rules-8.md` | taken (31 Dec 10:03 Pacific, by the hourly queue chat) |
-| KIT | lead: the cuter critter's bake kit and the chosen look are on `studio`, with the brief "## Step K3" | | | | | lead: not yet |
+| KIT | lead: the cuter critter's bake kit (`burrow/critters/kit/`) and the chosen look (1.3, "rounder", with woollies) are on `studio`, with the brief "## Step K3" | | | | | done |
 | KA | Cuter critters rendered: coats asnow, smallcap, longcape (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | waiting |
 | KB | Cuter critters rendered: coats rusty, golden, palebib (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | waiting |
 | KC | Cuter critters rendered: coats winter, brown, summer (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | waiting |
