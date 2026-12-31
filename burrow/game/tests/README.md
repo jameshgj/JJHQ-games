@@ -81,18 +81,23 @@ The full run of a finished build, split over four machines, is written out in `t
 Both open a packed build (served from inside the test itself, nothing to start or stop) in headless Chrome with real touch
 input, and need `?qa=1` on the page (TAPS.md, T1 to T4). Run from `/home/claude/work/critter`. Exit code 1 means something failed.
 
-    node tests/scenarios.mjs  --build DIR [--size 390x844] [--only J1,L3,REPLAY] [--level dig-down] [--json FILE]
+    node tests/scenarios.mjs  --build DIR [--size 390x844] [--only J1,L3,REPLAY] [--level dig-down] [--json FILE] [--home] [--with26]
     node tests/messy_taps.mjs --build DIR [--size 390x844] [--games N] [--seed S] [--level name] [--actions 55] [--log FILE] [--home] [--with26]
     node tests/messy_taps.mjs --replay SEED --build DIR [--size WxH] [--home] [--with26] [--out DIR]
 
 - Always give `--build` (the default is an old folder). `--size`: 390x844, 360x640 or 430x932. `--home` opens the page with `home=1` (TAPS A7).
 - `--with26`: the page has TAPS 2.6 (it has `window.__demo.sounds` and `window.__demo.loading` with `?qa=1`). Without it the 2.5 page is expected, and a sound button is reported.
+  With it `scenarios.mjs` also runs the 49 scenarios written for 2.6 before the page had it (tag `v26`; `--only v26 --with26` runs
+  just them): `tests/lib/v26_loading_sound.mjs` (LD3 to LD6, SN1 to SN7) and `tests/lib/v26_cuter.mjs` (C2, C3, Z2, E2, H1).
+- `--only` takes whole tags (`Z1c`) or a tag without its last small letter (`Z1` runs `Z1`, `Z1b`, `Z1c`, …).
 - `scenarios.mjs`: one scripted scenario per rule, plus the owner's First Snow game (REPa to REPd). Read the `PASS`/`FAIL`
   lines (rule number, what was tried, and on a failure what was seen); the last three lines sum up. `ERR` = console or page error.
 - `messy_taps.mjs`: seeded random play over all ten levels (seed % 10 is the level). `--games` is per level (default 4). Nothing a
   player can tap starts the demo, so now and then the test starts it itself (`window.__showMe()`, written in the action list). Each distinct failure is printed once with its
   rule, how many games hit it, a replay command and the exact actions. `--replay` prints every action and the page's answer,
   and saves a picture at each failing step. A seed plays the same game every time on the same build, size and switches.
-- Time: the full scenarios take about 50 minutes on two shared cores; a messy game takes about 35 s (20 per level = about 2 hours).
-- P3, A5, LD1, J6 and P4c run in real time and can wobble on a loaded machine: rerun those alone before believing a failure.
+- Time (31 Dec, the 2.5 page, two cores): the full scenarios, 825 checks, took 26 minutes with nothing else running and 33 beside
+  another run; a messy game takes about 15 s (30 games in 430 to 470 s; 20 per level = about 50 minutes).
+- P3, LD1, J6c, P4c and Z1r (and with `--with26` LD6r and E2r) run in real time and can wobble on a loaded machine: rerun those
+  alone (`--only P3,A5,LD1,J6,P4c,Z1r,LD6r,E2r`) before believing a failure.
 - Pictures of the main moments: `node tests/lib/messy_clips.mjs --build DIR --out DIR`.
