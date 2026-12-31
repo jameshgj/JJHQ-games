@@ -9,5 +9,7 @@ export function play(top,o={}){const s=o.state??fresh(),frame=o.frame??F,lim=o.l
   for(const [k,j,w] of steps)if(!did[k]){const b=s.lems.find(b=>b.alive&&w(b));if(b&&R.give(s,b,j)){did[k]=+s.time.toFixed(2);if(k==='dig1')did.digger=b.id;}break;}
   if(!o.noRelease&&s.spawned>=10&&did.dig3&&s.lems.every(l=>!l.alive||l.state==='guard'||l.y>600))
    for(const g of s.lems)if(g.alive&&g.state==='guard')R.release(s,g);
-  R.step(s,frame);if(s.stuck&&!o.keep)break;}
+  R.step(s,frame);if(s.stuck&&!o.keep){
+   // a player told "nobody can get anywhere": send the guards past the pool walking first, then the rest
+   const g=s.lems.filter(l=>l.alive&&l.state==='guard'),far=g.filter(l=>l.x>250||l.y>320);if(!g.length)break;for(const l of far.length?far:g)R.release(s,l);}}
  return {home:s.home,lost:s.lost,t:+s.time.toFixed(1),over:s.over,stuck:s.stuck,did,deaths:s.deaths,s};}
