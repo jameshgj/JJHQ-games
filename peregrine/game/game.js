@@ -1474,7 +1474,8 @@ function bannerNow(){ const h=G.hero,cl=c=>'rgb('+c.map(v=>Math.round(v*255)).jo
 // Returns how far down the band and the mirror reach.
 function hudBand(x,k,font,ink,ls){ const b=bannerNow(),y=bandY(k),m=S.mirror,under=y+(m?m.h:40*k);if(!b)return under;
   const l=10*k,r=m?m.x-6*k:W-10*k,room=r-l,mid=(l+r)/2,fit=(t,w,size,sp)=>{x.font=font(w,size);ls(sp);const n=x.measureText(t).width;if(n>room-10*k){const c=(room-10*k)/n;size*=c;x.font=font(w,size);ls(sp*c);}return {size,w:x.measureText(t).width};};
-  const T=fit(b.title,800,b.size||16,1.4),Hl=b.help?fit(b.help,500,12,.2):null,w=Math.min(room,Math.max(T.w,Hl?Hl.w:0)+22*k),h=(Hl?40:26)*k;
+  const T=fit(b.title,800,b.size||16,1.4);let Hl=b.help?fit(b.help,500,12,.2):null,w,h;const size=()=>{w=Math.min(room,Math.max(T.w,Hl?Hl.w:0)+22*k);h=(Hl?40:26)*k;},under_=()=>HB.some(o=>o.kind==='ring'&&meet({x:mid-w/2,y,w,h},o));size();
+  if(under_()){Hl=null;size();if(under_())return under;}                          // the aim ring is up in the band (rare: seen on the shortest screen): first the help line goes, then the banner waits
   x.globalAlpha=b.a;x.shadowColor='transparent';x.textAlign='center';x.fillStyle=b.fill||'rgba(8,8,10,.66)';x.fillRect(mid-w/2,y,w,h);x.fillStyle=b.col;x.fillRect(mid-w/2,y,w,2.5*k);
   if(b.ink)x.fillStyle=b.ink;x.font=font(800,T.size);ls(1.4*T.size/(b.size||16));x.fillText(b.title,mid,y+19*k);
   if(Hl){x.fillStyle=ink(.94);x.font=font(500,Hl.size);ls(.2*Hl.size/12);x.fillText(b.help,mid,y+34*k);}x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)';hbox('banner',mid-w/2,y,w,h);return Math.max(under,y+h); }
