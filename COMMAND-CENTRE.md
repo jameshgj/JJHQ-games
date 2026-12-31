@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 13 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 14 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -130,6 +130,16 @@ His sheet, word for word as he sent it to the Critter Escape chat at 15:23 (Paci
 > STAY ON BRIEF
 > -
 
+James's change to the sheet, 30 Dec 2026, 16:50 (after asking "Wait why not in parallel"; he asked for a note to copy to his other chats). It replaces the line "Run one helper at a time unless speed really matters":
+
+> - Run helpers in parallel when their jobs don't depend on each other. It costs about the same tokens and finishes sooner.
+> - Run one at a time when a job needs another's result first, or when both would change the same files.
+> - Check the early job before building much on top of it, so a miss doesn't mean redoing the rest.
+> - Final tests run alone, with nothing else loading the machine.
+> - Don't have a helper wait by polling. Start it when its inputs exist.
+
+The missing "STAY ON BRIEF" lines, as the coordinator suggested them and as his memory now holds them: do the job in the brief and nothing else (note anything else worth doing, do not build it); if the brief is unclear, ask one plain question before spending tokens; only message him when he has something to do.
+
 How the studio applies it:
 - The table "AT THE START" is one file per job in the game's folder (the first: `burrow/PLAN-2.4.md`).
 - A consult of the top model is a helper started on that model with a short brief and the pictures or tables it must judge, never the whole chat.
@@ -142,6 +152,7 @@ Raise the version number when a rule or the way of working changes, and add a li
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 14, 2026-12-30, Critter Escape chat, from James: helpers may run in parallel where their jobs do not depend on each other.
 - Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.
 - Version 12, 2026-12-30, Critter Escape chat, from James: the coordinator says which model and effort each chat and helper runs on, and tells him when to switch (rule 14).
 - Version 11, 2026-12-30, Critter Escape chat, from James: message him only when he has something to do (rule 13).

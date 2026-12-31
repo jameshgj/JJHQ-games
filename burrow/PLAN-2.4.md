@@ -46,3 +46,12 @@ message to the same helper, or picked up from its folder. The tester is finishin
   step, with James's three-miss rule. It writes `out/plan24/LOG.md` and `PROGRESS.md`, and reports to the main chat only at
   two gates: A, after step 5, with the pictures to judge (burrow hole, Turn Back, guard mark); B, after step 6, with the
   test evidence. If the foreman cannot start helpers it says so at once and the main chat runs the steps itself.
+- 15:56, the foreman could not start helpers (helpers have no tool for it), so the main chat runs the steps. Learned: every
+  helper start costs about 85,000 tokens before it does anything (the app's count for a helper that did two tool calls), so
+  the Opus checks are merged into three: rules with levels, the page, the tests. A second server restart at 15:43 lost every
+  stopped helper; the briefs on disk made fresh ones possible.
+- 16:24, step 2: Turn Back reshaped and proven (`out/levels4/TURNBACK_READY`). 16:32: the rules' long runs finished, all clean
+  (fuzz 1000 games a level on two seeds, nine levels; solver on nine levels): `out/rules3/runs.summary`.
+- 16:48, James: "Why so slow", "Wait why not in parallel". From 16:50 the independent jobs run side by side: step 3 (pictures),
+  steps 4 and 5 (page, one helper), step 6 part 1 (the tests rewritten to 2.4), beside the end of step 2 (the sweep of the
+  other levels). The full test run still waits for the build and runs alone.
