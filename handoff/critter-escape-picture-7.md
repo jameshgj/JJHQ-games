@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 7 (`hold-the-line`)
-NOT READY: work in progress. The look is being settled on small previews; the full render comes next.
+NOT READY: the picture is rendered, measured and on this branch; the look by a helper that did not make it is still to come.
 
 ## For any other picture chat (Levels 8, 9 and 10 have the same three things)
 The render tool as it is gives three faults on this level. All three are cured by options in a copy of the tool; the tool itself
@@ -21,11 +21,18 @@ and `--deep`) and `hold-the-line-previews-water-and-shaft.jpg` (four waters, thr
 - Setup with Blender and assets: READY in 115 s; `check_packed` 62 ok, 0 failed (with the flat stand-in picture).
 - The ground rebuilt from `blueprint.json` in a side folder: `mask.bin`, `mask.png` and `level.json` byte for byte the same.
 
+- Rendered with `--shade 32 --deep --water 0.45,0.57,0.16,0.030`: 1955 s in all on two cores (picture 1616 s, door tiles 76 and 77 s).
+- `start.jpg` 1075 by 2329, progressive, quality 85, 397,058 bytes (quality 86 would be 418,208). `door.webp` 430 by 214, 7,484
+  bytes. `level.json`: only `wayIn`, `doorPicture`, `doorway` added (`pictureWidth` was 1075 already).
+- Sheet `burrow/playtests/2026-12-31-pictures/hold-the-line.jpg`; the tool as it is against the new picture:
+  `hold-the-line-compare.jpg` beside it.
+
 ## Not done
-- The full render, the measurements, the looks, the sheet.
+- The independent look, the last checks, the final note.
 
 ## Checked (what, how, by whom, the numbers)
-- Nothing of the final picture yet.
+- So far by the helper that made it (Sonnet): worst misalignment 2.12 units (limit 3); sim ten home, 44.753 s; packed page 62 ok,
+  0 failed, on this branch's page and on the newest page of `studio` (2e2ebfc). The independent check comes next.
 
 ## Not checked
 - Everything else.
