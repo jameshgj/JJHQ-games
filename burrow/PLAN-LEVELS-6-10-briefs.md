@@ -543,3 +543,59 @@ Only if your prompt says "and the older five": also write re-encoded COPIES of `
 `soft-landing`, `turn-back` and `level1` (and `levels/level1/built.jpg`) at the same 400 KB setting into
 `burrow/playtests/2026-12-31-pictures/reencoded/<name>/` (never touch the originals), with a sheet `reencoded.jpg` of
 matching full-size crops, old beside new, so the lead can decide.
+
+## Step 5b (worker chat "Critter Escape: tests up to date"): every check brought to TAPS 2.6. Folder `/home/claude/work/out/messy/`
+You are the independent tester: checks are written from `TAPS.md` (in the game folder; now version 2.6) alone, never from
+the page's code. The suite: `tests/scenarios.mjs`, `tests/messy_taps.mjs`, `tests/lib/messy_*.mjs`,
+`tests/check_packed.mjs`, `tests/phone_qa.mjs`; how it is run: `tests/README.md` and the last tester's notes, which setup
+puts in `/home/claude/work/out/messy/` (`TESTS_READY_25`: the commands of the full run and their times; `FINAL_24_DONE`,
+`FINAL_24B_DONE`: the verdicts of the last full run with every mend made to the tests; `PROGRESS25.md`). You may edit only
+files under `tests/`. Branch `work/critter-escape-tests`; handoff note `handoff/critter-escape-tests.md`. Setup:
+`bash toolkit/setup.sh --no-blender --no-assets`. Pack the game to test it: `cd /home/claude/work && node
+critter/tools/pack.mjs out/messy/pack26` (ten levels; five still have flat stand-in pictures; Levels 7, 8 and 10 are still
+being reshaped by other chats, so write nothing that depends on a new level's shape, only on its `demo.js` and `level.json`
+as found at run time).
+Where the page is today (the branch you cloned): it has everything in TAPS up to and including "The opening look (2.5)",
+"Going home (2.5)" and "Coats (2.5)": "Show me" is gone, slow time is gone, the opening look and the going-home are in,
+nine coats are in. It does NOT yet have 2.6: loading by level (LD3 to LD6), sound (SN1 to SN7), and "Cuter" (C2, C3, Z2,
+E2, H1). Those are being built now in the lead's chat.
+PART 1. Bring the suite to the page as it is. The tests were last brought up before these changes, so about 130 lines
+still press "Show me" (`#cardB`, `#endWatch`) or read the slow-time switch. From TAPS:
+1. A1, A2, S1, S4, S5, W2: no "Show me" anywhere a player can tap (start card, stuck card, too-many-lost card, end card);
+   each card has exactly the buttons TAPS gives it; the demo starts only by `window.__showMe()` (with `?qa=1`) and in film
+   mode. Where a check used the button to start the demo, use the hook.
+2. J6, P4, T5: no slow time: no `#slowSwitch`, no `G.slowOn` or `G.slowed`; a tap on a job button does not slow the
+   game's clock (measure it); the pause bar is on one line at 360 wide with its buttons and nothing else.
+3. Z1 (test only what Z2 keeps, so the checks survive 2.6): with `intro=1`, after Play the clock stands at 0:00, nobody
+   comes out, nothing is lost and no job can be given until the picture is out; any tap skips it; a second play of the
+   same level gets the short version; with `?qa=1` alone it is skipped; never in film mode; the zoom button pulses
+   twice at the end; `G.intro` goes through its values and ends `null`.
+4. E1: `G.drawn.leaving` while lemmings go in; the home count ticks when the rules count it, not when the picture ends;
+   the end card comes only when the last one's leaving has finished; it follows 2x, 4x and pause; two leaving at once
+   overlap and neither waits for the other.
+5. C1: in every level's ten all nine coats appear, one of them twice; the same lemming has the same coat on a second
+   play and in the demo; with the eight extra sheets blocked (refuse their requests) everybody is drawn in coat 1 and
+   nothing is blank; `G.drawn.coats`.
+6. R1's stair sentence as the player meets it: a Dig, Tunnel or Slant given on a stair over water is refused, the job is
+   kept and the line says why (find a level where the demo builds over water).
+7. Random play (`messy_taps`) and `phone_qa`: no "Show me", no slow switch; still all ten levels.
+Shake down at 390x844 with `--home` (one pass, to find faults in your own checks). Judge every failure from its trace: the
+page's fault (write it in the note, with the evidence and the exact steps) or the check's (mend it).
+PART 2. Write the checks for 2.6 now, from TAPS alone, so they are ready the hour the page has them: LD3 to LD6 (throttle
+the network; refuse a picture once and twice; second visit from cache with the network off), SN1 to SN7 (through
+`G.sounds`, `G.music`, `G.soundOn`, `#sound`, `#soundCard`: one entry per event SN2 names, nothing before the first tap,
+the thinning at 2x and 4x, pause and hidden page, the remembered choice), C2 (sheet size and the three new cells are
+drawn where E2 and H1 use them), C3 (`little` in `G.drawn.coats`: the same three coats in every level, drawn at 0.8 about
+the feet; taps, marks and rings unchanged), Z2 (`G.intro` is `'close'` first; falls back when `hero_N.webp` is refused),
+E2 (`G.drawn.leaveStage`; the counter's bump), H1 (`G.drawn.endRow`: only those home, none on a lost card; the card still
+fits at 360 by 640). Tag every one of them `v26`, skipped unless `--with26` is given, so the suite passes on today's page
+and the lead can switch them on. Where TAPS does not say enough to write a check, do not guess: list the question in your
+note under "For the lead".
+PART 3. The full run will be split over four chats, each alone on its machine. Write `tests/FULL_RUN.md`: four command
+lists A (scenarios 390x844 with `--home`, then the real-time checks alone, then `check_packed`), B (scenarios 360x640
+without home, clips), C (random taps 390x844 `--home`, 20 a level, new seeds), D (random taps 360x640, 10 a level, new
+seeds, and the ten real-tap wins at both sizes), each with what it writes, how long it took you or your estimate, how to
+replay a flagged game, and how to tell a test's fault from the page's. Say what has never been run.
+Hand back: `tests/` on your branch; the note with: checks added, reworded and removed (counts), the shake-down's numbers,
+every fault you believe is the page's, the questions for the lead, what you did not do. An Opus helper in your chat that
+did not write the checks reads ten of the new ones against TAPS and says whether each tests what TAPS says.

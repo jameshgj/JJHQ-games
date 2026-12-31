@@ -251,3 +251,45 @@ ice; the thump job and Climb; levels 11 to 20.
 Worker chats follow `WORKERS.md` at the root of the branch. Before any worker starts, the game source on `studio`
 (`burrow/game/`) is brought up to date from the machine's working copy, and the helpers here stop editing the files the
 worker owns.
+
+## 31 Dec, 09:29 to 09:55: "Get it all done" (James), and the first separate chats
+
+- James, 09:29, after his sheet: "Get it all done". Read as: everything asked for and shown goes in, without further asking:
+  all four "cuter" ways (A woollies, B little ones, C rounder, D happy moments), sound (he gave no pick: the lead's default,
+  style 3 Musical with tune B Kalimba walk), loading, the opening, the leaving. Not read as the ten "10x" ideas: those were
+  written for a message meant for another chat and stay an offer.
+- Spec: TAPS.md is version 2.6 (the 2.5 text is saved as `out/TAPS.2.5.md`): loading by level (LD3 to LD6), sound (SN1 to
+  SN7; the game plays as "playback", so it is heard with the phone on silent; a sound button on the start card and the
+  pause bar), cuter (C2 woollies and the rounder shape with sheets of 8 by 5 cells: 31 joy, 32 wave_1, 33 front_blink; C3
+  three coats are little ones at 0.8; Z2 the opening starts on a close-up from `hero_N.webp`; E2 a jump for joy with sparks,
+  a wider glow and a bump of the counter; H1 the ones who got home wave on the end card).
+- Page step 4c (the page builder, 101,948 tokens): PASS. No "Show me", no slow time, the opening look, going home; its
+  check 273 of 273 at both sizes. The coordinator looked at opening.jpg and leaving.jpg: the opening is not close enough
+  to see the critter (hence Z2) and the leaving reads small at phone size (hence E2). Resumed for step 4d (loading).
+- Levels 9 and 10 (helper B2, 335,918 tokens): Level 9 DONE and accepted: deadly shaft back, a low snow roof so that a
+  second Build cannot bridge the shaft and skip the Guard, `spawn.every` 0.9, points a, b, d, e met; c met for a Guard
+  given left of the burrow (first: ten home, second: nine, third: eight), not for one given right of the burrow, which
+  turns the newcomers to the shaft: accepted as point d's wrong first Guard (the second Guard then saves nine or ten).
+  Fuzz: seeds 13, 59, 71 clean; seed 17 one failed game, the check's own fault (stair cells charged to a second
+  lemming): to mend with A1. A possible rules fault kept in `B2/rulesfault_shape/` (a Tunnel from a stair into snow
+  left above an earlier tunnel, spent for nothing): for the rules builder with A1. Level 10 not started: it went to a
+  separate chat.
+- Tools (helper, 237,166 tokens): `toolkit/TOOLS.md` and `toolkit/setup.sh` written; 64 to 89 s on this machine with
+  fresh Node, Chrome, Python packages and all assets. The coordinator mended the stale packed-page test (it pressed
+  "Show me"), made a failing game test a note and not a machine fault, added the copies of the render and design scripts,
+  and ran it from a fresh clone into an empty folder: READY, `check_packed` 62 of 62 on ten levels, 229 s at load 8.
+- Pushed the same morning: the live critter generator (`toolkit/blend/lemkin.py`), the coat bake and its full-quality
+  sheets (`burrow/coats/`), the picture scripts (`burrow/art/`), the sound scripts, the level designers' scripts
+  (`burrow/levels6-tools/`), the cuter mock-up scripts, the tests' notes (`burrow/tests-notes/`).
+- Separate chats started (one-time scheduled tasks; each got automatic approval and, since it cannot be set from here,
+  this chat's own model; James was asked at 09:52 whether he wants them on Opus): "Critter Escape: Level 10" (brief Step
+  2d, branch `work/critter-escape-level-10`), "Critter Escape: picture, Level 6" (brief Step 3w, branch
+  `work/critter-escape-picture-6`; also the first run of the setup with Blender on a new machine). Next: "Critter
+  Escape: tests up to date" (brief Step 5b).
+- Helper here: "Cuter critters: combined model, proof, bake kit" (Sonnet high, `out/cuter2/`): one generator with woollies
+  and the rounder shape, both looks (CUTE 1.3 and 1.6) for the coordinator to pick by eye, every pose, nine wools,
+  close-ups, and a kit the separate chats will run for the nine coats.
+- A server restart at about 09:43 cut three helpers: two came back by themselves, the Levels 7 and 8 designer was
+  resumed by message. The rules builder and the Opus checker of this morning are lost; fresh ones will take A1 and round 2.
+- The MacBook: `~/claude-tools/jjhq-games` is a clone of the `studio` branch (made by the Peregrine chat at 09:52, at this
+  branch's head then). Refresh after pushes: `git -C ~/claude-tools/jjhq-games pull --ff-only`. Nothing is left running there.
