@@ -47,5 +47,21 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 10:11 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 10:17 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+
+### Helper A (scenarios)
+
+# Helper A progress
+Status: all six items WRITTEN in tests/scenarios.mjs (+ exports in lib), syntax-checked, NOT YET TRIED in a browser.
+Waiting for the baseline run (pid 20534) to end, then trying each with --only, then shake-down.
+Added to lib: C.ready, C.film, C.tappables, openPage({intro, film}), snap.intro; P.endUp.
+Decisions: end card waits for leaving (E1) -> P.endUp before reading it. A5/A5b now stepped with ?qa=1 + __showMe
+(the hook does not exist without ?qa=1). Real-time set should become P3,A5,LD1,J6,P4c,Z1r.
+
+### Helper B (random play, phone test, clips, the full-run sheet)
+
+# B26 progress (helper B: random play, phone test, clips, full-run sheet)
+Done: read BRIEF, TAPS 2.6, all six files and both libs.
+In hand: 1 tests/messy_taps.mjs
+Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if budget)
 <!-- helpers' progress: end -->
