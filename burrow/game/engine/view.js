@@ -9,6 +9,11 @@ const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // o
 // C2: a sheet of five rows has three more cells. A coat whose sheet is still the four-row one shows these in their place
 const NEW_ROWS = 1600, FALLBACK = {31: 10, 32: 15, 33: 13};                  // joy: fall2; wave_1: wave; front_blink: front
 const HERO = {w: 640, h: 800, cells: {13: 0, 33: 1, 15: 2, 32: 3}};           // Z2: the close-up sheet: which of its four is which cell
+// Each of the four is rendered hair by hair, so a change of whole pictures makes the fur shimmer. The blink and the second wave picture are
+// therefore the first picture with one soft-edged area of the other laid into it: the eyes, and the arm (x, y, width, height in a cell).
+// Under `cut` the frames end in flat fur and bare heels, which are not drawn
+HERO.steady = [{over: 0, from: 1, area: [208, 406, 222, 112]}, {over: 2, from: 3, area: [120, 430, 150, 196]}];
+HERO.soft = 18; HERO.cut = 684;
 // the sheet: 0 to 7 walk; single poses; four frames each of digging down, tunnelling ahead and laying a step; then leaving by the door, seen from behind
 const FRAME = {guard: 8, fall: 9, fall2: 10, float: 11, climb: 12, front: 13, land: 14, wave: 15, dig: 16, tunnel: 20, build: 24, exitA: 28, exitB: 29, exitC: 30, joy: 31, wave1: 32, blink: 33};
 // each job: its name, and for the three that dig a small arrow showing which way (how many there are comes from the level)
@@ -1161,7 +1166,7 @@ export function startGame(levelName, opts = {}) {
     else { ctx.fillStyle = 'rgba(30,42,70,.2)'; ctx.beginPath(); ctx.ellipse(x, y, w * 0.2, w * 0.045, 0, 0, 7); ctx.fill(); }
     ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face, 1);
     const h = w * SPR.fh / SPR.fw, top = -h * 275 / SPR.fh;
-    if (hero) ctx.drawImage(hero, HERO.cells[cell] * HERO.w, 0, HERO.w, HERO.h, -w / 2, top, w, h);
+    if (hero) ctx.drawImage(hero, HERO.cells[cell] * HERO.w, 0, HERO.w, HERO.cut, -w / 2, top, w, h * HERO.cut / HERO.h);
     else { const f = cellOf(coat, cell); ctx.drawImage(sheetOf(coat), (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -w / 2, top, w, h); }
     ctx.restore();
     G.drawn.closeUp = {x, y, w, cell, coat, hero: !!hero, little: k < 1};
@@ -1558,13 +1563,38 @@ export function startGame(levelName, opts = {}) {
     for (const n of [first, 2, 3, 4, 5, 6, 7, 8, 9].filter((n, i, all) => n > 1 && all.indexOf(n) === i))
       fetchFile('assets/lem_' + n + '.webp').done.then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
   }
+  // the close-up sheet with its second and fourth pictures remade: first*(1 - m) + second*m, m being 1 inside the area and soft at its edge
+  function steadied(im) {
+    const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
+    const sheet = canvasOf(4 * HERO.w, HERO.h), c = sheet.getContext('2d');
+    c.drawImage(im, 0, 0);
+    const mask = canvasOf(HERO.w, HERO.h), m = mask.getContext('2d'), part = canvasOf(HERO.w, HERO.h), q = part.getContext('2d');
+    for (const {over, from, area: [x, y, w, h]} of HERO.steady) {
+      const d = HERO.soft, half = d / 2;
+      m.clearRect(0, 0, HERO.w, HERO.h);
+      for (let i = 0; i < d; i++) {       // rings inwards, from half the soft edge outside the area to half inside it
+        const k = i - half, a = (i + 1) / (d + 1);
+        m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
+        m.save(); m.beginPath(); m.rect(x + k, y + k, w - 2 * k, h - 2 * k); m.clip(); m.fillRect(0, 0, HERO.w, HERO.h); m.restore();
+      }
+      m.globalCompositeOperation = 'source-over'; m.fillStyle = '#000'; m.fillRect(x + half, y + half, w - d, h - d);
+      q.globalCompositeOperation = 'copy'; q.drawImage(im, from * HERO.w, 0, HERO.w, HERO.h, 0, 0, HERO.w, HERO.h);
+      q.globalCompositeOperation = 'destination-in'; q.drawImage(mask, 0, 0);
+      c.save(); c.beginPath(); c.rect(from * HERO.w, 0, HERO.w, HERO.h); c.clip();
+      c.globalCompositeOperation = 'copy'; c.drawImage(im, over * HERO.w, 0, HERO.w, HERO.h, from * HERO.w, 0, HERO.w, HERO.h);
+      c.globalCompositeOperation = 'destination-out'; c.drawImage(mask, from * HERO.w, 0);
+      c.globalCompositeOperation = 'lighter'; c.drawImage(part, from * HERO.w, 0);
+      c.restore();
+    }
+    return sheet;
+  }
   // Z2: the close-up sheet of this level's first coat; only that one is held on to. Never waited for: without it the close-up is drawn
   // from the coat's ordinary cells. A packed page knows which there are
   function loadHero(coat) {
     const src = 'assets/hero_' + coat + '.webp';
     for (const other of files.keys()) if (other.startsWith('assets/hero_') && other !== src) files.delete(other);
     heroes.forEach((_, n) => { if (n !== coat) delete heroes[n]; });
-    if (INTRO && !heroes[coat] && (!opts.heroes || opts.heroes.includes(coat))) fetchFile(src).done.then((im) => im.decode().catch(() => {}).then(() => { heroes[coat] = im; })).catch(() => {});
+    if (INTRO && !heroes[coat] && (!opts.heroes || opts.heroes.includes(coat))) fetchFile(src).done.then((im) => im.decode().catch(() => {}).then(() => { heroes[coat] = steadied(im); })).catch(() => {});
   }
 
   // The level on screen can be played: now, and not before, the things nothing waits for are asked for, the next level's pictures among them
