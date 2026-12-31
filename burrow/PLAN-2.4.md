@@ -96,3 +96,5 @@ message to the same helper, or picked up from its folder. The tester is finishin
   work); (b) I rerun the first checker's own scripts (`out/check1/`) on the mended rules myself instead of a second Opus
   helper; (c) pack, `check_packed`, viewer check by me; (d) ONE fresh Sonnet tester for the full run alone on the machine
   (about 300,000), whose results I judge myself. Asked James for his yes to about 0.6 million more before (d) starts.
+- 19:36, James: "Yes stop asking for build cost". The full test goes ahead once the rule mends are in, and from now on no
+  build waits for a yes on its token cost (command centre, version 15). Costs are still kept down and logged here.

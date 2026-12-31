@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 14 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 15 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -140,6 +140,8 @@ James's change to the sheet, 30 Dec 2026, 16:50 (after asking "Wait why not in p
 
 The missing "STAY ON BRIEF" lines, as the coordinator suggested them and as his memory now holds them: do the job in the brief and nothing else (note anything else worth doing, do not build it); if the brief is unclear, ask one plain question before spending tokens; only message him when he has something to do.
 
+James's second change to the sheet, 30 Dec 2026, 19:36 (in the Critter Escape chat, when asked for a yes to a build running about 0.6 million tokens over its estimate): "Yes stop asking for build cost". So: do not ask him for a yes on the token cost of a build, at its start or when it runs over. Everything else in the sheet stands: lowest token use, the cheapest model that can do the step, re-plan when one job passes about 300,000 tokens, and write what each step cost in the project's plan log so he can see it if he asks. He said it about this game's builds; the other chats should take the same sense unless he tells them otherwise.
+
 How the studio applies it:
 - The table "AT THE START" is one file per job in the game's folder (the first: `burrow/PLAN-2.4.md`).
 - A consult of the top model is a helper started on that model with a short brief and the pictures or tables it must judge, never the whole chat.
@@ -152,6 +154,7 @@ Raise the version number when a rule or the way of working changes, and add a li
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 15, 2026-12-30, Critter Escape chat, from James: "Yes stop asking for build cost". No more asking him for a yes on a build's token cost; costs are still kept down and written in the plan log.
 - Version 14, 2026-12-30, Critter Escape chat, from James: helpers may run in parallel where their jobs do not depend on each other.
 - Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.
 - Version 12, 2026-12-30, Critter Escape chat, from James: the coordinator says which model and effort each chat and helper runs on, and tells him when to switch (rule 14).
