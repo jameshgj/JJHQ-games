@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 12:33 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 12:59 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -116,10 +116,11 @@ Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if bu
 
 ### Helper C (the 2.6 checks: loading and sound)
 
-# helper C progress
-File: tests/lib/v26_loading_sound.mjs  (written in full: LD3a-c, LD4a-e, LD5a-d, LD6a,b,r, SN1a,b, SN2a-j, SN3a, SN4a-c, SN5a, SN6a, SN7a-c)
-In hand: trying the machinery on pack26 (scratch), then running every tag with --with26.
-Next: report.
+# helper C progress: DONE
+File: /home/claude/work/critter/tests/lib/v26_loading_sound.mjs, 36 scenarios (LD3a-c, LD4a-e, LD5a-d, LD6a,b,r, SN1a,b, SN2a-j, SN3a, SN4a-c, SN5a, SN6a, SN7a-c).
+Saved (9320573). On pack26 with --with26: 36 FAILs, 0 PASS, 22 s (output: today.txt here).
+Scratch trials with the probes bypassed: try/ (stub.py). Never run against a page that has 2.6.
+Questions for the lead are in the final report.
 
 ### Helper D (the 2.6 checks: cuter)
 
@@ -314,4 +315,158 @@ R1's stair sentences (not in the two files; all but the first are tested on the 
   messy_taps.mjs, rules_fair.mjs, fuzz_rules.mjs, phone_qa.mjs, engine/rules.js. "Untested" rests on reading and word searches
   of the two files, so a check worded unexpectedly could have been missed.
 - Did not open index.html, engine/view.js or engine/replay.js. Changed no test. Made no broken page to prove a weakness.
+
+### Helper E (mends after the first reading)
+
+# Helper E progress (finished)
+Done: mends 1-14 in tests/scenarios.mjs; run --only Z1,E1,C1,R1 at 390x844 pack26 --home: 121 checks, 117 pass, 4 fail, 328 s.
+The 4 fails are one thing, left failing on purpose: E1, on Dig Down the SEVENTH lemming to reach the door (need 8) is drawn
+leaving 2.00 s (TAPS E1: about 1.2 s). engine/rules.js line 731 counts the lemming itself in "home + exit === need - 1",
+so it holds number need-1, not the need-th the brief allowed. For the lead: change TAPS or the rules (or the allowance).
+New scenarios: C1c (late sheets), C1d (coat for life), C1e (pictures differ).
+Not run: 360x640, 430x932, --with26.
+
+### Checker (Opus), the checks of part 2
+
+# Second checker: do the eight 2.6 checks test what TAPS says?
+
+"Ran" means I ran it on today's 2.5 page (pack26) or on `engine/rules.js`. Everything else is from reading. No check has met a page that has 2.6.
+
+| Check | Tests TAPS? | MUST mends |
+|---|---|---|
+| LD4c | YES | none |
+| LD5a | YES | none |
+| LD6b | YES | none |
+| SN2a | PARTLY | two: `land` is miscounted; `win10` is timed from the end of the card's fade |
+| SN3a | PARTLY | none |
+| C3b | PARTLY | none |
+| Z2 | PARTLY | none |
+| H1 | PARTLY | one: `overflow: hidden` counts as scrolling |
+
+## 1. LD4c: YES
+- **Rule:** LD4, "tries once more by itself; if that fails too the card says "The picture did not load." with one button, "Try again". It never waits silently." Also LD6's `'failed'` and P1's flash.
+- **Could fail on a good page:**
+  - The number of requests is read at the first look that shows the failure words, and "it does not go on asking" compares with that same reading. If start.jpg fails for the second time before the door picture's second request is out, the count is 1, or it changes later. The message prints the counts, but it reads as the page's fault.
+  - "Exactly two requests" would also count a `<link rel=preload>`. TAPS speaks of tries, not requests.
+  - A `console.error` by the page about the failed picture becomes an ERR fail (its words are shown).
+- **Could pass on a bad page:** hardly. It counts requests, waits on both clocks, and then taps "Try again" and plays. It leaves the sound button and "All games" out of "one button", and its name says so.
+- **Name:** clear.
+- **SHOULD:** let the requests come to rest (about half a second with none new) before counting.
+- **COULD:** allow for a preload; do not count the page's own console line about a refused picture.
+
+## 2. LD5a: YES
+- **Rule:** LD5, "When the level in hand can be played, the next level's pictures are fetched behind the game ... nothing else is fetched ahead", and `next` `'none'`.
+- **Could fail on a good page:**
+  - Any file under another level's folder counts, not only pictures. That is the letter of "nothing else", and the message lists the files.
+  - It takes `next` to be `'none'` on Level 10. TAPS does not say so outright (S4 supports it).
+- **Could pass on a bad page:**
+  - It lets all the level's own pictures go at once, so a page that starts on the next level after start.jpg but before the door picture is not caught.
+  - "Pictures" is satisfied by one picture of the next level (LD5b covers the rest for Stand Guard).
+  - An unexpected file outside `/levels/` is not noticed.
+- **Name:** clear.
+- **COULD:** print any other file fetched as a NOTE; ask for all the next level's pictures.
+
+## 3. LD6b: YES
+- **Rule:** LD6, "on a second visit a level already seen opens with no network at all".
+- **Its method works (ran):** with my own copy of its server (max-age=600), a second page in the same browser and the server closed, today's page opened and read "Play".
+- **Could fail on a good page:** lines such as "Failed to load resource: ERR_CONNECTION_REFUSED" are not cleared after the server is closed (LD4 and LD5d do clear theirs). The first visit never presses Play and the second does. A page that fetches anything later than the first visit's quiet moment gets an ERR fail although the level opened and played.
+- **Could pass on a bad page:** not that I can see for the level in the address. The first page is still open during the second visit, so the browser's memory could help a little.
+- **Name:** clear.
+- **SHOULD:** drop the refused-connection lines once the server is closed, or print them as a NOTE.
+- **COULD:** press Play on the first visit too; close the first page before the second opens.
+
+## 4. SN2a: PARTLY, two MUST
+- **Rule:** SN2's `play`, `out`, `job_dig`, `dig`, `land`, `home` with `n`, `pass`, `win10`; SN1's `end` layer; SN7's shape.
+- **How I tried it:** in a copy in my folder I gave today's page a stand-in `G.sounds`, fed by the rules' own events. 24 of 26 checks passed; the two that failed are both the check's fault.
+- **MUST 1, `land` (ran).** On Dig Down some lemmings land and drop again inside one 0.05 s step, so the recorder sees "falling, still falling" and misses the landing.
+  - The stand-in played one `land` per landing: 67 entries against 63 moments seen, so it failed with "extra".
+  - Rules alone: 67 landings, 63 or 64 seen. Soft Landing: 40 landings, 34 to 38 seen, so SN2b and SN2f, which use the same helper, are at risk.
+  - Mend: also count a landing when a falling lemming's `fall` has gone down since the last look. On the rules that found every landing in all five levels I tried.
+- **MUST 2, `win10` (ran).** The moment is taken as the first step at which the card's opacity is above 0, with 3 steps allowed before it. Today's end card fades in on the real clock after being put up. A `win10` played as the card is put up came 6 steps early and failed. How far off it is depends on the machine's speed.
+  - Mend: take the moment the card is put up (shown, whatever its opacity), or ask only for one `win10` between the level's end and the card being fully up. The same matching is used for `win8`, `toomany` and `stuck`.
+- **Other guesses:**
+  - A sound may be at most one step (0.05 to 0.1 s) after its event. TAPS gives no figure. An `out` played as the lemming clears the hole (0.4 s, B1) would fail with "nearest is 8 steps off". The message is plain.
+  - If a tap of the solution is refused and tried again, the page rightly plays `refused` and "no 'refused'" fails.
+- **Could pass on a bad page:** "one `dig` for each stroke" is only tested as at least one per digger.
+- **Name:** clear, except that "at least one 'dig'" is less than the rule.
+- **SHOULD:** count strokes against the picture. On today's page a digger's four cells come round about every 0.45 s (ran), and the drawing hook in v26_cuter.mjs can see them. Otherwise say in a NOTE that the number is not checked.
+- **SHOULD:** allow about 0.25 s after an event, or put the figure to the lead.
+
+## 5. SN3a: PARTLY
+- **Rule:** SN3, "At 2x and 4x sounds are thinned, never sped up: no one name plays more than eight times a second."
+- **Its set-up works (ran, G.sounds left empty):** three digs given and three digging at once, at both speeds. At about 2.2 strokes a second each, three diggers would make about 13 a second at 2x and 27 at 4x, so the limit really is pressed.
+- **Could fail on a good page:** it takes "a second" as any second of the player's watch. That is a fair reading; a page that counts eight in each fixed second would fail, with the counts shown. It also takes `G.sounds` to hold what is left after thinning ("would have played").
+- **Could pass on a bad page:** a page that drops nearly all `dig` sounds at 2x and 4x passes. The set-up asks only for 20 entries of any kind.
+- **Name:** clear.
+- **SHOULD:** also ask that `dig` is still heard, some each second, while two or more dig.
+- **COULD:** count the strokes due and say in the note whether the limit was reached. "Never sped up" and the place from left to right cannot be read from `G.sounds`.
+
+## 6. C3b: PARTLY
+- **Rule:** C3, "drawn at 0.8 of full size about their feet, in every pose"; C2, "the cell, its feet point and the size a cell is drawn at are as before".
+- **Its measuring works (ran with V26_TRY=1):** every pose came out at exactly 1.00 of the size before, feet within 1.44 units (2.5 allowed). The 0.8 is TAPS' own and the 0.025 allowance is safe.
+- **Could fail on a good page:**
+  - It knows a sheet by its file name, and a coat by a number equal to the file's number. TAPS promises neither how a sheet is loaded nor that `coat` is a number. With sheets loaded through `fetch` and `createImageBitmap`, or a scaled copy of a whole sheet, nothing is matched and it says "none drawn in this pose", which looks like the page's fault.
+  - "At work: a little one was seen" depends on luck. From today's coat order, with 4 of the 84 possible choices of three coats no little one works in the five levels (ran).
+- **Could pass on a bad page:** one working pose is enough. A little digger drawn full size passes if only a little guard was seen. In my run (coats 2, 4 and 6) guard was the only one. Climbing is never looked at, and gliding is mixed in with falling.
+- **Name:** clear, but "at work" should say which jobs were seen.
+- **SHOULD:** stop first with "shape not understood" when the sheets or coat numbers cannot be matched.
+- **SHOULD:** give the jobs to little ones on purpose; print as a NOTE every pose in which none was seen.
+
+## 7. Z2: PARTLY
+- **Rule:** Z2: one critter in the first lemming's coat, about three quarters across, from `hero_N.webp`, level behind at the pinch's greatest zoom, blinks once, then waves, about 1.4 s, back over about 1.2 s, shrinking to its real size; the clock waits.
+- **Zoom (ran):** the pinch reaches `G.view.z` 2.6 at 390 wide. That is 3.2 times the whole-level scale (390/480), so it agrees with TAPS.
+- **Could fail on a good page:**
+  - "One critter" counts drawings, not critters. A soft shadow made from the same cell, or a cross-fade between two cells, fails as "more than one".
+  - The sheet is known only by its file name on the image. Loaded as a blob it is not seen, and the check says no critter was drawn.
+  - If the critter is on a canvas of its own that is wiped by setting its width, the hook keeps old places. The shrinking test takes the first it finds, so it could read an old size.
+  - The order of the four cells is a guess (TAPS' order). The name says so and the cells are printed.
+  - Times (1.0 to 1.9 s, 0.9 to 1.6 s) and size (0.6 to 0.9) are guesses, but wide. At 430 wide, a little first lemming drawn at 0.8 would be 0.56 across and fail.
+- **Could pass on a bad page:** it does not look at where the critter stands (by the burrow), at the hop into the hole, or at the softened level. The figure 3.2 is not compared.
+- **Name:** clear.
+- **SHOULD:** count drawings at one place as one critter, and use the newest.
+- **SHOULD:** if no `hero_` picture was recognised, say "sheet not recognised".
+- **SHOULD:** check that the critter stands by the burrow in the last looks of `'out'`.
+- **COULD:** compare the zoom with 3.2 times the whole-level scale; print what changed when "the clock waits" fails for lost or counts.
+
+## 8. H1: PARTLY, one MUST
+- **Rule:** H1: a row above the title of those who got home, in their coats, little ones little, waving out of step, one row at 360 wide, no scrolling at 360 by 640, `G.drawn.endRow`.
+- **MUST (from reading):** "scrolls" is true for any element in the card whose `overflow-y` is `hidden` and whose content is taller. Hidden is not scrolling. A row cropped to hide the empty top of the cells is a natural way to build this, and it would fail as "scrolls true" with nothing to say why. Count only `auto` and `scroll`, and name the element.
+- **Could fail on a good page:**
+  - It measures from the first moment the card can be seen, while it is still fading in (ran: the fade is on the real clock). If the row or card also slides or grows in, one lemming can be counted at two places, or its mean width be off by more than the 0.06 allowed.
+  - A row drawn in a way the hook cannot see (a picture made from a canvas, blob sheets) reads as "0 places with a lemming drawn".
+  - Both wave pictures, with the old wave as cell 15, are a guess for the row. The name says so.
+- **Could pass on a bad page:** `#end` is not the visible card but the whole area above the job bar (ran: 360 by 548 at 0,0). "Every one inside the card" and "the card fits" are therefore nearly always true. A button pushed down behind the job bar (548 to 640) would pass.
+- **Name:** clear, but "the card" is really that whole area.
+- **SHOULD:** wait until the card has come to rest before measuring.
+- **SHOULD:** judge the fit by the title, text and buttons: all on screen, above the job bar, each one tappable.
+- **COULD:** always run it with "All games" shown, the tallest card.
+
+## Sentences that no scenario in the two files seems to test
+I searched both files. Things only an eye or ear can judge are left out.
+
+**Loading**
+- LD4: a picture that never answers at all (neither arrives nor fails). TAPS gives no time limit, so this is a question for the lead.
+- LD3: a level opened by the arrows while its pictures are still on the way. Only first openings are held back.
+
+**Sound**
+- The opening words: "no sound files" (no audio file is ever asked for).
+- SN1: `busy` for tunnelling, slanting and building (only digging is looked at).
+- SN2: one entry for each stroke; `job_climb`; `button` on the other buttons (job buttons, level arrows, Start again, "All games", the sound button).
+- SN3: a sound comes from where its lemming is, left to right. `G.sounds` has no field for it: a question.
+- SN4: "the speaker shows which" (the picture changes); that no sound is made while sound is off (only `G.soundOn` and `G.music.on` are read).
+- SN7: `G.music.tune` is never looked at.
+
+**Cuter**
+- C2: the job buttons show the new look.
+- C3: little ones climbing.
+- Z2: the critter stands by the burrow (First Snow: at the left side); the level behind is softened; it hops into the hole; a close-up sheet that is slow rather than refused ("never waits for it"; Z2c only refuses it, and LD5c holds it with the opening skipped).
+- E2: the three pale strokes at take-off; the warm light, about 70 units wide, that brightens as each goes in.
+
+## What I did not do
+- I did not open `index.html`, `engine/view.js` or `engine/replay.js`. A search and a listing touched none of their text. I looked at `tests/sim.mjs` in part, which imports from replay.js.
+- I did not open the first checker's REPORT.md, or run the eight on a page with 2.6 (there is none).
+- I read the other scenarios in the two files only to follow the helpers and list the gaps. I did not judge them.
+- I ran C3b, H1 and Z2 (with Z2b to Z2d) with V26_TRY=1, one at a time; SN2a and SN3a only in a copy with the "is it there" gates bypassed. I did not run LD4c, LD5a or LD6b themselves.
+- One slip: I ran a read-only `git status` once, although the brief says no git. It changed nothing.
+- No file of the tests was changed. My scratch files are in `check26/scratch/`.
 <!-- helpers' progress: end -->

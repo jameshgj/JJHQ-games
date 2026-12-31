@@ -1973,11 +1973,11 @@ scenario('A7s', 'dig-down', async () => {
 });
 
 // ------------------------------------------------------------------ 2.5: Z1, the opening look (only what Z2 keeps)
-const zoomLook = (p) => p.evaluate(() => { const e = document.getElementById('zoom'); if (!e) return null; const anims = e.getAnimations({subtree: true}).filter((a) => a.playState !== 'finished'); return {lit: e.classList.contains('sel') || e.classList.contains('on') || e.getAttribute('aria-pressed') === 'true', cls: e.className, anims: anims.map((a) => (a.animationName ?? a.transitionProperty ?? 'animation') + ' x' + a.effect.getTiming().iterations), css: getComputedStyle(e).animationName}; });
+const zoomLook = (p) => p.evaluate(() => { const e = document.getElementById('zoom'); if (!e) return null; const anims = e.getAnimations({subtree: true}).filter((a) => a.playState !== 'finished'); return {lit: e.classList.contains('sel') || e.classList.contains('on') || e.getAttribute('aria-pressed') === 'true', cls: e.className, anims: anims.map((a) => (a.animationName ?? a.transitionProperty ?? 'animation') + ' x' + a.effect.getTiming().iterations), pulse: anims.filter((a) => a.animationName).map((a) => a.animationName + ' x' + a.effect.getTiming().iterations), css: getComputedStyle(e).animationName}; });
 // Step the stopped clock until the look is over (and at most `max` watch seconds): what was seen at every step
 const lookRun = (p, inc = 0.05, max = 6) => p.evaluate((inc, max) => {
   const G = window.__demo, seen = [];
-  const look = () => ({intro: G.intro ?? null, time: G.time, timer: (document.getElementById('cTime')?.innerText ?? '').trim(), spawned: G.spawned, lost: G.lost, out: G.lems.filter((b) => b.alive).length, counts: Object.values(G.counts).join(), z: G.view.z, lit: ['sel', 'on'].some((c) => document.getElementById('zoom').classList.contains(c)) || document.getElementById('zoom').getAttribute('aria-pressed') === 'true'});
+  const look = () => ({intro: G.intro ?? null, time: G.time, timer: (document.getElementById('cTime')?.innerText ?? '').trim(), spawned: G.spawned, lost: G.lost, out: G.lems.filter((b) => b.alive).length, counts: Object.values(G.counts).join(), z: G.view.z, x0: G.view.x0, burrow: G.drawn?.burrow ? {...G.drawn.burrow} : null, lit: ['sel', 'on'].some((c) => document.getElementById('zoom').classList.contains(c)) || document.getElementById('zoom').getAttribute('aria-pressed') === 'true'});
   seen.push(look());
   for (let t = 0; t < max && G.intro != null; t += inc) { window.__qaStep(inc); seen.push(look()); }
   return seen;
@@ -1986,31 +1986,62 @@ const introSeq = (seen) => seen.map((e) => e.intro).filter((v, i, a) => i === 0 
 const introSecs = (seen, inc = 0.05) => seen.filter((e) => e.intro !== null).length * inc;
 const clockStill = (seen) => seen.filter((e) => e.intro !== null).every((e) => e.time === 0 && /^0:00\b/.test(e.timer.replace(/^\D*/, '')) && e.spawned === 0 && e.lost === 0 && e.out === 0 && e.counts === seen[0].counts);
 const introSaw = (seen) => 'G.intro ' + introSeq(seen).map(String).join(' > ') + ', ' + introSecs(seen).toFixed(2) + ' s; ' + JSON.stringify(seen.filter((e) => e.intro !== null).at(-1) ?? seen[0]);
+const partSecs = (seen, names, inc = 0.05) => seen.filter((e) => names.includes(e.intro)).length * inc;
+// an ordinary game of the level (no look): the scale of the whole level, and the zoom button's own zoomed-in scale
+async function scales(level) {
+  const p = await open(level);
+  await C.step(p, 1);
+  const a = await S(p);
+  await C.tapSel(p, '#zoom'); await C.step(p, 1); await C.wait(600); await C.step(p, 1);
+  const b = await S(p);
+  await p.shut();
+  return {whole: a.view.z, zoomed: b.view.z, inner: a.inner};
+}
 const fullSeq = (seq) => sameList(seq, ['close', 'out', null]) || (!W26 && sameList(seq, ['peek', 'out', null]));
 const shortSeq = (seq) => sameList(seq, ['out', null]);
 
 for (const [tag, level] of [['Z1', 'dig-down'], ['Z1b', 'level1']]) scenario(tag, level, async () => {
   const name = C.LEVEL[level].text.name;
+  const own = await scales(level);
   const p = await open(level, {intro: true, play: false});
   await C.step(p, 0);
   await C.tapSel(p, '#cardA');
+  await C.step(p, 0);                                       // a frame of the look's first picture
+  const where = await S(p);
   const zl0 = await zoomLook(p);
   const seen = await lookRun(p), seq = introSeq(seen);
   check('Z1', name + ': after Play the look plays: ' + (W26 ? "'close'" : "'peek' (or 'close')") + ", then 'out', then null", fullSeq(seq), introSaw(seen));
   check('Z1', name + ': until it is over the clock stands at 0:00, nobody comes out, nothing is lost, no job count changes', seen[0].intro !== null && clockStill(seen), introSaw(seen));
   check('Z1', name + ': the whole look takes 1.6 to 3.4 watch seconds', introSecs(seen) >= 1.55 && introSecs(seen) <= 3.45, introSecs(seen).toFixed(2) + ' s');
+  const one = partSecs(seen, ['peek', 'close']), out = partSecs(seen, ['out']);
+  check('Z1', name + ': the first part (' + (W26 ? "'close'" : "'peek'") + ') takes 0.7 to 1.9 watch seconds', one >= 0.65 && one <= 1.95, one.toFixed(2) + ' s; ' + introSaw(seen));
+  check('Z1', name + ": the way out ('out') takes 0.9 to 1.6 watch seconds", out >= 0.85 && out <= 1.65, out.toFixed(2) + ' s; ' + introSaw(seen));
   const first = seen[0], last = seen.at(-1);
+  check('Z1', name + ': the last picture is the whole level (the scale of an ordinary game, within 2 per cent)', about(last.z, own.whole, 0.02 * own.whole), 'z ' + last.z.toFixed(3) + ', whole level ' + own.whole.toFixed(3));
+  if (!W26) {                                               // 2.6 starts closer (Z2)
+    check('Z1', name + ": the first picture has the zoom button's own zoomed-in scale (within 3 per cent)", own.zoomed > own.whole * 1.05 && about(first.z, own.zoomed, 0.03 * own.zoomed), 'z ' + first.z.toFixed(3) + ', after one press of #zoom ' + own.zoomed.toFixed(3) + ', whole ' + own.whole.toFixed(3));
+    const [W, H] = where.inner, B = C.LEVEL[level].burrow;
+    if (B) {
+      const d = first.burrow, cx = d && d.x + d.w / 2, cy = d && d.y + d.h / 2;
+      check('Z1', name + ': the first picture shows the way in: the burrow hole is on the screen', !!d && cx >= 0 && cx <= W && cy >= 0 && cy <= H, 'G.drawn.burrow ' + JSON.stringify(d) + ', screen ' + W + 'x' + H);
+    } else {
+      const left = screenXY({...where, view: {...where.view, x0: first.x0, z: first.z}}, 0, 0)[0];
+      check('Z1', name + ": the first picture shows the way in: the level's left side is on the screen", left >= -2 && left <= W, "the level's left side is at screen x " + left.toFixed(1) + ' of ' + W);
+    }
+  }
   check('Z1', name + ': it starts zoomed in, with the zoom button lit, and ends on a wider picture with the light off', first.z > last.z * 1.15 && first.lit === true && last.lit === false, 'z ' + first.z.toFixed(2) + ' -> ' + last.z.toFixed(2) + ', lit ' + first.lit + ' -> ' + last.lit + ' (' + JSON.stringify(zl0) + ')');
   // the two pulses, as they come to rest: an animation on the button, or its class or animation-name changing
   const zooms = [];
   for (let k = 0; k < 8; k++) { zooms.push(await zoomLook(p)); await C.step(p, 0.1); await C.wait(60); }
   await C.wait(2500); await C.step(p, 2);
   const rest = await zoomLook(p);
-  const pulsing = zooms.filter((z) => z.anims.length || z.cls !== rest.cls || z.css !== rest.css);
+  // a CSS animation is a pulse, a transition (the light fading) is not; with none, the class or animation-name changing
+  const animated = zooms.filter((z) => z.pulse.length);
+  const pulsing = animated.length ? animated : zooms.filter((z) => z.cls !== rest.cls || z.css !== rest.css);
   check('Z1', name + ': as the picture comes to rest the zoom button pulses', pulsing.length > 0, 'seen ' + JSON.stringify(zooms.slice(0, 4)) + ', at rest ' + JSON.stringify(rest));
   note('Z1: the zoom button at rest after the look: ' + JSON.stringify(rest) + '; while pulsing: ' + JSON.stringify(pulsing[0] ?? null));
   // "twice" can be read where the pulse is a CSS animation: the number of times it runs
-  const runsOf = pulsing.flatMap((z) => z.anims);
+  const runsOf = animated.flatMap((z) => z.pulse);
   if (runsOf.length) check('Z1', name + ': it pulses twice', runsOf.some((x) => / x2$/.test(x)), [...new Set(runsOf)].join(', '));
   else note('Z1: the pulse is not an animation that can be counted: "twice" was not checked');
   const t0 = (await S(p)).time; await C.step(p, 3);
@@ -2032,27 +2063,56 @@ scenario('Z1c', 'dig-down', async () => {
     check('Z1', what + ', skips the look: G.intro null, the picture straight out, the clock starts', before.intro !== null && s.intro === null && about(s.view.z, whole, 0.02 * whole) && about(d, 1, 0.1), 'G.intro ' + before.intro + ' -> ' + s.intro + ', z ' + s.view.z.toFixed(2) + ' (whole level ' + whole.toFixed(2) + '), 1 s moved ' + d.toFixed(2));
   }
 });
+scenario('Z1c', 'dig-down', async () => {
+  for (const sel of ['#pause', '#fast', '#zoom']) {
+    const p = await open('dig-down', {intro: true, play: false});
+    await C.step(p, 0); await C.tapSel(p, '#cardA'); await C.step(p, 0.1);
+    const before = await S(p);
+    await C.tapAt(p, ...(await C.centre(p, sel)));
+    const at = await S(p);                                  // straight after the tap, before the clock is stepped
+    await C.step(p, 0);
+    const s = await S(p), z = await zoomLook(p);
+    check('Z1', 'a tap on ' + sel + ' during the look skips it at once: G.intro null', before.intro !== null && at.intro === null && s.intro === null, 'G.intro ' + before.intro + ' -> ' + at.intro + ' -> ' + s.intro);
+    note('Z1: after a tap on ' + sel + ' during the look: paused ' + s.paused + ', speed ' + s.speed + 'x, zoom button ' + (z.lit ? 'lit' : 'not lit'));
+  }
+});
 scenario('Z1d', 'dig-down', async () => {
+  const whole = {'dig-down': (await scales('dig-down')).whole, 'soft-landing': (await scales('soft-landing')).whole};
   const p = await open('dig-down', {intro: true, play: false});
-  const play = async () => { await C.ready(p); await C.step(p, 0); if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA'); };
+  const play = async () => { await C.ready(p); await C.step(p, 0); if ((await S(p)).card === 'start') { await C.tapSel(p, '#cardA'); await C.step(p, 0); } };
+  const arrow = async (sel, name) => {
+    await C.tapSel(p, sel); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA');
+    await p.waitForFunction('window.__demo.level && window.__demo.level.text.name === "' + name + '" && window.__demo.view', {timeout: 60000, polling: 50});
+    await play();
+  };
+  const short = (seen) => shortSeq(introSeq(seen)) && introSecs(seen) >= 0.25 && introSecs(seen) <= 0.65 && clockStill(seen);
+  const eases = (what, seen, z) => {
+    const a = seen[0], b = seen.at(-1);
+    check('Z1', what + ': a quick ease out, its first picture closer than its last, its last the whole level', a.intro !== null && a.z > b.z * 1.01 && about(b.z, z, 0.02 * z), 'z ' + a.z.toFixed(3) + ' -> ' + b.z.toFixed(3) + ', whole level ' + z.toFixed(3));
+  };
   await play(); await lookRun(p); await C.step(p, 1);
   await C.tapSel(p, '#again');
   if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA');
   await play();
   let seen = await lookRun(p);
-  check('Z1', "after \"Start again\" on the same level: the short version, 'out' only, about 0.4 s, clock still until then", shortSeq(introSeq(seen)) && introSecs(seen) >= 0.25 && introSecs(seen) <= 0.65 && clockStill(seen), introSaw(seen));
-  await C.tapSel(p, '#next'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA');
-  await p.waitForFunction('window.__demo.level && window.__demo.level.text.name === "Stand Guard" && window.__demo.view', {timeout: 60000, polling: 50});
-  await play();
+  check('Z1', "after \"Start again\" on the same level: the short version, 'out' only, about 0.4 s, clock still until then", short(seen), introSaw(seen));
+  eases('after "Start again"', seen, whole['dig-down']);
+  await arrow('#next', 'Stand Guard');
   seen = await lookRun(p);
   check('Z1', 'the next level, played for the first time in the visit, gets the full look', fullSeq(introSeq(seen)) && introSecs(seen) >= 1.55, introSaw(seen));
+  await C.step(p, 1);
+  await arrow('#prev', 'Dig Down');
+  seen = await lookRun(p);
+  check('Z1', 'a level already played in this visit, come back to by the arrow, does not get the full look again (no first part, over within 0.65 s)', !introSeq(seen).some((v) => v === 'peek' || v === 'close') && introSecs(seen) <= 0.65, introSaw(seen));
+  note('Z1: coming back to Dig Down by the arrow: ' + (introSecs(seen) ? 'G.intro ' + introSeq(seen).map(String).join(' > ') + ', ' + introSecs(seen).toFixed(2) + ' s' : 'no look at all'));
   const q = await open('soft-landing', {intro: true, play: false});
   await C.step(q, 0); await C.tapSel(q, '#cardA'); await lookRun(q);
   await P.when(q, 'G.over', 150, 'the level to end by itself', 0.25); await P.endUp(q);
   await C.tapSel(q, '#endAgain'); await C.ready(q); await C.step(q, 0);
-  if ((await S(q)).card === 'start') await C.tapSel(q, '#cardA');
+  if ((await S(q)).card === 'start') { await C.tapSel(q, '#cardA'); await C.step(q, 0); }
   seen = await lookRun(q);
-  check('Z1', "after \"Play again\" on the end card: the short version, 'out' only, about 0.4 s", shortSeq(introSeq(seen)) && introSecs(seen) >= 0.25 && introSecs(seen) <= 0.65 && clockStill(seen), introSaw(seen));
+  check('Z1', "after \"Play again\" on the end card: the short version, 'out' only, about 0.4 s", short(seen), introSaw(seen));
+  eases('after "Play again"', seen, whole['soft-landing']);
 });
 scenario('Z1e', 'dig-down', async () => {
   const p = await open('dig-down', {play: false});
@@ -2082,8 +2142,9 @@ scenario('Z1r', 'dig-down', async () => {
 // Every step of the stopped clock, whoever takes it, is written down: who is drawn leaving, who the rules have counted.
 const recordHome = (p) => p.evaluate(() => {
   const f = window.__qaStep, G = window.__demo, rec = window.__home = []; let watch = 0;
-  const up = (id) => { const e = document.getElementById(id); if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return e.getBoundingClientRect().width > 1; };
-  const note = () => rec.push({watch, t: G.time, paused: !!G.paused, home: G.home, total: G.level.total, lv: (G.drawn?.leaving ?? []).map((x) => (typeof x === 'object' ? x.id : x)), hasList: Array.isArray(G.drawn?.leaving), counter: (document.getElementById('cHome')?.innerText ?? '').replace(/\s+/g, ' ').trim(), end: up('end')});
+  // the end card is "on the page" as soon as it is displayed at all, whatever its opacity (it fades in on the real clock)
+  const shown = (id) => { const e = document.getElementById(id); if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden') return false; } return e.getBoundingClientRect().width > 1; };
+  const note = () => rec.push({need: G.level.need, exit: G.lems.filter((b) => b.state === 'exit').map((b) => b.id), watch, t: G.time, paused: !!G.paused, home: G.home, total: G.level.total, lv: (G.drawn?.leaving ?? []).map((x) => (typeof x === 'object' ? x.id : x)), hasList: Array.isArray(G.drawn?.leaving), counter: (document.getElementById('cHome')?.innerText ?? '').replace(/\s+/g, ' ').trim(), end: shown('end')});
   const g = (s) => { const r = f(s); if (!G.paused) watch += s; note(); return r; };
   g.counted = f.counted; window.__qaStep = g; note();
 });
@@ -2108,42 +2169,66 @@ async function playHome(speed) {
   await p.shut();
   return {rec, s};
 }
-// TAPS says "about 1.2 seconds" (2.6: 1.4). The rules also hold ONE lemming of a level back to wave, the one that would make the
-// pass mark, which TAPS does not mention: one longer stay is allowed, up to 2.7 s.
+// TAPS says "about 1.2 seconds" (2.6: 1.4). The rules also hold ONE lemming of a level back to wave, the one that makes the
+// pass mark, which TAPS does not mention: that one only may stay longer, up to 2.7 s. It is the need-th to be listed; if two
+// are first listed at the same step, either of them.
 const ownTime = (g, lo = 0.9, hi = 1.8) => g !== null && g >= lo && g <= hi;
-const stayTimes = (list, k = 1) => { const t = list.map((x) => (x.watch === null ? null : x.watch * k)), long = t.filter((g) => !ownTime(g)); return t.length > 0 && long.length <= 1 && long.every((g) => ownTime(g, 1.8, 2.7)) && t.length - long.length > 0; };
+const wavers = (list, need) => list.filter((x) => x.from === list[need - 1]?.from).map((x) => x.id);
+const stayTimes = (list, wave, k = 1) => {
+  let longer = 0;
+  return list.length > 0 && list.every((x) => { const t = x.watch === null ? null : x.watch * k; return ownTime(t) || (wave.includes(x.id) && ownTime(t, 1.8, 2.7) && ++longer === 1); });
+};
+const noteLong = (list, wave, k = 1) => {
+  for (const x of list) if (x.watch !== null && x.watch * k > 1.8) note('E1: at ' + k + 'x lemming ' + x.id + ' was drawn leaving for ' + x.watch.toFixed(2) + ' watch s (' + x.game.toFixed(2) + ' game s), longer than the rest; ' + (wave.includes(x.id) ? 'it is the one that makes the pass mark' : 'it is NOT the one that makes the pass mark') + '; it was number ' + (list.indexOf(x) + 1) + ' to be listed (TAPS does not mention a longer stay)');
+};
 const staySaw = (list) => list.map((x) => x.id + ':' + (x.watch === null ? 'never gone' : x.watch.toFixed(2) + 'w/' + x.game.toFixed(2) + 'g')).join(' ');
 scenario('E1', 'dig-down', async () => {
   const {rec, s} = await playHome(1);
   const list = stays(rec);
   check('E1', 'G.drawn.leaving lists every lemming that goes home while it is drawn leaving', rec.every((e) => e.hasList) && s.home === 10 && list.length === 10, 'home ' + s.home + ', listed ' + list.length + ': ' + staySaw(list));
-  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8; one may wave longer)', stayTimes(list), staySaw(list));
-  const long = list.filter((x) => !ownTime(x.watch));
-  if (long.length) note('E1: one lemming was drawn leaving for longer than the rest (TAPS does not say so): ' + staySaw(long));
+  const wave = wavers(list, rec[0].need);
+  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8; only the one that makes the pass mark, number ' + rec[0].need + ' to be listed, may wave longer)', stayTimes(list, wave), 'may wave: ' + wave + '; ' + staySaw(list));
+  noteLong(list, wave);
+  // every lemming the rules have on its way out through the door is listed from that very step (one step allowed)
+  const late = [], outs = new Set();
+  let beside = 0;
+  rec.forEach((e, i) => {
+    for (const id of e.exit) if (!outs.has(id)) {
+      outs.add(id);
+      if (e.lv.some((o) => o !== id)) beside++;
+      if (!e.lv.includes(id) && !rec[i + 1]?.lv.includes(id)) late.push({id, t: +e.t.toFixed(2), listed: e.lv});
+    }
+  });
+  if (!outs.size) note('E1: no lemming was ever seen in a state "exit" on the page: that each is listed from the step it goes out was not judged');
+  else {
+    check('E1', 'every lemming is listed from the very step the rules have it on its way out through the door, also when another is already leaving (' + outs.size + ' seen going out, ' + beside + ' of them beside another)', !late.length, JSON.stringify(late.slice(0, 4)));
+  }
   const ticks = [];
   for (let i = 1; i < rec.length; i++) if (rec[i].home > rec[i - 1].home) {
     const e = rec[i], shown = Math.max(...(e.counter.match(/\d+/g) ?? [-1]).slice(0, 1).map(Number));
-    ticks.push({ok: shown === e.home && rec[i - 1].lv.length >= e.home - rec[i - 1].home, t: +e.t.toFixed(2), home: e.home, counter: e.counter, before: rec[i - 1].lv, now: e.lv});
+    ticks.push({ok: shown === e.home, t: +e.t.toFixed(2), home: e.home, counter: e.counter, before: rec[i - 1].lv, now: e.lv});
   }
-  check('E1', 'the home counter shows the new number at the step the rules count a lemming home, one being drawn going in just then', ticks.length >= 2 && ticks.every((x) => x.ok), JSON.stringify(ticks.filter((x) => !x.ok).slice(0, 3)) + ' (' + ticks.length + ' ticks)');
+  check('E1', 'the home counter shows the new number at the step the rules count a lemming home', ticks.length >= 2 && ticks.every((x) => x.ok), JSON.stringify(ticks.filter((x) => !x.ok).slice(0, 3)) + ' (' + ticks.length + ' ticks)');
   // TAPS does not say whether the picture outlasts the count: written down, not judged
   const counted = list.filter((x) => x.to && x.to.home > rec[rec.indexOf(x.to) - 1].home).length;
   note('E1: ' + counted + ' of ' + list.length + ' left G.drawn.leaving at the very step they were counted home (the picture ends with the count, it does not run on after it)');
   const full = rec.findIndex((e) => e.home === e.total), endAt = rec.findIndex((e) => e.end);
-  check('E1', 'the end card is not yet up at the step the last lemming is counted home', full >= 0 && !rec[full].end, full < 0 ? 'not all home' : JSON.stringify(rec[full]));
-  check('E1', 'it is never up while G.drawn.leaving lists anybody, and comes once the last has gone in', endAt > full && rec.every((e) => !(e.end && e.lv.length)), 'first up at step ' + endAt + ' of ' + rec.length + ', ' + JSON.stringify(rec[endAt] ?? null));
+  check('E1', 'the end card is never on the page, not even fading in, while G.drawn.leaving lists anybody, and comes once the list is empty', full >= 0 && endAt >= full && rec.every((e) => !(e.end && e.lv.length)), 'all home at step ' + full + ', card first on the page at step ' + endAt + ' of ' + rec.length + ', ' + JSON.stringify(rec.find((e) => e.end && e.lv.length) ?? rec[endAt] ?? null));
   const both = rec.filter((e) => e.lv.length >= 2);
-  if (!both.length) return note('E1: no moment with two leaving at once in this play of Dig Down: the overlap was not checked');
+  if (!both.length) return check('E1', 'set up: a moment with two leaving at once in this play of Dig Down (a stable level), to see that neither waits', false, 'none in ' + rec.length + ' steps: ' + staySaw(list));
   const ids = [...new Set(both.flatMap((e) => e.lv))], two = list.filter((x) => ids.includes(x.id));
   const together = two.some((x) => two.some((y) => y !== x && y.from.t > x.from.t && y.from.t < x.to.t));
-  check('E1', 'two leaving at once overlap, neither waiting: one goes in while another is still at it, and each takes its own time (' + two.length + ' overlapped)', together && stayTimes(two) , staySaw(two));
+  check('E1', 'two leaving at once overlap, neither waiting: one goes in while another is still at it, and each takes its own time (' + two.length + ' overlapped)', together && stayTimes(two, wave), staySaw(two));
 });
 scenario('E1b', 'dig-down', async () => {
-  const base = stays((await playHome(1)).rec);
+  const one = await playHome(1), base = stays(one.rec);
+  noteLong(base, wavers(base, one.rec[0].need));
   for (const speed of [2, 4]) {
     const {rec, s} = await playHome(speed), list = stays(rec);
     const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-    check('E1', 'at ' + speed + 'x the leaving takes ' + (speed === 2 ? 'half' : 'a quarter') + ' of the watch time, and the same game time', s.speed === speed && list.length >= 8 && stayTimes(list, speed) && Math.abs(mid(list.map((x) => x.watch)) * speed / mid(base.map((x) => x.watch)) - 1) < 0.15, 'at 1x ' + staySaw(base.slice(0, 4)) + '; at ' + speed + 'x ' + staySaw(list));
+    const wave = wavers(list, rec[0].need);
+    noteLong(list, wave, speed);
+    check('E1', 'at ' + speed + 'x the leaving takes ' + (speed === 2 ? 'half' : 'a quarter') + ' of the watch time, and the same game time', s.speed === speed && list.length >= 8 && stayTimes(list, wave, speed) && Math.abs(mid(list.map((x) => x.watch)) * speed / mid(base.map((x) => x.watch)) - 1) < 0.15, 'at 1x ' + staySaw(base.slice(0, 4)) + '; at ' + speed + 'x ' + staySaw(list));
   }
 });
 scenario('E1c', 'dig-down', async () => {
@@ -2218,7 +2303,37 @@ scenario('C1', 'dig-down', async () => {
 // the pixels of the game's canvas in a box given in CSS pixels
 const grab = (p, box) => p.evaluate(({x, y, w, h}) => { const v = document.getElementById('view'), r = v.getBoundingClientRect(), k = v.width / r.width; const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(v, (x - r.left) * k, (y - r.top) * k, w * k, h * k, 0, 0, c.width, c.height); return Array.from(g.getImageData(0, 0, c.width, c.height).data); }, box);
 const differing = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > 40) n++; return n / (a.length / 4); };
+// the pixel proof: a walker standing alone is looked at, and then the same place with nobody there
+async function reallyDrawn(p, what) {
+  await C.step(p, 0.05);
+  const b = await C.until(p, 'L.find((x) => x.state === "walk" && L.every((o) => o === x || Math.hypot(o.x - x.x, o.y - x.y) > 26))?.id', 60, 0.05);
+  if (b === null) return check('C1', what + ' set up: a walker standing alone to look at', false, JSON.stringify((await S(p)).lems.map((x) => [x.state, Math.round(x.x), Math.round(x.y)])));
+  const s = await S(p), k = C.scale(s), l = s.lems.find((x) => x.id === b);
+  const [fx, fy] = screenXY(s, l.x, l.y), box = {x: fx - 7 * k, y: fy - 24 * k, w: 14 * k, h: 22 * k};
+  const there = await grab(p, box);
+  const empty = 'L.every((o) => Math.abs(o.x - ' + l.x + ') > 24 || Math.abs(o.y - ' + l.y + ') > 40)';
+  await P.when(p, empty, 60, 'the place to be empty', 0.05);
+  const without = await grab(p, box);
+  const d = differing(there, without);
+  check('C1', what + ' and a lemming really is drawn there, not blank (the pixels at its place differ from the same place empty)', d > 0.08, (d * 100).toFixed(0) + '% of the box differs');
+}
+// the coats of an ordinary game of the level (every sheet in), and the first of them: the smallest number, or "snow"
+async function ordinaryCoats(level) {
+  const p = await open(level); await sheetsIn(p);
+  const g = await gather(p);
+  await p.shut();
+  const vals = Object.values(g.coats).map((v) => JSON.parse(v));
+  const first = vals.length && vals.every((v) => typeof v === 'number') ? JSON.stringify(Math.min(...vals))
+    : vals.length && vals.every((v) => typeof v === 'string') ? JSON.stringify('snow') : null;
+  return {g, first};
+}
+const allFirst = (what, a, first) => {
+  const one = new Set(Object.values(a.coats));
+  check('C1', what + ' everybody is listed, all in the FIRST coat', Object.keys(a.coats).length === 10 && first !== null && one.size === 1 && one.has(first),
+    (first === null ? 'shape not understood; ' : 'the first coat is ' + first + '; ') + 'coats by id ' + orderSaw(a));
+};
 scenario('C1b', 'dig-down', async () => {
+  const {first} = await ordinaryCoats('dig-down');
   const p = await C.openPage(env, opt.size, {level: 'dig-down', dpr: 1, slow: true}); pages.push(p); current = p;
   const refused = new Set();
   await p.setRequestInterception(true);
@@ -2228,19 +2343,119 @@ scenario('C1b', 'dig-down', async () => {
   const a = await gather(p);
   check('C1', 'the eight extra sheets are refused (the check really blocked them)', refused.size === 8, 'refused ' + refused.size + ': ' + [...refused].join(' '));
   note('C1b: with the eight sheets refused every lemming is listed with coat ' + [...new Set(Object.values(a.coats))].join(', '));
-  check('C1', 'with them refused everybody is drawn, all in one coat (the first)', Object.keys(a.coats).length === 10 && new Set(Object.values(a.coats)).size === 1, 'coats by id ' + orderSaw(a));
-  // from the screen: a walker's place, with it there and with nobody there
-  await C.step(p, 0.05);
-  const s = await S(p), k = C.scale(s);
-  const b = s.lems.find((x) => x.state === 'walk' && s.lems.every((o) => o === x || Math.hypot(o.x - x.x, o.y - x.y) > 26));
-  if (!b) return check('C1', 'set up: a walker standing alone to look at', false, JSON.stringify(s.lems.map((x) => [x.state, Math.round(x.x), Math.round(x.y)])));
-  const [fx, fy] = screenXY(s, b.x, b.y), box = {x: fx - 7 * k, y: fy - 24 * k, w: 14 * k, h: 22 * k};
-  const there = await grab(p, box);
-  const empty = 'L.every((o) => Math.abs(o.x - ' + b.x + ') > 24 || Math.abs(o.y - ' + b.y + ') > 40)';
-  await P.when(p, empty, 60, 'the place to be empty', 0.05);
-  const without = await grab(p, box);
-  const d = differing(there, without);
-  check('C1', 'and a lemming really is drawn there, not blank (the pixels at its place differ from the same place empty)', d > 0.08, (d * 100).toFixed(0) + '% of the box differs');
+  allFirst('with them refused', a, first);
+  await reallyDrawn(p, 'with them refused');
+});
+// sheets that come late: held back (neither answered nor refused) while the game runs, then let through
+scenario('C1c', 'dig-down', async () => {
+  const {g, first} = await ordinaryCoats('dig-down');
+  const p = await C.openPage(env, opt.size, {level: 'dig-down', dpr: 1, slow: true}); pages.push(p); current = p;
+  const held = [];
+  let holding = true;
+  await p.setRequestInterception(true);
+  p.on('request', (r) => { if (holding && /\/lem_[2-9]\.webp(\?|$)/.test(r.url())) held.push(r); else r.continue(); });
+  // not C.load: it waits for the page's load event, which a held picture may put off for ever
+  await p.goto(p.url0, {waitUntil: 'domcontentloaded', timeout: 180000});
+  p.qa = true; p.stepName = '__qaStep';
+  await C.ready(p); await C.settle(p); await C.startPlaying(p);
+  await C.wait(2000);
+  const a = await gather(p);
+  check('C1', 'late sheets, set up: the extra sheets are asked for and held back', held.length > 0, 'held ' + held.length);
+  note('C1c: ' + held.length + ' of the extra sheets were asked for while held back');
+  allFirst('while the sheets are on their way', a, first);
+  await reallyDrawn(p, 'while the sheets are on their way');
+  const before = (await S(p)).lems.map((b) => b.id);
+  holding = false;
+  for (const r of held) await r.continue().catch(() => {});
+  await sheetsIn(p);
+  const latest = {};
+  let secs = 0, right = false;
+  for (; secs < 5 && !right; secs += 0.2) {
+    await C.step(p, 0.2); await C.wait(60);
+    for (const [id, c] of (await p.evaluate(COATS)) ?? []) latest[id] = c;
+    right = Array.from({length: g.total}, (_, i) => latest[i] === g.coats[i]).every(Boolean);
+  }
+  const got = {coats: latest, total: g.total};
+  check('C1', 'once they have arrived, within a few seconds nine coats are listed among the ten, each lemming in the coat it has in an ordinary game',
+    right && new Set(Object.values(latest)).size === 9, 'alive at the release ' + before.length + '; after ' + secs.toFixed(1) + ' s ' + orderSaw(got) + ' | ordinary ' + orderSaw(g));
+});
+// one coat for its whole life: the level played by its own solution to the end, every step written down
+scenario('C1d', 'dig-down', async () => {
+  const p = await open('dig-down'); await sheetsIn(p);
+  await p.evaluate((src) => {
+    const f = window.__qaStep, G = window.__demo, life = window.__life = {};
+    const note = () => {
+      const leaving = (G.drawn?.leaving ?? []).map((x) => (typeof x === 'object' ? x.id : x)), listed = new Set();
+      for (const [id, c] of eval(src) ?? []) {
+        listed.add(id);
+        const e = life[id] ??= {coats: [], states: [], door: 0, unlisted: 0}, state = G.lems.find((b) => b.id === id)?.state ?? '?';
+        if (e.coats.at(-1) !== c) e.coats.push(c);
+        if (!e.states.includes(state)) e.states.push(state);
+        if (leaving.includes(id)) e.door++;
+      }
+      for (const id of leaving) if (!listed.has(id)) (life[id] ??= {coats: [], states: [], door: 0, unlisted: 0}).unlisted++;
+    };
+    const g = (s) => { const r = f(s); note(); return r; };
+    g.counted = f.counted; window.__qaStep = g; note();
+  }, COATS);
+  await P.solve(p, 'dig-down', {inc: 0.05});
+  await C.until(p, 'G.over', 400, 0.05);
+  await P.endUp(p);
+  const life = await p.evaluate(() => window.__life), s = await S(p), ids = Object.keys(life);
+  const states = [...new Set(ids.flatMap((i) => life[i].states))];
+  note('C1d: states the lemmings were listed in over the whole game: ' + states.join(', '));
+  check('C1', 'set up: Dig Down played to the end, all ten home, and listed at work, falling and on the way out', s.home === 10 && ids.length === 10 && ['dig', 'fall', 'exit'].every((x) => states.includes(x)), 'home ' + s.home + ', ids ' + ids.length + ', states ' + states.join(' '));
+  const unlisted = ids.filter((i) => !life[i].door || life[i].unlisted);
+  check('C1', 'every lemming is listed with its coat while it is drawn going in at the door', !unlisted.length, unlisted.map((i) => i + ': ' + life[i].door + ' frames listed, ' + life[i].unlisted + ' not').join('; '));
+  const changed = ids.filter((i) => life[i].coats.length !== 1);
+  check('C1', "no lemming's coat ever changes, from the first frame it is listed in to the last", ids.length === 10 && !changed.length, changed.map((i) => i + ': ' + life[i].coats.join(' > ')).join('; '));
+});
+// from the drawing itself: which source picture each listed lemming is drawn from (drawImage is wrapped before the page loads)
+scenario('C1e', 'dig-down', async () => {
+  const p = await C.openPage(env, opt.size, {level: 'dig-down', dpr: 1, slow: true}); pages.push(p); current = p;
+  await p.evaluateOnNewDocument(() => {
+    const ids = new WeakMap(), P = CanvasRenderingContext2D.prototype, drawImage = P.drawImage;
+    let n = 0;
+    window.__draws = null;
+    P.drawImage = function (img, ...a) {
+      // a cell (up to 400 wide) of a big sheet (1500 wide or more) drawn on the game's canvas
+      const W = img.naturalWidth || img.width;
+      if (window.__draws && this.canvas.id === 'view' && a.length >= 8 && W >= 1500 && a[2] <= 400) {
+        if (!ids.has(img)) ids.set(img, ++n);
+        const [, , , , dx, dy, dw, dh] = a, m = this.getTransform(), x = dx + dw / 2, y = dy + dh / 2;
+        window.__draws.push({src: ids.get(img), x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, w: Math.abs(m.a * dw), h: Math.abs(m.d * dh)});
+      }
+      return drawImage.call(this, img, ...a);
+    };
+  });
+  await C.load(p, p.url0); await C.startPlaying(p); await sheetsIn(p);
+  const seen = await p.evaluate((src) => {
+    const G = window.__demo, seen = {};
+    for (let t = 0; t < 60; t += 0.2) {
+      window.__draws = []; window.__qaStep(0.2);
+      const v = G.view, L = G.lems.filter((b) => b.alive && b.state === 'walk');
+      for (const [id, c] of eval(src) ?? []) {
+        const b = L.find((o) => o.id === id);
+        if (!b || L.some((o) => o !== b && Math.abs(o.x - b.x) < 8 && Math.abs(o.y - b.y) < 30)) continue;       // only one that stands clear
+        const px = (b.x - v.x0) * v.z, py = (b.y - 10 - v.y0) * v.z;
+        const mine = window.__draws.filter((d) => Math.abs(d.x - px) < 4 * v.z && Math.abs(d.y - py) < d.h / 2 && d.w > 30 * v.z && d.w < 90 * v.z);
+        const e = seen[id] ??= {coat: c, srcs: [], n: 0};
+        for (const d of mine) { if (!e.srcs.includes(d.src)) e.srcs.push(d.src); e.n++; }
+      }
+      window.__draws = null;
+      if (Object.keys(seen).length >= G.level.total && Object.values(seen).every((e) => e.n >= 3)) break;
+    }
+    return seen;
+  }, COATS);
+  const ids = Object.keys(seen), saw = ids.map((i) => i + ': coat ' + seen[i].coat + ' from picture ' + (seen[i].srcs.join('+') || '-') + ' (' + seen[i].n + ')').join('; ');
+  const found = ids.length === 10 && ids.every((i) => seen[i].n >= 3);
+  check('C1', 'set up: the drawing of each of the ten is seen (a cell of a sheet, at its place, while it stands clear)', found, saw || 'none');
+  if (!found) return;
+  const byCoat = {};
+  for (const i of ids) (byCoat[seen[i].coat] ??= new Set()).add(seen[i].srcs.join('+'));
+  const each = Object.values(byCoat).map((x) => [...x]);
+  check('C1', 'different coats are drawn from different pictures, the two that share a coat from the same one: nine pictures in all',
+    each.length === 9 && each.every((x) => x.length === 1 && !x[0].includes('+')) && new Set(each.map((x) => x[0])).size === 9, saw);
 });
 
 // ------------------------------------------------------------------ 2.5: R1's stair sentence, as the player meets it
@@ -2249,31 +2464,80 @@ const NOTHING = 'There is nothing there to dig.';
 const ON_STAIR = (job) => `L.find((b) => { const g = G.grid, W = G.level.size.w; if (b.state !== 'walk' || b.aim || b.x < 30 || b.x > W - 30) return false;
   const at = (a, x, y) => a[Math.floor(y) * W + Math.floor(x)] === 1;
   let stair = false; for (let dy = -1; dy <= 3; dy++) if (at(g.stair, b.x, b.y + dy)) stair = true; if (!stair) return false;
-  for (let dx = ${job === 'slant' ? '-8' : '-10'}; dx <= ${job === 'slant' ? '22' : '10'}; dx++) for (let dy = ${job === 'slant' ? '-6' : '0'}; dy <= 18; dy++) { const x = b.x + dx * ${job === 'slant' ? 'b.dir' : '1'}, y = b.y + dy; if (at(g.solid, x, y) && !at(g.stair, x, y)) return false; }
+  for (let dx = ${job === 'slant' ? '-8' : job === 'dig' ? '-10' : '0'}; dx <= ${job === 'dig' ? '10' : '22'}; dx++) for (let dy = ${job === 'dig' ? '0' : job === 'slant' ? '-6' : '-20'}; dy <= ${job === 'tunnel' ? '6' : '18'}; dy++) { const x = b.x + dx * ${job === 'dig' ? '1' : 'b.dir'}, y = b.y + dy; if (at(g.solid, x, y) && !at(g.stair, x, y)) return false; }
   return L.every((o) => o === b || Math.hypot(o.x - b.x, o.y - b.y) > 34); })?.id`;
+// stair pieces on the whole level
+const stairs = (p) => p.evaluate(() => window.__demo.grid.stair.reduce((n, v) => n + (v === 1 ? 1 : 0), 0));
+const TUNNEL_NONE = 'No wall ahead to tunnel.';
+// one job given to the lemming found: refused, not spent, the line, the job in hand (no time passes)
+async function refusedOnStair(p, name, job, id) {
+  const at = await P.lem(p, id), n = (await S(p)).counts[job];
+  await P.pressJob(p, job);
+  const r = await P.tapLem(p, id), b = await P.lem(p, id);
+  const where = C.LEVEL[name].text.name + ', ' + job + ' on a stair over nothing at ' + Math.round(at.x) + ',' + Math.round(at.y);
+  note('R1e: checked on ' + where);
+  const lines = job === 'tunnel' ? [NOTHING, TUNNEL_NONE] : [NOTHING];
+  check('R1', where + ': refused, not spent, still walking', hasKind(r, 'refuse') && r.after.counts[job] === n && b.state === 'walk' && !b.aim, r.kind + ', ' + job + ' ' + n + ' -> ' + r.after.counts[job] + ', ' + b.state);
+  check('R1', where + ': the line says ' + lines.map((l) => '"' + l + '"').join(' or ') + ' and the job stays in hand', lines.includes(r.after.say) && r.after.dom.lineShown && r.after.job === job, 'line ' + line(r.after) + ', job ' + r.after.job);
+  if (job === 'tunnel') note('R1e: the line for the Tunnel on the stair was ' + line(r.after));
+}
+// and the second after: the stair is whole and the walker walks on over it
+async function stairAfter(p, name, id, at, had) {
+  const where = C.LEVEL[name].text.name + ', a second after the refusals';
+  const path = [await P.lem(p, id)];
+  for (let i = 0; i < 10; i++) { await C.step(p, 0.1); const l = await P.lem(p, id); if (l) path.push(l); }
+  const has = await stairs(p), went = path.reduce((d, q, i) => d + (i ? Math.abs(q.x - path[i - 1].x) : 0), 0);
+  check('R1', where + ': the stair is still whole', had > 0 && has === had, 'stair pieces (cells) ' + had + ' -> ' + has);
+  // it walks on, at least 8 units; if it then drops, it has come to the stair's end (no piece from where it is seen off it, nor just beyond)
+  let k = 0;
+  while (k < path.length && path[k].state === 'walk') k++;
+  const last = path[k - 1], on = last ? (last.x - at.x) * at.dir : 0;
+  const more = k < path.length && last ? await p.evaluate((x, y, dir) => { const G = window.__demo, W = G.level.size.w; for (let i = 0; i <= 3; i++) for (let dy = -8; dy <= 6; dy++) if (G.grid.stair[Math.floor(y + dy) * W + Math.floor(x + dir * i)] === 1) return true; return false; }, path[k].x, last.y, at.dir) : false;
+  check('R1', where + ': the walker walks on over it', on > 8 && !more, 'walked on ' + on.toFixed(1) + (more ? ', then left the stair with pieces still ahead' : '') + '; went ' + went.toFixed(1) + ': ' + path.map((q) => q.state + '@' + Math.round(q.x) + ',' + Math.round(q.y)).join(' '));
+}
 scenario('R1e', 'level1', async () => {
   const builds = (name) => /job:\s*'build'/.test(fs.readFileSync(path.join(C.GAME, 'levels', name, 'demo.js'), 'utf8'));
   const names = ['level1', ...C.LEVELS.filter((n) => n !== 'level1')].filter((n) => builds(n) && (C.LEVEL[n].jobs.dig || C.LEVEL[n].jobs.slant));
   const tried = [];
+  // No pieces are being laid while we look, so that the stair can be compared before and after; and the stair goes on ahead of
+  // the walker (a piece 10 units on), so that there is some of it left to walk over.
+  const laid = (job) => '(() => { if (G.lems.some((o) => o.alive && (o.state === "build" || o.aim?.job === "build"))) return null; const g = G.grid, W = G.level.size.w; ' +
+    'const id = ' + ON_STAIR(job) + '; const b = G.lems.find((o) => o.id === id); if (!b) return null; ' +
+    'for (let dy = -10; dy <= 10; dy++) if (g.stair[Math.floor(b.y + dy) * W + Math.floor(b.x + b.dir * 10)] === 1) return id; return null; })()';
   for (const name of opt.level ? names.filter((n) => n === opt.level) : names) {
     const p = await open(name);
-    let id = null, job = null;
+    let id = null, job = null, why = 'no walker alone on a stair over nothing was found';
     try {
       await P.solve(p, name, {stop: 'window.__done.build', limit: 200});
       const s = await S(p);
       job = s.counts.dig > 0 ? 'dig' : s.counts.slant > 0 ? 'slant' : null;
-      if (!job) { tried.push(name + ': no Dig or Slant left'); await p.shut(); continue; }
-      if (!(await p.evaluate(() => !!(window.__demo.grid?.stair && window.__demo.grid?.solid)))) { tried.push(name + ': the page shows no ground to read'); await p.shut(); continue; }
-      id = await C.until(p, ON_STAIR(job), 60, 0.05);
-    } catch (e) { tried.push(name + ': ' + e.message.split('\n')[0].slice(0, 120)); }
-    if (id === null) { tried.push(name + ': no walker alone on a stair over nothing was found'); await p.shut(); continue; }
-    const at = await P.lem(p, id), n = (await S(p)).counts[job];
-    await P.pressJob(p, job);
-    const r = await P.tapLem(p, id), b = await P.lem(p, id);
-    const where = C.LEVEL[name].text.name + ', ' + job + ' on a stair over nothing at ' + Math.round(at.x) + ',' + Math.round(at.y);
-    note('R1e: checked on ' + where);
-    check('R1', where + ': refused, not spent, still walking', hasKind(r, 'refuse') && r.after.counts[job] === n && b.state === 'walk' && !b.aim, r.kind + ', ' + job + ' ' + n + ' -> ' + r.after.counts[job] + ', ' + b.state);
-    check('R1', where + ': the line says "' + NOTHING + '" and the job stays in hand', r.after.say === NOTHING && r.after.dom.lineShown && r.after.job === job, 'line ' + line(r.after) + ', job ' + r.after.job);
+      if (!job) why = 'no Dig or Slant left';
+      else if (!(await p.evaluate(() => !!(window.__demo.grid?.stair && window.__demo.grid?.solid)))) why = 'the page shows no ground to read';
+      else id = await C.until(p, laid(job), 60, 0.05);
+    } catch (e) { why = e.message.split('\n')[0].slice(0, 120); }
+    if (id === null) {
+      tried.push(name + ': ' + why);
+      if (name === 'level1') check('R1', 'set up: a moment for a Dig or Slant on a stair over nothing on First Snow (the check reads the page\'s ground from G.grid, which TAPS does not promise)', false, why);
+      await p.shut(); continue;
+    }
+    const at = await P.lem(p, id), had = await stairs(p), left = ['slant', 'tunnel'].filter((o) => o !== job);
+    await refusedOnStair(p, name, job, id);
+    // nothing was spent: the Slant and the Tunnel, where the level gives them, are tried the same way; on the same walker at
+    // the same moment where the ground allows it (the clock has not moved), else at a later moment
+    const later = [];
+    for (const other of left) {
+      if (!((await S(p)).counts[other] > 0)) note('R1e: the ' + other + ' was not tried on ' + C.LEVEL[name].text.name + ': the level gives none, or none is left');
+      else if ((await C.until(p, '(' + ON_STAIR(other) + ') === ' + id + ' ? 1 : null', 0)) === 1) await refusedOnStair(p, name, other, id);
+      else later.push(other);
+    }
+    await stairAfter(p, name, id, at, had);
+    for (const other of later) {
+      const next = await C.until(p, laid(other), 60, 0.05);
+      if (next === null) { note('R1e: the ' + other + ' was not tried on ' + C.LEVEL[name].text.name + ': no walker alone on a stair over nothing was found'); continue; }
+      const there = await P.lem(p, next), whole = await stairs(p);
+      await refusedOnStair(p, name, other, next);
+      await stairAfter(p, name, next, there, whole);
+    }
     return;
   }
   note('R1e: no moment found at run time, nothing checked (' + tried.join('; ') + ')');
