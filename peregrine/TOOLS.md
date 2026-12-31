@@ -21,6 +21,10 @@ Versions as found on the lead chat's cloud machine on 31 Dec 2026.
 
 How Chrome is started for a test on a machine with no graphics chip is in `README.md` (setup and gotchas) and in `peregrine/tests/messy_lib.mjs`.
 
+## A copy on James's MacBook
+
+The studio branch, with this file and `peregrine/setup.sh`, is kept in `~/claude-tools/jjhq-games` on his MacBook (a shallow clone made on 31 Dec 2026, with the build branch `peregrine-td` beside it). Refresh it with `git -C ~/claude-tools/jjhq-games pull --ff-only`.
+
 ## Needed only on James's MacBook, for checks on a real graphics chip
 
 Why the MacBook: the cloud machines have no graphics chip, and a phone has one, so frame cost and true drawing can only be seen there. Nothing is installed for it: it uses what is on the Mac already.
@@ -29,7 +33,7 @@ Why the MacBook: the cloud machines have no graphics chip, and a phone has one, 
 |---|---|---|---|
 | Google Chrome (his own app) | his current version | runs the game on the Apple M2's chip (ANGLE Metal) for the ten-moment scan, the frame-cost bench and phone-sized pictures | already his; nothing to install |
 | git, node (Homebrew paths on `PATH`) | his current versions | fetch the scratch branch `peregrine-gpucheck`, run a test file | already his |
-| scratch folder `/tmp/peregrine-gpucheck` | throwaway | a shallow clone, a Chrome profile, logs and pictures | made again by the commands in `README.md`; nothing in it matters |
+| scratch folder `/tmp/peregrine-gpucheck` | throwaway | a shallow clone, a Chrome profile, logs and pictures | made again by the commands in `peregrine/tests/README.md` and `peregrine/STATUS.md`; nothing in it matters |
 
 ## Used earlier for the art, not on today's machine
 
@@ -37,5 +41,5 @@ Not needed for the top-down build. Not checked on 31 Dec: take the details from 
 
 | Tool | What it was for | Where the way back is written |
 |---|---|---|
-| Blender with Cycles | path-traced ship, scouts, skull and rock | `README.md` and `toolkit/blend/` |
-| The picture generator (`toolkit/gen/`: `fetch_models.py`, `klein_cpu.py`, `cutout.py`, `measure.py`) | pictures steered by our own 3D models, then cut out | `toolkit/gen/fetch_models.py` fetches its models; notes in `README.md` |
+| Blender as the `bpy` pip module (5.3.x), Cycles on the processor, with numpy, scipy and scikit-image | path-traced ship, scouts, skull and rock | `README.md` (the line on hero art) and `toolkit/blend/` |
+| The picture generator, FLUX.2 [klein] 4B (Apache-2.0) on the processor alone (`toolkit/gen/`: `fetch_models.py`, `klein_cpu.py`, `cutout.py`, `measure.py`) | pictures steered by our own 3D models, then cut out | `toolkit/gen/fetch_models.py` fetches its models; `README.md` (the line on generated art) |
