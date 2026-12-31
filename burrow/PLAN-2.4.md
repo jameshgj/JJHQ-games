@@ -142,3 +142,24 @@ message to the same helper, or picked up from its folder. The tester is finishin
   the one known fault. NEXT: Opus mend, pack, the tester's regression run on that pack (edge scripts, seed 30054, full
   scenarios at 390 with All games, random taps at both sizes), then the page again and the live site.
   Tokens, finished helpers since his yes: about 2,490,000 (tester 201k added).
+- 22:31, server restart cut the Opus builder; resumed by message at 22:33 from its notes (nothing on disk lost).
+- 23:05, OPUS MEND DONE (`out/rules5/DONE`; 193,596 tokens after its resume, about 38 minutes of work before it).
+  FAULT A, real and older than today's work (shown on three versions of the rules): `build()` moved a builder to its next
+  place after looking for ground in one column only; beside a shaft it was put into a sliver of ground and stayed there
+  (First Snow, seed 100543). Mend at the root: `wayBlocked()` in `build()` looks at every column between the builder and
+  its new place (a bump low enough to step over does not stop it); `hasRoom()` in `stride()` checks all 17 rows before a
+  walker steps up on to a stair (a close relative its probe found). Probes: about 115,000 builds on ten levels, 4 ended in
+  ground and 26 went through a wall before, 0 and 0 after; 4 stairs in 21,000 are one piece shorter, none lost.
+  FAULT B, the fuzz's own check: "released guard walks the wrong way" (Hold the Line, seed 700744) credited a turn to a
+  builder that jumped sideways in the same step; check mended and shown to be as strong (it catches the same numbers when
+  the release rule is broken three ways). 9 new rule checks (374 pass; 5 fail on the rules before); ten sims unchanged;
+  27 fuzz runs of 1000 games (level1 on five seeds, the other live levels on three, the designed five on two): 0 failed.
+  TAPS R2 has the two new sentences. For the next pass, with the note of 19:47: a Build blocked at its very first piece is
+  still spent (R1 should cover Build).
+- 23:08, PACK `out/preview_next7`: index sha256 starts e062af300349492b; the other 16 files are byte-identical to the build on
+  James's page; `rules_fair` 374, five live sims 10 home, `check_packed` 37 of 37.
+- 23:10, REGRESSION TEST started alone on the machine (fresh Sonnet tester, medium; `out/messy/PROGRESS24B.md`, results in
+  `out/messy/final24b/`, verdict `out/messy/FINAL_24B_DONE`): the edge fault's own scripts and seed 30054; full scenarios at
+  390x844 with All games; random taps on the same seeds as before at both sizes plus new seeds; real-time checks alone;
+  `check_packed`; the five levels won by real taps at both sizes. Then: his page again, and the live site.
+  Tokens, finished helpers since his yes: about 2,690,000.
