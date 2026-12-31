@@ -169,3 +169,16 @@ ice; the thump job and Climb; levels 11 to 20.
   phone, on a module the game can adopt. Five helpers are running: levels 9 and 10, the Opus check, the cuter mock-ups, the
   page, the sound board. The tests will need: no "Show me" (the demo by `window.__showMe()`), no slow switch, Z1, E1, C1,
   the stair rule: all given to the tester of step 7.
+- 08:36, SOUND BOARD DONE (Sonnet medium, 149,202 tokens; `out/sound/`; copies in `burrow/sound/`): one page of 36 KB, all
+  sound made in WebAudio on a module `sound.js` (27 KB) that the game can adopt. Three styles (1 squeaks, 2 little voices,
+  3 musical: notes from the tune's scale, ten going home climb a scale), 30 events in each, each job with its own shape
+  (Guard two level notes, Dig steps down, Tunnel three pushes, Slant one slide down, Glide floats up, Build three steps
+  up); three tunes, each with a calm and a busy layer and a closing phrase (A Snow lullaby, C major, 3/4 at 84, music
+  box and celesta; B Kalimba walk, G major, 4/4 at 100; C Whistle folk, D Dorian, 6/8); wind; "Play a level" (25 s).
+  Measured (offline renders): single effects peak at -6 dBFS or lower, a deliberate pile-up at -3.3; at most 6.5 per cent
+  of any effect's energy above 4 kHz and under 1 per cent below 200 Hz; effects sit above the tunes. In headless Chrome:
+  no audio before a tap, every button sounds in every style, no errors, no network. In the real viewer: ready, no errors,
+  "Play a level" runs. NOBODY HAS HEARD IT: James is the ear. Its pick for small children: style 3 with tune B.
+  On his private pages as a new artifact (slug eca06d7a-2b61-4fe4-b93d-ca370842d4d8, version 1798734988-4a44); he was
+  asked which style and which tune. For the game, decided by the coordinator: the game keeps to the phone's silent
+  switch as apps do (the board overrides it so that he can hear it) and has its own sound button.
