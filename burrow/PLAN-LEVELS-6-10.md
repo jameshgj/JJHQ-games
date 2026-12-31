@@ -441,13 +441,13 @@ worker owns.
   was) is wrong, C is right. Its change is now in `tools/render_level.py` and the pictures brief (Step 3w) names C as the
   look for every new level. The chats for Levels 7, 8 and 9 started before this and cannot be told: their pictures will
   be judged against Level 6's and rendered again with the two options if they differ.
-- 13:40, PAGE STEP 4g DONE (Sonnet, 222,868 tokens in all for the builder's last two steps): in the close-up the blink and
+- 13:30, PAGE STEP 4g DONE (Sonnet, 222,868 tokens in all for the builder's last two steps): in the close-up the blink and
   the second wave picture are now the first picture with only the eyes, or the arm, of the second laid in (soft over 18
   px), so the fur holds still; the close-up is drawn down to row 684 only, with the ground shadow under the toes. Proofs:
   its cuter proofs 59 of 59 at both sizes (six new), the page's own 273 of 273, `check_packed` 62. The coordinator looked
   at `burrow/playtests/2026-12-31-cuter/opening3-real-coat.jpg` (Level 7, the winter coat, the first real render in the
   opening): right. Not rerun by the builder: the sound, live-audio and load-failure proofs (they go into the full test).
-- 13:40, COATS A AND B INSTALLED AHEAD OF THEIR CHATS' OWN LAST CHECK (rows KA, KB stay `taken` until their notes say
+- 13:32, COATS A AND B INSTALLED AHEAD OF THEIR CHATS' OWN LAST CHECK (rows KA, KB stay `taken` until their notes say
   READY). All six are rendered and packed on their branches; here: `sheet_check.py` "no cell is empty or cut off" for all
   six, and the coordinator looked at every close-up and every cell of coats 2 to 6 on two reduced sheets
   (`burrow/critters/proof/heroes_2_6.jpg`) and at the new job-button pictures: right. Installed in `burrow/game/assets/`
@@ -455,7 +455,7 @@ worker owns.
   in again. With all nine in: packed to `out/preview_ten_h` (index.html 265 KB, the pack 9.7 MB), `check_packed` 62 of
   62 in 45 s, and the real viewer: ready, no errors, start card, the close-up opening with a real coat, critters in
   woollies walking out.
-- 13:55, TWO MORE CHECKS STARTED HERE WHILE THE WORKER CHATS RUN (both Sonnet helpers, both change nothing in the game):
+- 13:37, TWO MORE CHECKS STARTED HERE WHILE THE WORKER CHATS RUN (both Sonnet helpers, both change nothing in the game):
   (1) Step 5w, the Safari-engine pass: every browser test so far ran in Chrome, and James plays on an iPhone. Playwright's
   WebKit 26.6 (the Linux port of the Safari engine) downloads and starts on this machine; it is now in `toolkit/TOOLS.md`
   and `setup.sh --webkit`. The helper writes `tests/webkit_pass.py` (the packed page over http with an iPhone profile:

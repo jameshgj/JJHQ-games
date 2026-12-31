@@ -883,7 +883,7 @@ on what is sound; if it holds only a handoff note, ignore it.)
   pushes nothing for two hours is taken for lost and its job is given to another.
 Hand back as Step 1b says, per change.
 
-## Step 5w: the Safari-engine pass (helper in the lead chat, Sonnet; added 31 Dec, 13:45)
+## Step 5w: the Safari-engine pass (helper in the lead chat, Sonnet; added 31 Dec, 13:35)
 
 WHY. Every browser test so far ran in Chrome. James plays on an iPhone, whose browser engine is WebKit. Playwright's
 WebKit 26.6 (the Linux port of the Safari engine) is now on this machine and starts. It is not iOS Safari: it says
@@ -943,7 +943,7 @@ REPORT (short): the count; every FAIL with its cause and whether it is the page'
 tell us about the real phone. If a check cannot be made to work in WebKit after two honest tries, leave it out, say so.
 Budget: aim under 200,000 tokens; stop and report where you are at 300,000.
 
-## Step 5s: the sound of a level in play, measured (helper in the lead chat, Sonnet; added 31 Dec, 14:00)
+## Step 5s: the sound of a level in play, measured (helper in the lead chat, Sonnet; added 31 Dec, 13:37)
 
 WHY. Nobody has heard the game's sound: no chat can listen. Each single sound was measured when the sound board was made
 (`/home/claude/work/out/sound/measure.md`: peak, loudness, spectrum, through the module's whole master chain). What has
