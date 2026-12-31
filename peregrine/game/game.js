@@ -149,7 +149,8 @@ function nextCap(){ if(G.fly){ if(G.parts.L||G.parts.R||G.parts.E||G.hull<G.hull
 function pulse(){ const h=G.hero;for(const e of G.en){ if(e.heavy){e.hp-=14;e.flash=.25;}else if(e.y<220)e.hp=0; }
   G.es.length=0;flash(h.x,h.y,A+1,18,230,.7,3,1,.5,.5,2.2);flash(h.x,h.y,A+1,30,60,.35,1,1,.6,.5,1.6);G.shake=Math.max(G.shake,.4);Snd.boom(true); }
 function applyCap(k){ const c=CAPS[k],h=G.hero;let eff=c[1];G.score+=250;Snd.pick();
-  if(k==='P'){ if(G.pow>=4){G.score+=2000;eff='already at full power: +2,000';}else{G.pow++;eff='guns hit harder: power '+G.pow+' of 4';} }
+  if(G.top)G.dmg=null;                                                   // from above the capsule's name takes the place of the last hit's notice
+  if(k==='H'&&G.top){eff=topRepair();}else if(k==='P'){ if(G.pow>=4){G.score+=2000;eff='already at full power: +2,000';}else{G.pow++;eff='guns hit harder: power '+G.pow+' of 4';} }
   else if(k==='R')G.rapid=true;else if(k==='T')G.fast=true;
   else if(k==='H'&&G.fly){eff=mend();}
   else if(k==='H'){ if(G.hull<G.hullMax){G.hull++;eff='hull '+G.hull+' of '+G.hullMax;}else{G.shield=Math.min(G.shieldMax,G.shield+1);eff='hull is whole: shield +1';} }
@@ -1364,7 +1365,7 @@ const ROLE={
   leader:{sc:1.62,hp:7,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
   heavy:{sc:2.6,hp:100,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
 const CR={half:5.9,long:6.2,px:26,near:12};      // the scout's half span and half length in metres; a craft is never drawn narrower than px on a 390 picture; near: metres of height within which it can be flown into
-const EB={speed:150,over:18,least:1.55,most:10,lane:26,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
+const EB={speed:150,over:18,least:1.55,most:10,lane:26.6,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
                                                                                           // the clear lane every volley leaves (m), seconds in the picture before a craft may fire, hit radius, spread of aim (m), drawn length (m)
 const laneX=y=>CAM.x+(y-CAM.y)*Math.tan(G.tc.yaw*.0174533);
 // half the way a craft may stray from the middle at s without its wing in the wall
@@ -1438,11 +1439,14 @@ function topDown(e){ const y=e.s-TS(),z=topZ(y)+e.h,R_=ROLE[e.role];G.stat.downe
 // TB11: a whole flight downed pays a chain bonus and leaves its leader's capsule
 function leftFlight(e,escaped){ const fl=e.fl;fl.left--;fl.n++;if(escaped)fl.lost=true;if(fl.left>0)return;
   if(fl.lost){G.chain=0;return;}
-  G.chain=(G.chain||0)+1;G.stat.best=Math.max(G.stat.best,G.chain);G.stat.whole++;const y=e.s-TS(),bonus=250*fl.all.length*Math.min(5,G.chain);G.score+=bonus;pop(e.x,y,topZ(y)+9,'+'+bonus.toLocaleString('en-US'),true);
+  G.chain=(G.chain||0)+1;G.stat.best=Math.max(G.stat.best,G.chain);G.stat.whole++;const y=e.s-TS(),bonus=250*fl.all.length*Math.min(5,G.chain);G.score+=bonus;pop(e.x,y,topZ(y)+9,'+'+bonus.toLocaleString('en-US'),false);
   if(fl.cap)capsule(fl.cap,e.x-laneX(y),Math.max(y,40)); }
 function capsule(k,u,y){ if(k==='H'&&G.hull>=G.hullMax&&!G.parts.L&&!G.parts.R&&!G.parts.E&&!G.parts.H)k='S';G.pk.push({k,u:clamp(u,-19,19),y,x:laneX(y)+u,z:topZ(y),t:0}); }
 function capsules(dt){ const h=G.hero;for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=(p.y>160?95:42)*dt;p.x=laneX(p.y)+p.u;p.z=topZ(p.y);       // it falls behind: fast while far off, slowly through the ship's box
     if(h.alive&&Math.abs(p.x-h.x)<9.5&&Math.abs(p.y-h.y)<10){G.pk.splice(i,1);G.stat.caps++;applyCap(p.k);continue;}if(p.y<-60)G.pk.splice(i,1); } }
+// REPAIR from above: a hit there takes a hull point and marks a part, so this gives back both
+function topRepair(){ const P=G.parts,k=P.L?'L':P.R?'R':P.E?'E':P.H?'H':null;if(k)setPart(k,0,'the capsule fixed it');const was=G.hull;if(G.hull<G.hullMax)G.hull++;if(G.hull>=G.hullMax)P.L=P.R=P.E=P.H=0;G.dmg=null;
+  if(was===G.hull&&!k){G.shield=Math.min(G.shieldMax,G.shield+1);return 'hull is whole: shield +1';}return 'hull '+G.hull+' of '+G.hullMax; }
 // TB10: shield first, then the parts.  p: where on the ship it struck
 function topStruck(what,p){ const h=G.hero;if(!h.alive||G.inv>0)return;G.nHits++;
   if(G.shield>0){ G.shield--;G.inv=.6;G.shFl=.55;Snd.shield(G.shield===0);G.dmg={head:G.shield?'SHIELD HIT':'SHIELD DOWN',why:G.shield?what+': '+G.shield+(G.shield===1?' cell left':' cells left'):what+': the next hit reaches the hull',st:0,t:1.2};return; }
@@ -1537,7 +1541,7 @@ function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
   if(G.chain>1){ x.textAlign='left';x.fillStyle='rgba(255,214,120,.98)';x.font=font(700,12);ls(1.2);x.fillText('CHAIN \u00d7'+G.chain,18*k,30*k+44*k); }
   for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
     x.shadowColor='transparent';x.beginPath();x.moveTo(X-14*k,Y-8*k*d);x.lineTo(X,Y+9*k*d);x.lineTo(X+14*k,Y-8*k*d);x.lineTo(X,Y-2*k*d);x.closePath();x.lineJoin='round';x.lineWidth=4*k;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.fillStyle=on?'rgba(255,70,50,.98)':'rgba(255,170,60,.98)';x.fill(); }
-  for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k,q.X,q.Y+4.6*k); }
+  for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k==='H'?'+':p.k,q.X,q.Y+4.6*k); }
   if(G.labT>0&&G.lab&&!G.dmg){ const c=G.lab[2],by=Math.min(96*k,H*.2-50*k);x.globalAlpha=clamp(G.labT*3,0,1);x.fillStyle='rgba(6,8,12,.66)';x.fillRect(W/2-110*k,by,220*k,42*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.fillRect(W/2-110*k,by,220*k,2.5*k);
     x.textAlign='center';x.font=font(800,15);ls(2);x.fillText(G.lab[0],W/2,by+19*k);x.fillStyle=ink(.92);x.font=font(500,11);ls(.2);x.fillText(G.lab[1],W/2,by+34*k);x.globalAlpha=1; }
   // their bolts: a white core in bright green with a dark edge, from tail to head along the way they are going
