@@ -137,3 +137,9 @@ Now block.py: top of ground 290 x276..299, 282 x300..307, 300 x308..371; face at
 Quick proofs on r2b (outputs in r2/): ae.mjs b 3.67, guard 1st..5th 10/9/8/7/6; far_y.mjs demo 10 home, no dig 200 s
 lost 0 at 160..238, 9 lost at 239; f_one.mjs 340 plays, max 4 home; reg/far.mjs lost 0 by 80 s; reg/dl.mjs dig1 from
 16..40 s all 10 home; reg/f0.mjs 465 plays max 4 across; reg/tt2.mjs 0 walls of 1630/3272/2746 (30/60/50 fps).
+
+## Step 3 (install): done. Next: step 4 (all measurements on the installed level) and 5 (sweep).
+Installed blueprint (try/r2b), demo.js unchanged, built, start_flat.jpg = start.jpg; mask.bin same as try/r2b.
+tests/sim.mjs: 10 home, 103.204 s. blueprint.py notes "floor steps of 7 to 9 units: (54,313) (299,290)": the lip's
+rounded corner over the shaft, and the 8-unit step on the block. Looked at home-before-dark_masks.png and sketch.png:
+the block reads as a stepped block (low slab, narrow tall edge on its far side), the drop is open under open sky.
