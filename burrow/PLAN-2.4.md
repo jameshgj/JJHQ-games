@@ -118,3 +118,27 @@ message to the same helper, or picked up from its folder. The tester is finishin
   All games and at 360x640 without; the button-and-width rules at the other two corners; random real taps 30 a level at 390
   with All games and 15 a level at 360 without; real-time checks again alone; clip sheets; `check_packed`.
   Tokens so far (finished helpers): about 2,290,000.
+- 21:45, FULL TEST DONE (Sonnet tester, 200,858 tokens; `out/messy/FINAL_24_DONE`) on the build of 19:50 (index sha256
+  ef05e1bcc37218a7): scenarios 517 of 517 at 390x844 with All games, 356 of 356 at 360x640 without, 268 of 268 at each of
+  the other two corners; random real taps 150 games at 390 (0 flagged after four test mends) and 75 at 360; real-time
+  checks alone 36 of 36; `check_packed` 37; all five levels won 10 of 10 by real taps at both sizes; "Show me" 10 of 10 on
+  all five. ONE REAL FAULT: on First Snow a Guard can be given to a lemming still left of the picture (x -11 at 390, x -5
+  at 360); it stands out of sight and holds the whole band there; two taps at the very edge or Start again clears it
+  (seed 30054 at 360; `out/messy/clips24/edge_guard_*.png`). Test changes judged and accepted by me: R1's new lines; the
+  fingertip in a guard's mark is not a lemming ring; a job taken inside a burst counts as taken; words a watched demo
+  showed count as said (now in TAPS W1); "too many lost" comes when the puff has ended (now in TAPS S5). I looked at the
+  clip sheets (guard mark, cards and pause bar, Turn Back slant, burrow close-ups): all right.
+- 21:47, G6 by the manager (a five-line mend, cheaper than a helper's start): a Guard is refused, and kept, within 24 units
+  of the level's sides, so never before a lemming is in the picture (`GUARD_EDGE` in `give()`); TAPS G6; six new rule
+  checks, five of which fail on the rules before (365 pass); ten sims 10 home with unchanged times. Files before:
+  `out/g6/`.
+- 21:52, fuzz on the G6 rules: stand-guard clean; level1 seed 1 has ONE FAILED GAME of 1000: "stays inside solid ground",
+  seed 100543 at 14.71 s, a walker at (31.7, 290). G6 only adds a refusal, so it changed which random games are played and
+  uncovered a fault already in the rules. Third fault of this family today, so by James's sheet it goes up a model: an
+  Opus builder (medium) has it (`out/rules5/`), with wide fuzz to follow (level1 on five seeds, the rest on two or three).
+- 21:54, DELIVERED to James's private page: the build that passed the full test, rebuilt byte for byte from the rules
+  before G6 (`out/preview_tested24`, same sha256 and folder digest as tested). Artifact version 1798696473-c2c4, 17 files
+  (new: assets/burrow.json, assets/burrow.webp; changed: index.html, Turn Back's start.jpg and door.webp). He is told of
+  the one known fault. NEXT: Opus mend, pack, the tester's regression run on that pack (edge scripts, seed 30054, full
+  scenarios at 390 with All games, random taps at both sizes), then the page again and the live site.
+  Tokens, finished helpers since his yes: about 2,490,000 (tester 201k added).
