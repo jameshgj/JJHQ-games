@@ -1,47 +1,35 @@
 # Critter Escape: rules 8b (four small things in one pass)
 NOT READY
-Work in hand (15:35 Pacific, 31 Dec): this chat is alive; it was silent for two hours only because it waited for its two helpers. Three
-of the four changes are built (the fuzz check's bookkeeping; the tunnel's floor on a stair; the stair begun at the brink) and lie as they
-came from the helpers in `burrow/rules8b/wip/`, not yet reviewed or committed one by one. Being built next: the Tunnel at the wall a stair leads to.
+Work in hand (31 Dec, started 13:02 Pacific by the hourly queue chat, queue row R8b). This chat is alive. Three of the four changes are built,
+looked at by the lead of the job and committed one by one; the fourth (the Tunnel at the wall a stair leads to) and a small one that the
+mended fuzz check asked for are being built now. While helpers work, their files as they stand go into `burrow/rules8b/wip/` every 25 minutes.
 
 ## Done
-- Queue row R8b marked `taken` on `studio` (that one line; nothing else pushed there).
-- Setup `bash toolkit/setup.sh --no-blender --no-assets`: READY in 43 s (rules_fair 480 passed, 0 failed; check_packed
-  62 checks, 0 failed).
-- `work/critter-escape-rules-8` read: it holds only a handoff note, so there is nothing to build on.
-- "Before" numbers on an untouched copy (`burrow/rules8b/run_before/`): rules_fair 480; ten sims, ten home each; the stair cells of
-  every demo hashed; the five sweeps are running.
-- The causes:
-  1. The Tunnel on a stair (table: 26 right, 161 refused, 14 slivers of 201, as the checker had it). The builder stops when its next
-     piece has no room, so a stair that ends against a wall nearly always stops short of it by a crack of 1 to 10 units. The
-     rules see a drop there and say "No wall ahead to tunnel."
-  2. Fuzz game 5900532 is real and is the same root as the 14 slivers: `tunnel()` looks for a floor in one place, ten units under
-     the feet. Under a stair (5 thick) that is air, so a tunnel begun on a stair ends after one step; the next lemming's at the
-     same place removes nothing at all.
-  3. The fuzz check (game 1700358, still failing on today's level) charges a cut to every digger near by.
-  4. The stair begun at the brink: Level 7 from x 356.0, Level 9 from x 239.0 (1 home), one or two empty columns at its foot.
+- Queue row R8b marked `taken` on `studio` (that one line; nothing else pushed there). Setup READY in 43 s.
+- `work/critter-escape-rules-8` read: it holds only a handoff note, so there was nothing to build on.
+- "Before" numbers on an untouched copy (`burrow/rules8b/run_before/`): rules_fair 480; ten sims, ten home each; the stair cells of every
+  demo hashed; the five sweeps.
+- 1 of 4, the fuzz check's bookkeeping (thing 3 of Step 1b): commit "Rules 8b, 1 of 4".
+- 2 of 4, a stair or a thin floor is a floor to a tunneller (thing 2 of Step 1b, and the 14 slivers of thing 1): "2 of 4". 26 checks, 13 fail before.
+- 3 of 4, a stair begun at the brink joins the ground its builder stands on (Step 1c): "3 of 4". 48 checks, 32 fail before.
 
 ## Not done
-- The four changes themselves, each its own commit with its checks, and the one set of proofs after them; the Opus check.
+- 4 of 4, the Tunnel at the wall a stair leads to (the rest of thing 1): being built (`burrow/rules8b/BRIEF-C-stair.md`).
+- A job that ends having taken nothing, because another lemming had the ground first, is given back: being built (`BRIEF-A2-giveback.md`). The
+  mended fuzz check found it (about 1.5 games in 100; the old check hid it); it gets a commit of its own.
+- The one set of proofs on the rules with everything in, and the Opus check.
 
 ## Checked (what, how, by whom, the numbers)
-Nothing of the changes yet.
+Each change by its builder (Sonnet) and its diff read by the lead of this job; 554 checks pass with the three joined. Not yet by an Opus helper.
 
 ## Not checked
-Everything.
+The sweeps after; the fuzz on the seeds of the brief; the browser.
 
 ## For the lead (what to merge: the files; anything to look at by eye, with paths)
-Nothing yet.
+Not yet: wait for READY.
 
 ## For James (only what truly needs his decision; the lead asks him once)
 Nothing.
 
 ## Tools added
 None.
-
-## What I decided, and why
-- The repository was attached to this run already (the add_repo tool is not offered here); clone and push work, so I went on.
-- My commits carry the co-author line but no link to this chat: the repository is public and the task says no private link
-  ever goes into it.
-- Note for whoever uses `check4/fine.mjs`: it never ends if its last x is past the place where the walker drowns (357.9 on Level 7,
-  240.9 on Level 9).

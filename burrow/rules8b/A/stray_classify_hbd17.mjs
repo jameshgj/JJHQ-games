@@ -6,11 +6,10 @@
 //        node tests/fuzz_rules.mjs --level name --replay SEED      (one game, printing its actions and first failure)
 // Each game depends only on its level and seed, so any failure can be played again. Exit code 1 if anything failed.
 // Among what is checked (R2, R1, R3): no walker is turned round by a stair, or on one by a low roof; a Dig, Tunnel or
-// Slant that was spent removed ground, and none takes stair pieces without ground (R1); no Tunnel ends short of its work (R3, see
-// stoppedShort); a Build that was spent laid at least one piece; and a pending job is not given
+// Slant that was spent removed ground, and none takes stair pieces without ground (R1); a Build that was spent laid at least one piece; and a pending job is not given
 // back while the way from its lemming to its place is plainly open (see plainlyOpen).
 import fs from 'node:fs';
-import {createGame, step, give, release, finish, isSolid, isStair, isGround, isHard, isWater, createRandom, JOB_KEYS, REFUSAL} from '../engine/rules.js';
+import {createGame, step, give, release, finish, isSolid, isStair, isGround, isWater, createRandom, JOB_KEYS, REFUSAL} from '../engine/rules.js';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
@@ -68,20 +67,19 @@ function justCut(level, type, {lem: b, fx}, box) {
   return box.i0 === col(b.x - hw) && box.i1 === col(b.x + hw) && box.j1 === row(b.y + 1);
 }
 
-// R3: a tunnel is never wasted. Judged where a Tunnel last cut, once it has ended of its own accord: with a floor under
-// it (anything solid from its feet to 10 below) and ground it could have cut (not ice or stone) at chest height within
-// its arm's reach, 8 units, it stopped short of its work. Not where the next bite holds stair pieces and no ground: a
-// tunnel stops there so as to leave them (R1).
-function stoppedShort(state, {x, y, dir}) {
-  if (![...Array(11).keys()].some((k) => isSolid(state, x, y + k))) return false;
-  let twigs = false, ground = false;
-  for (let d = 0; d <= 7; d++) for (let k = 1; k <= 21; k++) {
-    if (isStair(state, x + dir * d, y - k + 0.5)) twigs = true;
-    else if (isSolid(state, x + dir * d, y - k + 0.5)) ground = true;
-  }
-  if (twigs && !ground) return false;
-  for (let d = 1; d <= 8; d++) if (isGround(state, x + dir * d, y - 10.5) && !isHard(state, x + dir * d, y - 10.5)) return true;
-  return false;
+function WHY(state, b, c, ALL, GIVEN) {
+  const g = GIVEN.findLast((q) => q.id === b.id && q.job === c.job);
+  const mine = ALL.filter((q) => q.id === b.id && q.t >= g.t);
+  // another worker's cut boxes over the same ground as this one's, from 3 s before it was given to its last step
+  const span = (q) => q.state === 'dig' ? [q.x - 8, q.x + 8, q.y - 3, q.y + 2] : [Math.min(q.x, q.fx) - 1, Math.max(q.x, q.fx) + 1, q.y - 21, q.y];
+  const end = mine.length ? mine.at(-1).t : state.time;
+  const theirs = ALL.filter((q) => q.id !== b.id && q.got > 0 && q.t > g.t - 8 && q.t <= end + 0.02);
+  let shared = null;
+  for (const m of mine) { const a = span(m); const o = theirs.find((q) => { const d = span(q); return a[0] <= d[1] && d[0] <= a[1] && a[2] <= d[3] && d[2] <= a[3]; }); if (o) { shared = o; break; } }
+  const ahead = g.others.find((o) => o.dir === g.dir && (o.x - g.x) * g.dir > -4 && (o.x - g.x) * g.dir < 40 && Math.abs(o.y - g.y) < 25);
+  globalThis.FOUND = {job: c.job, lem: b.id, at: +state.time.toFixed(2), x: +g.x.toFixed(2), y: g.y, dir: g.dir, walkedFirst: g.aim, state: g.st,
+    worker: ahead ? ahead.st + ' ' + ahead.id + ' ' + ((ahead.x - g.x) * g.dir).toFixed(1) + ' ahead' : null,
+    shared: shared ? 'lem ' + shared.id + ' ' + shared.state : null, steps: mine.length, stepped: mine.length ? +(Math.abs(mine.at(-1).x - mine[0].x)).toFixed(2) : 0};
 }
 
 async function load(name) {
@@ -94,10 +92,10 @@ async function load(name) {
 function play({level, cells, script}, seed) {
   const rnd2 = createRandom(seed ^ 0x5a5a), rnd = createRandom(seed), int = (n) => Math.floor(rnd() * n), pick = (a) => a[int(a.length)];
   const events = {stuck: 0, passed: 0, guardsOnly: 0, hopeless: 0, digStopped: 0, over: 0};
-  const cutting = new Map();                     // each Dig, Tunnel or Slant spent: has it taken anything yet?
+  const cutting = new Map(); const ALL = []; const GIVEN = [];                     // each Dig, Tunnel or Slant spent: has it taken anything yet?
   const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
   const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
-  let had = {}, twigsLaid = false;                // twigsLaid: a stair piece went in during this step
+  let had = {};
   let held = [], named = null;                   // cuts not yet known to be anyone's, and who the rules named last
   // What went in one cut, charged to the one lemming whose cut it was.
   const charge = (b, {ground, twigs}) => {
@@ -115,12 +113,10 @@ function play({level, cells, script}, seed) {
       const main = held.length && justCut(level, type, data, held.at(-1).box) ? held.pop() : null;
       settle();
       named = data.lem;
-      const c = cutting.get(named);
-      if (c) c.began = true;
-      if (c && type === 'tunnelling') c.end = {x: named.x, y: named.y, dir: named.dir};     // where it last cut, so far
+      if (cutting.has(named)) cutting.get(named).began = true;
       if (main) charge(named, main);
+      { const b = data.lem; ALL.push({id: b.id, t: state.time, x: b.x, y: b.y, dir: b.dir, state: b.state, got: main ? main.ground : 0, fx: data.fx}); }
     }
-    if (type === 'step') twigsLaid = true;
     if (type === 'step') note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12);
     if (type === 'dug') {                        // what went: ground, stair pieces or both (shadow holds what was there)
       let ground = 0, twigs = 0;
@@ -132,7 +128,7 @@ function play({level, cells, script}, seed) {
       }
       held.push({box: data, ground, twigs});     // whose it was is known when the rules name somebody
     }
-    if (type === 'digStopped' && cutting.has(data.lem)) Object.assign(cutting.get(data.lem), {began: true, stopped: true});      // begun and over in one step
+    if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
     if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }
     if (type === 'digStopped' && !(data.lem.state === 'walk' && (data.why === 'hard' || data.why === 'edge')))
       fail('digStopped is wrong', data.why + ' ' + data.lem.state);
@@ -176,7 +172,7 @@ function play({level, cells, script}, seed) {
     if (kind === 'give') {
       state.job = rnd2() < 0.5 ? job : null;
       const armed = state.job;
-      const ok = give(state, b, job);
+      const ok = give(state, b, job); if (ok && CUTS.includes(job)) GIVEN.push({id: b.id, job, t: state.time, x: b.x, y: b.y, dir: b.dir, aim: !!b.aim, st: b.state, others: state.lems.filter((o) => o !== b && o.alive && CUTS.includes(o.state)).map((o) => ({id: o.id, st: o.state, x: o.x, y: o.y, dir: o.dir}))});
       if (state.job !== (ok && armed && state.counts[job] === 0 ? null : armed)) fail('the armed job was not kept or put away', job);
       if (ok && job === 'build') builds.push({b, laid: false, ended: false});
       if (ok && CUTS.includes(job)) cutting.set(b, {job, took: false, began: b.state === job, at: b.x.toFixed(0) + ',' + b.y.toFixed(0)});
@@ -291,10 +287,8 @@ function play({level, cells, script}, seed) {
       if (b.aim?.job === c.job) continue;
       // set out for, and no job of that kind handed back in this step: it was begun, though never seen at work
       if (!c.back && state.counts[c.job] === had[c.job]) c.began = true;
+      if (c.began && !c.took && !c.back) WHY(state, b, c, ALL, GIVEN);
       if (c.began && !c.took && !c.back) fail('a spent Dig, Tunnel or Slant removed no ground', c.job + ' given at ' + c.at + ', lemming ' + b.id);
-      // (twigs laid under it since it ended would make a floor it did not have)
-      if (c.job === 'tunnel' && c.end && !c.back && !c.stopped && !twigsLaid && stoppedShort(state, c.end))
-        fail('a Tunnel stopped short of its work', 'given at ' + c.at + ', ended at ' + c.end.x.toFixed(1) + ',' + c.end.y.toFixed(1) + ', lemming ' + b.id);
       if (c.owes !== undefined && c.owes !== null) fail('stair pieces went and no ground with them or after', c.job + ' given at ' + c.at + ', lemming ' + b.id);
       cutting.delete(b);
     }
@@ -364,7 +358,6 @@ function play({level, cells, script}, seed) {
       pending.clear();
       for (const o of state.lems) if (o.alive && o.aim) pending.set(o, o.aim);
       had = {...state.counts};
-      twigsLaid = false;
       step(state, dt);
       steps++;
       settle();
@@ -415,7 +408,8 @@ for (const name of LEVELS) {
     t[r.done]++;
     taken += r.taken; released += r.released; actions += r.actions.length; finished += r.finished; passed += r.passed; falsePrompts += r.falsePrompt; fell += r.fell;
     for (const k in r.refused) refused[k] = (refused[k] || 0) + r.refused[k];
-    if (r.fails.length) failedGames++;
+    if (r.fails.length) { failedGames++; console.log('J ' + JSON.stringify({level: name, seed, kinds: r.fails.map((f) => f.kind), ...(globalThis.FOUND ?? {})})); }
+    globalThis.FOUND = undefined;
     for (const f of r.fails) {
       const k = kinds.get(f.kind) || {n: 0, first: null};
       k.n++;

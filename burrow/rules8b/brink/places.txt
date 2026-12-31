@@ -1,0 +1,24 @@
+dig-down {"places":7126,"differ":64,"newRefuses":2,"takenOld":6581,"newTakes":0}
+stand-guard {"places":5082,"differ":64,"newRefuses":0,"takenOld":4361,"newTakes":0}
+soft-landing {"places":3278,"differ":58,"newRefuses":0,"takenOld":3065,"newTakes":0}
+turn-back {"places":2794,"differ":124,"newRefuses":0,"takenOld":2397,"newTakes":0}
+level1 {"places":5550,"differ":82,"newRefuses":0,"takenOld":5085,"newTakes":0}
+up-and-over {"places":3446,"differ":16,"newRefuses":0,"takenOld":3273,"newTakes":0}
+hold-the-line {"places":3590,"differ":40,"newRefuses":0,"takenOld":3379,"newTakes":0}
+two-ways-down {"places":5822,"differ":50,"newRefuses":4,"takenOld":5381,"newTakes":0}
+long-way-round {"places":5234,"differ":66,"newRefuses":0,"takenOld":4757,"newTakes":0}
+home-before-dark {"places":5406,"differ":42,"newRefuses":0,"takenOld":4843,"newTakes":0}
+TOTAL {"places":47328,"takenOld":43122,"takenNew":43116,"same":42516,"refusedBoth":4206,"differ":606,"differReach":600,"newRefuses":6,"newTakes":0,"oldFalls":606,"newFalls":0,"onGround":0,"badZero":0} reach {"1":256,"2":344}
+dig-down 64 38,405>+1 90,261>+2 192.5,564>+2 248,608<+1 323,734>+1 327,771>+2 388.5,743<+2 391,702<+2
+dig-down refused 2 438,544< 438.5,544<
+stand-guard 64 27,441>+2 29,529>+2 197,304>+1 239,828>+2 348,719>+1 390,432>+2 450,400<+2 451,747<+2
+soft-landing 58 33,325>+1 345,361>+1 348,405>+2 349.5,464>+2 355,546>+2 448.5,570<+2 449.5,552<+2 452,667<+2
+turn-back 124 30,460>+2 57,494<+1 399,387>+1 401,402>+1 404,439>+2 454,538<+2 455.5,536<+1 457.5,521<+1
+level1 82 77,157>+1 97.5,612>+1 102,687>+1 111.5,492>+1 144,579<+2 149.5,547<+2 153.5,510<+2 160.5,728<+1
+up-and-over 16 68,475>+1 69,481>+2 70,488>+1 71,491>+2 233,560>+1 234,560>+2 287,560<+2 288,560<+1
+hold-the-line 40 7,500>+2 9.5,555>+1 11,713>+2 56,496<+2 57,442<+1 57.5,611<+1 357,441>+2 411.5,424<+1
+two-ways-down 50 28,551>+1 59.5,680>+1 350,548< 374,494>+2 375,418>+2 448.5,529<+2 452,422<+1 453.5,418<+1
+two-ways-down refused 4 29,414> 29.5,414> 350,548< 350.5,548<
+long-way-round 66 11,397>+2 13.5,409>+2 57,360<+1 139.5,472>+2 296,346>+1 337.5,309<+1 404,371>+2 460.5,334<+2
+home-before-dark 42 18,309>+1 22,208>+1 230,302>+1 287,550<+1 312,280>+1 462,208<+2 463.5,205<+1
+not as claimed: 0

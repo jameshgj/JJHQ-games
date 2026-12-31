@@ -1,0 +1,9 @@
+L7 tenth
+x 282 10 home 
+end 357.9 bad 0 of 760
+L9 tenth
+x 146.8 10 home 
+end 240.9 bad 0 of 942
+L7 282.2 tenth
+x 282.2 10 home 
+end 357.9 bad 0 of 758

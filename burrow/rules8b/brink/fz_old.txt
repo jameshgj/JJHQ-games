@@ -1,0 +1,65 @@
+== level1 seed 53
+level1: 1000 games, won 169, lost 149, stuck at 400 s 682 (passed 178, finish() 40); 57684 actions (10798 jobs taken, 953 releases); stuck flag withdrawn without help in 0 games; guards that fell 18; failed games 13
+  refusals: job 224, none 25938, edge 1112, building 488, nothing 284, glider 2775, noWall 626, climb 867, gone 272, nobody 407, noRoom 708, guard 245, over 379, digging 547, hard 488, falling 191, headingTunnel 134, leaving 14, heading 21
+  FAIL whoever follows a builder falls before its stair in 12 games; shortest: seed 5300728 at 84.37 s: lemming 9 built from 178.4,304 heading 1
+    actions (18): [[1517,50.57,"give",0,"glide"],[1619,53.97,"give",5,"glide"],[1867,62.23,"give",8,"tunnel"],[1894,63.13,"give",1,"guard"],[1974,65.8,"give",3,"build"],[2486,82.87,"give",5,"dig"],[2520,84,"give",8,"tunnel"],[2520,84,"give",8,"tunnel"],[2520,84,"give",5,"slant"],[2520,84,"give",9,"build"],[2520,84,"give",3,"dig"],[2591,86.37,"give",3,"tunnel"],[2624,87.47,"give",0,"glide"],[3079,102.63,"give",8,"dig"],[3801,126.7,"give",2,"build"],[4153,138.43,"give",6,"tunnel"],[4449,148.3,"give",3,"slant"],[5881,196.03,"give",3,"guard"]]
+  FAIL stair pieces went and no ground with them or after in 1 games; shortest: seed 5300836 at 15.36 s: dig given at 17,163, lemming 7
+    actions (151): [[12,0.63,"give",0,"slant"],[16,0.81,"give",0,"build"],[21,1.1,"give",0,"glide"],[24,1.28,"give",0,"guard"],[28,1.52,"give",0,"slant"],[31,1.73,"release",0],[33,1.89,"give",0,"glide"],[38,2.12,"give",1,"guard"],[56,3.07,"give",1,"slant"],[67,3.62,"give",2,"dig"],[69,3.73,"release",0],[71,3.83,"give",0,"glide"],[87,4.84,"release",1],[90,4.99,"give",2,"build"],[102,5.56,"give",0,"slant"],[106,5.91,"give",1,"glide"],[112,6.29,"give",1,"slant"],[116,6.52,"give",3,"tunnel"],[124,6.9,"give",1,"build"],[130,7.19,"give",1,"dig"],[135,7.54,"release",4],[141,7.83,"give",3,"slant"],[145,8.04,"give",4,"glide"],[152,8.4,"give",0,"build"],[162,9,"give",3,"tunnel"],[165,9.23,"give",3,"build"],[173,9.69,"give",4,"build"],[178,9.97,"give",6,"slant"],[179,10.04,"give",6,"climb"],[186,10.39,"release",2],[193,10.73,"release",5],[200,11.15,"give",1,"climb"],[205,11.4,"give",1,"guard"],[206,11.45,"give",6,"glide"],[211,11.76,"give",3,"glide"],[217,12.24,"give",0,"glide"],[231,13.16,"give",7,"guard"],[232,13.19,"give",7,"guard"],[236,13.37,"give",2,"build"],[246,14.17,"give",4,"dig"]]
+exit 1 179 s
+== level1 seed 61
+level1: 1000 games, won 182, lost 144, stuck at 400 s 674 (passed 197, finish() 27); 58253 actions (11105 jobs taken, 960 releases); stuck flag withdrawn without help in 1 games; guards that fell 39; failed games 2
+  refusals: edge 1198, digging 626, none 25941, climb 921, noWall 708, guard 231, noRoom 845, glider 2651, falling 198, hard 289, job 190, over 368, headingTunnel 145, gone 255, building 495, nobody 484, nothing 242, heading 11, leaving 3, headingBuild 1
+  FAIL whoever follows a builder falls before its stair in 2 games; shortest: seed 6100008 at 59.49 s: lemming 9 built from 147.5,559 heading -1
+    actions (45): [[113,6.11,"give",0,"glide"],[148,8.39,"give",1,"glide"],[172,9.79,"give",2,"glide"],[182,10.36,"give",3,"glide"],[212,12.21,"give",4,"glide"],[249,14.34,"give",5,"glide"],[274,15.87,"give",6,"glide"],[298,17.11,"give",7,"glide"],[332,18.84,"give",8,"glide"],[337,19.22,"give",9,"glide"],[379,21.71,"give",5,"dig"],[583,33.75,"give",4,"glide"],[956,56.27,"give",8,"build"],[1001,59.11,"give",2,"tunnel"],[1001,59.11,"give",9,"glide"],[1001,59.11,"release",7],[1001,59.11,"give",2,"glide"],[1001,59.11,"give",4,"slant"],[1001,59.11,"give",8,"guard"],[1001,59.11,"give",4,"tunnel"],[1001,59.11,"give",2,"slant"],[1001,59.11,"give",4,"tunnel"],[1001,59.11,"give",9,"build"],[1001,59.11,"release",0],[1001,59.11,"give",2,"slant"],[1001,59.11,"give",9,"tunnel"],[1001,59.11,"give",5,"tunnel"],[1001,59.11,"release",3],[1001,59.11,"release",1],[1001,59.11,"give",6,"dig"],[1001,59.11,"give",0,"glide"],[1001,59.11,"give",5,"glide"],[1001,59.11,"give",2,"tunnel"],[1001,59.11,"give",1,"tunnel"],[1001,59.11,"give",7,"slant"],[1001,59.11,"give",0,"dig"],[1001,59.11,"give",1,"build"],[1001,59.11,"give",5,"guard"],[1001,59.11,"release",5],[1001,59.11,"give",8,"tunnel"]]
+exit 1 283 s
+== up-and-over seed 53
+up-and-over: 1000 games, won 517, lost 30, stuck at 400 s 453 (passed 562, finish() 32); 46665 actions (2309 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 8
+  refusals: job 187, none 31348, climb 730, over 584, building 859, nobody 285, noRoom 229, gone 28, falling 10, leaving 4
+  FAIL whoever follows a builder falls before its stair in 8 games; shortest: seed 5300661 at 23.83 s: lemming 9 built from 320.8,524 heading 1
+    actions (7): [[151,5.03,"give",0,"build"],[400,13.33,"release",4],[614,20.47,"give",4,"build"],[704,23.47,"give",9,"build"],[1040,34.67,"finish"],[1040,34.67,"give",0,"glide"],[1040,34.67,"release",null]]
+exit 1 61 s
+== up-and-over seed 61
+up-and-over: 1000 games, won 511, lost 21, stuck at 400 s 468 (passed 555, finish() 21); 47038 actions (2379 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 7
+  refusals: building 912, none 31596, climb 803, over 571, noRoom 184, job 162, gone 42, nobody 367, leaving 6, falling 5
+  FAIL whoever follows a builder falls before its stair in 7 games; shortest: seed 6100692 at 7.15 s: lemming 0 built from 233.5,560 heading 1
+    actions (5): [[136,6.8,"give",0,"build"],[1286,64.3,"give",5,"build"],[1519,75.95,"finish"],[1519,75.95,"give",0,"glide"],[1519,75.95,"release",null]]
+exit 1 63 s
+== hold-the-line seed 53
+hold-the-line: 1000 games, won 201, lost 727, stuck at 400 s 72 (passed 206, finish() 14); 18790 actions (2447 jobs taken, 1114 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 10
+  refusals: job 50, none 8384, guard 281, over 950, gone 550, climb 244, building 391, nobody 287, falling 20, leaving 6, noRoom 3
+  FAIL whoever follows a builder falls before its stair in 10 games; shortest: seed 5300031 at 7.55 s: lemming 0 built from 358.0,441 heading 1
+    actions (6): [[118,7.2,"give",0,"build"],[264,15.6,"give",1,"guard"],[306,17.74,"release",1],[418,24.05,"finish"],[418,24.05,"give",0,"glide"],[418,24.05,"release",null]]
+exit 1 20 s
+== hold-the-line seed 61
+hold-the-line: 1000 games, won 210, lost 704, stuck at 400 s 86 (passed 216, finish() 7); 19998 actions (2570 jobs taken, 1170 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 7
+  refusals: building 340, none 9292, climb 300, guard 324, over 914, gone 516, nobody 369, noRoom 10, job 58, falling 15, leaving 2
+  FAIL whoever follows a builder falls before its stair in 7 games; shortest: seed 6100026 at 7.5 s: lemming 0 built from 357.3,441 heading 1
+    actions (6): [[143,7.15,"give",0,"build"],[315,15.75,"give",1,"guard"],[362,18.1,"release",1],[484,24.2,"finish"],[484,24.2,"give",0,"glide"],[484,24.2,"release",null]]
+exit 1 19 s
+== long-way-round seed 53
+long-way-round: 1000 games, won 206, lost 569, stuck at 400 s 225 (passed 209, finish() 24); 34083 actions (3434 jobs taken, 1014 releases); stuck flag withdrawn without help in 0 games; guards that fell 2; failed games 7
+  refusals: job 133, hard 2559, none 13523, guard 450, noWall 1169, nobody 370, gone 1726, climb 521, nothing 510, over 826, headingTunnel 85, falling 135, building 543, digging 124, leaving 7, noRoom 43, edge 22
+  FAIL whoever follows a builder falls before its stair in 7 games; shortest: seed 5300862 at 4.45 s: lemming 0 built from 239.2,362 heading 1
+    actions (6): [[82,4.1,"give",0,"build"],[186,9.3,"give",1,"guard"],[251,12.55,"give",0,"tunnel"],[355,17.75,"give",0,"slant"],[358,17.9,"give",0,"build"],[4877,243.85,"give",0,"tunnel"]]
+exit 1 44 s
+== long-way-round seed 61
+long-way-round: 1000 games, won 196, lost 547, stuck at 400 s 257 (passed 202, finish() 11); 34681 actions (3529 jobs taken, 1037 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 6
+  refusals: building 481, hard 2447, none 13850, noWall 1267, nothing 449, climb 553, guard 537, gone 2053, over 780, edge 5, falling 175, job 112, headingTunnel 115, nobody 435, digging 125, noRoom 35, leaving 14
+  FAIL whoever follows a builder falls before its stair in 6 games; shortest: seed 6100920 at 4.51 s: lemming 0 built from 240.5,362 heading 1
+    actions (4): [[71,4.16,"give",0,"build"],[91,5.29,"release",1],[147,8.36,"give",1,"guard"],[196,11.22,"give",0,"tunnel"]]
+exit 1 43 s
+== home-before-dark seed 53
+home-before-dark: 1000 games, won 226, lost 399, stuck at 400 s 375 (passed 233, finish() 29); 45166 actions (4691 jobs taken, 1061 releases); stuck flag withdrawn without help in 0 games; guards that fell 7; failed games 20
+  refusals: job 164, noWall 1021, none 19464, guard 547, hard 4441, noRoom 62, nothing 754, gone 1176, over 659, climb 698, nobody 363, building 838, headingTunnel 226, edge 131, falling 78, digging 140, leaving 13, heading 6
+  FAIL whoever follows a builder falls before its stair in 20 games; shortest: seed 5300079 at 3.81 s: lemming 0 built from 230.6,302 heading 1
+    actions (4): [[66,3.4,"give",0,"build"],[309,17.28,"finish"],[309,17.28,"give",0,"glide"],[309,17.28,"release",null]]
+exit 1 83 s
+== home-before-dark seed 61
+home-before-dark: 1000 games, won 205, lost 386, stuck at 400 s 409 (passed 213, finish() 24); 45800 actions (4753 jobs taken, 1060 releases); stuck flag withdrawn without help in 0 games; guards that fell 14; failed games 10
+  refusals: building 839, hard 4566, nothing 818, climb 727, none 19396, digging 183, gone 1319, over 654, noWall 1014, guard 627, headingTunnel 315, nobody 451, edge 126, heading 13, falling 85, job 140, noRoom 55, leaving 3
+  FAIL whoever follows a builder falls before its stair in 9 games; shortest: seed 6100287 at 3.73 s: lemming 0 built from 230.5,302 heading 1
+    actions (4): [[101,3.37,"give",0,"build"],[517,17.23,"finish"],[517,17.23,"give",0,"glide"],[517,17.23,"release",null]]
+  FAIL stair pieces went and no ground with them or after in 1 games; shortest: seed 6100381 at 262.12 s: dig given at 428,437, lemming 9
+    actions (37): [[377,6.28,"give",3,"build"],[8642,144.03,"give",7,"dig"],[8795,146.58,"give",5,"tunnel"],[10478,174.63,"give",5,"build"],[15716,261.93,"give",8,"guard"],[15716,261.93,"give",4,"dig"],[15716,261.93,"give",9,"dig"],[15716,261.93,"release",8],[15716,261.93,"give",4,"tunnel"],[15716,261.93,"give",5,"build"],[15716,261.93,"give",4,"tunnel"],[15716,261.93,"give",7,"guard"],[15716,261.93,"give",5,"tunnel"],[15716,261.93,"give",3,"guard"],[15716,261.93,"give",4,"build"],[15716,261.93,"give",6,"build"],[15716,261.93,"give",9,"tunnel"],[15716,261.93,"give",8,"dig"],[15716,261.93,"give",3,"climb"],[15716,261.93,"give",9,"dig"],[15716,261.93,"release",7],[15716,261.93,"give",3,"build"],[15716,261.93,"give",4,"build"],[16699,278.32,"give",9,"build"],[16699,278.32,"give",8,"build"],[16699,278.32,"give",8,"build"],[16699,278.32,"release",0],[16699,278.32,"give",4,"build"],[16699,278.32,"give",3,"glide"],[16699,278.32,"release",6],[16699,278.32,"give",1,"dig"],[16699,278.32,"give",8,"guard"],[16699,278.32,"release",8],[16699,278.32,"give",8,"dig"],[16699,278.32,"release",6],[16699,278.32,"give",8,"guard"],[16699,278.32,"give",9,"build"]]
+exit 1 101 s
+ALLDONE

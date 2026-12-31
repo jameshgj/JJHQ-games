@@ -1,0 +1,21 @@
+dig-down {"places":7126,"differ":0,"newRefuses":0,"takenOld":6581,"newTakes":0}
+stand-guard {"places":5082,"differ":14,"newRefuses":0,"takenOld":4361,"newTakes":0}
+soft-landing {"places":3278,"differ":32,"newRefuses":0,"takenOld":3065,"newTakes":0}
+turn-back {"places":2794,"differ":102,"newRefuses":0,"takenOld":2397,"newTakes":0}
+level1 {"places":5550,"differ":30,"newRefuses":0,"takenOld":5085,"newTakes":0}
+up-and-over {"places":3446,"differ":0,"newRefuses":0,"takenOld":3273,"newTakes":0}
+hold-the-line {"places":3590,"differ":16,"newRefuses":0,"takenOld":3379,"newTakes":0}
+two-ways-down {"places":5822,"differ":4,"newRefuses":0,"takenOld":5381,"newTakes":0}
+long-way-round {"places":5234,"differ":26,"newRefuses":0,"takenOld":4757,"newTakes":0}
+home-before-dark {"places":5406,"differ":8,"newRefuses":0,"takenOld":4843,"newTakes":0}
+TOTAL {"places":47328,"takenOld":43122,"takenNew":43122,"same":42890,"refusedBoth":4206,"differ":232,"differReach":232,"newRefuses":0,"newTakes":0,"oldFalls":232,"newFalls":0,"onGround":0,"badZero":0} reach {"1":108,"2":124}
+stand-guard 14 389,432>+1 390,432>+2 447,428<+2 448,426<+1 449,421<+1 450,400<+2 451,393<+2
+soft-landing 32 345,361>+1 347,374>+2 348,405>+2 348.5,462>+1 349.5,464>+2 355,546>+2 448,445<+2 449.5,369<+2
+turn-back 102 397,370>+1 399,782>+2 401,402>+1 402.5,628>+2 453,413<+2 454.5,586<+1 456,522<+2 457.5,576<+1
+level1 30 111,492>+1 144,579<+2 146,564<+2 148,554<+1 150,542<+1 152,535<+1 154,506<+1 323,855<+1
+hold-the-line 16 56,444<+2 56.5,444<+2 57,442<+1 57.5,442<+1 356,441>+1 357,441>+2 410,424<+2 411,424<+1
+two-ways-down 4 374,415>+1 374.5,415>+1 375,418>+2 375.5,418>+2
+long-way-round 26 11,397>+2 13,409>+2 55,369<+2 57,360<+1 139,472>+2 240,362>+2 271,352<+1
+home-before-dark 8 230,302>+1 230.5,302>+1 231,302>+2 231.5,302>+2 292,280<+2 292.5,280<+2 293,280<+1 293.5,280<+1
+follower over 30 s, old>new {"dies>dies":162,"dies>lives":70}
+not as claimed: 0

@@ -1,0 +1,56 @@
+== new, L7 every tenth
+x 280 0 home water@408
+x 281 0 home water@409
+x 282 10 home 
+end 357.9 bad 20 of 780
+== new, L9 every tenth
+x 40 0 home water@241
+x 109.1 0 home water@241 fall@54
+x 112.2 0 home water@241
+x 114 0 home water@241 water@242
+x 115 0 home water@241 water@243
+x 116 0 home water@241 water@244
+x 117 0 home water@241 water@245
+x 118 0 home water@241 water@246
+x 118.9 0 home water@241 water@246 fall@54
+x 119 0 home water@241 water@247 fall@54
+x 120 0 home water@241 water@248 fall@54
+x 121 0 home water@241 water@249 fall@54
+x 122 0 home water@241 water@250 fall@54
+x 123 0 home water@241 water@251 fall@54
+x 123.7 0 home water@241 water@251
+x 124 0 home water@241 water@252
+x 125 0 home water@241 water@253
+x 126 0 home water@241 water@254
+x 127 0 home water@241 water@255
+x 128 0 home water@241 water@256
+x 129 0 home water@241 water@257
+x 130 0 home water@241 water@258
+x 131 0 home water@241 water@259
+x 132 0 home water@241 water@260
+x 133 0 home water@241 water@261
+x 134 0 home water@241 water@262
+x 135 0 home water@241 water@263
+x 136 0 home water@241 water@264
+x 137 0 home water@241 water@265
+x 138 0 home water@241 water@266
+x 139 0 home water@241 water@267
+x 140 0 home water@241 water@268
+x 141 0 home water@241 water@269
+x 142 9 home water@241
+x 146.8 10 home 
+end 240.9 bad 1020 of 2010
+== new, L7 every hundredth, last 3 units
+x 354.9 10 home 
+end 357.99 bad 0 of 310
+== new, L9 every hundredth
+x 237.9 10 home 
+end 240.99 bad 0 of 310
+== old, L7 hundredth
+x 354.9 10 home 
+x 356 1 home water@358 fall@56
+end 357.99 bad 200 of 310
+== old, L9 hundredth
+x 237.9 10 home 
+x 239 1 home water@241 fall@54
+end 240.99 bad 200 of 310
