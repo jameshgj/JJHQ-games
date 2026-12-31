@@ -1360,9 +1360,9 @@ function topState(){ if(!G.top||!G.tc)return null;const h=G.hero,keep={x:h.x,y:h
 // q: metres from the canyon's middle, which a flight holds to through the bends.  u: metres from the camera's line of sight, which is what stays put on the picture (bolts, capsules).
 const ROLE={
   drone:{sc:1.15,hp:2,score:100,guns:false,gain:.36,tint:[.92,1.06,1.36],lamp:[1,.60,.12],eng:[1,.66,.25]},
-  scout:{sc:1.36,hp:6,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
-  leader:{sc:1.62,hp:9,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
-  heavy:{sc:2.6,hp:120,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
+  scout:{sc:1.36,hp:5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
+  leader:{sc:1.62,hp:7,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
+  heavy:{sc:2.6,hp:100,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
 const CR={half:5.9,long:6.2,px:26,near:12};      // the scout's half span and half length in metres; a craft is never drawn narrower than px on a 390 picture; near: metres of height within which it can be flown into
 const EB={speed:150,over:18,least:1.55,most:10,lane:26,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
                                                                                           // the clear lane every volley leaves (m), seconds in the picture before a craft may fire, hit radius, spread of aim (m), drawn length (m)
@@ -1383,11 +1383,11 @@ const shipU=()=>G.hero.x-laneX(G.hero.y);
 const shipQ=()=>G.hero.x-canyonAt(TS()+G.hero.y).c;
 // what the level script calls.  o: move, n, form, role (the leader's: lead), q (the middle of the flight), v (m/s over the ground toward the ship), fire (the distances ahead at which its guns speak), cap (the leader's capsule)
 function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.15);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','diver',600,laneX(600)+u-canyonAt(TS()+600).c,{u,v:o.v||75,fires:(o.fire||[]).slice()});}});return; }
-  if(o.move==='overtake'){ const su=shipU(),sd=su>6?-1:su<-6?1:(o.side||1);announce('bottom',{u:su+sd*18},1.15);
-    G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o),u=shipU()+sd*18;craft(fl,o.lead||'scout','overtake',-62,laneX(-62)+u-canyonAt(TS()-62).c,{u,v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
+  if(o.move==='overtake'){ const su=shipU(),sd=su>6?-1:su<-6?1:(o.side||1),u=su+sd*18;announce('bottom',{u},1.15);      // it comes where the mark showed, wherever the ship has gone since
+    G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','overtake',-62,laneX(-62)+u-canyonAt(TS()-62).c,{u,v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
   const fl=newFlight(o),P=places(o.form||'V',o.n,o.gap);
   P.forEach((p,i)=>{ const role=i===0&&o.lead?o.lead:o.role||'scout',y=610+p[1],q=(o.q||0)+p[0],side=p[0]<0?-1:p[0]>0?1:(o.q<0?-1:1);
-    craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?44:34):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns?(o.fire||[]).slice():[],side,i}); }); }
+    craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?44:34):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
@@ -1398,6 +1398,7 @@ function sink(e,dt){ e.vd+=(-Math.min(15,e.h*1.2)-e.vd)*(1-Math.exp(-dt/.2));ret
 function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   let q=e.x-canyonAt(e.s).c,vs=-e.v,h1=e.h;
   if(e.brk){ const th=Math.min(1.85,e.bt*2.5),k_=smooth(0,.4,e.bt),W_=e.w0+(e.v+25+55*Math.min(1,e.bt*1.5)-e.w0)*k_;e.bt+=dt;q+=e.side*W_*Math.sin(th)*dt;vs=-W_*Math.cos(th);h1=e.h+clamp((e.bt-.2)*300,0,130)*dt; }
+  else if(e.to!==undefined){ q+=clamp(e.to-q,-16*dt,16*dt); }
   else if(e.move==='snake'){ const L=115,a=Math.min(e.amp,qRoom(e.s,e.sc));q=e.q0+a*Math.sin((e.s-e.s0)*6.2832/L); }
   else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;if(y>LOOP.at){e.phase=1;e.lt=0;} }
   else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+LOOP.flat*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=[900];} }
@@ -1485,13 +1486,25 @@ function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.b
 
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
-const drones=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'ambush',form,n,q,role:'drone',cap},o));
-const passes=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'pass',form,n,q,lead:'leader',fire:[440],cap},o));
+// metres between places: close enough that the whole flight is within reach of the ship's guns, which can go some 27 m either side of the middle
+const GAP_={V:10,line:11,echelon:11,ambush:11};
+const drones=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'ambush',form,n,q,gap:GAP_[form],role:'drone',cap},o));
+const passes=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'pass',form,n,q,gap:GAP_[form],lead:'leader',fire:[460,340],who:[0],cap},o));              // who: the places that fire
+const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2],cap}),diver=t=>C_(t,{move:'diver',lead:'scout',fire:[470,360]}),overtake=t=>C_(t,{move:'overtake',lead:'leader'});
+// half of a pincer: two astern from one wall, angling in toward the middle as they come
+const pincer=(t,sd,cap)=>C_(t,{move:'pass',form:'astern',n:2,q:sd*40,to:sd*6,lead:'leader',fire:[440,330],who:[0],cap});
 const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
-  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-7,'S'),drones(8.7,'V',5,9,'R'),
-  // 12 to 24 s, the build
-  passes(11.4,'V',3,-13,'S'),passes(13.5,'echelon',3,13,'P'),passes(17.6,'line',4,0,'S'),passes(20.6,'V',3,-12,'H')];
+  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-4,'S'),drones(8.7,'V',5,5,'R'),
+  // 12 to 24 s, the build: passes that fire, a snake, the first diver
+  passes(11.2,'V',3,-14,'S'),passes(12.6,'echelon',3,14,'P'),snake(14.2,'S'),passes(15.8,'V',3,15,'R'),passes(17.2,'line',4,14,'H'),passes(18.6,'V',3,-15,'P'),diver(19.6),passes(20.6,'V',3,14,'S'),
+  // 24 to 34 s: the heavy (announced a second before it is there)
+  [22.9,()=>heavyComes({cap:'P'}),3],
+  // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
+  C_(36.0,{move:'ambush',form:'line',n:4,q:4,gap:GAP_.ambush,fire:[430],cap:'R'}),passes(37.4,'V',3,-8,'S'),snake(38.7,'P'),overtake(40.2),
+  pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',4,0,'P'),passes(48.2,'V',3,7,'S'),
+  // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
+  [50.4,()=>capsule('H',0,600),0]];
 const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
 // The instruments of this version.  Between 20% and 86% of the way down only the aim line is drawn here (and the small numbers of a score): notices go above, the instruments below.
 function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
@@ -1533,7 +1546,7 @@ function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
     x.beginPath();x.arc(a.X,a.Y,4.4*w*k,0,6.2832);x.fillStyle='rgb(150,255,160)';x.fill(); }
   x.lineCap='butt'; }
 // the words and rows of the title and the pause panel for the version that is flown (TH4).  The chase game's own words are the page's
-const TOPWORDS={'#title .sub':'Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down the rock that stands in your way, and keep off the walls.',
+const TOPWORDS={'#title .sub':'Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down their scouts, dodge the green bolts, and keep off the walls.',
   '#title .fine':'On a keyboard: arrows or WASD to fly, P to pause.',
   '#paused .sub':'Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost.'},PAGEWORDS={};
 function dress(top){ for(const q in TOPWORDS){const e=document.querySelector(q);if(!e)continue;if(!(q in PAGEWORDS))PAGEWORDS[q]=e.textContent;const t=top?TOPWORDS[q]:PAGEWORDS[q];if(e.textContent!==t)e.textContent=t;}wrap.classList.toggle('top',!!top); }
@@ -1793,6 +1806,8 @@ function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style
   $('endKick').textContent=won?'MARE SMYTHII':'PEREGRINE DOWN';$('endTitle').textContent=won?'CLEARED':'HULL LOST';
   $('endScore').textContent=G.score.toLocaleString('en-US');$('endBest').textContent=G.best.toLocaleString('en-US');
   $('endAcc').textContent=(G.fired?Math.round(100*G.landed/G.fired):0)+'%';
+  { const E_=$('endStat'),a=$('endAcc').parentNode;a.style.display=G.top?'none':'';for(const e of E_.querySelectorAll('.tb'))e.remove();
+    if(G.top){ for(const [k,v] of [['DOWNED',G.stat.downed+' of '+LEVEL_COUNT],['HITS TAKEN',G.nHits],['BEST CHAIN',G.stat.best]]){const d=document.createElement('div'),b=document.createElement('b');d.className='tb';d.textContent=k;b.textContent=v;d.appendChild(b);E_.appendChild(d);} G.tf.length=G.tb.length=G.tm.length=G.tw.length=G.pk.length=0; } }
   $('endNote').textContent=won?'This is one test level. Tell me what felt right and what felt off.':'Green rounds are theirs. Keep moving: they aim at where you are.';
   if(G.fly){ if(!won){$('endKick').textContent='MARE SMYTHII';$('endTitle').textContent='SHIP LOST';}$('endNote').textContent=won?'This is one test flight. Tell me what felt right and what felt off.':G.why||'The hull gave out.'; }
   show('end',1);cardAt=performance.now(); }
