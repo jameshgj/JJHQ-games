@@ -1,7 +1,7 @@
 # Brief A (Sonnet builder): the fuzz check's bookkeeping, and the Tunnel on a stair
 
-You build three changes to the rules of the game Critter Escape, one after the other. You stop and report after EACH one, so
-that I can look at it and commit it. I (the lead of this job) have measured the faults and designed the cures below; you
+You build three changes to the rules of the game Critter Escape, one after the other. After change 1 you save a copy and go on;
+after change 2 you stop and report, so that I can look at both and commit them; then I send you on to change 3. I (the lead of this job) have measured the faults and designed the cures below; you
 build them, prove them, and tell me where the design is wrong (with the case that shows it) instead of quietly working round it.
 
 ## Where and what
@@ -55,11 +55,11 @@ charged with the pieces too. Mend it by knowing whose cut it was:
 - Show: game 1700358 fails before and passes after. Then show the check still bites: in scratch copies of the game (under
   `A/broken_*/`), break the rules on purpose at least three ways and see it fail each time with the right words, on a few
   hundred games: (i) `endsAtStair()` always answers false (pieces are cut alone); (ii) `giveTunnel()` takes a tunnel with
-  nothing in front of it; (iii) the stair pieces of a cut wrongly charged is not the same as no cut at all: make one lemming's
-  tunnel in ten remove nothing while another digs beside it, and see that the neighbour's ground does not hide it. Say
-  for (iii) whether the OLD check would have hidden it.
+  nothing in front of it; (iii) a spent tunnel that removes nothing while
+  another lemming digs close beside it (make every tenth tunnel end at its first step without carving): the neighbour's ground
+  must not hide it. Say for (iii) how many such games the OLD check let through and how many the new one catches.
 - Then 1000 games a level on `long-way-round`, `level1` and `home-before-dark` with seeds 17 and 41: 0 failed, or tell me.
-REPORT (stop here).
+Save the three files as they are into `A/after_change1/` and go on to change 2.
 
 ## Change 2: a stair, or a thin floor, is a floor to a tunneller (thing 2 of Step 1b, and the slivers of thing 1)
 - One idea of a floor for a Tunnel, used by `tunnel()` and by its dry run `bite()`: anything solid, ground or stair piece, in the
@@ -84,9 +84,9 @@ REPORT (stop here).
   `run/before/` (`diff`). `my/diag1.mjs /home/claude/work/critter`: now S 0 (R still 161). Replay 5900532 on a copy of
   `game_shape/` with your three files in it: passes. Fuzz, 1000 games: `level1`, `long-way-round`, `home-before-dark` on
   seeds 43 and 47: 0 failed.
-REPORT (stop here).
+Save the three files into `A/after_change2/`, then REPORT on changes 1 and 2 and STOP.
 
-## Change 3: the Tunnel at the wall a stair leads to (the rest of thing 1 of Step 1b)
+## Change 3 (only when I send you on): the Tunnel at the wall a stair leads to (the rest of thing 1 of Step 1b)
 What should happen, for each place on a stair (this is the rule; it will go into TAPS):
 "On a stair a Tunnel is for the wall the stair leads to. Wherever on the stair it is given, or on the way to it, the lemming
 walks on as any walker would to the place where the wall stands in its way, and starts there, at that height: the stair stays
@@ -132,9 +132,8 @@ Then as in change 2: `rules_fair`, `fast.sh` into `run/A3` (equal to before), `d
 (it imports the live rules: run it as it is and say what is left refused with a wall within 24 and why, class by class), fuzz
 1000 games on ALL ten levels on seeds 43 and 47: 0 failed. Every failure is replayed with `--replay` and judged: a real fault is
 mended at the root with a check; the check's own fault is proved to be one, with the numbers.
-REPORT (stop here).
+Save the three files into `A/after_change3/`, then REPORT and STOP.
 
 ## Each report
 What changed (function names, one line each); the checks added, and how many of them fail on the rules before; every number
 asked for above; what you chose where I was silent, and why; what is not done or not run. Never claim a run you did not make.
-Save a copy of the three files as they are at each report into `A/after_change<N>/`.

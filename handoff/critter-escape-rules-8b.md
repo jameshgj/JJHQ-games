@@ -1,7 +1,8 @@
 # Critter Escape: rules 8b (four small things in one pass)
 NOT READY
-Work in hand: started 31 Dec 2026, 13:02 Pacific, by the hourly queue chat (queue row R8b). All four faults are reproduced and their
-causes found; two Sonnet helpers are building the cures from `burrow/rules8b/BRIEF-A-tunnel.md` and `BRIEF-B-brink.md`.
+Work in hand (15:35 Pacific, 31 Dec): this chat is alive; it was silent for two hours only because it waited for its two helpers. Three
+of the four changes are built (the fuzz check's bookkeeping; the tunnel's floor on a stair; the stair begun at the brink) and lie as they
+came from the helpers in `burrow/rules8b/wip/`, not yet reviewed or committed one by one. Being built next: the Tunnel at the wall a stair leads to.
 
 ## Done
 - Queue row R8b marked `taken` on `studio` (that one line; nothing else pushed there).

@@ -1,0 +1,28 @@
+772a773,779
+> // R1, R3: a job that ends having taken no ground (another worker had it first) was not spent.
+> function untaken(state, b, job) {
+>   if (b.bit) return;
+>   state.counts[job]++;
+>   say(state, 'It never reached the ' + (job === 'tunnel' ? 'wall' : 'spot') + ', so the ' + job + ' is given back.');
+> }
+> 
+778c785,786
+<   if (why) { stopDigging(state, b, why); return; }
+---
+>   if (why) { stopDigging(state, b, why); untaken(state, b, 'dig'); return; }
+>   b.bit ||= b.ahead;
+784a793
+>     untaken(state, b, 'dig');
+798c807
+<   if (here === 'ground') b.bit = true;
+---
+>   b.ahead = here === 'ground';      // taken once carve() has said yes to it
+842c851,852
+<   if (why) { stopDigging(state, b, why); return; }
+---
+>   if (why) { const job = b.state; stopDigging(state, b, why); untaken(state, b, job); return; }
+>   b.bit ||= b.ahead;
+848a859
+>     const job = b.state;
+865a877
+>     untaken(state, b, job);

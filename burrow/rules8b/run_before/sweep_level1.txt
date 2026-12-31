@@ -189,3 +189,179 @@ g9 (glide): 203 tries
   right  x 231-231  y 312       early refused: It already has a glider.
   left   x 34-354   y 281..278  refused: It already has a glider.
   total: refused 174, demo could not go on 24, all 5
+
+dig (dig): 199 tries
+  right  x -11-5    y 172..173  early refused: That is the edge of the level.
+  right  x 30-75    y 172..157  early stuck 0 home [spare demo]
+  right  x 10-25    y 174..173  early stuck 0 home [spare 0]
+  right  x 31-70    y 277..297  stuck 0 home [spare demo]
+  right  x 353-353  y 280       early stuck 0 home [spare ok]
+  right  x 350-352  y 284..280  stuck 0 home [spare demo]
+  right  x 341-341  y 292       early stuck 0 home [spare 0]
+  right  x 79-135   y 296..303  stuck 0 home [spare demo]
+  right  x 80-91    y 296..299  early stuck 0 home [spare 0]
+  right  x 325-345  y 296..291  stuck 0 home [spare ok]
+  right  x 321-321  y 297       early all
+  right  x 314-320  y 298..297  all
+  right  x 295-295  y 300       early all
+  right  x 306-310  y 300..299  early all
+  right  x 106-120  y 301       early stuck 0 home [spare 0]
+  right  x 130-130  y 301       early stuck 0 home [spare 0]
+  right  x 286-286  y 302       early all
+  right  x 141-141  y 303       early stuck 0 home [spare 0]
+  right  x 143-168  y 303..305  stuck 0 home [spare 0]
+  right  x 170-170  y 304       early stuck 0 home [spare 0]
+  right  x 171-180  y 304..305  stuck 0 home [spare ok]
+  right  x 181-181  y 305       early stuck 0 home [spare 0]
+  right  x 161-161  y 306       early stuck 0 home [spare 0]
+  right  x 184-196  y 306..309  early all
+  right  x 185-305  y 306..300  all
+  right  x 240-275  y 307..303  early all
+  right  x 225-231  y 312       early all
+  left   x 34-180   y 281..304  stuck 0 home [spare demo]
+  left   x 350-354  y 286..278  stuck 0 home [spare demo]
+  left   x 345-345  y 291       early stuck 0 home [spare ok]
+  left   x 325-340  y 296..292  stuck 0 home [spare ok]
+  left   x 184-319  y 305..297  all
+  total: stuck 115, all 79, refused 5
+
+build (build): 443 tries
+  right  x 75-75    y 157       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 60-71    y 163..159  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 56-56    y 164       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 50-50    y 165       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 45-45    y 167       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 40-40    y 168       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 36-36    y 170       early lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  right  x -11-1    y 172..171  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 5-5      y 173       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 10-30    y 174..172  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 350-352  y 286..280  refused: No room to build here.
+  right  x 340-340  y 292       refused: No room to build here.
+  right  x 341-353  y 292..280  early refused: No room to build here.
+  right  x 330-330  y 295       early lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  right  x 79-95    y 296..300  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 316-335  y 298..293  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 110-115  y 300       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 295-295  y 300       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 296-296  y 300       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 300-311  y 300..299  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 306-321  y 300..297  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 100-106  y 301       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 118-136  y 301..303  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 126-126  y 301       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 135-135  y 303       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 141-215  y 303..310  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 146-146  y 303       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 170-175  y 304..303  early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 255-255  y 304       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 260-266  y 304       early lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  right  x 271-290  y 304..301  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 181-184  y 305..306  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 243-246  y 305       lost 0 home (3 water) [spare 0]  first: 3 water at 196,863
+  right  x 245-245  y 305       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 251-251  y 305       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 161-165  y 306       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 240-240  y 307       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 241-241  y 307       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 256-256  y 308       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 196-200  y 309..312  early stuck 0 home [spare 0]
+  right  x 210-210  y 309       early stuck 0 home [spare 0]
+  right  x 216-220  y 310..312  early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 261-261  y 310       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 205-205  y 311       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 221-225  y 312       lost 0 home (3 water) [spare 0]  first: 3 water at 196,863
+  right  x 231-235  y 312..311  early refused: No room to build here.
+  right  x 232-236  y 312..311  refused: No room to build here.
+  right  x 265-270  y 312..314  refused: No room to build here.
+  right  x 250-251  y 319..306  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 256-256  y 323       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 260-270  y 325..330  refused: No room to build here.
+  right  x 251-251  y 330..342  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 255-256  y 343..332  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 251-251  y 354       lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  right  x 257-260  y 354..346  refused: No room to build here.
+  right  x 252-255  y 366..379  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 268-270  y 366..354  refused: No room to build here.
+  right  x 260-271  y 369..367  refused: No room to build here.
+  right  x 252-255  y 390..367  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 263-263  y 390       refused: No room to build here.
+  right  x 251-255  y 402..391  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 261-263  y 414..402  refused: No room to build here.
+  right  x 270-270  y 426       refused: No room to build here.
+  right  x 251-255  y 427..415  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 255-255  y 428       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 253-257  y 438       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 260-272  y 439..414  refused: No room to build here.
+  right  x 251-251  y 450       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 264-271  y 450..439  refused: No room to build here.
+  right  x 255-255  y 452       lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  right  x 430-460  y 497..477  refused: No room to build here.
+  right  x 385-385  y 509       refused: No room to build here.
+  right  x 261-261  y 511       lost 0 home (6 water) [spare demo]  first: 6 water at 196,863
+  right  x 265-426  y 511..499  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 254-255  y 512       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  right  x 58-62    y 826..834  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  right  x 60-66    y 830..841  lost 0 home (3 water) [spare ok]  first: 3 water at 196,863
+  right  x 68-106   y 846..858  lost 0 home (3 water) [spare 0]  first: 3 water at 196,862
+  right  x 131-145  y 856       lost 0 home (4 water) [spare demo]  first: 4 water at 258,861
+  right  x 109-109  y 857       lost 0 home (5 water) [spare 0]  first: 5 water at 236,862
+  right  x 110-120  y 857..859  lost 0 home (4 water) [spare demo]  first: 4 water at 238,862
+  right  x 150-196  y 857..855  all
+  right  x 125-127  y 858..857  lost 0 home (3 water) [spare demo]  first: 3 water at 253,861
+  left   x 350-354  y 286..278  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 344-351  y 291..282  lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  left   x 345-345  y 291       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 340-340  y 293       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 325-325  y 296       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 319-319  y 297       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 315-315  y 298       early lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 310-334  y 299..294  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 300-305  y 300       early lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 270-270  y 310       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 265-301  y 312..300  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 254-259  y 318..315  refused: No room to build here.
+  left   x 273-273  y 318       refused: No room to build here.
+  left   x 264-273  y 322..342  lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  left   x 254-255  y 342..354  refused: No room to build here.
+  left   x 270-274  y 343..331  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 269-273  y 355..366  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 264-264  y 357       refused: No room to build here.
+  left   x 254-262  y 366..402  refused: No room to build here.
+  left   x 269-273  y 366..354  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 273-273  y 378       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 269-273  y 379..390  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 250-265  y 390..337  refused: No room to build here.
+  left   x 257-264  y 390..368  refused: No room to build here.
+  left   x 269-269  y 403       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 255-265  y 405..426  refused: No room to build here.
+  left   x 253-264  y 414..451  refused: No room to build here.
+  left   x 270-273  y 416..415  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 272-273  y 426..439  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 269-271  y 450       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 255-255  y 452       refused: No room to build here.
+  left   x 160-184  y 501..504  stuck 0 home [spare 0]
+  left   x 189-189  y 503       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 195-195  y 503       stuck 0 home [spare 0]
+  left   x 200-200  y 504       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 204-204  y 506       stuck 0 home [spare 0]
+  left   x 210-210  y 508       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 214-215  y 509..510  stuck 0 home [spare 0]
+  left   x 153-155  y 510..506  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 258-258  y 511       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 263-263  y 511       lost 0 home (5 water) [spare demo]  first: 5 water at 196,863
+  left   x 266-273  y 511..512  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 279-294  y 512..518  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 219-224  y 513..516  refused: No room to build here.
+  left   x 235-235  y 514       stuck 0 home [spare 0]
+  left   x 239-255  y 514..512  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 230-230  y 516       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 299-299  y 520       refused: No room to build here.
+  left   x 305-462  y 520..475  lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 149-153  y 547..535  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 148-148  y 559       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 146-146  y 576       lost 0 home (4 water) [spare demo]  first: 4 water at 196,863
+  left   x 145-145  y 579       lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  left   x 60-84    y 828..857  refused: No room to build here.
+  left   x 88-143   y 857..856  lost 0 home (3 water) [spare demo]  first: 3 water at 196,863
+  total: refused 109, lost 308, stuck 14, all 12
