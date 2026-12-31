@@ -363,3 +363,14 @@ worker owns.
   are told apart at phone size on soil and on snow: accepted as they are. One coat takes about half an hour on two free
   cores (34 cells and four close-ups). Row KIT is done; the three coat chats (KA, KB, KC) are started together, as James
   approved at 10:17, by running the queue task three times.
+- 11:20, PAGE STEP 4e DONE (sound; the page builder, 338,451 tokens; `out/p25/e/`, pack `out/preview_ten_e` of 11:19).
+  The board's module is in the page unchanged in what it plays (style Musical, tune Kalimba walk), with `hush`, `quiet`
+  and a fade added; every moment SN2 names has its sound (table in the builder's report: `answer`, `given`, `hearStep`,
+  `hearState`, `ON.*`); the sound button is on the start card and the pause bar; with `?qa=1` no audio context is made and
+  `G.sounds`, `G.music`, `G.soundOn` tell the tests. Proofs: 63 of 63 at both sizes; real audio in headless Chrome 10 of
+  10 (a tap on Play leaves the context running with a signal; pause, the button and a hidden page silence it); the 4c
+  checks 273 of 273; the packed check 62; loading 21 of 21; `index.html` 254 KB (81 KB gzipped). A picture that never
+  answers now gives its card after 41.5 s. From `first30.txt` (Level 1's first 30 seconds: 76 sounds, 33 of them `land`
+  and 31 `dig`, up to seven landings in one second and four dig strokes a second) the coordinator thinned two things in
+  SN3 before anyone has heard it: `land` at most three a second, a worker's strokes at most two a second for each
+  lemming. Nobody has heard any of it: to be said at delivery.

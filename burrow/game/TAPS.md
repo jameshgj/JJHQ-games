@@ -304,7 +304,7 @@ board's own module; what it plays for each name below is the board's).
   too-many-lost card; `stuck` with the stuck card; `win10` on the end card when all ten are home and `win8` when the level
   is passed with fewer. The opening's close-up waves with one `out` (Z2).
 - SN3. Each lemming has its own voice (the module's `id`) and a sound comes from where its lemming is on the screen, left to
-  right. At 2× and 4× sounds are thinned, never sped up: no one name plays more than eight times a second.
+  right. Sounds are thinned, never sped up, at every speed: no one name plays more than eight times a second; `land` no more than three times a second (a band dropping together is a patter, not a rattle); a working lemming's `dig`, `tunnel` or `slant` no more than twice a second for each lemming.
 - SN4. The sound button: a round button with a speaker, on the start card (its top right corner) and on the pause bar between
   "Resume" and "All games" (the bar still on one line at 360 wide, P4). A tap turns all sound off or on at once and the speaker
   shows which. The choice is kept for the visit and remembered for next time where the browser allows. `#soundCard` and

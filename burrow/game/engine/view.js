@@ -3,6 +3,7 @@
 import * as rules from './rules.js';
 import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS, tip} from './rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
+import {Sound} from './sound.js';
 
 const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // one sprite frame in level units and in sheet pixels
 // the sheet: 0 to 7 walk; single poses; four frames each of digging down, tunnelling ahead and laying a step; then leaving by the door, seen from behind
@@ -60,8 +61,11 @@ const INTRO = !FILM && (!QA || /[?&#]intro=1(?![\w-])/.test(location.href));
 // A7: the way back to the games site shows only on the live site, or when the address asks for it
 const HOME = location.hostname.endsWith('github.io') || /[?&#]home=1(?![\w-])/.test(location.href);
 
+// Sound (SN1 to SN7). Style 3 is "Musical", tune B "Kalimba walk". Under ?qa=1 and in film mode no sound is made at all
+const TUNE = 'B', STYLE = 3, SOUND_KEY = 'critter-sound', LAYER_S = 4, PER_S = 8, SOUNDS_KEPT = 500;
+const WORKING = ['dig', 'tunnel', 'slant', 'build'];
 // Loading. One try at a file is given this long (a dead connection must not hang unsaid), and a failed one is made once more after a moment
-const TRY_MS = 45000, RETRY_MS = 1000;
+const TRY_MS = 20000, RETRY_MS = 1000;
 // The stand-in's flat colours, for the ground of a level whose picture is still on its way
 const GROUND = {sky: [143, 169, 196], snow: [232, 234, 238], ice: [140, 192, 214], soil: [122, 84, 54], stone: [148, 138, 128], water: [90, 167, 189], pool: [94, 122, 74], hollow: [188, 198, 214], earthHollow: [78, 50, 31]};
 
@@ -161,6 +165,101 @@ export function startGame(levelName, opts = {}) {
   const answers = [];       // T2: one entry for every tap on the level and every button press, kept across restarts and levels
   const told = new Set();   // J1, W1: the jobs whose description has been shown in this visit
   const looked = new Set(); // Z1: the levels already played in this visit, which get the short opening
+  // ---------------------------------------------------------------- sound
+  const AUDIO = !QA && !FILM;
+  let soundOn = true, heard = false;           // heard: the player has tapped, so there may be sound (SN1)
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch { /* storage not allowed: on */ }
+  const sounds = [], recent = new Map(), music = {tune: TUNE, layer: 'calm', on: false};
+  let layerAt = -1e9, playing = null, stepping = false;
+  const newEar = () => ({seen: new Map(), home: 0, passed: false, card: null, toomany: false});
+  let ear = newEar();                          // what has been heard of this game
+  if (AUDIO) { Sound.setStyle(STYLE); Sound.mute(!soundOn); }
+  function wake() {
+    if (!AUDIO || !soundOn) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* SN6 */ }
+    Sound.unlock();
+  }
+  // where a lemming is across the screen, -1 to 1 (SN3)
+  const panOf = (x) => (x === undefined || !G.view ? 0 : Math.max(-1, Math.min(1, (x - G.view.x0) * G.view.z / canvas.width * 2 - 1)));
+  // one sound of SN2, by its name. b is the lemming it comes from, n the step for 'build' and 'home'. No one name more than PER_S a second
+  function sfx(event, b = null, n = null) {
+    if (!heard || !soundOn || FILM || document.hidden) return;
+    const times = (recent.get(event) ?? []).filter((t) => t > fx - 1);
+    recent.set(event, times);
+    if (times.length >= PER_S) return;
+    times.push(fx);
+    sounds.push({at: +fx.toFixed(3), event, id: b?.id ?? null, n});
+    if (sounds.length > SOUNDS_KEPT) sounds.shift();
+    if (AUDIO) Sound.play(event, {id: b?.id ?? 0, pan: panOf(b?.x), ...(n === null ? {} : {n})});
+  }
+  const soundHome = (b, n) => sfx('home', b, n);        // each one counted home, n of them now
+  const soundCloseUpWave = () => sfx('out');            // Z2: the close-up's wave calls this (step 4f)
+
+  // what the lemmings have done since last looked: strokes of work, a guard's turn, a glider opening, a fall, getting home
+  function hearStep() {
+    for (const b of G.lems) {
+      const was = ear.seen.get(b.id) ?? {};
+      const stroke = b.alive && (b.state === 'dig' || b.state === 'tunnel' || b.state === 'slant') ? b.state + Math.floor(b.t * 9 / 4) : null;
+      if (stroke && stroke !== was.stroke) sfx(b.state, b);
+      const gliding = b.alive && b.gliding && b.fall > 30;       // a seed that opens over a real drop, not over every little step down
+      if (gliding && !was.gliding) sfx('glide', b);
+      const hurt = b.alive && b.state === 'fall' && !b.gliding && b.fall > rules.FATAL;
+      if (hurt && !was.hurt) sfx('fall', b);
+      if (b.alive && b.state === 'walk' && was.state === 'walk' && b.dir !== was.dir && G.lems.some((g) => g.alive && g.state === 'guard' && Math.abs(g.y - b.y) < 16 && Math.abs(g.x - b.x) < 14)) sfx('turned', b);
+      if (was.state === 'exit' && !b.alive) soundHome(b, ++ear.home);
+      ear.seen.set(b.id, {state: b.alive ? b.state : null, dir: b.dir, stroke, gliding, hurt});
+    }
+    if (G.passed && !ear.passed) { ear.passed = true; sfx('pass'); }
+  }
+  // what the cards and the menus ask for: a card's own sound as it comes up, and what the tune and the wind are doing
+  function hearState() {
+    if (stepping) return;                        // after the step's own sounds, so that the last one home is heard before the win
+    const kind = cardKind();
+    if (kind !== ear.card) {
+      ear.card = kind;
+      const lostEnd = kind === 'end' && G.home < level.need;
+      if (kind === 'stuck') sfx('stuck');
+      if ((kind === 'hopeless' || lostEnd) && !ear.toomany && G.hopeless) { ear.toomany = true; sfx('toomany'); }
+      if (kind === 'end' && !lostEnd) sfx(G.home === level.total ? 'win10' : 'win8');
+    }
+    const ended = kind === 'end' || kind === 'watched', won = ended && G.home >= level.need;
+    let layer = music.layer;
+    if (won) layer = 'end';
+    else if (!ended) {
+      const want = G.lems.some((b) => b.alive && WORKING.includes(b.state)) ? 'busy' : 'calm';
+      if (layer === 'end') { layer = 'calm'; layerAt = -1e9; }
+      if (want !== layer && fx - layerAt >= LAYER_S - 1e-6) { layer = want; layerAt = fx; }
+    }
+    const quiet = kind === 'leave' || (G.paused && !modal && !G.over) || document.hidden;
+    const tune = !(ended && !won);                        // SN1: on a lost level's end card the tune stops
+    Object.assign(music, {layer, on: heard && soundOn && !quiet && tune});
+    if (!AUDIO || !heard) return;
+    const now = [soundOn, quiet, tune, layer].join();
+    if (now === playing) return;
+    playing = now;
+    Sound.ambience(soundOn);
+    Sound.quiet(quiet);
+    Sound.music(soundOn && tune ? TUNE : null, {layer, fade: 0.3});
+  }
+  // SN4: the button, on the start card and on the pause bar
+  function showSound() { for (const id of ['sound', 'soundCard']) { $(id).setAttribute('aria-pressed', String(soundOn)); $(id).setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); } }
+  function toggleSound() {
+    soundOn = !soundOn; G.soundOn = soundOn; playing = null;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch { /* kept for the visit only */ }
+    if (AUDIO) {
+      Sound.mute(!soundOn);
+      if (soundOn) wake(); else { Sound.ambience(false); Sound.music(null, {fade: 0.3}); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { /* as it was */ } }
+    }
+    showSound();
+  }
+  function listenForSound() {
+    // SN1: the first tap on anything unlocks it, before the button or the level hears of that tap. Later taps wake it again if the phone slept it
+    const tapped = (e) => { if (!e.isTrusted) return; heard = true; wake(); };
+    for (const type of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, tapped, true);
+    document.addEventListener('visibilitychange', () => { if (AUDIO) Sound.hush(document.hidden); playing = null; if (G.lems) hearState(); });
+    showSound();
+  }
+
   let line = '', lineAt = 0, saying = false;       // W1: the words on the line, when they were said, and whether the page is the one saying
   const handPath = new Path2D(HAND), ringPath = new Path2D(HAND_RING);
   const IMG = {}, G = {};
@@ -331,6 +430,8 @@ export function startGame(levelName, opts = {}) {
     // W1: of what the rules say by themselves, the line takes "Walking on." (G2) and the reason a job was handed back after
     // all (R1, R3: a dig or tunnel that walked to its spot and could not start). The rest is put back to what the page had there
     say: () => {
+      // a job handed back after a walk to its spot is a job refused, with its reason
+      if (stepping && !saying && G.say !== line && (G.say === rules.REFUSAL.hard || G.say.endsWith(' is given back.'))) sfx('refused');
       if (!saying) { if (G.say === 'Walking on.' || G.say === rules.REFUSAL.hard || G.say.endsWith(' is given back.')) { line = G.say; lineAt = G.clock; } G.say = lineNow(); }
       hud();
     },
@@ -338,6 +439,7 @@ export function startGame(levelName, opts = {}) {
       lem.ph = Math.random();
       const at = level.burrow;       // B1: it climbs out of the hole if there is one to see, where it comes out
       if (at && burrow && Math.abs(lem.x - at.x) < 16 && Math.abs(lem.y - at.y) < 8) lem.born = G.time;
+      sfx('out', lem);
     },
     hopeless: () => hud(),
     digStopped: ({lem, why}) => {                    // X1: chips at the spot, and why
@@ -354,14 +456,15 @@ export function startGame(levelName, opts = {}) {
     digging: ({lem, dt}) => { lem.face = {x: lem.x, y: lem.y, t: G.time}; if (Math.random() < dt * 14) puff(lem.x, lem.y - 4, 1, chips(lem.x, lem.y), 50); },
     tunnelling: ({lem, fx, dt}) => { lem.face = {x: fx, y: lem.y - (lem.state === 'slant' ? 3 : 10), t: G.time}; if (Math.random() < dt * 12) puff(fx, lem.y - 10, 1, chips(fx, G.hasEarth ? lem.y - 10 : lem.y), 40); },
     shaftThrough: ({y}) => showBuilt(level.shaft.x0, y - 6, level.shaft.belowX1, y + 60),
-    landed: ({lem, drop}) => { if (drop > 40) puff(lem.x, lem.y, 6, G.hasEarth ? chips(lem.x, lem.y + 2) : '245,248,255', 20); },
+    landed: ({lem, drop}) => { if (drop > 30) sfx('land', lem); if (drop > 40) puff(lem.x, lem.y, 6, G.hasEarth ? chips(lem.x, lem.y + 2) : '245,248,255', 20); },
     step: drawStep,
-    stepPlaced: ({lem}) => puff(lem.x + lem.dir * 4, lem.y, 2, '150,120,84', 14),
+    stepPlaced: ({lem}) => { sfx('build', lem, lem.q - 1); puff(lem.x + lem.dir * 4, lem.y, 2, '150,120,84', 14); },
     lost: ({x, y, how}) => {
+      sfx(how === 'fall' ? 'land_hard' : 'lost', G.lems.find((b) => b.x === x && b.y === y) ?? {x});
       poof(x, y - 14, how === 'water' ? 2 : (soilAt(x, y + 3) ? 1 : 0));
       if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x, y: level.waterRingY ?? waterTop(x, y), t: -k * 0.2});
     },
-    released: ({lem, fell}) => { if (fell && G.chosen?.id === lem.id) unchoose(); },
+    released: ({lem, fell}) => { if (!fell) sfx('guard_walk', lem); if (fell && G.chosen?.id === lem.id) unchoose(); },
     passed: () => { if (!G.auto) say(Word(level.need) + ' are home. Bring the rest in.'); },          // S2
     guardsOnly: () => say(SAY.guardsOnly),
     stuck: () => {},                                        // the card follows G.stuck: see cardKind
@@ -407,7 +510,8 @@ export function startGame(levelName, opts = {}) {
     Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: 0, line: null}, bursts: []});
     Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
-      clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false, loading});
+      clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false, loading, sounds, music, soundOn});
+    ear = newEar();
     modal = how === 'start' ? 'start' : null; ask = null; ripple = null; shown = '';
     // Z1. introHold: the start card lies over the picture already zoomed in on the way in, so that nothing jumps when Play is pressed
     const opening = INTRO && how !== 'auto';
@@ -487,6 +591,7 @@ export function startGame(levelName, opts = {}) {
   // put on screen whichever card the game now calls for, with everything that goes with it
   function sync() {
     if (!level || !G.lems) return;
+    hearState();
     const kind = cardKind(), words = cardWords(kind), key = kind + (words?.text ?? '') + (words?.a ?? '');
     G.card = kind ? {kind} : null;
     const finish = kind === 'stuck' && !!G.passed;       // S3: on the stuck card only, once the pass mark is reached
@@ -501,6 +606,7 @@ export function startGame(levelName, opts = {}) {
     UI.card.classList.toggle('nudge', nudge); UI.end.classList.toggle('nudge', nudge);
     if (key === shown) return;
     shown = key;
+    $('soundCard').hidden = kind !== 'start';
     $('homeCard').hidden = !(HOME && kind === 'start');       // A7: of all the cards, only the start card has it
     UI.end.style.display = kind === 'end' ? 'grid' : 'none';
     if (words) {
@@ -514,10 +620,19 @@ export function startGame(levelName, opts = {}) {
   }
   function nudge() { nudgeUntil = fx + 0.4; UI.card.classList.remove('nudge'); void UI.card.offsetWidth; }
   // T2: every tap and press leaves one entry, and the screen is brought up to date at once
-  function answer(kind, id) { answers.push({at: +fx.toFixed(3), kind, id}); hud(); }
+  // SN2: the sound of a tap. A job given is heard from given(); a tap that chooses, lets go or finds nothing is silent
+  function answer(kind, id, plays = false) {
+    answers.push({at: +fx.toFixed(3), kind, id});
+    if (kind === 'refuse') sfx('refused', G.lems.find((b) => b.id === id));
+    else if (kind === 'noneLeft') sfx('refused');
+    else if (kind === 'inHand') sfx('button');
+    else if (kind === 'button') sfx(plays ? 'play' : id === 'pause' ? 'pause' : id === 'fast' ? 'speed' : 'button');
+    hud();
+  }
 
   function cardButton(first) {
     const kind = cardKind(), id = first ? 'cardA' : 'cardB';
+    const plays = first && ((kind === 'start' && loading.level === 'here') || kind === 'watching' || kind === 'watched');       // the button says "Play"
     if (kind === 'start' && loading.level !== 'here') { if (loading.level === 'failed') { loading.level = 'coming'; arrive(loads); } }
     else if (kind === 'start' || kind === 'stuck' || kind === 'hopeless') reset('play');       // A2: these have the one button
     else if (kind === 'watching') reset('play');
@@ -526,7 +641,7 @@ export function startGame(levelName, opts = {}) {
       const {then, paused} = ask; ask = null; modal = null;
       if (first) then(); else G.paused = paused;
     }
-    answer('button', id);
+    answer('button', id, plays);
   }
   // A3: with a job given and the level not over, leaving asks first. A7: "All games" on the pause bar asks whatever has happened
   function leaving(then, always) {
@@ -554,7 +669,7 @@ export function startGame(levelName, opts = {}) {
   function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; say(line); }
   function expire() { if (G.chosen && (G.clock - G.chosen.at >= CHOSEN_S || !inPlay(chosenOne()))) unchoose(); }
   // a job has been given: the choice is over and the one that got it flashes
-  function given(b, job) { if (line && line !== tip(level, job)) say(''); G.played = true; G.chosen = null; G.sel = b.id; G.flash = {id: b.id, at: fx}; G.no = null; }
+  function given(b, job) { sfx('job_' + job, b); if (line && line !== tip(level, job)) say(''); G.played = true; G.chosen = null; G.sel = b.id; G.flash = {id: b.id, at: fx}; G.no = null; }
 
   function hud() {
     if (!G.lems) return;
@@ -651,7 +766,7 @@ export function startGame(levelName, opts = {}) {
     // steps (P2). Nothing else changes the pace (J6).
     const rate = G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed;
     const n = G.auto ? 1 : Math.max(1, Math.ceil(rate)), game = dt * rate / n, before = G.time;
-    for (let i = 0; i < n && !G.over; i++) { rules.step(G, game); moveEffects(game); }
+    for (let i = 0; i < n && !G.over; i++) { stepping = true; rules.step(G, game); stepping = false; moveEffects(game); hearStep(); }
     if (Math.floor(G.time * 2) !== Math.floor(before * 2)) hud();
   }
 
@@ -670,7 +785,7 @@ export function startGame(levelName, opts = {}) {
     fx += dt;
     if (G.intro) { introStep(dt); return; }              // Z1: until the picture is out, the game's clock stands still
     if (!G.paused) G.clock += dt;
-    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine(); shutDoor(dt);
+    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine(); shutDoor(dt); hearState();
   }
   // E1: the level ends the moment the last one is home; the door still swings shut after it
   function shutDoor(dt) {
@@ -1228,6 +1343,8 @@ export function startGame(levelName, opts = {}) {
     // P3 counts from the last time the screen was touched
     window.addEventListener('pointerdown', () => { if (G.lems) G.idle = 0; }, true);
     // P4: a look around from before the pause does not hold the view under the bar; one taken while paused does
+    press('sound', toggleSound);
+    press('soundCard', toggleSound);
     press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; if (G.paused) G.camHold = 0; } });
     press('resume', () => { if (!modal && !G.over) G.paused = false; });
     press('fast', () => { G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; unnag(); });
@@ -1418,6 +1535,7 @@ export function startGame(levelName, opts = {}) {
   }
 
   makeTray();
+  listenForSound();
   listen();
   makeSwitcher();
   window.__demo = G; window.__step = step; window.__give = give; window.__reset = (auto) => reset(auto ? 'auto' : 'play');      // lets a test step the game by hand

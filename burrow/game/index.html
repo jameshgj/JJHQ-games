@@ -66,7 +66,7 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
 <button class="round" id="fast" aria-label="Speed 1×">1×</button>
 </div>
-<div id="pauseBar" hidden><button id="resume">Resume</button><button id="homePause" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div>
+<div id="pauseBar" hidden><button id="resume">Resume</button><button id="sound" class="snd" aria-label="Sound on" aria-pressed="true"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M3.5 3.5l17 17"/></svg></button><button id="homePause" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div>
 <div id="chips">
 <div class="chip"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v9h12v-9"/></svg><span id="cHome">Home 0 of 10</span></div>
 <div class="chip" id="cOut">Out 0</div>
@@ -102,6 +102,12 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #end button.quiet,#card button.quiet{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:600}
 #end button[hidden],#card button[hidden]{display:none}
 #card button:disabled{opacity:.55;cursor:default}
+/* SN4: the speaker, with waves while sound is on and a stroke through it while off */
+#card button.snd,#pauseBar button.snd{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+#card button.snd[hidden]{display:none}
+#card button.snd{position:absolute;top:6px;right:6px}
+#stage #card[data-kind=start]{padding-top:40px}       /* room for the speaker above the words */
+.snd[aria-pressed=true] .mute,.snd[aria-pressed=false] .waves{display:none}
 #card{position:absolute;z-index:3;display:none;box-sizing:border-box;padding:20px;border-radius:18px;background:rgba(20,16,12,.90);border:1px solid var(--line);flex-direction:column;align-items:center;gap:10px;text-align:center}
 #card[data-kind]{display:flex}
 #cardText{display:flex;flex-direction:column;gap:8px}
@@ -132,7 +138,7 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <div id="tray"></div>
 <div id="ripple"></div>
 <div id="finger"></div>
-<div id="card"><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button><button id="homeCard" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button><button id="finish" class="quiet" hidden>Finish here</button></div></div>
+<div id="card"><button id="soundCard" class="snd" aria-label="Sound on" aria-pressed="true" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M3.5 3.5l17 17"/></svg></button><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button><button id="homeCard" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button><button id="finish" class="quiet" hidden>Finish here</button></div></div>
 <div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
 <div id="fail"></div>
 </div>
