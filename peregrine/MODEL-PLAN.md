@@ -132,3 +132,42 @@ His sheet is in `COMMAND-CENTRE.md` word for word. The table it asks for: each j
 | The skull | its own chat, later | Sonnet, high, inside it | nothing: it changes the game's files | the page being out | Opus and the tester |
 
 Owners of shared files while this runs: `peregrine/game/*` the battles' builder; `peregrine/tests/top_test.mjs` and `top_table.mjs` the builder; `peregrine/tests/top_messy*.mjs` the tester's chat; every note in `peregrine/` the lead.
+
+
+## FEWER APPROVAL CLICKS (James to this chat, 31 Dec 2026, 09:56; "replaces any earlier version")
+
+His sheet, word for word:
+
+> FEWER APPROVAL CLICKS (replaces any earlier version)
+> I approve ONE standing hourly scheduled task for this project, and I approve running it once straight away as a test. Set it up now, without asking me again.
+>
+> How it works
+> - Keep a file called QUEUE.md in this project's private GitHub repo. One line per job: what it is, where its brief is, what it must wait for, and its state (waiting / taken / done).
+> - Each hour the task starts a new chat on its own cloud machine. It marks the first ready job as taken, does only that job, and hands it back on its own GitHub branch.
+> - If no job is ready, it stops straight away.
+> - If the first line of QUEUE.md says CLOSED, it turns itself off. The lead chat writes CLOSED when the work is finished.
+> - Leave the task's approval setting on automatic, if that's allowed.
+>
+> What the task's instructions must say
+> - Each run starts with no memory of this chat, so write everything it needs.
+> - Name the exact GitHub repo, and say to attach it with push access, clone it, then read QUEUE.md.
+> - Say to finish the job without asking me anything.
+>
+> What you do
+> - Put at least one real job in QUEUE.md, then run the test. It passes when the job is marked taken and work appears on its branch.
+> - Add new jobs to QUEUE.md. Don't schedule more chats one by one.
+> - If several jobs need to start at once, plan them all first and ask me to approve them together.
+> - Make every brief complete, so the chat doing it never has to stop and ask me.
+> - If something is blocked, carry on with the other jobs and put all your questions to me in one message.
+>
+> Limits
+> - The task never publishes, deletes, spends money or messages anyone. The lead chat checks all its work first, and still asks me before doing any of those.
+
+How it is done here (set up 31 Dec, 09:59 to 10:03):
+
+- The queue is `QUEUE.md`, alone on the branch `peregrine-queue` of `jameshgj/JJHQ-games`. It is on a branch of its own because the worker has to change it (taken, done) and a worker never pushes to `studio`. First line OPEN or CLOSED; then one table line per job: the job, who does it (`queue` or `lead`), its brief on `studio`, its work branch, what it waits for, its state. Jobs marked `lead` are done in this chat or in a chat it started by hand, and are there so that queue jobs can wait for them: the lead marks them done.
+- The task: "Peregrine: queue" (id `trig_01SMeCmJnD2GJLowbtaqsBe9`), every hour at 59 minutes past, approval automatic, no notifications. Its instructions are complete in themselves: the repository by name, read the queue (first by a small read-only clone of that one branch, so that a run with nothing to do costs two steps), stop at once if nothing is ready, turn itself off on CLOSED, attach with push access, mark the job taken, follow `WORKERS.md` and the job's brief, hand back on the job's branch, mark it done, and the limits word for word in sense (never publish, delete, spend or message; never push to `studio` or `main`; one job only; never ask James).
+- The test: fired once at 10:00. By 10:03 the job `chase-regression` was marked `taken 2026-12-31 18:01 UTC` on the queue branch and `work/peregrine-chase-regression` was on GitHub with its first note. Passed.
+- Each run is a chat on the top model, so a job's brief tells the worker to keep its own steps few and put the work in Sonnet and Opus helpers.
+- New jobs are added to the queue, not scheduled one by one. A job that changes the game's files waits for whoever owns them (the `waits for` column).
+- The lead's reading of the last limit: nothing goes to the live site (`main`), nothing is deleted on GitHub or his MacBook, no money is spent and nobody is messaged without asking James first. His private page is not the live site: it gets a build once that build is fully tested, as he asked on 30 Dec, and he is told.

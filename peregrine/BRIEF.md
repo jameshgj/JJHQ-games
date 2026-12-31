@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-31, 09:50.
+Last updated: 2026-12-31, 10:05.
 
 ## What it is
 
@@ -42,6 +42,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 - 30 Dec, 19:37: the top-down version uses view T1 of mock-up 18 (looking down 35 degrees). The ship flies at one height; the thumb moves the ship itself, 1 px for 1 px; the guns fire by themselves. The plain page starts this version and `#chase` starts the parked chase game. Spec: `game/TOPDOWN.md`.
 - 31 Dec, 09:30, on the first real stills of that view and flight: "Looks perfect".
 - 31 Dec, 09:30: his sheet HOW TO RUN BIG JOBS applies to this chat (word for word in `COMMAND-CENTRE.md`, version 16; the studio's way of doing it is in `WORKERS.md`). This chat is the lead for Peregrine. Heavy or independent jobs run in their own chats, started by this chat as one-time scheduled tasks named "Peregrine: <job>", each on a branch `work/peregrine-<job>` with a note `handoff/peregrine-<job>.md`; their briefs are kept in `briefs/`. Small jobs stay as helpers here. Only this chat merges Peregrine work into `studio` and updates his page. Everything that matters is pushed the same day. `TOOLS.md` and `setup.sh` in this folder list the tools and make a new machine ready. His MacBook is used only for what truly needs it (a real graphics chip), checked awake first, with nothing left running; a copy of the project is kept there in `~/claude-tools`.
+- 31 Dec, 09:56: his sheet FEWER APPROVAL CLICKS (word for word in `MODEL-PLAN.md`). One standing hourly task, "Peregrine: queue", starts a new chat each hour that takes the first ready job from `QUEUE.md` on the branch `peregrine-queue`, does only that job and hands it back on its own branch. New jobs go into the queue, with a complete brief in `briefs/`; no more chats are scheduled one by one. The lead writes CLOSED on the queue's first line when the work is finished. The task never publishes, deletes, spends or messages; the lead checks its work and asks James before any of those.
 
 ## Where it stands
 
