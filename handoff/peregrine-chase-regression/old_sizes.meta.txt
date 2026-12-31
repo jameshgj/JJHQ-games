@@ -1,0 +1,9 @@
+name old_sizes
+dir /home/claude/old/peregrine/tests
+command OUT=/home/claude/work/out/chase-regression/old_sizes_pictures node sizes_test.mjs
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 1.02 0.80 0.40
+start 2026-12-31 18:14:43 UTC
+end 2026-12-31 18:18:04 UTC
+seconds 201
+exit 0

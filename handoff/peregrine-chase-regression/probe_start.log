@@ -1,0 +1,42 @@
+# probe source (/home/claude/work/out/chase-regression/probes/probe_start.mjs), then its output
+// probe_start.mjs NEW|OLD : which game starts, for each way the three long tests open the page. Reads only.
+import path from 'path';
+const which=process.argv[2],ROOT=which==='NEW'?'/home/claude/studio':'/home/claude/old';
+const L=await import(ROOT+'/peregrine/tests/messy_lib.mjs'),{puppeteer,launch,wait}=L;
+const read=p=>p.evaluate(()=>{const G=window.__game;return G?{hash:location.hash,top:G.top===undefined?'undefined':G.top,fly:G.fly===undefined?'undefined':G.fly,view:G.view===undefined?'undefined':G.view,mode:G.mode,t:+(+G.t).toFixed(1)}:{hash:location.hash,game:'none'};});
+const b=await launch();
+for(const [name,full,hash] of [['messy_test FULL=1: open(), load()','1',undefined],["messy_fuzz: open(), load('#q=low&mp=.03')",'','#q=low&mp=.03']]){
+  process.env.FULL=full;const q=await L.open(b,{w:390,h:844});await q.load(hash);await wait(1500);
+  console.log(which,'|',name,'| title |',JSON.stringify(await read(q.p)));
+  await q.tap('#start');let s;for(let i=0;i<120;i++){await wait(1000);s=await read(q.p);if(s.mode==='play'&&s.t>1)break;}
+  console.log(which,'|',name,'| flying |',JSON.stringify(s),q.errs.length?'errors: '+q.errs.join('; ').slice(0,200):'');await q.p.browserContext().close();
+}
+await b.close();
+// sizes_test's own way: same browser arguments, first phone size, no messy_lib
+const sb=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:600000,args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader','--no-sandbox']});
+const base=path.join(ROOT,'peregrine/game/index.html');
+for(const [name,page] of [['sizes_test as written',base],...(which==='NEW'?[['sizes_test with PAGE=...#chase',base+'#chase']]:[])]){
+  const p=await sb.newPage();await p.setViewport({width:375,height:667,deviceScaleFactor:2,hasTouch:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+page+'#q=low&gpucheck&live=16');let s;for(let i=0;i<60;i++){await wait(200);s=await read(p).catch(()=>null);if(s&&!s.game)break;}
+  console.log(which,'|',name,'| first read after load |',JSON.stringify(s));
+  for(let i=0;i<120;i++){await wait(1000);s=await read(p).catch(()=>null);if(s&&s.t>17.2)break;}
+  console.log(which,'|',name,'| flying |',JSON.stringify(s),errs.length?'errors: '+errs.join('; ').slice(0,200):'');await p.close();
+}
+await sb.close();
+# ----- output -----
+NEW | messy_test FULL=1: open(), load() | title | {"hash":"#chase","top":false,"fly":false,"view":"chase","mode":"title","t":0.1}
+NEW | messy_test FULL=1: open(), load() | flying | {"hash":"#chase","top":false,"fly":true,"view":"chase","mode":"play","t":1.2} 
+NEW | messy_fuzz: open(), load('#q=low&mp=.03') | title | {"hash":"#q=low&mp=.03&chase","top":false,"fly":false,"view":"undefined","mode":"title","t":1}
+NEW | messy_fuzz: open(), load('#q=low&mp=.03') | flying | {"hash":"#q=low&mp=.03&chase","top":false,"fly":true,"view":"chase","mode":"play","t":1.4} 
+NEW | sizes_test as written | first read after load | {"hash":"#q=low&gpucheck&live=16","top":false,"fly":false,"view":"undefined","mode":"load","t":0}
+NEW | sizes_test as written | flying | {"hash":"#q=low&gpucheck&live=16","top":false,"fly":true,"view":"chase","mode":"play","t":17.3} 
+NEW | sizes_test with PAGE=...#chase | first read after load | {"hash":"#chase#q=low&gpucheck&live=16","top":false,"fly":false,"view":"undefined","mode":"load","t":0}
+NEW | sizes_test with PAGE=...#chase | flying | {"hash":"#chase#q=low&gpucheck&live=16","top":false,"fly":true,"view":"chase","mode":"play","t":17.3} 
+NEW exit 0
+OLD | messy_test FULL=1: open(), load() | title | {"hash":"","top":"undefined","fly":false,"view":"undefined","mode":"title","t":0.2}
+OLD | messy_test FULL=1: open(), load() | flying | {"hash":"","top":"undefined","fly":true,"view":"chase","mode":"play","t":1.1} 
+OLD | messy_fuzz: open(), load('#q=low&mp=.03') | title | {"hash":"#q=low&mp=.03","top":"undefined","fly":false,"view":"undefined","mode":"title","t":1.1}
+OLD | messy_fuzz: open(), load('#q=low&mp=.03') | flying | {"hash":"#q=low&mp=.03","top":"undefined","fly":true,"view":"chase","mode":"play","t":1.4} 
+OLD | sizes_test as written | first read after load | {"hash":"#q=low&gpucheck&live=16","top":"undefined","fly":false,"view":"undefined","mode":"load","t":0}
+OLD | sizes_test as written | flying | {"hash":"#q=low&gpucheck&live=16","top":"undefined","fly":true,"view":"chase","mode":"play","t":17.3} 
+OLD exit 0
