@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-31, 08:20.
+Last updated: 2026-12-31, 09:50.
 
 ## What it is
 
@@ -40,6 +40,8 @@ An original shooter for James's family games site, on a phone held upright. You 
 - Rendering: command centre rule 10; `reference/render-checklist.md`.
 - 30 Dec, after flying round 5: "Looking good". The VIEW and GUNS switches both stay as options on the pause screen ("Why not leave them as options?"); defaults LEVEL and ALWAYS.
 - 30 Dec, 19:37: the top-down version uses view T1 of mock-up 18 (looking down 35 degrees). The ship flies at one height; the thumb moves the ship itself, 1 px for 1 px; the guns fire by themselves. The plain page starts this version and `#chase` starts the parked chase game. Spec: `game/TOPDOWN.md`.
+- 31 Dec, 09:30, on the first real stills of that view and flight: "Looks perfect".
+- 31 Dec, 09:30: his sheet HOW TO RUN BIG JOBS applies to this chat (word for word in `COMMAND-CENTRE.md`, version 16; the studio's way of doing it is in `WORKERS.md`). This chat is the lead for Peregrine. Heavy or independent jobs run in their own chats, started by this chat as one-time scheduled tasks named "Peregrine: <job>", each on a branch `work/peregrine-<job>` with a note `handoff/peregrine-<job>.md`; their briefs are kept in `briefs/`. Small jobs stay as helpers here. Only this chat merges Peregrine work into `studio` and updates his page. Everything that matters is pushed the same day. `TOOLS.md` and `setup.sh` in this folder list the tools and make a new machine ready. His MacBook is used only for what truly needs it (a real graphics chip), checked awake first, with nothing left running; a copy of the project is kept there in `~/claude-tools`.
 
 ## Where it stands
 

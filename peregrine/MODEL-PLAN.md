@@ -114,3 +114,21 @@ About 1.06 million in all, said to James as 1 to 1.5 million because the last es
 Spent on the top-down version by 31 Dec, 08:10: TD0 the mock-up 167,266; TD1 stage A 152,513; TD1 stage B not reported (the count was lost when the session restarted; it ran about 80 minutes). TD2 is briefed as one job with a measure after its first two moves; the skull is taken out of it and is a job of its own. The tester runs once, on the finished battles, not in two stages.
 
 31 Dec, 08:35: the Opus check of TD1 cost 241,074 (planned: about 150,000 for both checks). It found seven real faults by running the game's code in node, so it is counted as well spent; the second Opus check is kept to the battles' new code only.
+
+
+## The rest of the top-down level, planned on his sheet HOW TO RUN BIG JOBS (31 Dec, 09:50)
+
+His sheet is in `COMMAND-CENTRE.md` word for word. The table it asks for: each job, where it runs, which model, what runs beside it, what it waits for, who checks.
+
+| Job | Where | Model | Runs beside | Waits for | Who checks |
+|---|---|---|---|---|---|
+| The battles, steps 3 to 6 | helper in the lead chat (already half done) | Sonnet, high | the messy tests | nothing | Opus reads the new code; the lead looks at stills, clip sheets and the thumb table |
+| Messy tests of the flight | its own chat, "Peregrine: messy tests (flight)", branch `work/peregrine-messy-tests` | Sonnet, medium, inside it | the battles | the builder's branch on GitHub (done) | the lead reads each failing line's probe |
+| Opus check of the battles' code | helper in the lead chat (small, reads only) | Opus, medium | the full test | the battles | the lead |
+| Full test of the finished level (the TB rules, the messy cases and random play again) | its own chat, "Peregrine: full test" | Sonnet, medium, inside it | the Opus check | the battles and the messy tests | the lead |
+| Fixes from both | helper in the lead chat (the battles' builder, which knows the code) | Sonnet, high | nothing: it changes the game's files | the two checks | the tester's failing lines run again |
+| Checks on a real graphics chip | the lead, on James's MacBook (needs a real chip; checked awake first; nothing left running) | none | nothing: final tests run alone | the fixes | the lead |
+| His private page | the lead | none | nothing | all of the above | James |
+| The skull | its own chat, later | Sonnet, high, inside it | nothing: it changes the game's files | the page being out | Opus and the tester |
+
+Owners of shared files while this runs: `peregrine/game/*` the battles' builder; `peregrine/tests/top_test.mjs` and `top_table.mjs` the builder; `peregrine/tests/top_messy*.mjs` the tester's chat; every note in `peregrine/` the lead.
