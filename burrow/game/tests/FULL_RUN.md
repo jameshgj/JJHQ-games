@@ -8,9 +8,9 @@ its list and the branch. Run nothing else at the same time, and only one browser
 In a fresh clone of the branch you were told, from the clone's folder:
 
     bash toolkit/setup.sh --no-blender --no-assets      # copies the game to /home/claude/work/critter, the notes to out/messy/
-    cd /home/claude/work && node critter/tools/pack.mjs out/messy/full26
+    cd /home/claude/work && node critter/tools/pack.mjs out/messy/full26/pack
     cd /home/claude/work/critter
-    B=/home/claude/work/out/messy/full26
+    B=/home/claude/work/out/messy/full26/pack          # the packed page; results go beside it, in full26/<your list's letter>
 
 Does the page have 2.6? With `?qa=1` a 2.6 page has `window.__demo.sounds` and `window.__demo.loading`:
 
@@ -20,8 +20,9 @@ Both `true`: it has 2.6, so set `W=--with26`. Both `false`: set `W=` (empty). On
 `$W` goes into the commands below. With `--with26` the scenarios expect the sound button on the start card and the pause
 bar (A1, P4, SN4) and also run the 49 scenarios written for 2.6 (tag `v26`: `tests/lib/v26_loading_sound.mjs`, LD3 to LD6
 and SN1 to SN7, 36 scenarios; `tests/lib/v26_cuter.mjs`, C2, C3, Z2, E2, H1, 13 scenarios); random play and the phone test
-expect the 2.6 page too. Without it none of that runs, and a sound button is reported as a fault. Shell variables may not last from one command to the next: set `B`, `W` and `F` again
-in the same line as each command that uses them.
+expect the 2.6 page too. Without it none of that runs, and a sound button is reported as a fault.
+Shell variables may not last from one command to the next: set `B`, `W` and `F` again in the same line as each command
+that uses them.
 
 Start long runs detached and look no more often than every 5 minutes:
 
@@ -30,7 +31,8 @@ Start long runs detached and look no more often than every 5 minutes:
     tail -5 LOG
 
 Exit code 1, or any `FAIL` line, means something to judge (section 6). Times below say "measured" or "estimate". The
-measured ones are from a two-core machine that had a second test run on it, on the 2.5 page.
+measured ones are from a two-core machine on the 2.5 page of 31 Dec; most were taken with a second test running beside
+them, so alone on a machine expect the same or less.
 
 ## Known before you start (31 Dec, from the chat that wrote these tests)
 
@@ -49,7 +51,7 @@ measured ones are from a two-core machine that had a second test run on it, on t
 
 ## A. Scenarios at 390x844 with home, the real-time checks, the packed check
 
-    F=$B/A; mkdir -p $F
+    F=/home/claude/work/out/messy/full26/A; mkdir -p $F
     node tests/scenarios.mjs --build $B --size 390x844 --home $W --json $F/sc390_home.json > $F/sc390_home.out 2>&1
     node tests/scenarios.mjs --build $B --size 390x844 --home $W --only P3,A5,LD1,J6,P4c,Z1r,LD6r,E2r > $F/sc390_rt.out 2>&1    # alone
     node tests/check_packed.mjs $B > $F/packed.out 2>&1
@@ -72,7 +74,7 @@ measured ones are from a two-core machine that had a second test run on it, on t
 
 ## B. Scenarios at 360x640 without home, the clips
 
-    F=$B/B; mkdir -p $F/clips
+    F=/home/claude/work/out/messy/full26/B; mkdir -p $F/clips
     node tests/scenarios.mjs --build $B --size 360x640 $W --json $F/sc360.json > $F/sc360.out 2>&1
     node tests/lib/messy_clips.mjs --build $B --out $F/clips > $F/clips.out 2>&1
     node tests/lib/messy_clips.mjs --build $B --out $F/clips --only a7 > $F/clips_a7.out 2>&1
@@ -85,7 +87,7 @@ measured ones are from a two-core machine that had a second test run on it, on t
 
 ## C. Random taps at 390x844 with home, 20 a level
 
-    F=$B/C; mkdir -p $F
+    F=/home/claude/work/out/messy/full26/C; mkdir -p $F
     node tests/messy_taps.mjs --build $B --size 390x844 --home $W --games 20 --seed 41001 --log $F/m390.log --out $F > $F/m390.out 2>&1
 
 - 200 games, seeds `(41001+k)*10 + level` for k = 0 to 19.
@@ -95,7 +97,7 @@ measured ones are from a two-core machine that had a second test run on it, on t
 
 ## D. Random taps at 360x640 without home, 10 a level, and the ten real-tap wins at both sizes
 
-    F=$B/D; mkdir -p $F
+    F=/home/claude/work/out/messy/full26/D; mkdir -p $F
     node tests/messy_taps.mjs --build $B --size 360x640 $W --games 10 --seed 43001 --log $F/m360.log --out $F > $F/m360.out 2>&1
     node tests/phone_qa.mjs fix 390 --build $B $W --out $F/qa > $F/qa390.out 2>&1
     node tests/phone_qa.mjs fix 360 --build $B $W --out $F/qa > $F/qa360.out 2>&1
