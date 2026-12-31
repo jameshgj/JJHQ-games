@@ -1207,7 +1207,8 @@ function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=
 // A lost wing is gone from the model too, and from its shadow: the triangles outboard of the break are left out.
 const wingCuts=()=>E.setCuts('ship',{L:x=>x<-3.5,R:x=>x>3.5,LR:x=>Math.abs(x)>3.5});
 function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
-  for(const b of G.sh){ const f=clamp((b.far-b.r)/40,0,1),L=Math.min(26,b.r),w=b.d>1?1.4:1,x=b.x-b.ux*L,y=b.y-b.uy*L,z=b.z-b.uz*L;E.rib(x,y,z,b.x,b.y,b.z,.42*w,2,.10,.55,1,1.4*f);E.rib(x,y,z,b.x,b.y,b.z,.11*w,2,.75,.95,1,8*f); } }
+  const t=G.top;                                        // from above the pair lies close together on the picture: a little wider and much less bright, or the two glows join into one white block
+  for(const b of G.sh){ const f=clamp((b.far-b.r)/40,0,1),L=Math.min(26,b.r),w=b.d>1?1.4:1,x=b.x-b.ux*L,y=b.y-b.uy*L,z=b.z-b.uz*L;E.rib(x,y,z,b.x,b.y,b.z,(t?.55:.42)*w,2,.10,.55,1,(t?.75:1.4)*f);E.rib(x,y,z,b.x,b.y,b.z,(t?.2:.11)*w,2,.75,.95,1,(t?1.3:8)*f); } }
 
 // ------------------------------------------------------------------ the version seen from above (game/TOPDOWN.md).  The plain page starts it; #chase starts the chase game
 // The camera looks down the canyon from above and behind the home point: a spot over the canyon's middle, TOP.high m over the floor, that runs along at the level's speed.  The ship flies at that one height.
