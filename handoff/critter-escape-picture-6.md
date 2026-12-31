@@ -199,8 +199,9 @@ places kinder than the facts, which are mended. The ten:
   the sky, and no blocks.
 
 ### The fact checker on D (the branch at `77b2511`, where D was the level's picture)
-The same ten points passed for D (and again not the eleventh, the note as it then stood): 388,100 bytes at quality 82 (83 gives 404,052); the tile border within 1 of 255; ten
-home and 62 ok; the roof within 0.92 (1.20 by blueness); D against A within 5 beyond 6 units from the cave. D against C:
+The same ten points passed for D (and again not the eleventh, the note as it then stood): 388,100 bytes at quality 82
+(83 gives 404,052); the tile border within 1 of 255; ten home and 62 ok; the roof within 0.92 (1.20 by blueness); D
+against A within 5 beyond 6 units from the cave. D against C:
 every pixel that differs by more than 8 lies within x 225 to 298, y 499 to 572, the gap and a patch of back wall above
 it, darker in D by 16 on average. The tool with D's rule added rendered the same view, with no option given, as the old
 tool. On the ground maps of Levels 6, 7, 9 and 10 it followed the sun through every open point of the cave mouths: with
