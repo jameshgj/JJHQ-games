@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 12:00 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 12:02 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -120,4 +120,197 @@ Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if bu
 File: tests/lib/v26_loading_sound.mjs  (written in full: LD3a-c, LD4a-e, LD5a-d, LD6a,b,r, SN1a,b, SN2a-j, SN3a, SN4a-c, SN5a, SN6a, SN7a-c)
 In hand: trying the machinery on pack26 (scratch), then running every tag with --with26.
 Next: report.
+
+### Helper D (the 2.6 checks: cuter)
+
+# Helper D progress (checks for "Cuter")
+- File: tests/lib/v26_cuter.mjs. All rules written (C2; C3 C3b C3c C3d; Z2 Z2b Z2c Z2d; E2 E2r; H1 H1b). NOT yet run.
+- Next: run each with --with26 on out/messy/pack26 (normal: quick FAILs; V26_TRY=1: machinery runs through), fix, save.
+- Scratch probes here: probe1.mjs (hook), probe2.mjs (poses, sizes), probe3.mjs (door cells).
+- Measured today: cells 256x320, src 255x319; dest 55x68.75 units, feet 0.5/0.86; size factor 0.96+0.06*frac(id*0.37); wave=15, front=13.
+
+### Checker (Opus), the checks of part 1
+
+# Checker's report: eight new checks against TAPS 2.6 (step 5b)
+
+Judged from the text of the tests and TAPS. "Could pass" and "could fail" are reasoned from the code of the tests; I built no
+broken page to prove any of them. What I ran is at the end.
+
+Verdicts: Z1/Z1b PARTLY, Z1d PARTLY, E1 PARTLY, C1b PARTLY, R1e PARTLY, A2b YES, J6/J6d YES, messy glance YES (narrow for Z1).
+One MUST (E1). Nothing I ran failed.
+
+## 1. Z1 and Z1b: the opening look. PARTLY
+- For: Z1 "The picture is zoomed in (the zoom button's own zoomed-in scale, the button lit) on the way in"; "after about a second
+  the picture eases out ... over about 1.2 seconds"; "the zoom button's light fades and it pulses twice"; "until the picture is
+  fully out nobody comes out, nothing can be lost, the timer stands at 0:00 and no job can be given".
+- Tests well: the order of G.intro, the still clock (G.time, the timer's words, nobody out, none lost), light on then off, two
+  pulses, the clock running afterwards.
+- Could pass on a bad page: one that zooms in on the wrong place (the door, the middle), as only the scale is read; one
+  zoomed by any scale over 1.15 times the last picture; one whose look has no critter, no peek and no wave; one that peeks 0.1 s
+  and eases out for 2 s (only the total, 1.6 to 3.4 s, is judged); one that ends short of the whole level (the last picture is
+  only compared with the first; Z1c does compare with the whole level, but only after a skip). "No job can be given" is not
+  tried: nobody taps here, so unchanged counts prove little. "The button pulses" is met by any animation, even the light's own
+  colour fade (the last run lists those transitions); only the "twice" check beside it saves it.
+- Could fail on a good page: "pulses twice" wants one CSS animation with an iteration count of 2. Two bumps inside one run, or two
+  runs one after the other, would fail although TAPS is kept. It also leans on G.view.z, G.spawned, G.counts and the button's
+  class `sel`/`on` or aria-pressed, none of them promised by T1 to T7 (reasonable, but worth stating in TAPS).
+- Name: clear. "'peek' (or 'close')" lets a 2.5 page say 'close'; harmless.
+- SHOULD: check that the burrow (First Snow: the left side) is on screen and near the middle of the first picture, and that the
+  last picture is the whole level's.
+- SHOULD: time 'peek'/'close' and 'out' separately (about 1 or 1.4 s, and about 1.2 s).
+- SHOULD: when the pulse is not one animation with count 2, write a note, not a FAIL; do not count colour transitions as a pulse.
+- COULD: without --with26, compare the first scale with what the zoom button gives; on a 2.6 page with Z2's 3.2.
+
+## 2. Z1d: the short version, the next level, "Play again". PARTLY
+- For: "played in full the first time a level is played in a visit; after "Start again" or "Play again" on the same level it
+  lasts 0.4 seconds (no peek, a quick ease out)".
+- Tests both buttons, no peek, 0.25 to 0.65 s, the still clock, and the full look on a new level.
+- Could pass on a bad page: one where G.intro says 'out' for 0.4 s and the picture does not move (the scale is recorded but not
+  judged here); one that remembers only the last level played, so that going back to Dig Down plays the full look a second time.
+- Could fail on a good page: I found no way. It takes the start card or none after "Start again", and asks or not.
+- Name: clear.
+- SHOULD: judge the scale too: it starts closer than the whole level and ends on it.
+- SHOULD: go back to the first level by the arrow and check that the full look is not played again. TAPS does not say
+  what is played there (only "in full the first time"), so check only "not the full one", or have TAPS say.
+
+## 3. E1: going home (with E1b, E1c). PARTLY
+- For: "About 1.2 seconds a lemming"; "follows the game's clock (2x, 4x, pause) and never holds up the ones behind"; "the home
+  count in the top bar ticks then"; "the end card waits until the last one's leaving has finished"; "G.drawn.leaving lists the
+  lemmings being drawn leaving".
+- Tests well: the list, speed at 2x and 4x, pause and resume, the counter, overlap.
+- Could pass on a bad page: every picture part of E1 (door, turn, hop, wave, smaller and darker, glow) can be missing. A lemming
+  made to wait BEFORE it is listed is not noticed: only its time in the list is measured. Any one lemming in a run may take up to
+  2.7 s. If no two overlap the overlap is a NOTE, not a failure.
+- The end card checks, two faults:
+  (a) "not yet up at the step the last lemming is counted home" asks more than TAPS. TAPS says the card waits for the end of the
+  leaving. On today's page the leaving ends at the very step of the count (the test's own NOTE: 10 of 10), so a card at that
+  step would keep the rule, and this check, and "comes once" (strictly later), would call it a failure.
+  (b) They may also be blind. messy_taps.mjs says the cards fade in by CSS on the real clock and waits for that; the recorder
+  here does not. It calls a card with opacity 0 "not up", and reads inside the same step that would show it. I infer this from
+  that comment and the recorder; I did not prove it.
+- Could also fail on a good page: the counter check wants somebody listed as leaving at the step BEFORE the count. TAPS does not say
+  the drawing comes before the count; "the end card waits until the last one's leaving has finished" reads as if it may run on after.
+- The 2.0 s stay: engine/rules.js does hold the lemming that would make the pass mark 0.85 s longer (`b.wave`), as the
+  helper's comment says. But TAPS says "about 1.2 seconds a lemming", so page and TAPS differ and the test was widened to
+  fit. TAPS's own words: this file is right, or it is changed first.
+- Name: mostly clear. "Of the game's clock" is measured on the watch (the same at 1x).
+- MUST: replace the "not yet up at the step" check by what TAPS says: no end card (counting one that is still fading in as up)
+  while anybody is listed as leaving; allow it from the step the list is empty.
+- SHOULD: the lead settles the longer wave in TAPS; until then allow it only for the one that makes the pass mark, not for any one.
+- SHOULD: drop "one being drawn going in just then" from the counter check, or have TAPS say it.
+- SHOULD: measure "never holds up" from arrival at the door, not from being listed; and fail, not note, if no overlap was seen.
+
+## 4. C1b: the eight extra sheets refused (and C1 above it). PARTLY
+- For: "until a coat's pictures have arrived its lemmings are drawn in the first coat, never blank".
+- Tests that with the sheets refused all ten are listed in one coat and that something is drawn where one walker stood.
+- Could pass on a bad page: the sheets are REFUSED, which a page hears of at once as an error; TAPS speaks of sheets not yet
+  arrived. A page that draws nothing while waiting and falls back only on an error would pass. That the coats are taken up when
+  the sheets do arrive is never seen. "(the first)" is not checked, only "all the same". The pixel check looks at one lemming once
+  and has no control: anything else moving in that box (over 8%) would pass as a lemming.
+- Could fail on a good page: it leans on the file names lem_2 to lem_9.webp, which TAPS does not give. A rename fails loudly at
+  "refused 8", so it cannot mislead.
+- Name: clear but for "(the first)".
+- C1 itself: takes the page's word (G.drawn.coats) for everything, so nine coats listed and one drawn would pass. `gather` stops
+  when the tenth has been drawn, so "for its whole life, in every pose" is hardly tested. "Differs from level to level"
+  is judged only for neighbours; other twins are a note (the last run had none).
+- SHOULD: hold the eight requests back instead of refusing them, look, then let them through and check the coats come.
+- SHOULD: check that the one coat is the first one (the coat listed before any extra sheet has come, or the job buttons' look).
+- SHOULD (C1): run on to the end of the level, and compare pixels of at least two lemmings listed in different coats.
+- COULD: a control for the pixel check: two pictures of the empty place must differ much less.
+
+## 5. R1e: a Dig or Slant on a stair over nothing. PARTLY
+- For: "A Dig, Tunnel or Slant whose first bite holds no ground, only stair pieces and air, is refused and not spent ("There is
+  nothing there to dig."), so a lemming on a stair over water or open air cannot cut the stair from under the band."
+- Tests, for ONE job on ONE level: refused, not spent, still walking, the line, the job still in hand. In practice Dig on First Snow
+  (314,814) in the last run and in mine.
+- Could pass on a bad page: it takes Dig when there is one and stops at the first place found, so Slant was not tried and Tunnel
+  never is. The stair is not looked at, though not cutting it is the point of the sentence. If no moment is found it prints a
+  NOTE and passes having checked nothing.
+- Could fail on a good page: it leans on G.grid.solid and G.grid.stair, not in T1 to T7; if absent it falls to the same silent NOTE.
+  The empty area it asks for looks large enough against `bite` in engine/rules.js; I see no false failure.
+- Name: says which job and where; good.
+- SHOULD: "no moment found" is a FAIL.
+- SHOULD: compare the stair pieces before and a second or two after; also try Slant.
+- COULD: Tunnel. tests/rules_fair.mjs already tests all three jobs, over water and air, both ways, and that the stair stays
+  whole, so the rule itself is covered; R1e only adds that the page passes it on.
+
+## 6. A2b, with cardOnly and showMe. YES
+- For: "There is no "Show me" button anywhere ... nothing a player can tap starts the demo"; "plays only when the address asks for
+  it (film mode, and with ?qa=1 the hook window.__showMe())".
+- cardOnly is strict: exact buttons, anything else tappable, words and labels, #endWatch. It is used on the start, stuck,
+  too-many-lost, leave, watching, watched and end cards. A2b covers the hook without ?qa=1 and film mode.
+- Could pass on a bad page: "Play there gives a game of your own" compares job counts after 3 real seconds, about 2 of them the
+  opening look, when a demo would hardly have given a job either; so G.auto alone carries it. That no TAP starts the demo is
+  not tested here (the comment above it says so) but by messy_taps.
+- Could fail on a good page: no way found. T4 still lists `#endWatch`, which A2 has removed: TAPS should be tidied.
+- Names: clear.
+- COULD: wait longer, or check that no job is given for the first several game seconds.
+
+## 7. J6 and J6d: nothing slows the clock. YES
+- For: "Nothing slows the game: not a tap on a job button, not choosing a lemming, nothing. Time runs at the speed the speed button
+  shows"; "The setting and its switch are gone".
+- Measures game time against watch time after a job tap, the lit button, choosing (at 1x, 2x, 4x), another job, empty ground, a button with
+  none left and L4 (at 1x). J6c does it without ?qa=1. messy_taps also measures the rate at every wait, whatever was tapped before.
+- Could pass on a bad page: a slowing after a job is given by tapping the lemming (L1), or after a guard is chosen or released, is not
+  tried here (messy_taps would probably meet it). A slowing of the picture alone would not show in G.time.
+- Could fail on a good page: only if the level ended during a measurement; it did not.
+- Names: clear.
+- COULD: add "after a job is given by a tap on a lemming" and "after a guard is released".
+
+## 8. messy_taps: at a glance after every action, and each card's own buttons. YES, narrow for Z1
+- For: A2 (no "Show me", nothing a player does starts the demo), J6 and T5 (fields and switch gone), Z1 ("With ?qa=1 it is skipped unless
+  intro=1"), E1 (the list; the end card waits), P4's bar, and A1, S1, S4, S5, A2, A3 for the buttons.
+- The A2, E1 and button judgements are sound. The end card one waits for the fade, unlike E1 in scenarios.
+- Could pass on a bad page: Z1 here says only that G.intro is null. No random game is ever opened with intro=1, so taps at odd
+  moments of the look are never tried. J6 here is names only (the rate is judged in `wait`). The button finder sees only button, a,
+  input, select and role=button; a tappable word or box on a card is missed (cardOnly's finder would see it).
+- Could fail on a good page: with --with26, a start card reading "Try again" after a failed picture (LD4) would be called wrong.
+  That needs a failed download, so not in these runs.
+- Names: clear; the failure gives what was seen and what was wanted.
+- SHOULD: open some seeded games with intro=1 and tap during the look (any tap skips it, no job is given).
+- COULD: use the finder cardOnly uses; allow LD4's card.
+
+## Sentences that no check in the two files seems to test
+Z1
+- Zoomed in on the burrow hole, or on First Snow the left side; the zoom button's own scale.
+- The peeking lemming: in the first lemming's coat, to its chest, looks, waves, ducks back; on First Snow stands at the side.
+- About a second, then about 1.2 seconds (only the total).
+- A level played before and come back to by the arrows does not get the full look.
+
+E1
+- The door swings open (ajar, then open) as the first one nears; it closes after the last.
+- Turns to face us, hop and wave in its own coat, turns and goes in, smaller and darker; the warm glow.
+- "Never holds up the ones behind", for one kept waiting before it is listed.
+
+C1
+- The nine coats really look different on the screen; a coat is kept in every pose (work, guard, fall, going home).
+- The job buttons keep the first coat.
+- While the sheets are on their way (not refused) the first coat is drawn, and the coats come when they arrive.
+- Time to the first playable level is not made longer.
+
+A2
+- The ghost finger is seen in the demo (D1 checks its taps, not that it is drawn).
+
+J6: none.
+
+P4
+- "If the band is too spread out for that, the player can still drag the view": P4c excuses that case and does not drag.
+- "The setting is kept for the visit, and remembered for next time". Since the slow-time switch went, TAPS does not say which
+  setting; presumably sound (SN4). Nothing tests it: the two v26 files hold no scenarios yet. TAPS should say.
+
+R1's stair sentences (not in the two files; all but the first are tested on the rules alone in rules_fair.mjs)
+- On the page, Tunnel on a stair (not tried in either place through the page), and Slant (R1e could, but took Dig).
+- The stair is still whole after the refusal.
+- A dig already under way that comes to a bite with no ground ends there and the pieces stay.
+- Where a bite holds ground, the stair pieces inside it go with it.
+
+## What I ran, and what I did not do
+- Ran at 390x844 on pack26 with --home, one at a time: Z1d, R1e, C1b, E1 (with E1b, E1c), Z1b, A2b, J6d. All passed. Another helper's
+  messy_taps was running at the time.
+- Did not run Z1 on Dig Down, J6, J6c, C1, A2 or messy_taps; for the scenarios I read the last run's output (sc390_touched.out), for
+  messy_taps the code only. Nothing at 360x640 or 430x932, nothing with --with26.
+- Read in full: TAPS, messy_common.mjs, messy_play.mjs and the named checks. Read in part or by searching: the rest of scenarios.mjs,
+  messy_taps.mjs, rules_fair.mjs, fuzz_rules.mjs, phone_qa.mjs, engine/rules.js. "Untested" rests on reading and word searches
+  of the two files, so a check worded unexpectedly could have been missed.
+- Did not open index.html, engine/view.js or engine/replay.js. Changed no test. Made no broken page to prove a weakness.
 <!-- helpers' progress: end -->
