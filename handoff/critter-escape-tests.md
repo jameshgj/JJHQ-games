@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 11:54 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 12:00 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -113,4 +113,11 @@ Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if bu
 - No page fault found.
 - DONE: items 1-6. Tally: messy added 43 (22 both pages, 21 only --with26), reworded 5, removed 10; phone_qa added 8,
   reworded 29, removed 7; check_packed checks unchanged; clips 1 sheet removed, 4 reworded.
+
+### Helper C (the 2.6 checks: loading and sound)
+
+# helper C progress
+File: tests/lib/v26_loading_sound.mjs  (written in full: LD3a-c, LD4a-e, LD5a-d, LD6a,b,r, SN1a,b, SN2a-j, SN3a, SN4a-c, SN5a, SN6a, SN7a-c)
+In hand: trying the machinery on pack26 (scratch), then running every tag with --with26.
+Next: report.
 <!-- helpers' progress: end -->
