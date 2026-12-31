@@ -434,6 +434,15 @@ function clearSpot(state, b) {
   return null;
 }
 
+// R3: is there a floor under a tunneller at (x, y)? Anything solid, ground or stair piece, from under its feet down to
+// STEP + 1 below them: a stair is thinner than that, and a probe at the one depth went right past it, so a tunnel begun
+// on a stair ended after one step, a sliver. A slant keeps the one probe (R4). One place for the tunnel and its dry run.
+function floored(state, job, x, y) {
+  if (job === 'slant') return isSolid(state, x, y + STEP + 1);
+  for (let k = 0; k <= STEP + 1; k++) if (isSolid(state, x, y + k)) return true;
+  return false;
+}
+
 // What would a dig, tunnel or slant begun by `b` at (x, y) take away first? 'cut': ground (stair pieces on the way go with
 // it). Else it holds no ground and is not to be had (R1): 'hard' (ice or stone stops it), 'edge' (the level's edge does),
 // 'stair' (stair pieces and air) or 'none' (open air). A dry run of dig() and tunnel(), in the same small steps and with
@@ -482,7 +491,7 @@ function bite(state, b, job, x = b.x, y = b.y) {
       let open = true;
       for (let k = 8; k <= 16; k += 4)
         if (isSolid(state, x + b.dir * k, y - 8 + (job === 'slant' ? k : 0))) open = false;
-      if ((open && t > 1) || !isSolid(state, x, y + STEP + 1)) break;
+      if ((open && t > 1) || !floored(state, job, x, y)) break;
     }
   }
   return twigs ? 'stair' : 'none';
@@ -795,7 +804,7 @@ function endsAtStair(state, b, x0, y0, x1, y1) {
   else if (job === 'dig') breakThrough(state, b);
   else {
     b.y = Math.floor(b.y);
-    b.state = isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
+    b.state = floored(state, job, b.x, b.y) ? 'walk' : 'fall';
     b.fall = 0; b.gliding = false;
   }
   if (!b.bit) {
@@ -836,7 +845,7 @@ function tunnel(state, b, dt) {
   let open = true;
   for (let k = 8; k <= 16; k += 4)
     if (isSolid(state, b.x + b.dir * k, b.y - 8 + (b.state === 'slant' ? k : 0))) open = false;
-  if ((open && b.t > 1) || !isSolid(state, b.x, b.y + STEP + 1)) {
+  if ((open && b.t > 1) || !floored(state, b.state, b.x, b.y)) {
     if (open) {
       for (let k = 0; k <= 12; k += 3) {
         const sx = b.x + b.dir * k, sy = b.y + (b.state === 'slant' ? k : 0);
@@ -852,7 +861,7 @@ function tunnel(state, b, dt) {
         if (k) carve(state, Math.floor(x), y, Math.floor(x), y + k - 0.01, false, true);
       }
     }
-    b.state = !through && isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
+    b.state = !through && floored(state, b.state, b.x, b.y) ? 'walk' : 'fall';
     b.fall = 0; b.gliding = false;
   }
 }

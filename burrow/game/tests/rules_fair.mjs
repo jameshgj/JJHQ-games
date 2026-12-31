@@ -1331,5 +1331,101 @@ for (const dir of [1, -1]) {
   check(!bad.length, 'no stair piece goes without ground at the edge of the level: ' + bad.length + ' starts, ' + bad.slice(0, 4).join(' '));
 }
 
+// ------------------------------------------------------------------ 2.6, R3: a stair, or a thin floor, is a floor to a tunneller
+// (The checker, 31 Dec 2026: a Tunnel given on a stair that ends against a wall was spent on a sliver. Its one probe ten
+// units under its feet went right past a stair, and it ended after one step.)
+// A whole stair heading dir, a snow wall 30 wide on the very next column after its last one, and a walker at its top.
+const wallColumn = (s, x, w0, dir) => (x - (dir > 0 ? w0 : w0 + 1)) * dir;       // how far x is into a wall that begins at column w0
+function stairToWall(dir) {
+  const s = empty();
+  stamp(s, fx(dir, 0), dir);
+  const w = s.level.size.w, cols = [];
+  for (let c = 0; c < s.grid.stair.length; c++) if (s.grid.stair[c]) cols.push(c % w);
+  const w0 = dir > 0 ? Math.max(...cols) + 1 : Math.min(...cols) - 1;
+  box(s, Math.min(w0, w0 + dir * 29), 20, Math.max(w0, w0 + dir * 29) + 1, 100, 1);
+  return {s, w0};
+}
+// Cells of ground left at a tunneller's height (the 21 rows over y) in the columns `a` to `b` of the wall.
+function leftIn(s, w0, dir, y, a, b) {
+  let n = 0;
+  for (let k = a; k < b; k++) for (let j = y - 21; j < y; j++) n += s.grid.solid[j * s.level.size.w + w0 + dir * k];
+  return n;
+}
+for (const dir of [1, -1]) {
+  const way = ' heading ' + dir;
+  {   // given at the top: right through the wall, spent once, the stair whole, and one who follows goes up and through
+    const {s, w0} = stairToWall(dir), twig = stairCells(s), n = s.counts.tunnel;
+    const b = put(s, fx(dir, -30), dir);
+    until(s, () => wallColumn(s, b.x, w0, dir) > -8, 20);
+    const y = b.y, ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 15);
+    check(y === 64 && ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, y, 0, 30) === 0 && wallColumn(s, b.x, w0, dir) > 20 && b.alive,
+      'R3' + way + ': a Tunnel at the top of a stair against a wall goes right through (x ' + b.x.toFixed(0) + ', ' + leftIn(s, w0, dir, y, 0, 30) + ' cells left)');
+    check(stairCells(s) === twig, 'R3' + way + ': and the stair stays whole (' + twig + ' -> ' + stairCells(s) + ')');
+    const f = put(s, fx(dir, -30), dir);
+    const r = follow(s, f, () => wallColumn(s, f.x, w0, dir) > 40 && f.state === 'walk');
+    check(r.done && !r.turned && r.top === y && f.alive && f.y === 100 && s.lost === 0,
+      'R3' + way + ': one who follows walks up and through, and down on the far side (x ' + f.x.toFixed(0) + ', y ' + f.y + ', turned ' + r.turned + ')');
+  }
+  {   // the second tunneller of fuzz game 5900532: the first seven columns of the wall already gone at its height. Wherever
+      // near the end it stands, at whatever frame time, it is never spent with nothing removed, and it goes through.
+    const bad = [];
+    let tried = 0;
+    for (const dt of [1 / 60, 1 / 30, 0.013, 0.0171, 0.019, 0.05]) for (let d = -0.4; d <= 0.6; d += 0.01) {
+      const {s, w0} = stairToWall(dir);
+      box(s, Math.min(w0, w0 + dir * 6), 43, Math.max(w0, w0 + dir * 6) + 1, 64, 0);
+      const b = put(s, (dir > 0 ? w0 : w0 + 1) - dir * d, dir, 64), n = s.counts.tunnel, was = solidSum(s), twig = stairCells(s);
+      tried++;
+      const ok = give(s, b, 'tunnel');
+      for (let k = 0; k < 2000 && b.state === 'tunnel'; k++) step(s, dt);
+      if (!ok || s.counts.tunnel !== n - 1 || solidSum(s) === was || stairCells(s) !== twig || leftIn(s, w0, dir, 64, 0, 30) || !b.alive)
+        bad.push(d.toFixed(2) + '@' + dt.toFixed(3) + (ok ? ':' + (was - solidSum(s)) : ':' + s.refusal.code));
+    }
+    check(!bad.length, 'R3' + way + ': the second tunneller at a wall off a stair goes through, never spent on nothing: ' + bad.length + ' of ' + tried + ', ' + bad.slice(0, 4).join(' '));
+  }
+  // a wall on a floor over a cave: thinner than the old probe was deep, and it still goes through
+  for (const thick of [1, 3, 6, 9]) {
+    const s = empty();
+    box(s, 4, 100, 316, 220, 0);
+    box(s, 4, 100, 316, 100 + thick, 1);
+    const x = dir > 0 ? 122 : 198, w0 = dir > 0 ? 130 : 189;
+    box(s, 130, 40, 190, 100, 1);
+    const b = put(s, x, dir), n = s.counts.tunnel, ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    run(s, 1);
+    check(ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, 100, 0, 60) === 0 && b.alive && b.y === 100 && wallColumn(s, b.x, w0, dir) > 59,
+      'R3' + way + ': through a wall on a floor ' + thick + ' thick (x ' + b.x.toFixed(0) + ', y ' + b.y + ', ' + leftIn(s, w0, dir, 100, 0, 60) + ' cells left)');
+  }
+  // the floor gives out inside the wall: it ends there still, unless there is something within a step and one of its feet
+  for (const [below, goes] of [[null, false], [111, false], [110, true]]) {
+    const s = empty();
+    box(s, 4, 100, 316, 220, 0);
+    const x = dir > 0 ? 122 : 198, w0 = dir > 0 ? 130 : 189;
+    box(s, dir > 0 ? 4 : 170, 100, dir > 0 ? 150 : 316, 130, 1);                  // a floor as far as 20 columns into the wall
+    if (below) box(s, 4, below, 316, below + 4, 1);
+    box(s, 130, 40, 190, 100, 1);
+    const b = put(s, x, dir), ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    const left = leftIn(s, w0, dir, 100, 0, 60);
+    check(ok && (goes ? left === 0 : left > 500 && Math.abs(wallColumn(s, b.x, w0, dir) - 20) < 1.5),
+      'R3' + way + ': the floor gives out in the wall, ' + (below ? 'another ' + (below - 100) + ' down' : 'nothing under') + (goes ? ': it goes on' : ': it ends there') + ' (' + left + ' cells left)');
+  }
+  // out of its wall on to a stair: it ends there, the stair stays and it walks on over it
+  for (const wide of [6, 30]) {
+    const s = empty(), w0 = dir > 0 ? 130 : 189;
+    const edge = w0 + dir * wide + (dir > 0 ? 0 : 1);                                // the far face of the wall
+    box(s, dir > 0 ? edge : 60, 100, dir > 0 ? 260 : edge, 220, 0);                  // beyond it, a drop with a stair lying level over it
+    twigs(s, dir > 0 ? edge : 60, 100, dir > 0 ? 260 : edge, 105);
+    box(s, Math.min(w0, w0 + dir * (wide - 1)), 40, Math.max(w0, w0 + dir * (wide - 1)) + 1, 100, 1);
+    const b = put(s, dir > 0 ? 122 : 198, dir), n = s.counts.tunnel, twig = stairCells(s), ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    const at = wallColumn(s, b.x, w0, dir);
+    run(s, 1);
+    check(ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, 100, 0, wide) === 0 && stairCells(s) === twig && at < wide + 12 &&
+      b.alive && b.state === 'walk' && b.y === 100 && wallColumn(s, b.x, w0, dir) > at + 15,
+      'R3' + way + ': out of a wall ' + wide + ' wide on to a stair it ends there and walks on (ended ' + at.toFixed(1) + ' in, ' + b.state + ' y ' + b.y + ')');
+  }
+}
+
 console.log(passed + ' checks passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
