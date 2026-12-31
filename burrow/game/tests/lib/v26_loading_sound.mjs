@@ -785,13 +785,13 @@ export function register(T) {
     for (const speed of [2, 4]) {
       const p = await game('SN3', 'dig-down'); if (!p) return;
       for (let k = 0; k < 3 && (await S(p)).speed !== speed; k++) await C.tapSel(p, '#fast');
+      // three diggers side by side on the top floor, the rightmost first, so that all three are at work at once
       let given = 0;
-      for (let k = 0; k < 3; k++) {
-        const id = await C.until(p, 'L.find((b) => b.state === "walk" && !b.aim && b.y < 310 && b.x > 245 && b.x < 280)?.id', 120, 0.05 / speed);
+      for (const x of [282, 268, 254]) {
+        const id = await C.until(p, 'L.find((b) => b.state === "walk" && !b.aim && b.dir > 0 && b.y < 310 && Math.abs(b.x - ' + x + ') < 1.3)?.id', 30 / speed, 0.05 / speed);
         if (id !== null && (await P.giveJob(p, 'dig', id))) given++;
-        await C.step(p, 0.3 / speed);
       }
-      await C.until(p, 'G.over', 60 / speed + 20, 0.05);
+      for (let i = 0; i < 40 / speed / 0.05 && !(await S(p)).over; i++) await C.step(p, 0.05);
       const rec = await recording(p), most = {};
       for (const name of new Set(rec.sounds.map((e) => e.event))) {
         const t = of(rec, name).map((e) => e.watch);

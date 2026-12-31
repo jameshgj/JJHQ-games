@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 12:22 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 12:33 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -123,11 +123,12 @@ Next: report.
 
 ### Helper D (the 2.6 checks: cuter)
 
-# Helper D progress (checks for "Cuter")
-- File: tests/lib/v26_cuter.mjs. All rules written (C2; C3 C3b C3c C3d; Z2 Z2b Z2c Z2d; E2 E2r; H1 H1b). NOT yet run.
-- Next: run each with --with26 on out/messy/pack26 (normal: quick FAILs; V26_TRY=1: machinery runs through), fix, save.
-- Scratch probes here: probe1.mjs (hook), probe2.mjs (poses, sizes), probe3.mjs (door cells).
-- Measured today: cells 256x320, src 255x319; dest 55x68.75 units, feet 0.5/0.86; size factor 0.96+0.06*frac(id*0.37); wave=15, front=13.
+# Helper D: DONE (checks for "Cuter")
+- tests/lib/v26_cuter.mjs: 13 scenarios (C2; C3 C3b C3c C3d; Z2 Z2b Z2c Z2d; E2 E2r; H1 H1b). Saved (21eaa74).
+- On pack26 with --with26: 13 checks, 13 FAIL, 0 pass (390x844 80 s, 360x640 57 s). J3 without --with26: nothing of mine runs.
+- V26_TRY=1 runs past the gates on an old page. fake26.mjs (here) injects stand-ins for stages, bump, end row: E2, E2r, H1, H1b run through.
+- Never exercised: the hero-sheet, large-critter and DOM-picture paths of Z2.
+- Assumptions and questions: header of v26_cuter.mjs and the final report.
 
 ### Checker (Opus), the checks of part 1
 
