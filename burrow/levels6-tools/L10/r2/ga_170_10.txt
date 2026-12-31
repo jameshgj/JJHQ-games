@@ -1,0 +1,9 @@
+Build 170, walk after 10: 4865 plays (58 refused); base solution home 10 lost 0 at 96.6 s
+  top before pool: 160 plays; somebody lost 8; 3+ lost 5; most lost 10; under 8 home 5; not over 0; game said stuck in 0; drowned from the far side 0; how {"fall@shaft":8}
+  stair: 740 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  block: 42 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  top past pool: 406 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  fall or lower: 163 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  floor 440: 1657 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  floor 574: 738 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
+  door floor: 959 plays; somebody lost 0; 3+ lost 0; most lost 0; under 8 home 0; not over 0; game said stuck in 0; drowned from the far side 0; how {}
