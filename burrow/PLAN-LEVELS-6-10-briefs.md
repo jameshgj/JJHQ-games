@@ -882,3 +882,63 @@ on what is sound; if it holds only a handoff note, ignore it.)
 - Push your branch after each of the four commits and keep the handoff note current from the first hour: a chat that
   pushes nothing for two hours is taken for lost and its job is given to another.
 Hand back as Step 1b says, per change.
+
+## Step 5w: the Safari-engine pass (helper in the lead chat, Sonnet; added 31 Dec, 13:45)
+
+WHY. Every browser test so far ran in Chrome. James plays on an iPhone, whose browser engine is WebKit. Playwright's
+WebKit 26.6 (the Linux port of the Safari engine) is now on this machine and starts. It is not iOS Safari: it says
+nothing about the phone's memory, the silent switch, real sound from the speaker, or the feel of touch. It does run the
+same JavaScript, canvas, CSS and Web Audio code as Safari, so a page that breaks in it very likely breaks on the phone.
+
+YOUR JOB. Write one reusable test, run it on today's pack, and report what differs from Chrome. Change NOTHING in the
+page or the game (`index.html`, `engine/`, `levels/`, `assets/`, the other tests): if a check fails because of the page,
+report it exactly (what, which line of which file, a cure in one line) and go on.
+
+WHAT YOU HAVE
+- The game: `/home/claude/work/critter/` (spec `TAPS.md` version 2.6; read the parts you need, not all of it).
+- Today's pack: `/home/claude/work/out/preview_ten_h/` (`index.html`, `assets/`, `levels/`; all nine real coats; Levels 1
+  to 9 final, Level 10 still the old one; packed 31 Dec 13:35). Do not repack.
+- The Chrome test to follow: `tests/check_packed.mjs` (62 checks; with `?qa=1` time is moved by `window.__qaStep(s)`,
+  a level plays its own solution with `window.__showMe()`, the state is `window.__demo`). The page builder's other
+  proofs, for how to reach things: `/home/claude/work/out/p25/e/live.mjs` (real audio after a real tap, no `?qa=1`),
+  `/home/claude/work/out/p25/e/proofs.mjs` (sound), `/home/claude/work/out/p25/f/cuter_proofs.mjs` and
+  `/home/claude/work/out/p25/g/cuter_proofs.mjs` (close-up opening `G.intro`, jump for joy, end card row),
+  `/home/claude/work/out/p25/d/` (loading, `G.loading`).
+- The browser: Python `playwright` 1.63.0 with `PLAYWRIGHT_BROWSERS_PATH=/home/claude/work/out/webkit/browsers`
+  (`pw.webkit.launch()`; a working example: `/home/claude/work/out/webkit/try.py`). Use the device profile
+  `pw.devices['iPhone 15']` (or the nearest it has) for the context: 390-wide screen, touch, the phone's scale.
+- Chrome for the side-by-side pictures: `/usr/bin/google-chrome` through puppeteer-core
+  (`createRequire('/home/claude/work/x.js')('puppeteer-core')`), or Playwright's own Chromium at `/opt/pw-browsers`.
+
+WHAT TO WRITE: `/home/claude/work/critter/tests/webkit_pass.py`
+- Use: `python3 tests/webkit_pass.py <packed folder> [--out DIR]`. It serves the folder itself over http on 127.0.0.1 at
+  a free port (WebKit will not fetch from `file:`), stops the server at the end, prints `ok    …` / `FAIL  …` lines like
+  `check_packed.mjs`, a last line `N ok, M failed`, and exits 1 on any FAIL. The browser path comes from
+  `PLAYWRIGHT_BROWSERS_PATH` if set, else the path above. No other fixed paths, so a new machine can run it.
+- Part A, with `?qa=1`: (1) the page loads, Level 1's start card stands over its picture (`G.loading.level` reaches
+  `'here'`), no console error and no page error except the blocked web font; (2) every one of the ten levels plays its own
+  solution to its end card with the count `check_packed.mjs` expects; (3) the opening on Play: `G.intro` goes `'close'`,
+  `'out'`, `null`; (4) on a passed level the end card has its row of those who got home and the jump for joy was drawn;
+  (5) the next level's pictures are fetched behind the game; (6) switching levels quickly leaves nothing behind (as
+  `check_packed` does it).
+- Part B, without `?qa=1`, in real time: a real touch on Play (`page.touchscreen.tap` at the button's middle); within a
+  second an audio context exists and is `running` (reach it the way `live.mjs` does); no error; then 20 s of real play at
+  1x: count animation frames with `requestAnimationFrame` in the page, report frames a second and the longest gap between
+  two frames; press the sound button once and check it turns sound off and on.
+- Part C, what the page relies on: for each of these print whether this WebKit has it and whether the page has a
+  fall-back in its code when it is missing: `navigator.audioSession`, `AudioContext` / `webkitAudioContext`, WebP
+  pictures with alpha (do the sheets draw: read a pixel), `canvas.toBlob`, `visualViewport`, pointer events, and anything
+  else you find the page calling that Safari has been late with. A missing thing WITH a fall-back is `ok`.
+- Part D, pictures at the phone's size in both browsers (same moments, time moved with `__qaStep`): Level 1's start card;
+  the close-up (0.3 s after Play); Level 1 in play at 6 s; Level 7 in play at 10 s; a passed level's end card. Save each
+  pair and one reduced side-by-side sheet `webkit_vs_chrome.jpg` (WebKit left, Chrome right, labelled, no wider than
+  2400 px) for the lead to look at. In your report list every difference you can see or measure: fonts, softening,
+  colours, positions, anything cut off.
+
+WHERE TO WORK: `/home/claude/work/out/webkit/run1/` (`PROGRESS.md` kept current, `DONE` at the end, `report.md`,
+the log of the run, the pictures). Nothing else is running on this machine.
+
+REPORT (short): the count; every FAIL with its cause and whether it is the page's fault, the test's, or the Linux port's
+(say how you know); the frames a second; the list from part C; the differences from part D; what this pass does not
+tell us about the real phone. If a check cannot be made to work in WebKit after two honest tries, leave it out, say so.
+Budget: aim under 200,000 tokens; stop and report where you are at 300,000.

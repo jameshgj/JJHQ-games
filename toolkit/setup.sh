@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes a brand-new machine ready for Critter Escape work, from a fresh clone of the studio branch:
-#     bash toolkit/setup.sh [--no-blender] [--no-assets]
+#     bash toolkit/setup.sh [--no-blender] [--no-assets] [--webkit]
 # It installs only what is missing, builds the folder layout the scripts expect, fetches the outside assets and ends
 # with a self-test: one line per check, then READY or NOT READY: <what is missing>. Safe to run again.
 # The list of tools, versions and licences is toolkit/TOOLS.md. Keep the two in step.
@@ -18,6 +18,7 @@ CHROME_VERSION=159.0.8154.112
 PUPPETEER_VERSION=26.3.0
 ESBUILD_VERSION=0.28.2
 BPY_VERSION=5.3.1
+PLAYWRIGHT_VERSION=1.63.0   # only with --webkit: the Safari-engine browser for tests/webkit_pass.py (about 300 MB)
 # import name | pip requirement
 PY_PACKAGES="numpy|numpy==2.5.3
 PIL|pillow==13.0.0
@@ -25,13 +26,14 @@ scipy|scipy==1.18.1
 skimage|scikit-image==0.26.0
 cv2|opencv-python-headless==5.0.0.93"
 
-BLENDER=1; ASSETS_WANTED=1
+BLENDER=1; ASSETS_WANTED=1; WEBKIT=0
 for a in "$@"; do
   case "$a" in
     --no-blender) BLENDER=0 ;;
     --no-assets) ASSETS_WANTED=0 ;;
+    --webkit) WEBKIT=1 ;;
     -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
-    *) echo "unknown option: $a (use --no-blender, --no-assets)"; exit 2 ;;
+    *) echo "unknown option: $a (use --no-blender, --no-assets, --webkit)"; exit 2 ;;
   esac
 done
 
@@ -132,6 +134,13 @@ if [ $BLENDER = 1 ]; then
   else echo "bpy $BPY_VERSION needs Python 3.13 and this is $(pyver "$PY"): set PYTHON=/path/to/python3.13, or use --no-blender"; fi
 fi
 if [ ${#want[@]} -gt 0 ]; then echo "installing: ${want[*]}"; pip_in "${want[@]}" || echo "pip install failed"; fi
+# --webkit: Playwright's WebKit (the Linux port of the Safari engine), kept inside the work folder, not in the home cache
+WEBKIT_DIR="$WORK/out/webkit/browsers"
+if [ $WEBKIT = 1 ]; then
+  have_py playwright && echo "have playwright" || { echo "installing: playwright==$PLAYWRIGHT_VERSION"; pip_in "playwright==$PLAYWRIGHT_VERSION" || echo "pip install failed"; }
+  if ls -d "$WEBKIT_DIR"/webkit-* >/dev/null 2>&1; then echo "have WebKit in $WEBKIT_DIR"
+  else mkdir -p "$WEBKIT_DIR"; PLAYWRIGHT_BROWSERS_PATH="$WEBKIT_DIR" "$PY" -m playwright install webkit >/dev/null 2>&1 || echo "WebKit download failed"; fi
+fi
 # the project scripts call plain "python3"; say so if that is a different one
 [ "$PY" = "$(command -v python3)" ] || echo "NOTE: scripts call python3; use: export PATH=\"$(dirname "$PY"):\$PATH\""
 export PATH="$(dirname "$PY"):$PATH"
@@ -222,6 +231,9 @@ check "puppeteer-core and esbuild" "npm packages" 'have_npm "$WORK" puppeteer-co
 check "Python packages: numpy pillow scipy scikit-image opencv" "python packages" '"$PY" -c "import numpy, PIL, scipy, skimage, cv2"'
 [ $BLENDER = 1 ] && check "Blender module (bpy)" "bpy" 'have_py bpy'
 check "ffmpeg" "ffmpeg" 'command -v ffmpeg'
+[ $WEBKIT = 1 ] && check "WebKit starts (the Safari engine, for tests/webkit_pass.py)" "webkit" 'PLAYWRIGHT_BROWSERS_PATH="$WEBKIT_DIR" timeout 120 "$PY" -c "from playwright.sync_api import sync_playwright as S
+with S() as p:
+    b = p.webkit.launch(); b.new_page().goto(\"data:text/html,ok\"); b.close()"'
 check "fonts Inter and DejaVu" "fonts" '[ -f /usr/share/fonts/opentype/inter/Inter-Bold.otf ] && [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]'
 if [ $ASSETS_WANTED = 1 ]; then
   n=$(find "$WORK/assets" -maxdepth 1 \( -name '*.jpg' -o -name '*.hdr' \) -size +1k | wc -l)

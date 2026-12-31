@@ -2,7 +2,7 @@
 
 Every tool the studio's scripts need, for a new cloud machine. Versions are those on the lead's machine on 2026-12-31.
 
-**One step, from a fresh clone of `studio`:** `bash toolkit/setup.sh [--no-blender] [--no-assets]`
+**One step, from a fresh clone of `studio`:** `bash toolkit/setup.sh [--no-blender] [--no-assets] [--webkit]`
 It ends with `READY` or `NOT READY: ...`. If you install something new, add it here and in `setup.sh` in the same commit.
 Never put a password, key or private link in either file (the repository is public).
 
@@ -16,6 +16,7 @@ with the cloud image; how the image installed them is not known, so "how to get 
 | Node.js (with npm 10.9.9) | 22.24.0, in `/opt/node22` | every `.mjs` script: rules tests, pack, page tests | `https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz` | MIT |
 | Python | 3.13.18, `/usr/local/bin/python3` (Ubuntu's own `/usr/bin/python3` is 3.12.3) | level blueprints and renders, sprites, mock-ups. `bpy` needs 3.13 | part of the cloud image. **`setup.sh` cannot install it** | PSF |
 | Chrome for Testing | 159.0.8154.112. `/usr/bin/google-chrome` is a launcher for Playwright's Chromium (`/opt/pw-browsers/chromium-1243`), adding `--no-sandbox` as root | headless tests, packed-page check, filming, WebGL stills | `https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip` | Google Chrome terms; Chromium source is BSD-3 |
+| WebKit (Playwright build 2359) | 26.6, in `/home/claude/work/out/webkit/browsers/webkit-2359` (about 300 MB with its ffmpeg); driven by the Python package `playwright` 1.63.0, which is on the cloud image | the Safari engine (Linux port) for `tests/webkit_pass.py`: the packed page run in the engine iPhones use. Not iOS Safari: says nothing about the phone's memory, speaker or silent switch | `bash toolkit/setup.sh --webkit`, or by hand `PLAYWRIGHT_BROWSERS_PATH=/home/claude/work/out/webkit/browsers python3 -m playwright install webkit` (from `cdn.playwright.dev`) | WebKit: BSD-2 and LGPL-2.1; Playwright: Apache-2.0 |
 | ffmpeg, ffprobe | 6.1.1 (Ubuntu `7:6.1.1-3ubuntu5`; a second copy is in `/usr/local/bin`, origin unknown) | clips; `toolkit/blend/walk.sh`, `toolkit/audio/music_sketch.py` | `apt-get install ffmpeg` | GPL build (x264) |
 | Inter font | `fonts-inter` 4.0 | `tools/blueprint.py` sketches, mock-up sheets | `apt-get install fonts-inter` | SIL OFL 1.1 |
 | DejaVu fonts | `fonts-dejavu-core` 2.37 | fallback in `blueprint.py`; `caption_clip.py`, `mock_board.py`, `make_c_sheet.py`, `make_hunter_sheet.py`, `lemming2.py` | `apt-get install fonts-dejavu-core` | DejaVu (free) |
