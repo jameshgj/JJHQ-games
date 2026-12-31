@@ -64,7 +64,7 @@ Noted for James, not built: a small picture of the locked scout in the HUD (a ta
 ## Waiting on James
 
 - His yes to the whole programme's budget (about 4 million helper tokens; asked 30 Dec, 18:30). Stage A is under way on his earlier yes.
-- His yes or changes to mock-up 14, missiles and canisters (shown 30 Dec, 18:40).
+- His yes or changes to four mock-ups shown on 30 Dec ("Mock it first"): 14 missiles and canisters, 15 danger and punch, 16 the level beat by beat, 17 colour (A, B or C). Nothing of them is built until he says yes; only the clean-up of the play area is being built.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
