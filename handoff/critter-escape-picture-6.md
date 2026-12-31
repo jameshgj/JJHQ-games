@@ -42,7 +42,25 @@ What the machine had and what setup fetched:
 - Misalignment 1.80 level units at worst (limit 3). `sim.mjs`: ten home, same line as before. Packed page: 62 checks, 0 failed.
 
 ## Not done
-- The look by a second helper. The sheet. The final note.
+- The look by a second helper (in hand). The final note.
+
+## Checked (what, how, by whom, the numbers)
+- So far by the helper that ran the render (Sonnet) and by me; the full list comes with the final note.
+
+## Not checked
+- The look by a helper that did not make the picture has not been done yet.
+
+## For the lead (what to merge: the files; anything to look at by eye, with paths)
+- Not ready to merge yet. On the branch now: `burrow/game/levels/up-and-over/` (`start.jpg`, `door.webp`, `level.json`),
+  the sheet `burrow/playtests/2026-12-31-pictures/up-and-over.jpg`, the comparison `up-and-over-compare.jpg`, the page
+  shots `up-and-over-in-the-page.jpg`, picture A's two files in `up-and-over-picture-A/`, and the change to the render
+  tool as a patch, `handoff/critter-escape-picture-6-shade.diff` (not applied: the tool is not my file).
+
+## For James (only what truly needs his decision; the lead asks him once)
+- Nothing.
+
+## Tools added
+- None.
 
 ## Decisions I made and why
 - The `add_repo` tool is not in this chat's tools. The repository was already attached to the scheduled task, so I cloned
