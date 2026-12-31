@@ -1376,32 +1376,41 @@ function places(form,n,gap){ const o=[];for(let i=0;i<n;i++){ const k=Math.ceil(
 function craft(fl,role,move,y,q,o){ const R_=ROLE[role],s=TS()+y,e=Object.assign({fl,role,move,s,q,h:0,vx:0,vs:-10,vh:0,yaw:180,pitch:0,roll:0,t:0,seen:0,hp:R_.hp,max:R_.hp,sc:R_.sc,flash:0,fires:[],brk:0,side:q<0?-1:1,away:false,first:true},o||{});
   e.x=canyonAt(s).c+clamp(q,-qRoom(s,e.sc),qRoom(s,e.sc));e.y=y;G.tf.push(e);fl.left++;fl.all.push(e);return e; }
 function newFlight(o){ const fl={id:G.fls.length+1,left:0,all:[],lost:false,cap:o.cap||null,n:0,name:o.move};G.fls.push(fl);return fl; }
-const announce=(edge,q,dur,y)=>G.tm.push({edge,q,y:y==null?(edge==='top'?420:-25):y,t:G.t,dur:dur||1.1});
+// a mark on the edge: where across the picture (u, metres from the camera's line) something will come in, or (flights) where in the canyon (q)
+const announce=(edge,at,dur,y)=>G.tm.push(Object.assign({edge,y:y==null?(edge==='top'?420:-25):y,t:G.t,dur:dur||1.1},at));
+const markX=m=>m.u!==undefined?laneX(m.y)+m.u:canyonAt(TS()+m.y).c+m.q;
+const shipU=()=>G.hero.x-laneX(G.hero.y);
 const shipQ=()=>G.hero.x-canyonAt(TS()+G.hero.y).c;
 // what the level script calls.  o: move, n, form, role (the leader's: lead), q (the middle of the flight), v (m/s over the ground toward the ship), fire (the distances ahead at which its guns speak), cap (the leader's capsule)
-function flight(o){ if(o.move==='diver'){ const q=shipQ();announce('top',q,1.15);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','diver',600,q,{v:o.v||75,fires:(o.fire||[]).slice()});}});return; }
-  if(o.move==='overtake'){ const h=G.hero,sq=shipQ(),sd=sq>6?-1:sq<-6?1:(o.side||1),q=sq+sd*18;announce('bottom',q,1.15);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','overtake',-62,q,{v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
+function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.15);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','diver',600,laneX(600)+u-canyonAt(TS()+600).c,{u,v:o.v||75,fires:(o.fire||[]).slice()});}});return; }
+  if(o.move==='overtake'){ const su=shipU(),sd=su>6?-1:su<-6?1:(o.side||1);announce('bottom',{u:su+sd*18},1.15);
+    G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o),u=shipU()+sd*18;craft(fl,o.lead||'scout','overtake',-62,laneX(-62)+u-canyonAt(TS()-62).c,{u,v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
   const fl=newFlight(o),P=places(o.form||'V',o.n,o.gap);
   P.forEach((p,i)=>{ const role=i===0&&o.lead?o.lead:o.role||'scout',y=610+p[1],q=(o.q||0)+p[0],side=p[0]<0?-1:p[0]>0?1:(o.q<0?-1:1);
     craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?44:34):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns?(o.fire||[]).slice():[],side,i}); }); }
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
-function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',sd*17,1.15);
+function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
 // an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon
-const LOOP={at:335,time:1.15,v0:290,v1:20,flat:.34,roll:.45};
+const LOOP={at:335,time:1.25,v0:290,v1:20,flat:.34,roll:.45};
+// down again after the flip, the nose easing over: never at once
+function sink(e,dt){ e.vd+=(-Math.min(15,e.h*1.2)-e.vd)*(1-Math.exp(-dt/.2));return Math.max(0,e.h+e.vd*dt); }
 function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   let q=e.x-canyonAt(e.s).c,vs=-e.v,h1=e.h;
-  if(e.brk){ const th=Math.min(1.85,e.bt*2.5),W_=e.v+25+55*Math.min(1,e.bt*1.5);e.bt+=dt;q+=e.side*W_*Math.sin(th)*dt;vs=-W_*Math.cos(th);h1=e.h+clamp((e.bt-.2)*300,0,130)*dt; }
+  if(e.brk){ const th=Math.min(1.85,e.bt*2.5),k_=smooth(0,.4,e.bt),W_=e.w0+(e.v+25+55*Math.min(1,e.bt*1.5)-e.w0)*k_;e.bt+=dt;q+=e.side*W_*Math.sin(th)*dt;vs=-W_*Math.cos(th);h1=e.h+clamp((e.bt-.2)*300,0,130)*dt; }
   else if(e.move==='snake'){ const L=115,a=Math.min(e.amp,qRoom(e.s,e.sc));q=e.q0+a*Math.sin((e.s-e.s0)*6.2832/L); }
   else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;if(y>LOOP.at){e.phase=1;e.lt=0;} }
-  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+LOOP.flat*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;} }
-  else if(e.phase===2){ e.rt+=dt;vs=-LOOP.v1;h1=e.h-e.h*Math.min(1,dt*2.2);if(e.rt>=LOOP.roll){e.phase=3;e.fires=[900];} }
-  else if(e.phase===3){ vs=-LOOP.v1;h1=e.h-e.h*Math.min(1,dt*2.2); }
+  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+LOOP.flat*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=[900];} }
+  else if(e.phase===2){ e.rt+=dt;vs=-LOOP.v1;h1=sink(e,dt);if(e.rt>=LOOP.roll)e.phase=3; }
+  else if(e.phase===3){ vs=-LOOP.v1;h1=sink(e,dt); }
+  // a diver, and a craft on its way past, hold to their lane on the picture (the camera's own line), where the mark showed them: the canyon bends under them
+  if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&e.phase===0)){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/.2)); }
   // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does a craft that has made its flip
-  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&y<h.y+105)){ e.brk=1;e.bt=0; }
+  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
   if(!e.brk&&e.phase===undefined){ const m=qRoom(e.s,e.sc);if(Math.abs(q)>m)q+=(Math.sign(q)*m-q)*Math.min(1,dt*3); }      // the canyon narrows: in it comes
   const s=e.s+vs*dt,x=canyonAt(s).c+q;
-  if(e.brk&&h1<80){ const low=Math.max(floorH(x,s),floorH(x+e.side*9,s))+6-topZ(s-TS());if(low>h1)h1=Math.min(low,e.h+220*dt); }   // over the rock, not through it
+  if(e.brk&&e.h<80){ const at=topZ(s-TS()),ahead=e.side*(e.v+40),low=Math.max(...[0,.12,.25,.5,.8].map(t=>floorH(x+ahead*t,s+vs*t)))+6-at;                  // over the rock, not through it: seen coming most of a second off, and climbed to without a snatch
+    e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.1*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.36));h1=e.h+e.vd*dt; }
   const vx=(x-e.x)/dt,vh=(h1-e.h)/dt,was=e.yaw;e.x=x;e.s=s;e.h=h1;e.vx=vx;e.vs=vs;e.vh=vh;e.y=s-TS();
   if(e.phase===1||e.phase===2){                                                  // in the loop and the roll it lies along its path: the nose runs from level, up, to over on its back, and then it rolls upright
     const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,LOOP.roll,e.rt):0; }
@@ -1470,9 +1479,9 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
   shoot(volley);enemyBolts(dt);capsules(dt); }
 // the heavy goes round again: out of the picture, its next pass announced a second before it comes
 function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.back=G.t+1.1;
-  const q=e.pass===2?clamp(shipQ()+(shipQ()>0?-21:21),-24,24):sd*16;announce(e.pass===2?'bottom':'top',q,1.15);
-  e.back2=()=>{ const y=e.pass===2?-66:600,s=TS()+y;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x:canyonAt(s).c+q,side:q<0?-1:1});
-    if(e.pass===2)Object.assign(e,{move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,fires:[],levelled:false});else Object.assign(e,{move:'heavy',phase:undefined,v:60,vs:-60,yaw:180,fires:[470,370]}); }; }
+  const up=e.pass===2,u=up?clamp(shipU()+(shipU()>0?-21:21),-24,24):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
+  e.back2=()=>{ const y=up?-66:600,s=TS()+y,x=up?laneX(y)+u:canyonAt(s).c+q;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x,u:up?u:undefined,side:(up?u:q)<0?-1:1});
+    if(up)Object.assign(e,{move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,fires:[],levelled:false});else Object.assign(e,{move:'heavy',phase:undefined,v:60,vs:-60,yaw:180,fires:[470,370]}); }; }
 
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
@@ -1513,7 +1522,7 @@ function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
 // what the battle puts over the picture: the marks that announce, the capsules' letters, and their bolts, which are drawn over everything (TB6)
 function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
   if(G.chain>1){ x.textAlign='left';x.fillStyle='rgba(255,214,120,.98)';x.font=font(700,12);ls(1.2);x.fillText('CHAIN \u00d7'+G.chain,18*k,30*k+44*k); }
-  for(const m of G.tm){ const top=m.edge==='top',q=camPt(canyonAt(s+m.y).c+m.q,m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
+  for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
     x.shadowColor='transparent';x.beginPath();x.moveTo(X-14*k,Y-8*k*d);x.lineTo(X,Y+9*k*d);x.lineTo(X+14*k,Y-8*k*d);x.lineTo(X,Y-2*k*d);x.closePath();x.lineJoin='round';x.lineWidth=4*k;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.fillStyle=on?'rgba(255,70,50,.98)':'rgba(255,170,60,.98)';x.fill(); }
   for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k,q.X,q.Y+4.6*k); }
   if(G.labT>0&&G.lab&&!G.dmg){ const c=G.lab[2],by=Math.min(96*k,H*.2-50*k);x.globalAlpha=clamp(G.labT*3,0,1);x.fillStyle='rgba(6,8,12,.66)';x.fillRect(W/2-110*k,by,220*k,42*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.fillRect(W/2-110*k,by,220*k,2.5*k);
@@ -1775,7 +1784,10 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ flow
 function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ G.top=mode?mode==='top':G.top;G.fly=mode==='fly'||mode==='top'?true:mode==='raised'?false:G.fly;if(G.top)G.view=null;else if(G.fly){const q=/view=(R4|LEVEL|HIGH|[ABC])/.exec(location.hash),n=q?q[1]:G.look||'LEVEL';G.view=n==='LEVEL'?'chase':'chase'+n;}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
-  Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();if(G.top)topReset();dress(G.top);G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
+  Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();if(G.top){topReset();topJump();}dress(G.top);G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
+// #at=24 in the address starts the level 24 s in, a way to one battle without flying to it: what the script sent before then is left out, and standing rock just there is taken as already down
+function topJump(){ const m=/[#&]at=(\d+)/.exec(location.hash);if(!m)return;const t=Math.min(+m[1],LEVEL/SCROLL-2);G.t=t;G.scroll=G.s0+t*SCROLL;while(G.ti<LEVEL_ONE.length&&LEVEL_ONE[G.ti][0]<t)G.ti++;
+  for(const k of STACKS)if(k[11]&&!k[5]&&k[0]>t*SCROLL-60&&k[0]<t*SCROLL+450){k[5]=1;patchStack(k);}G.tc.on=0;topCam(0); }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
   $('endKick').textContent=won?'MARE SMYTHII':'PEREGRINE DOWN';$('endTitle').textContent=won?'CLEARED':'HULL LOST';
@@ -1891,11 +1903,13 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
 window.__flyTop=(sec,thumb,seed)=>{fing.length=0;seedRng(seed||11);start('top');G.auto=true;G.tbot={kind:thumb||'casual',seed:(seed||11)|0,n:0,t:0,wait:0,fx:.5,fy:TOPHOME,gx:.5,gy:TOPHOME};G.paused=true;if(sec)window.__simSkip(sec);
   return {finished:G.mode==='end'&&G.hero.alive,t:G.t,hull:G.hull,hits:G.nHits,lost:!G.hero.alive,overlaps:G.overlaps,shots:G.fired};};
 window.__top=topState;window.__peace=v=>{G.peace=!!v;};
+window.__cam=(x,y,h)=>{const q=camPt(x,y,topZ(y)+(h||0));return [q.X,q.Y];};                        // where on the picture (CSS px) a spot shows, h metres over the plane the ship flies on
+window.__send=o=>{G.ti=LEVEL_ONE.length;if(o.move==='heavy')heavyComes(o);else flight(o);};      // one flight or the heavy by hand, in place of the level's script
 // what a test's thumb may look at: metres from the camera's line of sight (u) and ahead of the home point (y), and how many picture px a metre is beside the ship
 window.__topSee=()=>{const h=G.hero,s=TS(),p=camPt(h.x,h.y,topZ(h.y)),a=camPt(h.x+1,h.y,topZ(h.y)),b=camPt(h.x,h.y+1,topZ(h.y+1)),u=(x,y)=>x-laneX(y),c=canyonAt(s+h.y),rk=STACKS.find(k=>k[11]&&!k[5]&&k[0]-s>h.y-12&&k[0]-s<h.y+600);
   return {t:G.t,over:G.mode!=='play'||!h.alive,ship:{u:u(h.x,h.y),y:h.y,q:h.x-c.c},ppm:{x:a.X-p.X,y:p.Y-b.Y},px:p.X,W,H,mid:c.c-laneX(h.y),room:c.w,
     foes:G.tf.filter(e=>!e.away&&e.seen>0).map(e=>{const [x,y,t]=shadowed(e);return {id:e.fl.id+':'+e.fl.all.indexOf(e),u:u(x,y),y,vu:e.vx-(canyonAt(e.s).c-canyonAt(e.s-1).c)*SCROLL,vy:e.vs-SCROLL,h:e.h,role:e.role,hp:e.hp,half:CR.half*drawnSc(e)*t,brk:!!e.brk,move:e.move};}),
-    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(canyonAt(s+m.y).c+m.q,m.y)})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
+    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(markX(m),m.y)})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
 // how a flight went, for the thumb table
 window.__tally=()=>({mode:G.mode,alive:G.hero.alive,t:G.t,downed:G.stat.downed,total:LEVEL_COUNT,hits:G.nHits,hull:G.hull,shield:G.shield,best:G.stat.best,whole:G.stat.whole,caps:G.stat.caps,score:G.score,why:G.why});
 window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;};
