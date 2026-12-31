@@ -38,10 +38,11 @@ An original shooter for James's family games site, on a phone held upright. You 
 - Music: four approved sketches are the Moon's sections, with layers that rise with danger. Each later world gets its own set.
 - Worlds: real places, "astronomically relevant". Earth at different times (prehistoric, today, year 3000, after a collapse); later orbital wreckage and a black hole.
 - Rendering: command centre rule 10; `reference/render-checklist.md`.
+- 30 Dec, after flying round 5: "Looking good". The VIEW and GUNS switches both stay as options on the pause screen ("Why not leave them as options?"); defaults LEVEL and ALWAYS.
 
 ## Where it stands
 
-- Round 5 is on the private page (30 Dec, 17:21, version `1798680080-f48c`), tested, and James has been told. It answers his verdict on round 4 from the study in `reference/flight-shooter-study.md`. Nothing runs until he answers: his rule asks for an estimate and his yes before a big job.
+- Round 5 is on the private page (30 Dec, 17:21, version `1798680080-f48c`), tested, and James has been told. He flew it at 18:06: "Looking good"; both switches stay as options; the notices for hits and the rear camera "obscure the gameplay". It answers his verdict on round 4 from the study in `reference/flight-shooter-study.md`. Nothing runs until he answers: his rule asks for an estimate and his yes before a big job.
 - Two views, chosen on the pause panel: LEVEL (default: the ship a third as wide as in round 4, low on the picture, the horizon half way up) and HIGH (the ship seen more from above). 125 m/s, 7,800 m, 63 s. `#view=R4` is round 4's camera.
 - The thumb moves an aim ring, 1 px for 1 px, and the ship follows it; the ring turns green on a scout and the guns lock. GUNS switch: ALWAYS (default) or ON LOCK.
 - Scouts come from behind in 14 flights of 3 or 4 and hold formation 68 to 146 m ahead; two announced head-on pairs; about 53 scouts. Their bolts are slow, seen and heard.
@@ -53,7 +54,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Queue ("James" marks what needs him)
 
-1. James flies round 5 and answers the two choices (VIEW, GUNS). His verdict decides the next job; that job gets a rough token estimate and his yes first (`MODEL-PLAN.md`).
+1. Waiting for James's yes (asked 30 Dec, 18:10, with a rough estimate of 300,000 helper tokens and an hour and a half): clear the play area. The mirror a third of its size in the top-left corner; a small number at a kill and chain bonuses beside the score; banners as one smaller line near the top. Sonnet builds, Opus checks, the game chat looks at four sizes and the Mac runs the suite (`MODEL-PLAN.md`).
 2. Small, on his yes with the next job: the tester's F2 and P7 limits looked at by a second pair of eyes; a guard for the old canyon or its removal.
 3. Then, as before, each after an estimate and his yes: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
 
@@ -61,7 +62,7 @@ Noted for James, not built: a small picture of the locked scout in the HUD (a ta
 
 ## Waiting on James
 
-- His try of round 5, and two choices on the pause screen: VIEW, LEVEL or HIGH; GUNS, ALWAYS or ON LOCK (asked 30 Dec at the hand-over).
+- His yes to the job that clears the play area of notices and the mirror (asked 30 Dec, 18:10, with the estimate).
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
