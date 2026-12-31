@@ -26,3 +26,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 
 ## Tools added
 - None.
+
+<!-- helpers' progress: begin -->
+## Helpers' own progress notes, as they stood at 10:09 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+<!-- helpers' progress: end -->
