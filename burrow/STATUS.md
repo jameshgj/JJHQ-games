@@ -2,7 +2,14 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30, 22:15 (Pacific)
+
+## Now (30 Dec, late)
+
+- On James's private page since 21:54: the 2.4 fix build (artifact version 1798696473-c2c4; index sha256 starts ef05e1bcc37218a7; machine folder `out/preview_tested24`). Full test passed, one rare fault known and told (a Guard given at the very left edge of First Snow).
+- In hand: rule G6 (a Guard is refused within 24 units of the level's sides) and an Opus mend of a walker left inside the ground (random play, First Snow, seed 100543); then a regression test, the page again, the live-site preview.
+- The day's full log, with every check and its numbers: `PLAN-2.4.md`. The spec: `game/TAPS.md`. What James said: `BRIEF.md`, paragraphs `0-...`.
+- The game source in `game/` on this branch is older than the machine's (`/home/claude/work/critter/`); it is synced when the fixed build is final.
 
 ## What it is
 
