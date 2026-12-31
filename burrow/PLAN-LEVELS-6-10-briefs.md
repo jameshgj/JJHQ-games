@@ -513,8 +513,11 @@ ground (`mask.bin`, `blueprint.json`) is final for the levels you are given: nev
 to fit the ground, write that in your handoff note and stop on that level. Setup: `bash toolkit/setup.sh` (with Blender and
 assets: about 260 MB of free CC0 textures and sky are fetched).
 How the first five were made: `tools/render_level.py` (path-traced; read its usage at the top), run as in
-`/home/claude/work/out/levels4/full.sh` (`python3 tools/render_level.py <name> --width 1075 --tiles --out <png>`, about
-20 minutes a level on two cores; `--tiles` also renders the door ajar and open into `door.webp`, 430 by 214, and sets
+`/home/claude/work/out/levels4/full.sh`. THE STANDARD SINCE LEVEL 6 (31 Dec): render with `--shade 32 --lining 2`, so:
+`python3 tools/render_level.py <name> --width 1075 --shade 32 --lining 2 --tiles --out <png>`. Without them a tall cave's
+back wall catches the sun and reads as a bank of snow standing in the cave, and a hollow cut in ice reads as dark water:
+see `burrow/playtests/2026-12-31-pictures/up-and-over-compare.jpg` (picture A is without, C is with: C is the look
+for every new level; do not invent another). About 15 minutes a level on two cores (the tool as it stands; `--tiles` also renders the door ajar and open into `door.webp`, 430 by 214, and sets
 `doorPicture`, `doorway` and `wayIn`). `align.py` there measures how well the picture lines up with the ground. Notes of
 the earlier art helper: `/home/claude/work/out/levels4/PROGRESS.md`. The burrow hole is drawn by the page, not painted in.
 Run a render in the foreground of a helper or detached (`setsid nohup ... &`) and look in no more often than every

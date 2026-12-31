@@ -423,3 +423,21 @@ worker owns.
   chat has all three coats rendered and packed (19 s a cell, about 100 s a close-up on two free cores); the coordinator
   looked at the asnow contact sheet at full quality: all 34 cells and the four close-ups are right. The other chats are
   in their independent checks.
+- 13:25, COATS C JOINED (row KC done; chat on Opus, 11:24 to 13:16): winter, brown and summer, 34 cells and four close-ups
+  each, 27 to 30 s a cell on two cores; passed by two Opus checkers who did not build them (every cell by eye on soil and
+  snow, the feet within 1 pixel of today's in 26 of 31 cells, fur no noisier than today's, close-ups clean at full size).
+  The coordinator looked at all three coats on one sheet: right. In `critter/assets/` and `burrow/critters/sheets/`.
+  From its note, decided by the coordinator: (1) the front paws reach 6 to 8 pixels of 320 lower in the five digging and
+  building cells, in all nine coats (the rounder shape's shoulders sit lower): left as it is, paws in the soil suit a
+  digger; (2) in the close-ups the fur shimmers between `front` and `front_blink` and between `wave` and `wave_1`,
+  because every hair is drawn anew: the page will keep the first picture and lay only the eyes, or the arm, of the
+  second over it with a soft edge (its numbers: eyes x 208 to 430, y 406 to 518; arm x 120 to 270, y 430 to 626 in the
+  640 by 800 frame); (3) the close-ups end in a strip of bare heel under the feet (rows 684 to 695): the page hides it
+  with the snow's edge. (2) and (3) go to the page builder as step 4g.
+- 13:25, THE PICTURES' LOOK IS SETTLED from the Level 6 chat's work (not yet READY: its last check is running; its files
+  are on its branch). It found that the tool as it stood lit a tall cave's back wall so that it read as a bank of snow in
+  the cave, and a hollow cut in ice as dark water; it added two options, `--shade 32` and `--lining 2`, tried four
+  renders with two outside looks, and kept the fourth. The coordinator looked at its comparison sheet: A (the tool as it
+  was) is wrong, C is right. Its change is now in `tools/render_level.py` and the pictures brief (Step 3w) names C as the
+  look for every new level. The chats for Levels 7, 8 and 9 started before this and cannot be told: their pictures will
+  be judged against Level 6's and rendered again with the two options if they differ.
