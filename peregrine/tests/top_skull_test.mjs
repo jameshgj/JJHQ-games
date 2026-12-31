@@ -188,7 +188,13 @@ async F(){ for(const [w,h] of SIZES){ const T=`F ${w}x${h}`;await begin(w,h);awa
   const row=k=>(c.rows.find(r=>r.startsWith(k+'='))||'').split('=')[1];
   say(`${T} lost in the fight: SHIP LOST, why, and the counts of the view from above`,c.title==='SHIP LOST'&&c.kick==='MARE SMYTHII'&&/skull/i.test(c.note)&&row('DOWNED')!==undefined&&row('HITS TAKEN')===String(q.tally.hits)&&row('BEST CHAIN')!==undefined&&!row('GLASS SKULL')&&s.alive===false&&q.pause==='none'&&q.tally.hits>=1,{title:c.title,note:c.note,rows:c.rows});
   await again();const f=await p.evaluate(()=>__kFresh());
-  say(`${T} FLY AGAIN from the lost panel starts the level from its beginning, seen from above, with nothing of the skull left`,f.length===0,f); } },
+  say(`${T} FLY AGAIN from the lost panel starts the level from its beginning, seen from above, with nothing of the skull left`,f.length===0,f);
+  // lost while the camera tips (the state a last hull point pushed into a wall leaves): the camera stays where it has got to, the white and the banner go, the ordinary lost panel comes
+  await begin(w,h);await stage('tip',false,true);const d0=await p.evaluate(()=>{const G=__game,pitch=__scene.cam.pitch;G.hull=0;G.shield=0;G.hero.alive=false;G.endT=G.t+1.8;G.paused=false;return pitch;});await setAt(false);
+  const seen=[];for(let i=0;i<6;i++){await frames(3);seen.push(await p.evaluate(()=>({pitch:__scene.cam.pitch,white:__kWhite(),banner:__game.mode==='play'&&__kTexts().includes('INBOUND')})));}
+  await p.waitForFunction(()=>document.getElementById('end').classList.contains('on'),{timeout:60000,polling:100});const c2=await p.evaluate(()=>({card:__kCard(),top:__game.top,pitch:__scene.cam.pitch,sk:__skull.info()}));
+  say(`${T} the ship lost while the camera tips: the camera does not jump back, no white, no banner, and the lost panel of the view from above`,d0>-34&&seen.every(q=>Math.abs(q.pitch-d0)<1&&q.white===0&&!q.banner)&&Math.abs(c2.pitch-d0)<1&&c2.card.title==='SHIP LOST'&&c2.top===true&&!c2.sk.reached,{pitchAtLoss:f2(d0),after:seen.map(q=>f2(q.pitch)),title:c2.card.title});
+  await again();const f3=await p.evaluate(()=>__kFresh());say(`${T} FLY AGAIN after that starts fresh`,f3.length===0,f3); } },
 
 // ---- G. the skull broken: the end card with its extra line, then FLY AGAIN
 async G(){ for(const [w,h] of SIZES){ const T=`G ${w}x${h}`;await begin(w,h);await stage('p2');const before=await p.evaluate(()=>{const G=__game;G.boss.hp=3;return {score:G.score,hits:G.nHits};});await setAt(false);

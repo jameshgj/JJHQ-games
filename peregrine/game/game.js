@@ -1805,17 +1805,17 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ the skull at the end of the level (TB12 item 8): the call, the tip of the camera, the cut, and the 28 Dec skull fight, wrapped
 // Level seconds: at, the call; latest, the banner comes by then whatever is still in the picture.  Seconds: lead (banner before the tip), tip, white (its rise, the end of the tip), back (its fall, in the fight).
 // clock: the second of the old game's clock at which the fight starts.  hp: the skull's strength, what tuning changes.  view: the old game's camera, as aimCam sets it.
-const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,hp:810,view:{back:57,up:41,down:19.2,fov:55}};
+const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,hp:2000,view:{back:57,up:41,down:19.2,fov:55}};
 // G.sk: null but from the call to the next start.  ph 'wait', 'in', 'tip', then 'fight' (on: true, from the cut, through the card after it)
 G.sk=null;LEVEL_ONE.push([SKULL.at,skullCall,0]);
 const skW=document.createElement('div');skW.id='skullWhite';skW.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none';wrap.insertBefore(skW,hudC);    // over the scene, under the instruments
 queueMicrotask(()=>addEventListener('resize',skullSized));                                     // added once the game's own listener is, so that layout() has run by then
 function skullCall(){ if(!G.sk&&G.hero.alive)G.sk={ph:'wait',t:0,f:0,on:false,busy:0,hand:0,boss:null,broken:false,at:0,size:null}; }
 function skullClear(){ G.tf.length=G.tb.length=G.tm.length=G.tw.length=G.pk.length=0; }
-function skullWhite(){ const k=G.sk;skW.style.opacity=!k?0:k.on?clamp(1-k.f/SKULL.back,0,1):k.ph==='tip'?clamp((k.t-SKULL.tip+SKULL.white)/SKULL.white,0,1):0; }
+function skullWhite(){ const k=G.sk;skW.style.opacity=!k||k.lost?0:k.on?clamp(1-k.f/SKULL.back,0,1):k.ph==='tip'?clamp((k.t-SKULL.tip+SKULL.white)/SKULL.white,0,1):0; }
 // one step of the canyon between the call and the cut.  True: the cut was made, and the rest of the canyon's step must not run
-function skullStep(dt){ const k=G.sk,h=G.hero;if(k.on)return false;
-  if(!h.alive){G.sk=null;skullWhite();return false;}
+function skullStep(dt){ const k=G.sk,h=G.hero;if(k.on||k.lost)return false;
+  if(!h.alive){if(k.ph==='tip')k.lost=1;else G.sk=null;skullWhite();return false;}          // lost in the tip: the camera stays where it has got to, and the lost panel comes as ever
   if(k.ph==='wait'){ if(G.t<SKULL.latest&&(G.tf.length||G.tb.length||G.tm.length||G.tw.length||G.pk.length))return false;k.ph='in';k.t=0;Snd.warn();return false; }
   k.t+=dt;
   if(k.ph==='in'){ if(k.t<SKULL.lead-1e-6)return false;k.ph='tip';k.t-=SKULL.lead; }
@@ -1857,7 +1857,7 @@ function skullSized(){ const k=G.sk;if(!k||!k.on||Math.abs(W-k.size[0])<=1&&Math
 // the instruments: the game's own up to the cut; the banner over them at the very top, between the score and the pause button (TH3)
 function skullHud(){ const k=G.sk;if(!k){drawHud();return;}
   skullWhite();if(k.on){skullFightHud();return;}
-  drawHud();if(k.ph!=='wait')skullBanner(1-skW.style.opacity); }
+  drawHud();if(k.ph!=='wait'&&!k.lost)skullBanner(1-skW.style.opacity); }
 function skullBanner(al){ if(G.mode!=='play'||al<=0)return;const x=hx,k=W/390;x.save();x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=al;x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=6;x.shadowOffsetY=1;
   x.fillStyle='rgba(255,92,72,1)';x.font=`800 ${Math.round(16*k*10)/10}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;try{x.letterSpacing=(3*k)+'px';}catch(e){}
   x.fillText('GLASS SKULL',W/2+1.5*k,30*k);x.fillText('INBOUND',W/2+1.5*k,50*k);x.restore(); }
