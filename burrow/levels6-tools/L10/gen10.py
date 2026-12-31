@@ -1,7 +1,15 @@
 # builds Level 10's blueprint from helper B's (before/). usage: gen10.py <out folder> [key=value ...]
 import json, sys, os
-P = dict(L=56, S=160, W=236, w=40, every=0.9, first=0.6, st=290, sw=22, st2=282, sw2=6, rx=150, ry=270, rm='snow', rt=200,
-         depth=560, f3=574, pinx=168, ie=372, wall=14, x0=14, sh=5)
+# Round 2 (after check/REPORT.md). The defaults give the level as installed. New parameters:
+#   builds  Build count (1; builds=2 is round 1's)
+#   roof    1 brings back round 1's low snow roof from the shaft to the burrow (rx, ry, rt, rm); 0 = open sky
+#   st/st2  tops of the far-bank ice block's low and tall parts; sw = the block's whole width, sw2 = the tall part's
+#   flat    top of the air rect that cuts the floor beside the block exactly flat (x W+w+sw .. ie, down to 300); 0 = none
+#   square  1 cuts the air above the low part too: the organic pass else rounds an ice fillet (290 up to 282, x 285..299)
+#           into the corner between the two rectangles; square=0 gives the manager's trial_blueprint.json exactly
+#   foot    left edge of the clean foot on the tunnel's far side (air [foot,410,286,440]); 0 = none
+P = dict(L=56, S=160, W=236, w=40, every=0.9, first=0.6, st=290, sw=32, st2=282, sw2=8, rx=150, ry=270, rm='snow', rt=200,
+         depth=560, f3=574, pinx=168, ie=372, wall=14, x0=14, sh=5, builds=1, roof=0, flat=262, foot=256, square=1)
 for a in sys.argv[2:]:
     k, v = a.split('=')
     try: P[k] = float(v) if '.' in v else int(v)
@@ -38,20 +46,26 @@ shapes = base + [top, rright, left1, wall, left2, hall,
     ice([L-2,320,L+12,P['depth']+44]),
     # the top floor from the lip to the pool is ice
     air([L,270,W-10,300]), ice([L,300,W-10,320]),
-    # a low roof from the shaft to the burrow: a stair built back over the drop has no room
-    {"mat": P['rm'], "poly": [[x0,P['rt']],[P['rx']+14,P['rt']],[P['rx']+8,ry-30],[P['rx']-6,ry],[x0,ry]], "crisp": True},
-    # the far bank: the ice step, then ice flush up to where the first dig belongs
-    # an ice block in two steps: low on the pool side, so no late stair is cut short on it; tall on its far face, so
-    # walkers coming back along the far bank still turn
-    {"mat": "ice", "poly": [[W+w,P['st']],[W+w+P['sw']-P['sw2'],P['st']],[W+w+P['sw']-P['sw2'],P['st2']],[W+w+P['sw'],P['st2']],
-                            [W+w+P['sw'],302],[W+w,302]], "crisp": True},
+    # round 1's low roof from the shaft to the burrow, only if asked for (roof=1): with one Build it has no job
+    *([{"mat": P['rm'], "poly": [[x0,P['rt']],[P['rx']+14,P['rt']],[P['rx']+8,ry-30],[P['rx']-6,ry],[x0,ry]], "crisp": True}]
+      if P['roof'] else []),
+    # the far bank: an ice block as two clean rectangles, low on the pool's side (no late stair is cut short on it),
+    # tall on its far face (walkers coming back turn there); then ice flush to where the first dig belongs, and the
+    # floor beside the block cut exactly flat so that its face has no ledge and nobody can climb it from the right
+    ice([W+w,P['st'],W+w+P['sw']-P['sw2'],302]),
+    ice([W+w+P['sw']-P['sw2'],P['st2'],W+w+P['sw'],302]),
     ice([W+w,300,P['ie'],326]),
+    *([air([W+w+P['sw'],P['flat'],P['ie'],300])] if P['flat'] else []),
+    *([air([W+w,P['flat'] or 262,W+w+P['sw']-P['sw2'],P['st']])] if P['square'] else []),
     ice([286,440,462,466]),
     {"mat":"stone","rect":[34,723,446,742],"crisp":True},
     air([316,410,380,440]),
+    # a clean foot on the tunnel's far side too: no fillet of ice that would keep a one-cell wall after two Tunnels
+    *([air([P['foot'],410,286,440])] if P['foot'] else []),
     ice([190,440,286,460]),
     ice([100,P['f3'],200,P['f3']+20])]
 b['shapes'] = shapes
+b['jobs']['build'] = P['builds']
 b['labels']['water'] = [W + 20, 354]
 b['pin'] = {"x": P['pinx'], "y": 300}
 b['spawn'] = {"x": S, "y": 300, "dir": 1, "first": P['first'], "every": P['every']}

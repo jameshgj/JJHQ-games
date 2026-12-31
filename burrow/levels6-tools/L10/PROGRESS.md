@@ -127,3 +127,13 @@ Brief: BRIEF-builder-round2.md. Checker: check/REPORT.md. First round's result f
 Text above this line is round 1's and its numbers no longer count.
 
 ## Step 1 (tidy): done. Next: step 2 (gen10.py A to D, try/, quick proofs).
+
+## Step 2 (gen10.py A to D, quick proofs on try/r2b): done. Next: step 3 (install).
+gen10.py defaults = the new level: builds=1, roof=0, st=290, st2=282, sw=32, sw2=8, flat=262, foot=256, square=1.
+Round 1 version: builds=2 roof=1 (and flat=0 foot=0 square=0 sw=22 sw2=6). square=0 equals manager/trial_blueprint.json exactly.
+Mend beyond A-D (square=1): in the trial's built mask.bin the low part of the block was not flat on top (ice fillet, 290
+up to 282 over x 285..299, the organic pass rounding the inner corner); one crisp air rect [276,262,300,290] squares it.
+Now block.py: top of ground 290 x276..299, 282 x300..307, 300 x308..371; face at 307|308 clean rows 282..299.
+Quick proofs on r2b (outputs in r2/): ae.mjs b 3.67, guard 1st..5th 10/9/8/7/6; far_y.mjs demo 10 home, no dig 200 s
+lost 0 at 160..238, 9 lost at 239; f_one.mjs 340 plays, max 4 home; reg/far.mjs lost 0 by 80 s; reg/dl.mjs dig1 from
+16..40 s all 10 home; reg/f0.mjs 465 plays max 4 across; reg/tt2.mjs 0 walls of 1630/3272/2746 (30/60/50 fps).
