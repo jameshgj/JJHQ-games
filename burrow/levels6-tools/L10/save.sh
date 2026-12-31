@@ -25,7 +25,11 @@ done
       mkdir -p "burrow/levels6-tools/L10/$(dirname "$f")"
       cp "$L10/$f" "burrow/levels6-tools/L10/$f"
     done
-git add burrow/game/levels/home-before-dark burrow/levels6-tools/L10 handoff
+# a file that has gone from this folder (moved or deleted) goes from the clone too
+( cd burrow/levels6-tools/L10 && find . -type f -print0 ) | while IFS= read -r -d '' f; do
+  [ -e "$L10/$f" ] || rm -f "burrow/levels6-tools/L10/$f"
+done
+git add -A burrow/game/levels/home-before-dark burrow/levels6-tools/L10 handoff
 if git diff --cached --quiet; then echo "save.sh: nothing new to save"; exit 0; fi
 # only this level, this folder and the handoff note may be in the commit
 bad=$(git diff --cached --name-only | grep -v -e '^burrow/game/levels/home-before-dark/' -e '^burrow/levels6-tools/L10/' -e '^handoff/critter-escape-level-10.md$' || true)
