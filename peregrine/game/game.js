@@ -1902,7 +1902,9 @@ function skullSee(){ const k=G.sk,h=G.hero,on=!!(k&&k.on),e=on?G.boss:null,o={on
     if(a&&a.k==='mouth'&&e.mark)o.mark={x:e.mark.x,y:e.mark.y,T:(fast?.8:1)-a.t+1}; }
   o.orbs=G.orb.map(q=>({x:q.x,y:q.y,z:q.z,vx:q.vx,vy:q.vy,vz:q.vz}));o.bolts=G.es.map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy}));return o; }
 // a thumb's move in picture px: what a finger's move does in the fight
-function skullDrag(dx,dy){ const k=G.sk;if(!k||!k.on||G.mode!=='play')return;k.hand=1;sxT+=dx;syT+=dy;toTarget(); }
+function skullDrag(dx,dy){ const k=G.sk;if(!k||!k.on||G.mode!=='play')return;
+  if(!k.hand){k.hand=1;const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1];}         // taking over from the autopilot, which moves the ship without telling the thumb's place
+  sxT+=dx;syT+=dy;toTarget(); }
 window.__skull={K:SKULL,info:skullInfo,see:skullSee,drag:skullDrag};
 function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ skullOut();G.top=mode?mode==='top':G.top;G.fly=mode==='fly'||mode==='top'?true:mode==='raised'?false:G.fly;if(G.top)G.view=null;else if(G.fly){const q=/view=(R4|LEVEL|HIGH|[ABC])/.exec(location.hash),n=q?q[1]:G.look||'LEVEL';G.view=n==='LEVEL'?'chase':'chase'+n;}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
