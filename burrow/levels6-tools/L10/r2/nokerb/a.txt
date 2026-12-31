@@ -1,0 +1,9 @@
+solid cells in x14-53 y300-559: 0
+highest shaft floor 560
+rows of the inner wall whose face is not ice: 44 [[560,14],[561,14],[562,14],[563,14],[564,14],[565,14]] [[601,14],[602,14],[603,14]] thinnest ice 14
+top floor columns x56-369 with <15 ice: [] 0
+pool side cells not ice 0
+b: no taps deaths first 3: [{"t":4.267,"x":241.1,"y":309.5,"how":"water"},{"t":4.867,"x":241.3,"y":309.5,"how":"water"},{"t":5.933,"x":241.3,"y":309.5,"how":"water"}] first out 0.6
+lip walk v 0.93 {"t":6.133,"x":53.7,"y":560,"how":"fall"}
+lip walk v 1 {"t":5.833,"x":54,"y":560,"how":"fall"}
+lip walk v 1.07 {"t":5.6,"x":54,"y":560,"how":"fall"}

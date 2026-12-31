@@ -143,3 +143,14 @@ Installed blueprint (try/r2b), demo.js unchanged, built, start_flat.jpg = start.
 tests/sim.mjs: 10 home, 103.204 s. blueprint.py notes "floor steps of 7 to 9 units: (54,313) (299,290)": the lip's
 rounded corner over the shaft, and the 8-unit step on the block. Looked at home-before-dark_masks.png and sketch.png:
 the block reads as a stepped block (low slab, narrow tall edge on its far side), the drop is open under open sky.
+
+## Step 4 (first pass) found one far-side drowning; shape mended (kerb), now installed. Measuring everything again.
+First installed version (two rectangles, "kerb=0"): full results kept in r2/nokerb/ (sweep, solve, ga, lb, etc.) and
+scratch/e2_nokerb.json. Failure: after a Build given at the burrow (x 160) the band walks over the block; an extra Guard
+on a walker crossing its top (x 292.9..307.9, or at the face's foot x 308.2; t 11..21) turns the followers off the low
+part into the pool (ga.mjs 160 10: 54 plays drown, up to 9). With the demo's Build (196) nobody drowned from the far side.
+Mend (gen10 kerb=4, pen=10, now default): low part = kerb x 276..280 top 290, dip 280..290 floor 300, step 290..300 top
+291, tall 300..308 top 282. Walkers sent back now turn at the kerb (10 above the dip). kerb=0 reverts to the manager's
+B; kerb=0 square=0 equals trial_blueprint.json. Picture cost: the kerb reads as a thin ice post before the block.
+Also: check/e.mjs's stage() counts an extra Guard as the solution's Dig, so its "stuck" Guard rows are not real
+(one.mjs 7 15.13: 10 home); ga.mjs does not have that flaw.

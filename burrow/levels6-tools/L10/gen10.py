@@ -7,9 +7,12 @@ import json, sys, os
 #   flat    top of the air rect that cuts the floor beside the block exactly flat (x W+w+sw .. ie, down to 300); 0 = none
 #   square  1 cuts the air above the low part too: the organic pass else rounds an ice fillet (290 up to 282, x 285..299)
 #           into the corner between the two rectangles; square=0 gives the manager's trial_blueprint.json exactly
+#   kerb    4: the low part is a kerb at the water's edge (x 276..280, top st), a dip `pen` wide (floor 300) and a step
+#           (top st+1) up to the tall part, so that nobody sent back over the block can walk off it into the pool.
+#           kerb=0 is the plain low rectangle (the manager's B); kerb=0 square=0 is trial_blueprint.json
 #   foot    left edge of the clean foot on the tunnel's far side (air [foot,410,286,440]); 0 = none
 P = dict(L=56, S=160, W=236, w=40, every=0.9, first=0.6, st=290, sw=32, st2=282, sw2=8, rx=150, ry=270, rm='snow', rt=200,
-         depth=560, f3=574, pinx=168, ie=372, wall=14, x0=14, sh=5, builds=1, roof=0, flat=262, foot=256, square=1)
+         depth=560, f3=574, pinx=168, ie=372, wall=14, x0=14, sh=5, builds=1, roof=0, flat=262, foot=256, square=1, kerb=4, pen=10)
 for a in sys.argv[2:]:
     k, v = a.split('=')
     try: P[k] = float(v) if '.' in v else int(v)
@@ -52,11 +55,16 @@ shapes = base + [top, rright, left1, wall, left2, hall,
     # the far bank: an ice block as two clean rectangles, low on the pool's side (no late stair is cut short on it),
     # tall on its far face (walkers coming back turn there); then ice flush to where the first dig belongs, and the
     # floor beside the block cut exactly flat so that its face has no ledge and nobody can climb it from the right
-    ice([W+w,P['st'],W+w+P['sw']-P['sw2'],302]),
+    # kerb=0: the low part is one rectangle. kerb=n: it is a kerb n wide at the water's edge, a dip `pen` wide (floor 300),
+    # then a step one unit lower than st: walkers sent back over the block turn at the kerb (10 above the dip)
+    *([ice([W+w,P['st'],W+w+P['kerb'],302]), ice([W+w+P['kerb']+P['pen'],P['st']+1,W+w+P['sw']-P['sw2'],302])] if P['kerb']
+      else [ice([W+w,P['st'],W+w+P['sw']-P['sw2'],302])]),
     ice([W+w+P['sw']-P['sw2'],P['st2'],W+w+P['sw'],302]),
     ice([W+w,300,P['ie'],326]),
     *([air([W+w+P['sw'],P['flat'],P['ie'],300])] if P['flat'] else []),
-    *([air([W+w,P['flat'] or 262,W+w+P['sw']-P['sw2'],P['st']])] if P['square'] else []),
+    *(([air([W+w,262,W+w+P['kerb'],P['st']]), air([W+w+P['kerb'],262,W+w+P['kerb']+P['pen'],300]),
+        air([W+w+P['kerb']+P['pen'],262,W+w+P['sw']-P['sw2'],P['st']+1])] if P['kerb'] else
+       [air([W+w,P['flat'] or 262,W+w+P['sw']-P['sw2'],P['st']])]) if P['square'] else []),
     ice([286,440,462,466]),
     {"mat":"stone","rect":[34,723,446,742],"crisp":True},
     air([316,410,380,440]),
