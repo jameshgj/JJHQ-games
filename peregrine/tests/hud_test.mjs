@@ -14,7 +14,7 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
 let bad=0;
 for(const [w,h] of sizes)for(const view of views){
   const p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true});
-  await p.goto('file://'+PAGE+'#q=low&mp=.03&view='+view);await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});
+  const t0=Date.now();await p.goto('file://'+PAGE+'#q=low&mp=.03&view='+view,{waitUntil:'domcontentloaded',timeout:300000});await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});
   await p.evaluate(fs.readFileSync(path.join(HERE,'thumb_pilot.js'),'utf8'));
   const r=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain,cv=document.getElementById('hud'),W=cv.clientWidth,H=cv.clientHeight;
     const IN=['ring','near','lock','gap','popup','ground','pickup'],seen={},faults={};let frames=0,from=0,flights=0;
@@ -30,7 +30,7 @@ for(const [w,h] of sizes)for(const view of views){
       const s=T.TS();if(h.alive){from=1e9;flights++;break;}from=Math.round(s+250); }
     return {W,H,frames,flights,to:from>=1e9?'the end':from,seen,faults};});
   const F=Object.entries(r.faults);const ok=!F.length&&!errs.length&&r.frames>200&&r.seen.score&&r.seen.mirror&&r.seen.banner;if(!ok)bad++;
-  console.log((ok?'ok  ':'FAIL')+' '+w+'x'+h+' '+view+'  picture '+r.W+'x'+r.H+', '+r.frames+' frames, '+r.flights+' flight(s); boxes seen '+JSON.stringify(r.seen));
+  console.log((ok?'ok  ':'FAIL')+' '+w+'x'+h+' '+view+'  picture '+r.W+'x'+r.H+', '+r.frames+' frames, '+r.flights+' flight(s), '+Math.round((Date.now()-t0)/1000)+' s; boxes seen '+JSON.stringify(r.seen));
   for(const [k,v] of F)console.log('      '+k+'  x'+v.n+', first at '+v.s+' m: '+v.a+(v.c?'  |  '+v.c:''));
   if(errs.length)console.log('      page errors: '+errs.join('; ').slice(0,300));
   await p.close(); }
