@@ -154,3 +154,8 @@ Mend (gen10 kerb=4, pen=10, now default): low part = kerb x 276..280 top 290, di
 B; kerb=0 square=0 equals trial_blueprint.json. Picture cost: the kerb reads as a thin ice post before the block.
 Also: check/e.mjs's stage() counts an extra Guard as the solution's Dig, so its "stuck" Guard rows are not real
 (one.mjs 7 15.13: 10 home); ga.mjs does not have that flaw.
+
+## Steps 4, 5, 6 on the installed (kerb) level: done. Next: step 7 (report).
+tables: home-before-dark_after.{txt,json} (sweep, row for row the same as the no-kerb sweep), summ.txt, ans.txt, why.txt,
+rec.txt, home-before-dark_solve.txt, wins.txt, home-before-dark_fuzz{13,59,17,71}.txt, r2/*.txt (ae cfine xb nc dg ga_*
+lb tt2 bl f0 f_one far far_y dl skip sol falls a block noguard). e.mjs grid: scratch/e2_kerb.json (read with zones.py).

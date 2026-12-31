@@ -1,0 +1,12 @@
+Build tried on a left walker 8396 times; taken 8396; refused 0 {}
+lib: passes 0, stuck 0, over and lost 8396, not over 0
+   8396 x lib: home 0, lost 10, over   e.g. guard at 161, Build to #1 at x 160 t 1.6
+hands off: passes 0, stuck 8396, over and lost 0, not over 0
+   8051 x hands off: home 0, lost 9, stuck   e.g. guard at 161, Build to #1 at x 160 t 1.6
+   47 x hands off: home 0, lost 0, stuck   e.g. guard at 161, Build to #1 at x 144 t 2.3
+   42 x hands off: home 0, lost 3, stuck   e.g. guard at 161, Build to #4 at x 93 t 7.2
+   42 x hands off: home 0, lost 8, stuck   e.g. guard at 161, Build to #9 at x 104 t 11.2
+   41 x hands off: home 0, lost 5, stuck   e.g. guard at 161, Build to #6 at x 145 t 6.8
+   39 x hands off: home 0, lost 6, stuck   e.g. guard at 161, Build to #7 at x 103 t 9.5
+   36 x hands off: home 0, lost 1, stuck   e.g. guard at 161, Build to #2 at x 145 t 3.2
+   34 x hands off: home 0, lost 7, stuck   e.g. guard at 161, Build to #8 at x 144 t 8.6

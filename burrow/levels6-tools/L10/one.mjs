@@ -1,7 +1,11 @@
 // replay one extra-Guard case and print where the band ends up. usage: node one.mjs <id> <t> [walkAfter]
 import {R, F, clone, fresh} from './reg/lib.mjs';
 import {play} from './reg/full.mjs';
-import {top} from './reg/e.mjs';
+// (reg/e.mjs is not imported: with arguments on the command line it starts its whole grid)
+const top = (s, did) => {
+  if (!did.b) { const l = s.lems[0]; if (l && l.x >= 196 && l.x < 215 && l.state === 'walk') if (R.give(s, l, 'build')) did.b = 1; }
+  else if (!did.g) { const l = s.lems.find((l) => l.alive && l.dir < 0 && l.state === 'walk' && l.x < 146 && l.x > 60 && Math.abs(l.y - 300) < 8); if (l && R.give(s, l, 'guard')) did.g = 1; }
+};
 const [id, T, after = 'never'] = process.argv.slice(2);
 const base = fresh(), did = {}; let done = false;
 play((s, d) => {
