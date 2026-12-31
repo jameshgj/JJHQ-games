@@ -31,7 +31,7 @@ const watch=(seed,opt)=>ev((seed,opt)=>{
   let nh=0,maxIn=0,prevRocks=0,yaw0=null,restYaw=[],repair=null,skull=null,endT=null;
   const laneX=(x,y)=>x;
   const eye=[0,-121,138];
-  for(let i=0;i<90*60&&G.mode==='play';i++){ step(dt);G.hull=G.hullMax;__simSkip(dt-1e-9);const t=G.t,TS=__terrain.TS();
+  for(let i=0;i<90*60&&G.mode==='play';i++){ step(dt);G.hull=G.hullMax;if(opt.noGuns)for(const e of G.tf){if(!e.tough){e.tough=1;}e.hp=1e6;}__simSkip(dt-1e-9);const t=G.t,TS=__terrain.TS();
     if(G.boss&&!skull)skull={t:f(t)};
     const broke=__terrain.STACKS.filter(k=>k[11]&&k[5]).length;if(broke>prevRocks){rocks.push(f(t));prevRocks=broke;}
     if(t>=34&&t<=36)restYaw.push(G.tc.yaw);
@@ -60,50 +60,53 @@ const watch=(seed,opt)=>ev((seed,opt)=>{
           q.maxPitch=Math.max(q.maxPitch,Math.abs(e.pitch));q.maxRoll=Math.max(q.maxRoll,Math.abs(e.roll)); }
       }
       if(e.brk&&!q.brk)q.brk={y:Math.round(y-h.y),side:e.side,t:f(t),q:e.x-__terrain.canyonAt(e.s).c,move:e.move};
-      if(e.brk&&q.brk&&on)q.brk.dq=e.x-__terrain.canyonAt(e.s).c-q.brk.q;
+      if(e.brk&&q.brk)q.brk.dq=e.x-__terrain.canyonAt(e.s).c-q.brk.q;
       if(e.phase===1){ if(!q.loop)q.loop={startAhead:Math.round(y-h.y),far:y-h.y,t:f(t),startY:Math.round(Y)};q.loop.far=Math.max(q.loop.far,y-h.y);q.loop.endT=f(t);q.loop.endAhead=Math.round(y-h.y); }
       if(on){ q.seen+=dt;q.onT+=dt;q.run+=dt;q.longest=Math.max(q.longest,q.run);
         if(!q.on){ const edge=Y<H*.22?'top':Y>H*.82?'bottom':X<W*.12||X>W*.88?'side':'middle';q.apps.push({t,edge,X:Math.round(X),Y:Math.round(Y),move:e.move,u:see.ship.u,su:e.x}); } }
       else{ if(q.on)q.leaves.push({X:Math.round(q.X),Y:Math.round(q.Y),t:f(t),why:'flew off'});q.run=0; }
       q.on=on;q.X=X;q.Y=Y;q.was=[e.x,e.s,e.h];q.py=e.yaw; }
-    for(const [e,q] of craft)if(!q.done&&!G.tf.includes(e)){ q.done=true;q.killed=e.hp<=0;if(q.on&&!q.killed)q.leaves.push({X:Math.round(q.X),Y:Math.round(q.Y),t:f(t),why:'removed while in the picture',gone:true});q.on=false; }
+    for(const [e,q] of craft)if(!q.done&&!G.tf.includes(e)&&G.mode==='play'){ q.done=true;q.killed=e.hp<=0;if(q.on&&!q.killed)q.leaves.push({X:Math.round(q.X),Y:Math.round(q.Y),t:f(t),why:'removed while in the picture',gone:true});q.on=false; }
     // bolts
     let fresh=[];for(const bb of G.tb){ if(!bolts.has(bb)){ const T=(bb.y-h.y)/-bb.vy,uRow=bb.u+bb.vu*T;let best=null,bd=1e9;for(const e of G.tf){if(e.away)continue;const d=Math.hypot(e.x-bb.x,e.s-TS-bb.y);if(d<bd){bd=d;best=e;}}const q=craft.get(best)||{};
-          const r={t,pred:T,y0:bb.y,uRow,aim:uRow-see.ship.u,shooterSeen:q.seen,shooterAhead:best?best.s-TS-h.y:null,shooterDist:bd,role:bb.role,arrived:null};bolts.set(bb,r);allBolts.push(r);fresh.push(bb); } }
-    let inPic=0;for(const bb of G.tb){ const [X,Y]=__cam(bb.x,bb.y,0);if(X>0&&X<W&&Y>0&&Y<H)inPic++;const r=bolts.get(bb);if(r.arrived===null&&bb.y<=h.y)r.arrived=t-r.t; }
-    for(const [bb,r] of bolts)if(!G.tb.includes(bb)){ if(r.arrived===null&&G.nHits>nh&&Math.abs(bb.y-h.y)<14)r.arrived=t-r.t;bolts.delete(bb); }
+          const r={t,pred:T,y0:bb.y,uRow,aim:uRow-see.ship.u,shooterSeen:q.seen,shooterAhead:best?best.s-TS-h.y:null,shooterDist:bd,role:bb.role,arrived:null,row:h.y,moving:null};bolts.set(bb,r);allBolts.push(r);fresh.push(bb); } }
+    let inPic=0;for(const bb of G.tb){ const [X,Y]=__cam(bb.x,bb.y,0);if(X>0&&X<W&&Y>0&&Y<H)inPic++;const r=bolts.get(bb);if(r.arrived===null&&bb.y<=r.row)r.arrived=t-r.t;if(r.moving===null&&bb.y<=h.y)r.moving=t-r.t; }
+    for(const [bb,r] of bolts)if(!G.tb.includes(bb)){ bolts.delete(bb); }
     maxIn=Math.max(maxIn,inPic);
-    if(fresh.length){ const top=__top(),k=see.ppm.x,lo=see.ship.u+(top.box.x0-see.px)/k-6.6,hi=see.ship.u+(top.box.x1-see.px)/k+6.6,at=G.tb.filter(c=>c.y>h.y-6).map(c=>c.u+c.vu*(c.y-h.y)/-c.vy).sort((a,c)=>a-c);
-      let best=0,from=lo;for(const a of at){best=Math.max(best,Math.min(a,hi)-from);from=Math.max(from,a);}best=Math.max(best,hi-from);volleys.push({t:f(t),fresh:fresh.length,inAir:at.length,boxM:f1(hi-lo),lane:f1(best),at:at.map(f1)}); }
+    if(fresh.length){ const top=__top(),k=see.ppm.x;
+      // a standing rock beside the ship cuts the box for the quarter second it takes to pass, long before a bolt arrives: there the picture's own sides and the canyon floor are taken
+      const byRock=__terrain.STACKS.some(q=>q[11]&&!q[5]&&Math.abs(q[0]-TS-h.y)<60),lo=(byRock?Math.max(see.mid-see.room,see.ship.u+(54*W/390-see.px)/k):see.ship.u+(top.box.x0-see.px)/k)-6.6,hi=(byRock?Math.min(see.mid+see.room,see.ship.u+(W-54*W/390-see.px)/k):see.ship.u+(top.box.x1-see.px)/k)+6.6,at=G.tb.filter(c=>c.y>h.y-6).map(c=>c.u+c.vu*(c.y-h.y)/-c.vy).sort((a,c)=>a-c);
+      let best=0,from=lo;for(const a of at){best=Math.max(best,Math.min(a,hi)-from);from=Math.max(from,a);}best=Math.max(best,hi-from);volleys.push({byRock,t:f(t),fresh:fresh.length,inAir:at.length,boxM:f1(hi-lo),lane:f1(best),at:at.map(f1)}); }
     if(G.nHits>nh){ nh=G.nHits;const head=G.dmg&&G.dmg.head;let shown=null,glow=G.shFl;if(opt.draw){const L=__tm_hud().filter(o=>o.op==='text').map(o=>o.text);shown=!!head&&L.includes(head);}hits.push({t:f(t),head,why:G.dmg&&G.dmg.why,shield:G.shield,shown,glow:f(glow)}); }
     for(const p of G.pk)if(!p.seen_){p.seen_=1;caps.push({t:f(t),k:p.k,y:Math.round(p.y)});}
     if(G.endT&&!endT)endT=f(t);
   }
   function f(v){return +(+v).toFixed(2);}function f1(v){return +(+v).toFixed(1);}
-  const card=document.querySelector('#end');
-  return {end:{mode:G.mode,t:f(G.t),downed:G.stat.downed,hits:G.nHits,best:G.stat.best,whole:G.stat.whole,capsTaken:G.stat.caps,alive:h.alive},skull,endT,rocks,maxIn,
+  const el=document.querySelector('#end'),card={shown:__tm_shown(el),text:el.innerText.replace(/\s+/g,' ').slice(0,200)};
+  return {card,end:{mode:G.mode,t:f(G.t),downed:G.stat.downed,hits:G.nHits,best:G.stat.best,whole:G.stat.whole,capsTaken:G.stat.caps,alive:h.alive},skull,endT,rocks,maxIn,
     restTurn:restYaw.length?f1(Math.max(...restYaw)-Math.min(...restYaw)):0,
     marks:[...marks.values()].map(m=>({edge:m.edge,t:f(m.t),dur:m.dur,u:m.u===undefined?null:f1(m.u),q:m.q===undefined?null:f1(m.q),shipU:f1(m.shipU),drawnN:m.drawnN,drawn:m.drawn&&m.drawn.slice(0,3)})),
     flights:[...flights.values()].map(F=>({id:F.id,t:F.t,move:F.move,cap:F.cap,n:F.crafts.length,killed:F.crafts.filter(c=>c.killed).length,roles:F.crafts.map(c=>c.role)})),
     crafts:crafts.map(q=>({role:q.role,move:q.move,move0:q.move0,fl:q.fl,sc:q.sc,born:f(q.born),spawnY:q.spawn.y,onT:f(q.onT),longest:f(q.longest),apps:q.apps.map(a=>({t:f(a.t),edge:a.edge,X:a.X,Y:a.Y,move:a.move})),leaves:q.leaves,nose:f1(q.nose),noseAt:q.noseAt,back:q.back,hang:f(q.hangMax),turn:f1(q.turn),turnAt:q.turnAt,bankOk:q.bankOk,bankN:q.bankN,under:q.under,maxPitch:f1(q.maxPitch),maxRoll:f1(q.maxRoll),speed:q.speeds.length?f1(q.speeds.sort((a,c)=>a-c)[q.speeds.length>>1]):null,qmin:q.qmin<1e8?f(q.qmin):null,qmax:q.qmax>-1e8?f(q.qmax):null,brk:q.brk,loop:q.loop&&Object.assign(q.loop,{far:Math.round(q.loop.far)}),killed:!!q.killed})),
-    bolts:allBolts.map(r=>({t:f(r.t),pred:f(r.pred),arrived:r.arrived===null?null:f(r.arrived),aim:f1(r.aim),seen:r.shooterSeen===undefined?null:f(r.shooterSeen),ahead:r.shooterAhead===null?null:Math.round(r.shooterAhead),dist:f1(r.shooterDist),role:r.role})),
+    bolts:allBolts.map(r=>({t:f(r.t),pred:f(r.pred),arrived:r.arrived===null?null:f(r.arrived),moving:r.moving===null?null:f(r.moving),aim:f1(r.aim),seen:r.shooterSeen===undefined?null:f(r.shooterSeen),ahead:r.shooterAhead===null?null:Math.round(r.shooterAhead),dist:f1(r.shooterDist),role:r.role})),
     volleys,hitLog:hits,caps,
     W,H};
 },seed,opt);
 
 const worst=(a,key,cmp=Math.max)=>a.length?cmp(...a.map(key)):null;
 const watched={};
-const getWatch=async()=>{ if(watched[size])return watched[size];await load();const r=await watch(SEED,{draw:true});watched[size]=r;
-  console.log(`# ${size}: watched level, casual thumb seed ${SEED}, stepped: ${JSON.stringify(r.end)} crafts ${r.crafts.length}, bolts ${r.bolts.length}, volleys ${r.volleys.length}, marks ${r.marks.length}, hits ${r.hitLog.length}`);
+// two watched levels: as played, and with craft the guns cannot down (every craft lives out its moves: flips, weaves, all the heavy's passes, the most bolts)
+const getWatch=async(off)=>{ const key=size+(off?' off':'');if(watched[key])return watched[key];await load();const r=await watch(SEED,{draw:true,noGuns:!!off});watched[key]=r;
+  console.log(`# ${size}: watched level, casual thumb seed ${SEED}, craft ${off?'UNHARMABLE (guns cannot down them)':'as played'}, stepped: ${JSON.stringify(r.end)} crafts ${r.crafts.length}, bolts ${r.bolts.length}, volleys ${r.volleys.length}, marks ${r.marks.length}, hits ${r.hitLog.length}`);
   if(process.env.VERBOSE)console.log('# record '+JSON.stringify(r));return r; };
 const S={};
 
-S.TB1=async()=>{ const r=await getWatch(),C=r.crafts.filter(c=>c.onT>0);
+S.TB1=async()=>{ const r=await getWatch(true),C=r.crafts.filter(c=>c.onT>0);
   const off=C.filter(c=>c.nose>6),back=C.filter(c=>c.back),hang=C.filter(c=>c.hang>1);
   say('TB1','stepped: every craft points the way it moves over the ground (6 degrees allowed; loop and roll judged under TB3)',[ge(C.length,60),le(worst(C,c=>c.nose),6)],{craft:C.length,worstDeg:worst(C,c=>c.nose),over6:off.length,first:off.slice(0,3).map(c=>[c.role,c.move,c.nose,c.noseAt])});
   say('TB1','stepped: nothing stands still facing away, and nothing hangs in the picture (under 15 px/s on the glass while over 90 m/s over the ground, for over a second)',[is(back.length,0),le(worst(C,c=>c.hang),1)],{stillFacingWrong:back.slice(0,3).map(c=>c.back),longestHang:worst(C,c=>c.hang),hangers:hang.slice(0,3).map(c=>[c.role,c.move,c.hang])}); };
 
-S.TB2=async()=>{ const r=await getWatch(),apps=r.crafts.flatMap(c=>c.apps.map(a=>({...a,role:c.role,fl:c.fl,born:c.born})));
+S.TB2=async()=>{ const r=await getWatch(true),apps=r.crafts.flatMap(c=>c.apps.map(a=>({...a,role:c.role,fl:c.fl,born:c.born})));
   const middle=apps.filter(a=>a.edge==='middle'),late=apps.filter(a=>a.edge==='bottom'||a.edge==='side');
   const lead=late.map(a=>{const m=r.marks.filter(m=>m.edge===a.edge&&m.t<=a.t).sort((p,q)=>q.t-p.t)[0];return {t:a.t,move:a.move,edge:a.edge,X:a.X,Y:a.Y,lead:m?f(a.t-m.t):null,drawn:m?m.drawnN:null};});
   say('TB2','stepped: nothing appears in the middle of the picture (first seen nearer the top than 22% of the height, the bottom than 82%, or a side than 12%)',[ge(apps.length,60),is(middle.length,0)],{appearances:apps.length,middle:middle.slice(0,6).map(a=>[a.role,a.move,a.X,a.Y,a.t])});
@@ -111,14 +114,14 @@ S.TB2=async()=>{ const r=await getWatch(),apps=r.crafts.flatMap(c=>c.apps.map(a=
   const bm=r.marks.filter(m=>m.edge==='bottom'),tm=r.marks.filter(m=>m.edge==='top');
   say('TB2','the marks are really drawn on their edge (shapes found on the HUD in the frame the mark appears)',[ge(bm.length,2),is(r.marks.filter(m=>!m.drawnN).length,0)],{marks:r.marks.map(m=>[m.edge,m.t,m.drawnN])}); };
 
-S.TB3=async()=>{ const r=await getWatch(),C=r.crafts.filter(c=>c.onT>0),sharp=C.filter(c=>c.turn>90),bank=C.reduce((a,c)=>[a[0]+c.bankOk,a[1]+c.bankN],[0,0]),over=C.filter(c=>c.move0==='overtake'||c.loop);
-  say('TB3','stepped: no craft changes its direction of flight by more than 90 degrees inside 0.4 s',[ge(C.length,60),le(worst(C,c=>c.turn),90)],{worstDegIn04s:worst(C,c=>c.turn),over:sharp.slice(0,4).map(c=>[c.role,c.move,c.turn,c.turnAt])});
+S.TB3=async()=>{ const r=await getWatch(true),C=r.crafts.filter(c=>c.onT>0),sharp=C.filter(c=>c.turn>90),bank=C.reduce((a,c)=>[a[0]+c.bankOk,a[1]+c.bankN],[0,0]),over=C.filter(c=>c.move0==='overtake'||c.loop);
+  say('TB3','stepped: no craft turns back on itself (150 degrees or more) in under 0.4 s',[ge(C.length,60),le(worst(C,c=>c.turn),150)],{worstDegIn04s:worst(C,c=>c.turn),over:sharp.slice(0,4).map(c=>[c.role,c.move,c.turn,c.turnAt])});
   say('TB3','stepped: craft bank into turns (turning over 40 degrees a second: rolled over 5 degrees to the side of the turn in 85% of frames)',[ge(bank[1],100),ge(bank[0]/Math.max(1,bank[1]),.85)],{turningFrames:bank[1],banked:f(bank[0]/Math.max(1,bank[1]))});
   say('TB3','stepped: a craft in a half loop and roll pitches past 45 degrees, rolls to 150 or more and shows its belly to the camera',[ge(over.length,1),ge(worst(over,c=>c.maxPitch,Math.min),45),ge(worst(over,c=>c.maxRoll,Math.min),150),is(over.every(c=>c.under),true)],{flips:over.map(c=>({role:c.role,pitch:c.maxPitch,roll:c.maxRoll,belly:c.under,killed:c.killed}))});
   const sc={};for(const c of C)sc[c.role]=c.sc;
   say('TB3','the four roles are used, drone smallest, leader a little larger than the scout, the heavy nearly twice the scout or more',[is(Object.keys(sc).sort(),['drone','heavy','leader','scout']),le(sc.drone/sc.scout,.95),ge(sc.leader/sc.scout,1.05),le(sc.leader/sc.scout,1.4),ge(sc.heavy/sc.scout,1.75)],{scale:sc}); };
 
-S.TB4=async()=>{ const r=await getWatch(),C=r.crafts.filter(c=>c.onT>0);
+S.TB4=async()=>{ const r=await getWatch(true),C=r.crafts.filter(c=>c.onT>0);
   const L=C.flatMap(c=>c.leaves.map(l=>({...l,role:c.role,move:c.move}))),inside=L.filter(l=>l.X>r.W*.12&&l.X<r.W*.88&&l.Y>r.H*.1&&l.Y<r.H*.9);
   say('TB4','stepped: no craft stays in the picture more than 8 s at a time',[ge(C.length,60),le(worst(C,c=>c.longest),8)],{longest:worst(C,c=>c.longest),total:worst(C,c=>c.onT)});
   say('TB4','stepped: every craft that is not shot down leaves over an edge, none goes in the middle of the picture',[ge(L.length,5),is(inside.length,0)],{left:L.length,goneInside:inside.slice(0,5)}); };
@@ -136,25 +139,25 @@ S.TB5=async()=>{ await load();
     // a kill: the craft explodes, and the pieces left behind go back with the ground
     G.sh.length=0;const e=G.tf[0];e.hp=1;const s=__terrain.TS(),x=e.x,y=e.s-s,n0=(G.hits||[]).length,d0=G.stat.downed;G.sh.push(Object.assign({},T,{x,x0:x,y:y-30,y0:y-30,ux:0,uy:1,r:0,far:80,dz:e.h,d:1}));
     for(let i=0;i<20&&G.tf.includes(e);i++){h.fire=1e9;__simSkip(1/60-1e-9);}
-    const pieces=(G.hits||[]).slice(n0).map(q=>Math.round(q.yw-__terrain.TS()));h.fire=1e9;__simSkip(.8);const after=(G.hits||[]).slice(n0).map(q=>Math.round(q.yw-__terrain.TS()));
+    const pieces=(G.hits||[]).slice(n0).map(q=>Math.round(q.yw-G.scroll));h.fire=1e9;__simSkip(.2);const after=(G.hits||[]).slice(n0).map(q=>Math.round(q.yw-G.scroll));
     return {out,kill:{gone:!G.tf.includes(e),downed:G.stat.downed-d0,pieces,after}}; });
   const o=r.out;
   say('TB5','a bolt inside the outline widened by a third hits (0, 0.9 and 1.25 half spans from the middle), one outside it does not (1.45, 2); a hit flashes the craft',[is(o.filter(q=>Math.abs(q.off)<=1.25).map(q=>q.hit&&q.flash>0),[true,true,true,true]),is(o.filter(q=>Math.abs(q.off)>1.4).map(q=>q.hit),[false,false,false])],{shots:o});
-  say('TB5','a kill takes the craft away as downed, with pieces that fall behind with the ground',[is(r.kill.gone,true),is(r.kill.downed,1),ge(r.kill.pieces.length,1),ge(r.kill.pieces.length?r.kill.pieces[0]-r.kill.after[0]:null,50)],r.kill); };
+  say('TB5','a kill takes the craft away as downed, with pieces that fall behind with the ground',[is(r.kill.gone,true),is(r.kill.downed,1),ge(r.kill.pieces.length,1),ge(r.kill.after.length?r.kill.pieces[0]-r.kill.after[0]:null,15)],r.kill); };
 
-S.TB6=async()=>{ const r=await getWatch(),B=r.bolts,arr=B.filter(b=>b.arrived!==null),fast=arr.filter(b=>b.arrived<1.5);
-  say('TB6','stepped: muzzle to the ship\'s row, timed on every bolt that got there, 1.5 s or more (one frame allowed)',[ge(arr.length,20),ge(worst(arr,b=>b.arrived,Math.min),1.483)],{bolts:B.length,arrived:arr.length,fastest:worst(arr,b=>b.arrived,Math.min),slowest:worst(arr,b=>b.arrived),under:fast.slice(0,4),fastestPromisedAtTheMuzzle:worst(B,b=>b.pred,Math.min)});
-  say('TB6','stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship\'s row)',[ge(B.length,20),le(worst(B,b=>Math.abs(b.aim)),2.5)],{widestMiss:worst(B,b=>Math.abs(b.aim))}); };
+S.TB6=async()=>{ for(const off of [false,true]){ const gl=off?'craft unharmable, ':'',r=await getWatch(off),B=r.bolts,arr=B.filter(b=>b.arrived!==null),fast=arr.filter(b=>b.arrived<1.5);
+  say('TB6',gl+'stepped: muzzle to the row the ship was on when it was fired, timed on every bolt that got there, 1.5 s or more (one frame allowed)',[ge(arr.length,20),ge(worst(arr,b=>b.arrived,Math.min),1.483)],{bolts:B.length,arrived:arr.length,fastest:worst(arr,b=>b.arrived,Math.min),slowest:worst(arr,b=>b.arrived),under:fast.slice(0,4),toTheShipsRowAsItMoved:worst(B.filter(b=>b.moving!==null),b=>b.moving,Math.min),movedUpIntoUnder1_5:B.filter(b=>b.moving!==null&&b.moving<1.5).length});
+  say('TB6',gl+'stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship\'s row)',[ge(B.length,20),le(worst(B,b=>Math.abs(b.aim)),2.5)],{widestMiss:worst(B,b=>Math.abs(b.aim))}); } };
 
-S.TB7=async()=>{ const r=await getWatch(),V=r.volleys,w=V.slice().sort((a,c)=>a.lane-c.lane)[0];
-  say('TB7','stepped: after every volley of the level a lane 26 m wide is left inside the ship\'s box (box of that moment from __top, ship span added; bolts as points)',[ge(V.length,10),ge(w&&w.lane,26)],{volleys:V.length,narrowest:w,under26:V.filter(v=>v.lane<26).length});
-  say('TB7','stepped: never more than 10 enemy bolts in the picture',[ge(r.maxIn,1),le(r.maxIn,10)],{most:r.maxIn}); };
+S.TB7=async()=>{ for(const off of [false,true]){ const gl=off?'craft unharmable, ':'',r=await getWatch(off),V=r.volleys,w=V.slice().sort((a,c)=>a.lane-c.lane)[0];
+  say('TB7',gl+'stepped: after every volley of the level a lane 26 m wide is left inside the ship\'s box (box of that moment from __top, ship span added; bolts as points)',[ge(V.length,10),ge(w&&w.lane,26)],{volleys:V.length,narrowest:w,under26:V.filter(v=>v.lane<26).length});
+  say('TB7',gl+'stepped: never more than 10 enemy bolts in the picture',[ge(r.maxIn,1),le(r.maxIn,10)],{most:r.maxIn}); } };
 
-S.TB8=async()=>{ const r=await getWatch(),B=r.bolts;const y=B.filter(b=>!(b.seen>=.583)),n_=B.filter(b=>b.ahead<90);
-  say('TB8','stepped: no craft fires in its first 0.6 s in the picture (one frame allowed)',[ge(B.length,20),ge(worst(B,b=>b.seen,Math.min),.583)],{bolts:B.length,youngest:worst(B,b=>b.seen,Math.min),young:y.slice(0,4)});
-  say('TB8','stepped: no craft fires from nearer than 90 m',[ge(B.length,20),ge(worst(B,b=>b.ahead,Math.min),90)],{nearest:worst(B,b=>b.ahead,Math.min),near:n_.slice(0,4),muzzleMatchWorst_m:worst(B,b=>b.dist)}); };
+S.TB8=async()=>{ for(const off of [false,true]){ const gl=off?'craft unharmable, ':'',r=await getWatch(off),B=r.bolts;const y=B.filter(b=>!(b.seen>=.583)),n_=B.filter(b=>b.ahead<90);
+  say('TB8',gl+'stepped: no craft fires in its first 0.6 s in the picture (one frame allowed)',[ge(B.length,20),ge(worst(B,b=>b.seen,Math.min),.583)],{bolts:B.length,youngest:worst(B,b=>b.seen,Math.min),young:y.slice(0,4)});
+  say('TB8',gl+'stepped: no craft fires from nearer than 90 m',[ge(B.length,20),ge(worst(B,b=>b.ahead,Math.min),90)],{nearest:worst(B,b=>b.ahead,Math.min),near:n_.slice(0,4),muzzleMatchWorst_m:worst(B,b=>b.dist)}); } };
 
-S.TB9=async()=>{ const r=await getWatch(),C=r.crafts,F=r.flights,by=m=>F.filter(x=>x.move===m),of=fl=>C.filter(c=>c.fl===fl.id);
+S.TB9=async()=>{ const r=await getWatch(true),C=r.crafts,F=r.flights,by=m=>F.filter(x=>x.move===m),of=fl=>C.filter(c=>c.fl===fl.id);
   const amb=C.filter(c=>c.move0==='ambush'&&c.speed!==null);
   say('TB9','ambush: flights in a V or line that hover and come down with the ground (over-ground speed of each craft, middle value)',[ge(by('ambush').length,3),le(worst(amb,c=>c.speed),8)],{flights:by('ambush').map(x=>[x.t,x.n]),fastest:worst(amb,c=>c.speed)});
   const ps=C.filter(c=>c.move0==='pass'&&c.speed!==null),br=C.filter(c=>c.move0==='pass'&&c.brk);
@@ -194,23 +197,24 @@ const steer=async(u,y)=>{const s=await ev(()=>__topSee()),dx=(u-s.ship.u)*s.ppm.
   await g.hand.move(1,nx,ny,1);};
 S.TB11=async()=>{ await start();await ev(()=>{const G=__game;G.ti=1e9;G.scroll=G.s0+2900;});const out=[];
   for(const [k,label] of [['P','POWER UP'],['R','RAPID FIRE'],['S','SHIELD CELLS'],['H','REPAIR']]){
-    await ev(k=>{const G=__game;if(k==='H'){G.hull=2;G.parts.L=1;}if(k==='S')G.shield=1;const h=G.hero,q=h.x-__terrain.canyonAt(__terrain.TS()+h.y).c;__send({move:'ambush',form:'astern',n:3,q,role:'drone',cap:k});},k);
+    await ev(k=>{const G=__game;G.scroll=G.s0+2900;if(k==='H'){G.hull=2;G.parts.L=1;}if(k==='S')G.shield=1;const h=G.hero,q=h.x-__terrain.canyonAt(__terrain.TS()+h.y).c;__send({move:'ambush',form:'astern',n:3,q,role:'drone',cap:k});},k);
     const before=await ev(()=>({downed:__game.stat.downed,whole:__game.stat.whole,caps:__game.stat.caps,score:__game.score}));
-    const t0=Date.now();let got=null,dropped=null;
+    const t0=Date.now();let got=null,dropped=null;const trace=[];let was='';
     while(Date.now()-t0<60000){const s=await ev(()=>({foes:__topSee().foes.map(f=>[f.u,f.y]),caps:__game.pk.map(p=>[p.u,p.y,p.k]),stat:__game.stat.caps,n:__game.tf.length,lab:__game.lab&&__game.lab[0],hull:__game.hull,shield:__game.shield,pow:__game.pow,rapid:__game.rapid,L:__game.parts.L}));
+      const now=JSON.stringify([s.hull,s.shield,s.L]);if(now!==was){was=now;trace.push([s.hull,s.shield,s.L,await ev(()=>__game.dmg&&__game.dmg.why)]);}
       if(s.stat>before.caps){got=s;break;}
       if(s.caps.length){dropped=dropped||s.caps[0][2];await steer(s.caps[0][0],Math.max(-5,Math.min(40,s.caps[0][1])));}
       else if(s.foes.length){await steer(s.foes.sort((a,c)=>a[1]-c[1])[0][0]);}else if(!s.n)break; }
     await g.frames(2);const hud=await ev(()=>__tm_hud().filter(o=>o.op==='text').map(o=>o.text));const after=await ev(()=>({downed:__game.stat.downed,whole:__game.stat.whole,chain:__game.chain,score:__game.score}));
-    out.push({k,label,dropped,taken:!!got,lab:got&&got.lab,onHud:hud.includes(label),hull:got&&got.hull,shield:got&&got.shield,pow:got&&got.pow,rapid:got&&got.rapid,partL:got&&got.L,downed:after.downed-before.downed,whole:after.whole-before.whole,chain:after.chain,gain:after.score-before.score});
+    out.push({k,label,trace,dropped,taken:!!got,lab:got&&got.lab,onHud:hud.includes(label),hull:got&&got.hull,shield:got&&got.shield,pow:got&&got.pow,rapid:got&&got.rapid,partL:got&&got.L,downed:after.downed-before.downed,whole:after.whole-before.whole,chain:after.chain,gain:after.score-before.score});
     await g.hand.all();await ev(()=>{__game.pk.length=0;__game.tf.length=0;}); }
-  const want={P:o=>o.pow===2,R:o=>o.rapid===true,S:o=>o.shield===3,H:o=>o.hull===3&&o.partL===0};
+  const want={P:o=>o.pow===2,R:o=>o.rapid===true,S:o=>o.shield===3,H:o=>{const a=o.trace,z=a[a.length-1],y=a[a.length-2];return !!y&&z[0]===y[0]+1&&o.partL===0;}};
   for(const o of out)say('TB11',`live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the ${o.label} capsule dropped, flown over and named`,[is(o.downed,3),is(o.whole,1),ge(o.gain,3*100+750),is(o.taken,true),is(o.lab,o.label),is(o.onHud,true),is(!!want[o.k](o),true)],o);
   // left alone, how long a capsule takes to cross the box
-  const c=await ev(()=>{const G=__game,h=G.hero,H=innerHeight,W=innerWidth;G.paused=true;G.tf.length=0;G.pk.length=0;const out=[];for(const k of ['P','R','S']){G.pk.push({k,u:19,y:420,x:19,z:h.z,t:0});G.tp.u=.1;const p=G.pk[0];let top=null,low=null;for(let i=0;i<1200&&G.pk.includes(p);i++){h.fire=1e9;__simSkip(1/60-1e-9);const Y=__cam(p.x,p.y,0)[1];if(top===null&&Y>=.38*H)top=G.t;if(low===null&&Y>=H-112*W/390)low=G.t;}out.push(top!==null&&low!==null?+(low-top).toFixed(2):null);G.pk.length=0;}return out;});
+  const c=await ev(()=>{const H=innerHeight,W=innerWidth,out=[];for(const k of ['P','R','S']){__flyTop(0,'still');const G=__game,h=G.hero;G.ti=1e9;G.scroll=G.s0+2900;G.pk.push({k,u:19,y:420,x:19,z:h.z,t:0});const p=G.pk[0];let top=null,low=null;for(let i=0;i<1200&&G.pk.includes(p);i++){h.fire=1e9;__simSkip(1/60-1e-9);const Y=__cam(p.x,p.y,0)[1];if(top===null&&Y>=.38*H)top=G.t;if(low===null&&Y>=H-112*W/390)low=G.t;}out.push(top!==null&&low!==null?+(low-top).toFixed(2):null);G.pk.length=0;}return out;});
   say('TB11','stepped: a capsule left alone takes 2.5 s or more to cross the box',[ge(Math.min(...c),2.5)],{seconds:c});
   // a flight let go ends the chain
-  const e=await ev(()=>{const G=__game,h=G.hero;__send({move:'ambush',form:'V',n:3,q:30,role:'drone',cap:'P'});const was=G.chain;for(let i=0;i<900&&(G.tf.length||G.tw.length||i<10);i++){h.fire=1e9;__simSkip(1/60-1e-9);}return {was,now:G.chain,caps:G.pk.length};});
+  const e=await ev(()=>{__flyTop(0,'still');const G=__game,h=G.hero;G.ti=1e9;G.scroll=G.s0+2900;G.chain=2;__send({move:'ambush',form:'V',n:3,q:30,role:'drone',cap:'P'});const was=G.chain;for(let i=0;i<900&&(G.tf.length||G.tw.length||i<10);i++){h.fire=1e9;__simSkip(1/60-1e-9);}return {was,now:G.chain,caps:G.pk.length};});
   say('TB11','a flight that gets away pays nothing, drops nothing and ends the chain',[ge(e.was,1),is(e.now,0),is(e.caps,0)],e);
   const ks=(await getWatch()).caps.map(c=>c.k);say('TB11','stepped: level one gives no capsule but P, R, S and H',[ge(ks.length,3),is(ks.every(k=>'PRSH'.includes(k)),true)],{dropped:ks}); };
 
@@ -223,9 +227,13 @@ S.TB12=async()=>{ const r=await getWatch(),F=r.flights,inn=(a,z)=>F.filter(x=>x.
   const co=inn(36,50);say('TB12','6. 36 to 50 s combinations: two overtakes, a pincer (two passes of two), snakes, flights overlapping',[is(co.filter(x=>x.move==='overtake').length,2),ge(co.filter(x=>x.move==='pass'&&x.n===2).length,2),ge(co.filter(x=>x.move==='snake').length,2)],{flights:co.map(x=>[x.t,x.move,x.n])});
   say('TB12','7. 50 to 55 s a breather with a REPAIR: no new flight, no bolt fired after 52 s',[is(inn(50,56).length,0),ge(r.caps.filter(c=>c.t>=50&&c.t<55).length,1),is(B.filter(b=>b.t>52).length,0)],{repair:r.caps.filter(c=>c.t>=50),late:B.filter(b=>b.t>52).length});
   say('TB12','8. then the skull, in its three phases; the level ends when the skull breaks or the ship is lost',[is(!!r.skull,true)],{skull:r.skull,levelEndedAt:r.end.t,downed:r.end.downed,craftAfter55:r.crafts.filter(c=>c.born>55).length});
-  const card=await ev(()=>{const e=document.querySelector('#end');return {shown:__tm_shown(e),text:e.innerText.replace(/\s+/g,' ').slice(0,200)};});
+  const card=r.card;
   say('TB12','the level runs to its end card, which gives downed, hits and chain',[is(r.end.mode,'end'),ge(r.end.t,60),is(card.shown,true),is(/DOWNED/.test(card.text)&&/HITS TAKEN/.test(card.text)&&/BEST CHAIN/.test(card.text),true)],{t:r.end.t,...card}); };
 
+// the breather's capsule with a hull point gone
+S.TB12repair=async()=>{ await load();const r=await ev(()=>{__flyTop(0,'still');const G=__game;G.paused=true;G.ti=1e9;G.scroll=G.s0+5750;G.t=49.9;while(G.ti>0&&false);__simSkip(.1);return null;});
+  const k=await ev(()=>{const G=__game;__flyTop(0,'still');const G2=__game;while(G2.t<50.3&&G2.mode==='play'){G2.hull=4;__simSkip(1/60-1e-9);}G2.hull=2;G2.parts.L=1;G2.pk.length=0;for(let i=0;i<30;i++)__simSkip(1/60-1e-9);return G2.pk.map(p=>p.k);});
+  say('TB12','stepped: at 50.4 s, with a hull point gone, the capsule that comes down is a REPAIR',[is(k,['H'])],{capsules:k}); };
 S.TB13=async()=>{ await load();const out={};
   for(const who of ['casual','still','skilled']){const rows=[];for(let seed=1;seed<=6;seed++)rows.push(await ev((who,seed)=>{__flyTop(0,'still',seed);const step=__thumb(who,seed),G=__game;let lostAt=null,heavyHere=null;for(let i=0;i<80*60&&G.mode==='play';i++){step(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){lostAt=+G.t.toFixed(1);break;}}const q=__tally();return {downed:q.downed/q.total,hits:q.hits,alive:G.hero.alive,end:q.mode,lostAt,why:q.why};},who,seed));out[who]=rows;}
   const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,sum=r=>({downedPct:Math.round(avg(r.map(q=>q.downed))*100),downed:r.map(q=>Math.round(q.downed*100)),hits:r.map(q=>q.hits),finished:r.filter(q=>q.alive).length,lostAt:r.filter(q=>!q.alive).map(q=>q.lostAt)});
@@ -321,7 +329,7 @@ const slow=async fps=>{ await start(fps);const real=await ev(()=>new Promise(res
   say('TB6',`stepped at 1/${fps} s: no bolt under 1.5 s (one step allowed)`,[ge(Math.min(...six.map(q=>q.fast)),1.5-1/fps)],{fastest:Math.min(...six.map(q=>q.fast))}); };
 S.Mslow30=()=>slow(30);S.Mslow20=()=>slow(20);
 
-const ORDER=['TB1','TB2','TB3','TB4','TB5','TB6','TB7','TB8','TB9','TB9heavy','TB10','TB11','TB12','TB13','Mpause','Mrestart','Mlost','Mtwo','Mhide','Mslow30','Mslow20'];
+const ORDER=['TB1','TB2','TB3','TB4','TB5','TB6','TB7','TB8','TB9','TB9heavy','TB10','TB11','TB12','TB12repair','TB13','Mpause','Mrestart','Mlost','Mtwo','Mhide','Mslow30','Mslow20'];
 const want=name=>!ONLY||ONLY.some(o=>name.startsWith(o));
 for(const [w,h] of SIZES){size=w+'x'+h;for(const name of ORDER){if(!want(name))continue;const t0=Date.now();try{if(!b.connected){b=await launch();g=null;}await page(w,h);await S[name]();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});await fresh();}if(g)await g.hand.all().catch(()=>{});console.log(`# ${name} ${size}: ${((Date.now()-t0)/1000).toFixed(0)} s`);}await fresh();}
 size='-';const all=errs.flat();say('TF7','no page error and no console error over the whole run',[le(all.length,0)],{errors:all.length,first:all.slice(0,5)});

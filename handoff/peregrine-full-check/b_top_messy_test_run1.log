@@ -1,0 +1,396 @@
+PASS TM1 393x852 a tap on START of the plain page starts the version seen from above {"top":true,"switchRows":0}
+PASS TM1 393x852 with #chase START starts the chase game, with its VIEW and GUNS switches {"top":false,"panel":"PAUSED Drag anywhere: your thumb moves the aim ring and the ship follows it. Put the ring "}
+SKIP TM1 393x852 #raised and #dev stay as they are "the spec gives nothing about them to compare with"
+PASS TM1 375x667 a tap on START of the plain page starts the version seen from above {"top":true,"switchRows":0}
+PASS TM1 375x667 with #chase START starts the chase game, with its VIEW and GUNS switches {"top":false,"panel":"PAUSED Drag anywhere: your thumb moves the aim ring and the ship follows it. Put the ring "}
+SKIP TM1 375x667 #raised and #dev stay as they are "the spec gives nothing about them to compare with"
+# TM1: 21 s
+PASS TV3 375x667 no bare pixel and no rock block left out, every 2 s from the first second of the level to the last (stepped) {"moments":33,"worstBarePoints":0,"worstBlocksMissing":0,"fewestBlocksSeen":17,"lastMetre":7877,"bad":[]}
+PASS TV3 393x852 no bare pixel and no rock block left out, every 2 s from the first second of the level to the last (stepped) {"moments":33,"worstBarePoints":0,"worstBlocksMissing":0,"fewestBlocksSeen":28,"lastMetre":7877,"bad":[]}
+PASS TV3 430x932 no bare pixel and no rock block left out, every 2 s from the first second of the level to the last (stepped) {"moments":33,"worstBarePoints":0,"worstBlocksMissing":0,"fewestBlocksSeen":33,"lastMetre":7877,"bad":[]}
+PASS TV3 844x390 no bare pixel and no rock block left out, every 2 s from the first second of the level to the last (stepped) {"moments":33,"worstBarePoints":0,"worstBlocksMissing":0,"fewestBlocksSeen":7,"lastMetre":7877,"bad":[]}
+# TV3: 113 s
+PASS TV4 390x844 the rule names a 390x844 picture: ship at home is 18% of the width (16 to 20) and its centre 77% down (75 to 79); other sizes printed only {"at390x844":{"widthPct":18.26,"downPct":77.49,"picture":[390,844]},"printedOnly":{"393x852":{"widthPct":18.29,"downPct":77.49,"picture":[393,852]},"375x667":{"widthPct":15.01,"downPct":77.49,"picture":[375,667]}}}
+# TV4: 19 s
+PASS TF1 393x852 five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 393x852 five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 393x852 one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+PASS TF1 375x667 five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+# TF1: 172 s
+PASS TF2 393x852 a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.04,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.8,"frames":63,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.04,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":64,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":64,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.6,"frames":63,"alive":true,"hits":0}]}
+PASS TF2 375x667 a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.03,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.03,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":63,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.7,"frames":64,"alive":true,"hits":0}]}
+# TF2: 144 s
+PASS TF3 393x852 dragged far past every side and corner: centre between 38% of the height and 112 px above the bottom (scaled), whole ship 4% of the width inside each side {"limitsY":[323.8,739.1],"y":[323.8,739.1],"leastSidePct":4,"rows":[["left",47.5,511.2,4,80.7],["right",345.4,511.2,80.7,4],["top",196.5,323.8,44.4,44.4],["bottom",196.5,739.1,40,40],["top left",53,323.8,7.5,81.1],["top right",337.2,323.8,80.4,8.2],["bottom left",57.8,739.1,4,75.8],["bottom right",335.2,739.1,75.8,4]]}
+PASS TF3 393x852 the ship does reach the top and the bottom of its box {"limitsY":[323.8,739.1],"reached":[323.8,739.1]}
+FAIL TF3 393x852 one quick drag from high against a side down past the bottom corner: the whole ship stays 4% inside the side in every frame (3.8 allowed) [{"side":"left","leastPct":3.11,"framesUnder":2,"frames":10},{"side":"right","leastPct":3.9,"framesUnder":0,"frames":10}]
+FAIL TF3 393x852 the same while the level flies and the thumb scrubs wildly (every frame judged) {"frames":188,"y":[323.8,739.1],"limitsY":[323.8,739.1],"leastSidePct":2.2,"seed":7}
+PASS TF3 375x667 dragged far past every side and corner: centre between 38% of the height and 112 px above the bottom (scaled), whole ship 4% of the width inside each side {"limitsY":[253.5,559.3],"y":[253.5,559.3],"leastSidePct":4,"rows":[["left",40.4,400.2,4,83.4],["right",334.6,400.2,83.4,4],["top",187.5,253.5,45.4,45.4],["bottom",187.5,559.3,42,42],["top left",73.1,253.5,14.5,76.1],["top right",299.2,253.5,75.4,15.3],["bottom left",47.6,559.3,4,79.8],["bottom right",327.4,559.3,79.8,4]]}
+PASS TF3 375x667 the ship does reach the top and the bottom of its box {"limitsY":[253.5,559.3],"reached":[253.5,559.3]}
+PASS TF3 375x667 one quick drag from high against a side down past the bottom corner: the whole ship stays 4% inside the side in every frame (3.8 allowed) [{"side":"left","leastPct":4.02,"framesUnder":0,"frames":10},{"side":"right","leastPct":4.03,"framesUnder":0,"frames":9}]
+PASS TF3 375x667 the same while the level flies and the thumb scrubs wildly (every frame judged) {"frames":190,"y":[253.5,559.3],"limitsY":[253.5,559.3],"leastSidePct":4.1,"seed":7}
+# TF3: 170 s
+PASS TF4 393x852 left limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 393x852 right limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 393x852 top limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 393x852 bottom limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 393x852 left wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":17.6,"pointsInRock":0,"one":1,"ten":10}
+PASS TF4 393x852 right wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":8.4,"pointsInRock":0,"one":1,"ten":10}
+PASS TF4 375x667 left limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 375x667 right limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 375x667 top limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 375x667 bottom limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+PASS TF4 375x667 left wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":23.7,"pointsInRock":0,"one":1,"ten":10}
+PASS TF4 375x667 right wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":15.7,"pointsInRock":0,"one":1,"ten":10}
+# TF4: 80 s
+PASS TF5 393x852 wild drags at sixteen places along the level while it flies, guns on and off: never a point of the true outline in rock (every frame judged) {"frames":609,"framesInRock":0,"mostPoints":0,"gameCounted":0,"lostNoseFirstAt":[],"seed":7}
+PASS TF5 375x667 wild drags at sixteen places along the level while it flies, guns on and off: never a point of the true outline in rock (every frame judged) {"frames":609,"framesInRock":0,"mostPoints":0,"gameCounted":0,"lostNoseFirstAt":[],"seed":7}
+# TF5: 170 s
+PASS TF6 393x852 lifting the finger leaves the ship where it is {"moved":0}
+PASS TF6 393x852 a new touch far from the ship moves nothing until it moves {"moved":0}
+PASS TF6 393x852 a second finger put down and dragged about does nothing {"onDown":0,"afterItsDrag":0}
+PASS TF6 393x852 the first finger still steers 1 for 1 with the second held down {"moved":[-30,20],"asked":[-30,20]}
+PASS TF6 393x852 the first lifts while the second is down: no jump, and the second takes over {"jump":0,"moved":[25,15],"asked":[25,15]}
+PASS TF6 393x852 a touch the phone takes away (pointercancel) counts as a lift: no jump, and the next finger steers from there {"jumpOnCancel":0,"jumpOnNextTouch":0,"moved":[-20,20]}
+PASS TF6 375x667 lifting the finger leaves the ship where it is {"moved":0}
+PASS TF6 375x667 a new touch far from the ship moves nothing until it moves {"moved":0}
+PASS TF6 375x667 a second finger put down and dragged about does nothing {"onDown":0,"afterItsDrag":0}
+PASS TF6 375x667 the first finger still steers 1 for 1 with the second held down {"moved":[-30,20],"asked":[-30,20]}
+PASS TF6 375x667 the first lifts while the second is down: no jump, and the second takes over {"jump":0,"moved":[25,15],"asked":[25,15]}
+PASS TF6 375x667 a touch the phone takes away (pointercancel) counts as a lift: no jump, and the next finger steers from there {"jumpOnCancel":0,"jumpOnNextTouch":0,"moved":[-20,20]}
+# TF6: 38 s
+PASS TF7 393x852 P1: on the start screen nothing is flown, paused or hit, and there is no pause button {"mode":"title","score":0,"hits":0,"titleClock":4.333,"moved":0,"pauseButton":false}
+PASS TF7 393x852 P1: one tap on START starts the flight {"mode":"play","t":1.05}
+PASS TF7 393x852 P2: the pause button stops the ship, shots, clock and score, and shows the panel {"atPause":{"t":1.6,"scroll":1434,"u":0.5,"v":0.7749,"score":700,"hull":4,"shield":3,"bolts":12,"bolt":276.36,"x":0},"aSecondLater":{"t":1.6,"scroll":1434,"u":0.5,"v":0.7749,"score":700,"hull":4,"shield":3,"bolts":12,"bolt":276.36,"x":0}}
+PASS TF7 393x852 a finger dragged over the pause panel, outside its buttons, moves nothing and changes nothing {"before":[0.5,0.7749,1.6],"after":[0.5,0.7749,1.6]}
+PASS TF7 393x852 P2: one tap on RESUME carries on from there {"pausedAt":1.6,"then":1.767,"ship":[0.5,0.7749,0.5,0.7749],"r0":"play"}
+PASS TF7 393x852 a finger that moves while paused moves nothing, then or later (a second finger taps pause and RESUME) {"paused":true,"resumed":true,"movedWhilePaused":0,"atResume":0,"then":[25,0]}
+PASS TF7 393x852 P3: a fast double tap on the pause button ends paused (where two taps would) {"paused":true,"panel":true}
+PASS TF7 393x852 P3: a double tap on RESUME ends flying, nothing else pressed {"paused":false,"mode":"play"}
+PASS TF7 393x852 P5: SOUND answers one tap, a double tap leaves it, and OFF silences the output, through a restart too {"labels":["SOUND: ON","SOUND: OFF","SOUND: OFF","SOUND: OFF"],"outputRms":{"before":0.15673,"off":0,"offAfterRestart":0,"onAgain":0.17101}}
+PASS TF7 393x852 P6, P3: a double tap on START AGAIN is one clean start: score 0, hull and shield full, rocks standing, nothing left over {"before":{"mode":"play","paused":false,"t":11.133,"score":999,"hull":2,"shield":1,"hits":0,"rocksBroken":2,"x":196.5,"y":511.2},"after":{"mode":"play","paused":false,"t":0.817,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":196.5,"y":660.23},"bolts":14,"u":0.5}
+PASS TF7 393x852 E3, P2: during the breaking-up beat no pause button is offered and touches do nothing {"button":false,"paused":false,"mode":"end"}
+PASS TF7 393x852 E1: the card says what happened and offers FLY AGAIN; no pause button {"card":"MARE SMYTHII SHIP LOST SCORE 1,460 BEST 1,460 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into the standing rock."}
+PASS TF7 393x852 E3: a tap outside the buttons, and a finger that slides onto FLY AGAIN, do nothing {"mode":"end"}
+PASS TF7 393x852 E3: a finger that goes down on FLY AGAIN and slides off does nothing {"mode":"end"}
+PASS TF7 393x852 E1, P6: one tap on FLY AGAIN starts fresh {"mode":"play","paused":false,"t":0.2,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":196.5,"y":660.23}
+PASS TF7 393x852 E2: the end of the level (stepped) shows the card with the score {"score":2460,"card":"MARE SMYTHII CLEARED SCORE 2,460 BEST 2,460 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN This is one test flight. "}
+PASS TF7 393x852 E2, P3: a double tap on FLY AGAIN is one clean start {"mode":"play","paused":false,"t":0.967,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":196.5,"y":660.23}
+PASS TF7 375x667 P1: on the start screen nothing is flown, paused or hit, and there is no pause button {"mode":"title","score":0,"hits":0,"titleClock":3.767,"moved":0,"pauseButton":false}
+PASS TF7 375x667 P1: one tap on START starts the flight {"mode":"play","t":1.05}
+PASS TF7 375x667 P2: the pause button stops the ship, shots, clock and score, and shows the panel {"atPause":{"t":1.6,"scroll":1434,"u":0.5,"v":0.7749,"score":700,"hull":4,"shield":3,"bolts":12,"bolt":276.36,"x":0},"aSecondLater":{"t":1.6,"scroll":1434,"u":0.5,"v":0.7749,"score":700,"hull":4,"shield":3,"bolts":12,"bolt":276.36,"x":0}}
+PASS TF7 375x667 a finger dragged over the pause panel, outside its buttons, moves nothing and changes nothing {"before":[0.5,0.7749,1.6],"after":[0.5,0.7749,1.6]}
+PASS TF7 375x667 P2: one tap on RESUME carries on from there {"pausedAt":1.6,"then":1.767,"ship":[0.5,0.7749,0.5,0.7749],"r0":"play"}
+PASS TF7 375x667 a finger that moves while paused moves nothing, then or later (a second finger taps pause and RESUME) {"paused":true,"resumed":true,"movedWhilePaused":0,"atResume":0,"then":[25,0]}
+PASS TF7 375x667 P3: a fast double tap on the pause button ends paused (where two taps would) {"paused":true,"panel":true}
+PASS TF7 375x667 P3: a double tap on RESUME ends flying, nothing else pressed {"paused":false,"mode":"play"}
+PASS TF7 375x667 P5: SOUND answers one tap, a double tap leaves it, and OFF silences the output, through a restart too {"labels":["SOUND: ON","SOUND: OFF","SOUND: OFF","SOUND: OFF"],"outputRms":{"before":0.19482,"off":0,"offAfterRestart":0,"onAgain":0.13333}}
+PASS TF7 375x667 P6, P3: a double tap on START AGAIN is one clean start: score 0, hull and shield full, rocks standing, nothing left over {"before":{"mode":"play","paused":false,"t":10.933,"score":999,"hull":2,"shield":1,"hits":0,"rocksBroken":2,"x":187.5,"y":400.2},"after":{"mode":"play","paused":false,"t":0.817,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":187.5,"y":516.87},"bolts":14,"u":0.5}
+PASS TF7 375x667 E3, P2: during the breaking-up beat no pause button is offered and touches do nothing {"button":false,"paused":false,"mode":"end"}
+PASS TF7 375x667 E1: the card says what happened and offers FLY AGAIN; no pause button {"card":"MARE SMYTHII SHIP LOST SCORE 1,440 BEST 1,440 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into the standing rock."}
+PASS TF7 375x667 E3: a tap outside the buttons, and a finger that slides onto FLY AGAIN, do nothing {"mode":"end"}
+PASS TF7 375x667 E3: a finger that goes down on FLY AGAIN and slides off does nothing {"mode":"end"}
+PASS TF7 375x667 E1, P6: one tap on FLY AGAIN starts fresh {"mode":"play","paused":false,"t":0.2,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":187.5,"y":516.87}
+PASS TF7 375x667 E2: the end of the level (stepped) shows the card with the score {"score":2460,"card":"MARE SMYTHII CLEARED SCORE 2,460 BEST 2,460 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN This is one test flight. "}
+PASS TF7 375x667 E2, P3: a double tap on FLY AGAIN is one clean start {"mode":"play","paused":false,"t":0.967,"score":0,"hull":4,"shield":3,"hits":0,"rocksBroken":0,"x":187.5,"y":516.87}
+# TF7: 138 s
+PASS TF8 393x852 a fast real drag sideways banks the ship to about 30 degrees, each way {"right":24.5,"left":-27.5}
+PASS TF8 393x852 level again within 0.4 s of the finger stopping {"rollAt04s":[0.2,-0.4]}
+PASS TF8 393x852 moving up the picture dips the nose a little, and it comes back {"dip":-7.3,"after04s":-0.3}
+PASS TF8 393x852 the plumes are longer while moving up than at rest at the same place (length in ship widths, read from the picture at #q=high&mp=.25) {"atRest":{"length":0.24,"lit":0.034,"y":511},"movingUp":{"length":0.29,"lit":0.038,"y":511},"pushDrivingThem":24}
+PASS TF8 393x852 for the eye only: the limits against rock are the same while banked as when level again {"rollBanked":18.9,"banked":[100.9,306.9],"level":[100.4,306.9]}
+PASS TF8 375x667 a fast real drag sideways banks the ship to about 30 degrees, each way {"right":25,"left":-27.5}
+PASS TF8 375x667 level again within 0.4 s of the finger stopping {"rollAt04s":[0.2,-0.3]}
+PASS TF8 375x667 moving up the picture dips the nose a little, and it comes back {"dip":-7.3,"after04s":-0.1}
+PASS TF8 375x667 the plumes are longer while moving up than at rest at the same place (length in ship widths, read from the picture at #q=high&mp=.25) {"atRest":{"length":0.26,"lit":0.033,"y":400},"movingUp":{"length":0.3,"lit":0.034,"y":400},"pushDrivingThem":24}
+PASS TF8 375x667 for the eye only: the limits against rock are the same while banked as when level again {"rollBanked":19,"banked":[112.8,273.8],"level":[112.3,273.8]}
+# TF8: 238 s
+PASS TF9 393x852 no finger down: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.15,"pairsASecond":8.25,"gunOffsets_m":[-2.75,2.75]}
+PASS TF9 393x852 a thumb wagging: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.5,"pairsASecond":8.29,"gunOffsets_m":[-2.75,2.75]}
+PASS TF9 393x852 in a bend: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.2,"pairsASecond":8.12,"gunOffsets_m":[-8.38,-3.03]}
+PASS TF9 393x852 the bolts go straight down the canyon (within 10 degrees of the camera's heading) {"worstDegrees":[0,0.2,0]}
+PASS TF9 393x852 every bolt stays until it hits rock or leaves the top of the picture {"gone":[46,59,47],"vanished":[0,0,0],"examples":[]}
+PASS TF9 393x852 a faint line ahead of the ship, leaning toward the middle as it goes up (ship left, then right) [{"n":1,"style":"rgba(70, 165, 255, 0.55)","from":[133,553],"to":[178,-15],"ship":[118,596],"mid":197},{"n":1,"style":"rgba(70, 165, 255, 0.55)","from":[265,530],"to":[215,-11],"ship":[275,596],"mid":197}]
+PASS TF9 375x667 no finger down: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.15,"pairsASecond":8.25,"gunOffsets_m":[-2.75,2.75]}
+PASS TF9 375x667 a thumb wagging: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.35,"pairsASecond":8.36,"gunOffsets_m":[-2.75,2.75]}
+PASS TF9 375x667 in a bend: the guns fire by themselves, in pairs from two wing guns, about 8 pairs a second (7 to 9) {"gameSec":3.15,"pairsASecond":7.94,"gunOffsets_m":[-8.38,-3.03]}
+PASS TF9 375x667 the bolts go straight down the canyon (within 10 degrees of the camera's heading) {"worstDegrees":[0,0,0]}
+PASS TF9 375x667 every bolt stays until it hits rock or leaves the top of the picture {"gone":[45,60,46],"vanished":[0,0,0],"examples":[]}
+PASS TF9 375x667 a faint line ahead of the ship, leaning toward the middle as it goes up (ship left, then right) [{"n":1,"style":"rgba(70, 165, 255, 0.55)","from":[127,433],"to":[170,-12],"ship":[112,467],"mid":188},{"n":1,"style":"rgba(70, 165, 255, 0.55)","from":[255,423],"to":[205,-9],"ship":[263,467],"mid":188}]
+# TF9: 80 s
+PASS TO1 393x852 no gap narrower than 33 m (and 2.5 ships) at the ship's height, every metre of the 7,800 (from the true shapes) {"narrowest":37,"atMetre":2640,"shipSpan":13.2,"shipAboveFloor":25}
+SKIP TO1 393x852 nothing hangs down to the ship's height across the way "the true shapes the page gives (floorH) are a height field and cannot show an overhang; TV3 pictures are for the eye"
+PASS TO1 375x667 no gap narrower than 33 m (and 2.5 ships) at the ship's height, every metre of the 7,800 (from the true shapes) {"narrowest":37,"atMetre":2640,"shipSpan":13.2,"shipAboveFloor":25}
+SKIP TO1 375x667 nothing hangs down to the ship's height across the way "the true shapes the page gives (floorH) are a height field and cannot show an overhang; TV3 pictures are for the eye"
+# TO1: 20 s
+PASS TO2 393x852 every rock standing in the channel can be shot and stands on the centre third of the floor, or stands aside and leaves 33 m {"rocks":[{"at":488,"x":-1.9,"floorHalf":30,"shoot":true,"gapLeft":63},{"at":1068,"x":-1.5,"floorHalf":40,"shoot":true,"gapLeft":38},{"at":2630,"x":2.4,"floorHalf":40,"shoot":true,"gapLeft":37}],"besideTheFloorNotCounted":[[2206,32.6,25],[4118,47,40]]}
+PASS TO2 393x852 each such rock is in the picture 2 s (250 m at 125 m/s) before it reaches the ship [{"rock":500,"ahead":262,"on":true,"downPct":19},{"rock":1080,"ahead":262,"on":true,"downPct":21},{"rock":2642,"ahead":262,"on":true,"downPct":19}]
+PASS TO2 393x852 a thumb that puts the ship in line with a standing rock and waits shoots it apart and gets through [{"standingWhenTheThumbArrived":false,"rock":500,"broken":true,"alive":true},{"standingWhenTheThumbArrived":true,"rock":1080,"broken":true,"alive":true},{"standingWhenTheThumbArrived":false,"rock":2642,"broken":true,"alive":true}]
+PASS TO2 375x667 every rock standing in the channel can be shot and stands on the centre third of the floor, or stands aside and leaves 33 m {"rocks":[{"at":488,"x":-1.9,"floorHalf":30,"shoot":true,"gapLeft":63},{"at":1068,"x":-1.5,"floorHalf":40,"shoot":true,"gapLeft":38},{"at":2630,"x":2.4,"floorHalf":40,"shoot":true,"gapLeft":37}],"besideTheFloorNotCounted":[[2206,32.6,25],[4118,47,40]]}
+PASS TO2 375x667 each such rock is in the picture 2 s (250 m at 125 m/s) before it reaches the ship [{"rock":500,"ahead":262,"on":true,"downPct":19},{"rock":1080,"ahead":262,"on":true,"downPct":21},{"rock":2642,"ahead":262,"on":true,"downPct":19}]
+PASS TO2 375x667 a thumb that puts the ship in line with a standing rock and waits shoots it apart and gets through [{"standingWhenTheThumbArrived":false,"rock":500,"broken":true,"alive":true},{"standingWhenTheThumbArrived":true,"rock":1080,"broken":true,"alive":true},{"standingWhenTheThumbArrived":false,"rock":2642,"broken":true,"alive":true}]
+# TO2: 111 s
+PASS TO3 393x852 a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.88,16.03,17.13,18.23],"gaps":[1.15,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,640","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.93,16.03,17.18,18.23],"gaps":[1.1,1.15,1.05],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,620","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1067,"card":"MARE SMYTHII SHIP LOST SCORE 760 BEST 760 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 393x852 a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[1500,0.2,23.3,2.5],[2150,0.2,42.9,3.4],[2150,0.8,20.3,2.4],[2950,0.2,32.3,2.5],[2950,0.8,23.2,3.2],[3750,0.2,17.5,2.5],[3750,0.8,7.2,2.1],[4500,0.2,36.7,2.3],[4500,0.8,5,2.5],[5750,0.2,29.7,3.2],[5750,0.8,29.7,2.3]],"damagedOrLost":[]}
+PASS TO3 375x667 a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.53,15.68,16.78,17.83],"gaps":[1.15,1.1,1.05],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,520","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.58,15.73,16.83,17.93],"gaps":[1.15,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,660","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1067,"card":"MARE SMYTHII SHIP LOST SCORE 760 BEST 760 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 375x667 a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[700,0.2,17,1.8],[1500,0.2,17.5,2],[1500,0.8,19.9,1.7],[2150,0.2,39.3,2.2],[2150,0.8,24.4,1.9],[2950,0.2,25.2,2],[2950,0.8,18.1,2.5],[3750,0.2,12.3,2],[3750,0.8,5.6,1.7],[4500,0.2,43,1.8],[4500,0.8,23.2,4.2],[5750,0.2,22.7,2],[5750,0.8,23.4,1.8]],"damagedOrLost":[]}
+# TO3: 381 s
+PASS TO4 393x852 parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 60 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,52,324],true,1,7877,63],[[0,-1,197,324],true,0,7877,63],[[1,-1,337,324],true,1,7877,63],[[-1,0,49,531],true,0,7877,63],[[0,0,197,531],true,0,7877,63],[[1,0,344,531],true,0,7877,63],[[-1,1,58,739],true,0,7877,63],[[0,1,197,739],true,0,7877,63],[[1,1,335,739],true,0,7877,63]]}
+PASS TO4 393x852 one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7900,"gameSec":63.2,"speed":125,"frames":1246,"hull":4}
+PASS TO4 375x667 parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 60 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,75,253],true,1,7877,63],[[0,-1,188,253],true,0,7877,63],[[1,-1,298,253],true,1,7877,63],[[-1,0,41,406],true,0,7877,63],[[0,0,188,406],true,0,7877,63],[[1,0,334,406],true,0,7877,63],[[-1,1,47,559],true,0,7877,63],[[0,1,188,559],true,0,7877,63],[[1,1,328,559],true,0,7877,63]]}
+PASS TO4 375x667 one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7906,"gameSec":63.25,"speed":125,"frames":1247,"hull":4}
+# TO4: 475 s
+PASS TH1 393x852 no height bar and no ALT line, over a whole flight {"frames":79,"words":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","LEFT WING DAMAGED","0 m/s"]}
+PASS TH3 393x852 between 20% and 86% down the HUD paints only the aim line and small numbers that never cover the ship {"frames":79,"others":[],"numbers":0,"numbersOnShip":0,"pageElementsThere":["hurt"]}
+PASS TH3 393x852 banners use one band above 20% {"bannerSeenAbove":17,"bannerSeenBelow":0}
+PASS TH1 375x667 no height bar and no ALT line, over a whole flight {"frames":79,"words":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","RIGHT WING DAMAGED","0 m/s"]}
+PASS TH3 375x667 between 20% and 86% down the HUD paints only the aim line and small numbers that never cover the ship {"frames":79,"others":[],"numbers":4,"numbersOnShip":0,"pageElementsThere":["hurt"]}
+PASS TH3 375x667 banners use one band above 20% {"bannerSeenAbove":31,"bannerSeenBelow":0}
+# TH1: 105 s
+PASS TH2 393x852 the hull picture (the little ship drawn in a low corner) sits low and to one side, clear of the flight box, and nothing is drawn at the top centre {"hullPicture":[325,764,380,819],"barsOnTheOtherSide":[10,766,129,831],"flightBoxBottom":739,"lowPaintInTheMiddle":0,"topCentrePaint":[]}
+PASS TH2 375x667 the hull picture (the little ship drawn in a low corner) sits low and to one side, clear of the flight box, and nothing is drawn at the top centre {"hullPicture":[311,583,363,635],"barsOnTheOtherSide":[10,585,123,647],"flightBoxBottom":559,"lowPaintInTheMiddle":0,"topCentrePaint":[]}
+# TH2: 13 s
+PASS TH4 393x852 the pause panel shows no VIEW or GUNS row {"rows":0,"panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+PASS TH4 393x852 the title and the help lines say this version is flown by dragging, from above {"title":"TEST FLIGHT · LEVEL ONE PEREGRINE Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down their scouts, dodge","panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+PASS TH4 393x852 still no such row after START AGAIN {"rows":0}
+PASS TH4 375x667 the pause panel shows no VIEW or GUNS row {"rows":0,"panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+PASS TH4 375x667 the title and the help lines say this version is flown by dragging, from above {"title":"TEST FLIGHT · LEVEL ONE PEREGRINE Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down their scouts, dodge","panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+PASS TH4 375x667 still no such row after START AGAIN {"rows":0}
+# TH4: 13 s
+PASS TF1 393x852 seven reversals without lifting: ends 1 for 1 (0.5 px), never more than 12 px behind on the way {"offAtEnd":0,"worstBehind":0,"frames":37}
+PASS TF8 393x852 after all the reversals the ship never banked past about 30 degrees and is level again {"mostBank":29.8,"then":0}
+PASS TF4 393x852 push far past the side, come back a little, push again, come back again: every bit of travel back moves the ship at once {"[asked,moved]":[[-3,-3],[-1,-1],[-20,-20]]}
+PASS TF6 393x852 fourteen fast taps all over the glass move nothing and pause nothing {"moved":0,"paused":false,"seed":7}
+PASS TF6 393x852 six fast taps by another finger while one holds: nothing moves, and the holding finger still steers 1 for 1 {"moved":0,"then":[30,-20]}
+PASS TF7 393x852 a finger that goes down on the pause button and slides off does not pause {"paused":false}
+PASS TF6 393x852 and that finger, having started on a button, does not steer (TOUCH.md F7; TF6 and TF7 do not quote it) {"moved":0}
+PASS TF7 393x852 a steering drag that runs over the pause button and lifts there does not pause {"overIt":false,"afterLift":false}
+PASS TF7 393x852 a finger that goes down on RESUME and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[31.583,31.583]}
+PASS TF7 393x852 a finger that slides onto RESUME from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 393x852 a finger that goes down on START AGAIN and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[31.583,31.583]}
+PASS TF7 393x852 a finger that slides onto START AGAIN from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 393x852 a finger that goes down on SOUND and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[31.583,31.583]}
+PASS TF7 393x852 a finger that slides onto SOUND from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 393x852 five fast rounds of pause and RESUME end flying, with the clock running and no panel {"paused":false,"panel":false,"clock":[35.033,35.533]}
+PASS TF5 393x852 slammed from one wall to the other ten times while flying: never in rock {"frames":48,"framesInRock":0,"gameCounted":0,"alive":true,"seed":7}
+PASS TF1 375x667 seven reversals without lifting: ends 1 for 1 (0.5 px), never more than 12 px behind on the way {"offAtEnd":0,"worstBehind":0,"frames":32}
+PASS TF8 375x667 after all the reversals the ship never banked past about 30 degrees and is level again {"mostBank":29.5,"then":0}
+PASS TF4 375x667 push far past the side, come back a little, push again, come back again: every bit of travel back moves the ship at once {"[asked,moved]":[[-3,-3],[-1,-1],[-20,-20]]}
+PASS TF6 375x667 fourteen fast taps all over the glass move nothing and pause nothing {"moved":0,"paused":false,"seed":7}
+PASS TF6 375x667 six fast taps by another finger while one holds: nothing moves, and the holding finger still steers 1 for 1 {"moved":0,"then":[30,-20]}
+PASS TF7 375x667 a finger that goes down on the pause button and slides off does not pause {"paused":false}
+PASS TF6 375x667 and that finger, having started on a button, does not steer (TOUCH.md F7; TF6 and TF7 do not quote it) {"moved":0}
+PASS TF7 375x667 a steering drag that runs over the pause button and lifts there does not pause {"overIt":false,"afterLift":false}
+PASS TF7 375x667 a finger that goes down on RESUME and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[29.633,29.633]}
+PASS TF7 375x667 a finger that slides onto RESUME from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 375x667 a finger that goes down on START AGAIN and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[29.633,29.633]}
+PASS TF7 375x667 a finger that slides onto START AGAIN from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 375x667 a finger that goes down on SOUND and slides off does nothing {"paused":true,"panel":true,"sound":["SOUND: ON","SOUND: ON"],"t":[29.633,29.633]}
+PASS TF7 375x667 a finger that slides onto SOUND from outside and lifts there does nothing {"paused":true,"sound":"SOUND: ON"}
+PASS TF7 375x667 five fast rounds of pause and RESUME end flying, with the clock running and no panel {"paused":false,"panel":false,"clock":[33.133,33.633]}
+PASS TF5 375x667 slammed from one wall to the other ten times while flying: never in rock {"frames":46,"framesInRock":0,"gameCounted":0,"alive":true,"seed":7}
+# Mmind: 112 s
+PASS TF6 393x852 fingers 1 down, 2 down, 2 up, 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 fingers 1 down, 2 down, 1 up, 2 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 fingers 2 down, 1 down, 1 up, 2 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 fingers 2 down, 1 down, 2 up, 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 fingers 1 2 3 down, 1 2 3 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 fingers 1 2 3 down, 3 2 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 393x852 two fingers down in one instant, moving apart, up in one instant: one of them steers, no jump {"onDown":0,"moved":40,"onUp":0}
+PASS TF7 393x852 a second finger taps pause while the first steers: it pauses {"paused":true}
+PASS TF7 393x852 first finger lifted on the panel, then RESUME: no jump {"moved":0}
+PASS TF6 375x667 fingers 1 down, 2 down, 2 up, 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 fingers 1 down, 2 down, 1 up, 2 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 fingers 2 down, 1 down, 1 up, 2 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 fingers 2 down, 1 down, 2 up, 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 fingers 1 2 3 down, 1 2 3 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 fingers 1 2 3 down, 3 2 1 up: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1 {"jumps":[0,0,0,0,0,0],"worstError":0,"wrong[after,finger,dx,dy]":[]}
+PASS TF6 375x667 two fingers down in one instant, moving apart, up in one instant: one of them steers, no jump {"onDown":0,"moved":40,"onUp":0}
+PASS TF7 375x667 a second finger taps pause while the first steers: it pauses {"paused":true}
+PASS TF7 375x667 first finger lifted on the panel, then RESUME: no jump {"moved":0}
+# Mtwo: 138 s
+PASS TF7 393x852 a finger held through pause and resume, moved while paused: the ship does not move then or at RESUME {"whilePaused":0,"atResume":0}
+PASS TF1 393x852 the same finger, still down after RESUME, drags the ship 1 for 1 (TOUCH.md F5: fingers on the picture keep their places) {"moved":[30,20],"asked":[30,20]}
+PASS TF7 393x852 a finger held through START AGAIN: a clean flight, ship at home, not paused {"t":0.417,"x":196.5,"y":660.23,"score":0}
+PASS TF6 393x852 the finger still held over the restart moves nothing until it moves {"moved":0}
+PASS TF1 393x852 and then drags the new ship 1 for 1 {"moved":[-30,-20],"asked":[-30,-20]}
+PASS TF6 393x852 a finger lifted while paused: the ship is where it was after RESUME {"moved":0}
+PASS TF7 393x852 E3: the finger still down through the loss and on the card: nothing restarts or pauses {"mode":"end","score":[800,800]}
+PASS TF7 393x852 FLY AGAIN tapped by a second finger while the first is still down: a clean flight {"t":0.5,"hull":4}
+PASS TF1 393x852 and the finger held all along steers the new ship 1 for 1, with no jump first {"jump":0,"moved":[30,-20]}
+PASS TF7 375x667 a finger held through pause and resume, moved while paused: the ship does not move then or at RESUME {"whilePaused":0,"atResume":0}
+PASS TF1 375x667 the same finger, still down after RESUME, drags the ship 1 for 1 (TOUCH.md F5: fingers on the picture keep their places) {"moved":[30,20],"asked":[30,20]}
+PASS TF7 375x667 a finger held through START AGAIN: a clean flight, ship at home, not paused {"t":0.417,"x":187.5,"y":516.87,"score":0}
+PASS TF6 375x667 the finger still held over the restart moves nothing until it moves {"moved":0}
+PASS TF1 375x667 and then drags the new ship 1 for 1 {"moved":[-30,-20],"asked":[-30,-20]}
+PASS TF6 375x667 a finger lifted while paused: the ship is where it was after RESUME {"moved":0}
+PASS TF7 375x667 E3: the finger still down through the loss and on the card: nothing restarts or pauses {"mode":"end","score":[760,760]}
+PASS TF7 375x667 FLY AGAIN tapped by a second finger while the first is still down: a clean flight {"t":0.5,"hull":4}
+PASS TF1 375x667 and the finger held all along steers the new ship 1 for 1, with no jump first {"jump":0,"moved":[30,-20]}
+# Mhold: 65 s
+PASS TF7 393x852 P6: twenty START AGAINs, some after shooting a standing rock: each a clean start {"restarts":20,"afterARockWasShot":8,"bad":[]}
+PASS TF7 393x852 no restart takes more than half a second, tap to the first frame of the new flight (software drawing) {"ms":[98,106,97,94,95,96,94,97,99,99,95,111,94,105,106,116,112,96,96,104]}
+PASS TF7 393x852 nothing piles up: listeners, timers, frame callbacks, craft, rock blocks and page elements after restart 20 as after restart 1 (same place) {"after1":{"listeners":37,"timeouts":0,"intervals":2,"frameCallbacks":1,"craft":0,"bolts":28,"flashes":5,"blocks":15515,"standing":2,"elements":67},"after20":{"listeners":37,"timeouts":0,"intervals":2,"frameCallbacks":1,"craft":0,"bolts":28,"flashes":4,"blocks":15515,"standing":2,"elements":67}}
+PASS TF7 393x852 the frame does not grow: middle of 30 frame times after restart 20 against after restart 1 (no more than a quarter longer) {"msAfter1":59,"msAfter20":62.7}
+PASS TF7 375x667 P6: twenty START AGAINs, some after shooting a standing rock: each a clean start {"restarts":20,"afterARockWasShot":8,"bad":[]}
+PASS TF7 375x667 no restart takes more than half a second, tap to the first frame of the new flight (software drawing) {"ms":[98,113,101,97,105,120,97,96,96,100,98,106,93,95,96,95,95,96,93,100]}
+PASS TF7 375x667 nothing piles up: listeners, timers, frame callbacks, craft, rock blocks and page elements after restart 20 as after restart 1 (same place) {"after1":{"listeners":37,"timeouts":0,"intervals":2,"frameCallbacks":1,"craft":0,"bolts":30,"flashes":4,"blocks":15515,"standing":2,"elements":67},"after20":{"listeners":37,"timeouts":0,"intervals":2,"frameCallbacks":1,"craft":0,"bolts":28,"flashes":4,"blocks":15515,"standing":2,"elements":67}}
+PASS TF7 375x667 the frame does not grow: middle of 30 frame times after restart 20 against after restart 1 (no more than a quarter longer) {"msAfter1":60.5,"msAfter20":62.3}
+# Mrestart: 127 s
+PASS TF6 393x852 pointercancel on a resting finger: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 393x852 pointercancel itself does not move the ship {"moved":0}
+PASS TF6 393x852 pointercancel in the middle of a fast drag: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 393x852 pointercancel with two fingers down: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 393x852 a drag that runs off the left edge and ends there: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[20,20],"moved":[20,20],"paused":false}
+PASS TF4 393x852 off the left edge: the ship is at its limit, on the picture, not beyond {"left":15.7}
+PASS TF6 393x852 a drag that ends below the bottom of the picture: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,-20],"moved":[-20,-20],"paused":false}
+PASS TF3 393x852 off the bottom: the ship stays in its box {"y":739.1,"limit":739.1}
+PASS TF6 393x852 a drag that ends far off the top right corner: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF3 393x852 off the top right: the ship stays in its box {"y":323.8,"right":362.7}
+PASS TF7 393x852 a touch lost while on the pause button does not pause {"paused":false}
+PASS TF7 393x852 a touch lost while on START AGAIN presses nothing {"paused":true,"t":[34.483,34.483]}
+PASS TF7 393x852 a touch lost while on RESUME presses nothing {"paused":true,"t":[34.483,34.483]}
+PASS TF7 393x852 after all the lost touches the pause and RESUME buttons still work {"paused":false}
+PASS TF6 375x667 pointercancel on a resting finger: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 375x667 pointercancel itself does not move the ship {"moved":0}
+PASS TF6 375x667 pointercancel in the middle of a fast drag: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 375x667 pointercancel with two fingers down: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF6 375x667 a drag that runs off the left edge and ends there: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[20,20],"moved":[20,20],"paused":false}
+PASS TF4 375x667 off the left edge: the ship is at its limit, on the picture, not beyond {"left":15}
+PASS TF6 375x667 a drag that ends below the bottom of the picture: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,-20],"moved":[-20,-20],"paused":false}
+PASS TF3 375x667 off the bottom: the ship stays in its box {"y":559.3,"limit":559.3}
+PASS TF6 375x667 a drag that ends far off the top right corner: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+PASS TF3 375x667 off the top right: the ship stays in its box {"y":253.5,"right":316.9}
+PASS TF7 375x667 a touch lost while on the pause button does not pause {"paused":false}
+PASS TF7 375x667 a touch lost while on START AGAIN presses nothing {"paused":true,"t":[33.583,33.583]}
+PASS TF7 375x667 a touch lost while on RESUME presses nothing {"paused":true,"t":[33.583,33.583]}
+PASS TF7 375x667 after all the lost touches the pause and RESUME buttons still work {"paused":false}
+# Mlost: 87 s
+PASS TF7 393x852 hidden and shown with no finger: it comes back paused with the panel, hardly any game time gone (TOUCH.md V1; TOPDOWN does not quote it) {"paused":true,"panel":true,"gameSecondsGone":0.05}
+PASS TF2 393x852 hidden and shown with no finger: the ship is where it was, alive {"moved":0,"alive":true}
+PASS TF1 393x852 after coming back with no finger, RESUME and a finger steer 1 for 1 {"atResume":0,"moved":[-25,-15]}
+PASS TF7 393x852 hidden and shown with a finger held: it comes back paused with the panel, hardly any game time gone (TOUCH.md V1; TOPDOWN does not quote it) {"paused":true,"panel":true,"gameSecondsGone":0.05}
+PASS TF2 393x852 hidden and shown with a finger held: the ship is where it was, alive {"moved":0,"alive":true}
+PASS TF1 393x852 after coming back with a finger held, RESUME and a finger steer 1 for 1 {"atResume":0,"moved":[-25,-15]}
+PASS TF7 393x852 hidden three times while paused: still paused, nothing moved, no time gone {"paused":true,"t":[10.133,10.133]}
+PASS TF9 393x852 and the guns fire again after it {"bolts":19}
+PASS TF7 375x667 hidden and shown with no finger: it comes back paused with the panel, hardly any game time gone (TOUCH.md V1; TOPDOWN does not quote it) {"paused":true,"panel":true,"gameSecondsGone":0.05}
+PASS TF2 375x667 hidden and shown with no finger: the ship is where it was, alive {"moved":0,"alive":true}
+PASS TF1 375x667 after coming back with no finger, RESUME and a finger steer 1 for 1 {"atResume":0,"moved":[-25,-15]}
+PASS TF7 375x667 hidden and shown with a finger held: it comes back paused with the panel, hardly any game time gone (TOUCH.md V1; TOPDOWN does not quote it) {"paused":true,"panel":true,"gameSecondsGone":0.05}
+PASS TF2 375x667 hidden and shown with a finger held: the ship is where it was, alive {"moved":0,"alive":true}
+PASS TF1 375x667 after coming back with a finger held, RESUME and a finger steer 1 for 1 {"atResume":0,"moved":[-25,-15]}
+PASS TF7 375x667 hidden three times while paused: still paused, nothing moved, no time gone {"paused":true,"t":[10.183,10.183]}
+PASS TF9 375x667 and the guns fire again after it {"bolts":22}
+# Mhide: 61 s
+PASS TF5 393x852 at 700 m: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":true,"steps":[["turned on its side",true,0,true],["and back",true,0,true],["to a bigger phone",true,0,true],["to a small phone",true,0,true],["back again",true,0,true]]}
+PASS TF3 393x852 at 700 m: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 700 m: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 393x852 at 1545 m, near a side: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,true]]}
+PASS TF3 393x852 at 1545 m, near a side: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 1545 m, near a side: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 393x852 at 1545 m, near a side, finger held: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,true]]}
+PASS TF3 393x852 at 1545 m, near a side, finger held: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 1545 m, near a side, finger held: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 393x852 at 2950 m, near a side: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,true]]}
+PASS TF3 393x852 at 2950 m, near a side: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 2950 m, near a side: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 393x852 at 4500 m, near a side, finger held: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,true]]}
+PASS TF3 393x852 at 4500 m, near a side, finger held: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 4500 m, near a side, finger held: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 393x852 at 5750 m: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":true,"steps":[["turned on its side",true,0,true],["and back",true,0,true],["to a bigger phone",true,0,true],["to a small phone",true,0,true],["back again",true,0,true]]}
+PASS TF3 393x852 at 5750 m: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 393x852 at 5750 m: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 700 m: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":true,"steps":[["turned on its side",true,0,true],["and back",true,0,true],["to a bigger phone",true,0,true],["to a small phone",true,0,true],["back again",true,0,false]]}
+PASS TF3 375x667 at 700 m: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 700 m: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 1545 m, near a side: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,3,true],["and back",true,3,true],["to a bigger phone",true,3,true],["to a small phone",true,3,true],["back again",true,3,false]]}
+PASS TF3 375x667 at 1545 m, near a side: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 1545 m, near a side: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 1545 m, near a side, finger held: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,false]]}
+PASS TF3 375x667 at 1545 m, near a side, finger held: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 1545 m, near a side, finger held: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 2950 m, near a side: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,false]]}
+PASS TF3 375x667 at 2950 m, near a side: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 2950 m, near a side: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 4500 m, near a side, finger held: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":false,"steps":[["turned on its side",true,2,true],["and back",true,2,true],["to a bigger phone",true,2,true],["to a small phone",true,2,true],["back again",true,2,false]]}
+PASS TF3 375x667 at 4500 m, near a side, finger held: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 4500 m, near a side, finger held: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+PASS TF5 375x667 at 5750 m: resized and turned five times in flight, the ship is never lost and never in rock {"alive":true,"pointsInRock":0,"unhurt":true,"steps":[["turned on its side",true,0,true],["and back",true,0,true],["to a bigger phone",true,0,true],["to a small phone",true,0,true],["back again",true,0,false]]}
+PASS TF3 375x667 at 5750 m: after each size the ship is inside its box and on the picture {"outside":[]}
+PASS TF1 375x667 at 5750 m: after all that a finger still drags 1 for 1 {"moved":[20,-15]}
+# Msize: 266 s
+# 393x852: held to 30, this machine really drew 16.7 frames a second
+PASS TF9 393x852 [held to 30 a second] the page really is held at or below that rate on this machine {"framesASecond":16.7}
+PASS TF1 393x852 [held to 30 a second] five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 393x852 [held to 30 a second] five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 393x852 [held to 30 a second] one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+PASS TF2 393x852 [held to 30 a second] a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.04,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.9,"frames":63,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.04,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":63,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.8,"frames":64,"alive":true,"hits":0}]}
+PASS TO3 393x852 [held to 30 a second] a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.93,16.08,17.18,18.28],"gaps":[1.15,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 [held to 30 a second] the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,620","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 [held to 30 a second] a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.93,16.08,17.18,18.28],"gaps":[1.15,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 [held to 30 a second] the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,620","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 [held to 30 a second] carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1067,"card":"MARE SMYTHII SHIP LOST SCORE 740 BEST 740 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 393x852 [held to 30 a second] a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[1500,0.2,22.6,5.1],[2150,0.2,42.9,5.8],[2150,0.8,20.3,4.9],[2950,0.2,32.3,5],[2950,0.8,23.2,4.4],[3750,0.2,17.5,5],[3750,0.8,7.2,2.7],[4500,0.2,36.7,4.5],[4500,0.8,5,3.8],[5750,0.2,29.7,4.6],[5750,0.8,29.7,4.6]],"damagedOrLost":[]}
+PASS TO4 393x852 [held to 30 a second] parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 30 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,52,324],true,1,7879,63],[[0,-1,197,324],true,0,7879,63],[[1,-1,337,324],true,1,7879,63],[[-1,0,49,531],true,0,7879,63],[[0,0,197,531],true,0,7879,63],[[1,0,344,531],true,0,7879,63],[[-1,1,58,739],true,0,7879,63],[[0,1,197,739],true,0,7879,63],[[1,1,335,739],true,0,7879,63]]}
+PASS TO4 393x852 [held to 30 a second] one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7915,"gameSec":63.317,"speed":125,"frames":1248,"hull":4}
+FAIL TF2 393x852 [held to 30 a second] a still thumb at fifteen places, 3 s each, stepped at that rate: never lost; keeps its place (0.5 px) wherever rock is not pushing it {"[metre,u,v,moved,hits,atRock]":[[700,0.3,0.5,0.05,0,false],[700,0.5,0.77,0,0,false],[700,0.7,0.6,0.01,0,false],[1500,0.3,0.5,5.96,0,false],[1500,0.5,0.77,0,0,false],[1500,0.7,0.6,0,0,false],[2900,0.3,0.5,23.54,0,false],[2900,0.5,0.77,0,0,false],[2900,0.7,0.6,8.38,0,false],[4500,0.3,0.5,0,0,false],[4500,0.5,0.77,0,0,false],[4500,0.7,0.6,0,0,false],[5750,0.3,0.5,2.78,0,false],[5750,0.5,0.77,0,0,false],[5750,0.7,0.6,12.58,0,false]]}
+# 375x667: held to 30, this machine really drew 18.9 frames a second
+PASS TF9 375x667 [held to 30 a second] the page really is held at or below that rate on this machine {"framesASecond":18.9}
+PASS TF1 375x667 [held to 30 a second] five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 [held to 30 a second] five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 [held to 30 a second] one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+PASS TF2 375x667 [held to 30 a second] a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.03,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.9,"frames":63,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.03,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":63,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.7,"frames":63,"alive":true,"hits":0}]}
+PASS TO3 375x667 [held to 30 a second] a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.48,15.63,16.73,17.83],"gaps":[1.15,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 [held to 30 a second] the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,560","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 [held to 30 a second] a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.43,15.43,16.53,17.63],"gaps":[1,1.1,1.1],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 [held to 30 a second] the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,560","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 [held to 30 a second] carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1073,"card":"MARE SMYTHII SHIP LOST SCORE 740 BEST 740 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 375x667 [held to 30 a second] a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[700,0.2,17,3.6],[1500,0.2,17.5,4],[1500,0.8,19.9,3.3],[2150,0.2,39.3,4],[2150,0.8,24.4,3.8],[2950,0.2,25.2,3.9],[2950,0.8,18.1,3.4],[3750,0.2,12.3,3.9],[3750,0.8,5.6,2.1],[4500,0.2,43,3.5],[4500,0.8,23.2,5.4],[5750,0.2,22.7,3.5],[5750,0.8,23.4,3.6]],"damagedOrLost":[]}
+PASS TO4 375x667 [held to 30 a second] parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 30 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,75,253],true,1,7879,63],[[0,-1,188,253],true,0,7879,63],[[1,-1,298,253],true,1,7879,63],[[-1,0,41,406],true,0,7879,63],[[0,0,188,406],true,0,7879,63],[[1,0,334,406],true,0,7879,63],[[-1,1,47,559],true,0,7879,63],[[0,1,188,559],true,0,7879,63],[[1,1,328,559],true,0,7879,63]]}
+PASS TO4 375x667 [held to 30 a second] one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7894,"gameSec":63.15,"speed":125,"frames":1244,"hull":4}
+FAIL TF2 375x667 [held to 30 a second] a still thumb at fifteen places, 3 s each, stepped at that rate: never lost; keeps its place (0.5 px) wherever rock is not pushing it {"[metre,u,v,moved,hits,atRock]":[[700,0.3,0.5,0.49,0,false],[700,0.5,0.77,0,0,false],[700,0.7,0.6,0.01,0,false],[1500,0.3,0.5,6.36,2,false],[1500,0.5,0.77,0,0,false],[1500,0.7,0.6,0,0,false],[2900,0.3,0.5,31.38,0,false],[2900,0.5,0.77,0,0,false],[2900,0.7,0.6,20.78,0,false],[4500,0.3,0.5,0.21,2,false],[4500,0.5,0.77,0,0,false],[4500,0.7,0.6,0,0,false],[5750,0.3,0.5,13.03,0,false],[5750,0.5,0.77,0,0,false],[5750,0.7,0.6,24.01,0,false]]}
+# Mslow30: 1428 s
+# 393x852: held to 20, this machine really drew 19.2 frames a second
+PASS TF9 393x852 [held to 20 a second] the page really is held at or below that rate on this machine {"framesASecond":19.2}
+FAIL TF1 393x852 [held to 20 a second] five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":19.17,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",19.2,0],["diagonal, moderate",11.6,0]]}
+PASS TF1 393x852 [held to 20 a second] five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 393x852 [held to 20 a second] one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+PASS TF2 393x852 [held to 20 a second] a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.04,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.04,"gameSec":3.1,"yawChange":-0.9,"frames":63,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":62,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":63,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.7,"frames":63,"alive":true,"hits":0}]}
+PASS TO3 393x852 [held to 20 a second] a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.93,16.08,17.13,18.28],"gaps":[1.15,1.05,1.15],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 [held to 20 a second] the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,580","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 [held to 20 a second] a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.88,16.08,17.18,18.23],"gaps":[1.2,1.1,1.05],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 393x852 [held to 20 a second] the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,560","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 393x852 [held to 20 a second] carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1067,"card":"MARE SMYTHII SHIP LOST SCORE 720 BEST 720 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 393x852 [held to 20 a second] a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[1500,0.2,22.6,7.6],[2150,0.2,42.9,8.1],[2150,0.8,20.3,7.3],[2950,0.2,32.6,7.5],[2950,0.8,23.2,6.2],[3750,0.2,17.5,7.5],[3750,0.8,7.2,3.8],[4500,0.2,36.7,6.7],[4500,0.8,5,3.8],[5750,0.2,29.7,6.5],[5750,0.8,29.7,6.8]],"damagedOrLost":[]}
+PASS TO4 393x852 [held to 20 a second] parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 20 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,52,324],true,1,7881,63],[[0,-1,197,324],true,0,7881,63],[[1,-1,337,324],true,1,7881,63],[[-1,0,49,531],true,0,7881,63],[[0,0,197,531],true,0,7881,63],[[1,0,344,531],true,0,7881,63],[[-1,1,58,739],true,0,7881,63],[[0,1,197,739],true,0,7881,63],[[1,1,335,739],true,0,7881,63]]}
+PASS TO4 393x852 [held to 20 a second] one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7900,"gameSec":63.2,"speed":125,"frames":1246,"hull":4}
+FAIL TF2 393x852 [held to 20 a second] a still thumb at fifteen places, 3 s each, stepped at that rate: never lost; keeps its place (0.5 px) wherever rock is not pushing it {"[metre,u,v,moved,hits,atRock]":[[700,0.3,0.5,0.05,0,false],[700,0.5,0.77,0,0,false],[700,0.7,0.6,0.01,0,false],[1500,0.3,0.5,5.96,0,false],[1500,0.5,0.77,0,0,false],[1500,0.7,0.6,0,0,false],[2900,0.3,0.5,23.54,0,false],[2900,0.5,0.77,0,0,false],[2900,0.7,0.6,8.38,0,false],[4500,0.3,0.5,0,0,false],[4500,0.5,0.77,0,0,false],[4500,0.7,0.6,0,0,false],[5750,0.3,0.5,2.78,0,false],[5750,0.5,0.77,0,0,false],[5750,0.7,0.6,12.58,0,false]]}
+# 375x667: held to 20, this machine really drew 18.6 frames a second
+PASS TF9 375x667 [held to 20 a second] the page really is held at or below that rate on this machine {"framesASecond":18.6}
+PASS TF1 375x667 [held to 20 a second] five drags from slow to one huge jump, level standing: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 [held to 20 a second] five drags from slow to one huge jump, level flying: 1 px for 1 px (within 0.5 px 0.1 s after), never more than 12 px behind {"worstAfter":0,"worstWhileMoving":0,"rows[name,behind,after]":[["slow right",0,0],["fast left",0,0],["one huge jump up and right",0,0],["down",0,0],["diagonal, moderate",0,0]]}
+PASS TF1 375x667 [held to 20 a second] one finger anywhere on the glass (two corners, the middle) drags the ship 1 px for 1 px {"offAfter":[0,0,0]}
+PASS TF2 375x667 [held to 20 a second] a finger held still for 3 s of flight at six places, bends included: the ship keeps its place (0.5 px at most) {"worst":0.03,"most_camera_turn":17.7,"rows":[{"s":700,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":-0.9,"frames":63,"alive":true,"hits":0},{"s":700,"u":0.4,"v":0.5,"moved":0.03,"gameSec":3.1,"yawChange":-0.8,"frames":62,"alive":true,"hits":0},{"s":2900,"u":0.5,"v":0.77,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":63,"alive":true,"hits":0},{"s":2900,"u":0.6,"v":0.55,"moved":0,"gameSec":3.1,"yawChange":17.7,"frames":62,"alive":true,"hits":0},{"s":4500,"u":0.5,"v":0.7,"moved":0,"gameSec":3.1,"yawChange":8.4,"frames":63,"alive":true,"hits":0},{"s":5750,"u":0.5,"v":0.6,"moved":0,"gameSec":3.1,"yawChange":-15.8,"frames":64,"alive":true,"hits":0}]}
+PASS TO3 375x667 [held to 20 a second] a real thumb driving the ship into the left wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.58,15.73,16.83,17.88],"gaps":[1.15,1.1,1.05],"hull":[4,0],"framesInRock":0,"said":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 [held to 20 a second] the HUD says which part and why (left) {"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,560","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 [held to 20 a second] a real thumb driving the ship into the right wall: that wing, one hull point, never two within a second, the ship held off the rock {"dropsAt":[14.48,15.63,16.68,17.83],"gaps":[1.15,1.05,1.15],"hull":[4,0],"framesInRock":0,"said":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TO3 375x667 [held to 20 a second] the HUD says which part and why (right) {"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"drawn":["SCORE","1,620","RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall","SHIELD","POWER","HULL","MARE SMYTHII","SPD","0 m/s"]}
+PASS TO3 375x667 [held to 20 a second] carried nose-first into the face of a rock the ship is lost, and the card says so {"rockStanding":true,"alive":false,"why":"You flew nose-first into the standing rock.","atMetre":1073,"card":"MARE SMYTHII SHIP LOST SCORE 760 BEST 760 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into th"}
+PASS TO3 375x667 [held to 20 a second] a wall that sweeps across a still ship in a bend pushes it aside and does no damage (16 places, 3 s each, stepped) {"pushed":[[700,0.2,17,5.3],[1500,0.2,17.5,5.9],[1500,0.8,19.9,5],[2150,0.2,39.3,5.9],[2150,0.8,24.4,5.7],[2950,0.2,25.2,5.9],[2950,0.8,18.1,4.8],[3750,0.2,12.3,5.8],[3750,0.8,5.6,3],[4500,0.2,43,5.3],[4500,0.8,23.2,7.4],[5750,0.2,22.7,5.2],[5750,0.8,23.4,5.4]],"damagedOrLost":[]}
+PASS TO4 375x667 [held to 20 a second] parked in nine places of its box (corners, edges, middle), thumb resting: never lost to rock from start to end (stepped at 20 a second) {"rows[park,alive,hits,end m,sec]":[[[-1,-1,75,253],true,1,7881,63],[[0,-1,188,253],true,0,7881,63],[[1,-1,299,253],true,1,7881,63],[[-1,0,41,406],true,0,7881,63],[[0,0,188,406],true,0,7881,63],[[1,0,334,406],true,0,7881,63],[[-1,1,47,559],true,0,7881,63],[[0,1,188,559],true,0,7881,63],[[1,1,328,559],true,0,7881,63]]}
+PASS TO4 375x667 [held to 20 a second] one whole flight in the page's own loop with a resting thumb: 7,800 m at 125 m/s, about 63 s, the ship not lost {"alive":true,"metres":7900,"gameSec":63.2,"speed":125,"frames":1245,"hull":4}
+FAIL TF2 375x667 [held to 20 a second] a still thumb at fifteen places, 3 s each, stepped at that rate: never lost; keeps its place (0.5 px) wherever rock is not pushing it {"[metre,u,v,moved,hits,atRock]":[[700,0.3,0.5,0.49,0,false],[700,0.5,0.77,0,0,false],[700,0.7,0.6,0.01,0,false],[1500,0.3,0.5,6.36,2,false],[1500,0.5,0.77,0,0,false],[1500,0.7,0.6,0,0,false],[2900,0.3,0.5,31.38,0,false],[2900,0.5,0.77,0,0,false],[2900,0.7,0.6,20.78,0,false],[4500,0.3,0.5,0.21,2,false],[4500,0.5,0.77,0,0,false],[4500,0.7,0.6,0,0,false],[5750,0.3,0.5,13.03,0,false],[5750,0.5,0.77,0,0,false],[5750,0.7,0.6,24.01,0,false]]}
+# Mslow20: 1378 s
+PASS TF7 - no page error and no console error over the whole run {"errors":0,"first":[]}
+# 351 passed, 7 failed, 4 skipped
+exit 1 secs 6163
