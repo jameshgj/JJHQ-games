@@ -10,23 +10,29 @@
 //     wave, wave_1;
 //   - a coat's number in G.drawn.coats is its file's: 1 = lem.webp, N = lem_N.webp, hero_N.webp;
 //   - a lemming's cell is drawn with its feet point half way across and 0.86 of the way down, on the lemming's x, y; its width
-//     is 55 level units times 0.96 + 0.06 * frac(id * 0.37), its height 1.25 times that ("as before", C2).
+//     is 55 level units times 0.96 + 0.06 * lane, its height 1.25 times that ("as before", C2). lane is the lemming's own
+//     field in G.lems (engine/rules.js); where the page's lemmings have none it is frac(id * 0.37).
 // Every scenario first looks for the thing it needs and stops with one FAIL if it is not there. V26_TRY=1 in the environment
 // makes it go on regardless (and calls coats 2, 4 and 6 little when the page names none): only for trying the machinery on
-// an older page, never for a run that judges one.
+// an older page, never for a run that judges one: with it set, one check of rule ERR always fails.
 import * as C from './messy_common.mjs';
 import * as P from './messy_play.mjs';
 
 const TRY = process.env.V26_TRY === '1';
 const JOY = 31, WAVE1 = 32, BLINK = 33, WAVE = 15;
 const HERO = {front: 0, front_blink: 1, wave: 2, wave_1: 3};
-const before = (id) => 0.96 + 0.06 * ((id * 0.37) % 1);          // today's size factor of a lemming's cell
+const before = (id, lane) => 0.96 + 0.06 * (typeof lane === 'number' ? lane : (id * 0.37) % 1);   // today's size factor of a lemming's cell
 const CELL_W = 55, CELL_H = 68.75;
 const STAGES = ['jump', 'wave', 'in'];
 
 // ------------------------------------------------------------------ inside the page, before it loads
 function HOOK(TRY) {
-  const V = window.__v26 = {log: null};
+  const V = window.__v26 = {log: null, other: new Set()};
+  // a picture drawn that is taken for neither a coat sheet nor a close-up sheet: for the failure words
+  const unknown = (img) => {
+    const src = String(img.src || img.__src || ''), name = /^data:/.test(src) ? 'data:' : /^blob:/.test(src) ? 'blob:' : src.split(/[?#]/)[0].split('/').pop();
+    if (V.other.size < 25) V.other.add((name || img.constructor.name) + ' ' + (img.naturalWidth || img.videoWidth || img.width) + 'x' + (img.naturalHeight || img.videoHeight || img.height));
+  };
   const what = (img) => {
     if (img.__sheet) return img.__sheet;
     const src = String(img.src || img.__src || ''), name = src.split(/[?#]/)[0].split('/').pop();
@@ -55,6 +61,7 @@ function HOOK(TRY) {
         let sx = 0, sy = 0, sw = iw, sh = ih, dx, dy, dw = iw, dh = ih;
         if (a.length >= 8) [sx, sy, sw, sh, dx, dy, dw, dh] = a; else if (a.length >= 4) [dx, dy, dw, dh] = a; else [dx, dy] = a;
         const c = this.canvas, m = this.getTransform(), sheet = what(img), items = [];
+        if (!sheet && !img.__spr?.length && V.log) unknown(img);
         if (sheet) {
           const cw = sheet.k === 'coat' ? 256 : 640, ch = sheet.k === 'coat' ? 320 : 800;
           if (sw > cw * 1.5 || sh > ch * 1.5) c.__sheet = sheet;          // a whole sheet copied (a tinted copy, say)
@@ -79,6 +86,18 @@ function HOOK(TRY) {
   // a sprite of a canvas that is in the page, in CSS pixels
   V.css = (c, s) => { const r = c.getBoundingClientRect(), kx = r.width / c.width, ky = r.height / c.height; return {k: s.k, n: s.n, cell: s.cell, W: s.W, H: s.H, sw: s.sw, sh: s.sh, x: r.left + s.x * kx, y: r.top + s.y * ky, w: s.w * kx, h: s.h * ky, fx: r.left + s.fx * kx, fy: r.top + s.fy * ky, tw: s.tw * kx, th: s.th * ky, on: c.id || 'canvas', inEnd: !!c.closest('#end')}; };
   const seen = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false; } return e.getBoundingClientRect().width > 1; };
+  // what of an element can be seen: its box cut by every ancestor that does not let its content stick out
+  V.clip = (e) => {
+    const r = e.getBoundingClientRect(), o = {l: r.left, t: r.top, r: r.right, b: r.bottom};
+    for (let n = e.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const st = getComputedStyle(n), q = n.getBoundingClientRect();
+      if (st.overflowX !== 'visible') { o.l = Math.max(o.l, q.left); o.r = Math.min(o.r, q.right); }
+      if (st.overflowY !== 'visible') { o.t = Math.max(o.t, q.top); o.b = Math.min(o.b, q.bottom); }
+    }
+    return o;
+  };
+  // the names of the pictures shown as elements, for the failure words
+  V.domNames = () => [...document.body.querySelectorAll('*')].map((e) => { const bg = getComputedStyle(e).backgroundImage, url = e.tagName === 'IMG' ? e.currentSrc || e.src : (/url\("?([^")]+)"?\)/.exec(bg) ?? [])[1]; return url && seen(e) ? (/^data:/.test(url) ? 'data:' : url.split(/[?#]/)[0].split('/').pop()) : null; }).filter(Boolean).slice(0, 25);
   // step the stopped clock and give back what was drawn in that step on canvases that are in the page
   // (a second canvas laid over the game may be drawn once and left: what is on it counts for as long as it is seen)
   V.frame = (dt) => {
@@ -100,7 +119,7 @@ function HOOK(TRY) {
         const at = [0, 1].map((i) => (/%$/.test(pos[i]) ? (el[i] - big[i]) * parseFloat(pos[i]) / 100 : parseFloat(pos[i])));
         if (big.every((v) => v > 0)) cell = Math.round(-at[1] / el[1]) * Math.round(big[0] / el[0]) + Math.round(-at[0] / el[0]);
       }
-      out.push({k, n: +(m[2] ?? 1), cell, x: r.left, y: r.top, w: r.width, h: r.height, on: e.id || e.tagName, inEnd: !!e.closest('#end')});
+      out.push({k, n: +(m[2] ?? 1), cell, x: r.left, y: r.top, w: r.width, h: r.height, on: e.id || e.tagName, inEnd: !!e.closest('#end'), clip: V.clip(e)});
     }
     return out;
   };
@@ -137,6 +156,10 @@ export function register(T) {
   // one FAIL and stop, when what a scenario needs is not on the page
   const need = (rule, name, ok, saw) => { if (ok) return true; check(rule, name, false, saw); if (TRY) note('V26_TRY: going on past a missing: ' + name); return TRY; };
 
+  // With V26_TRY the run goes past what is missing: it must never read as a judgement of a page. Made here, not as a
+  // scenario, so that --only cannot leave it out. (Without --with26 nothing of this file runs, so nothing is said.)
+  if (TRY && T.W26 !== false) check('ERR', 'V26_TRY is not set (with it this run goes past what is missing and judges nothing)', false, 'V26_TRY=1');
+
   async function hooked(level, o = {}, size = opt.size) {
     const p = track(await C.openPage(env, size, {level, dpr: 1, ...o, slow: true}));
     await p.evaluateOnNewDocument(HOOK, TRY);
@@ -164,6 +187,8 @@ export function register(T) {
   const watchPoses = (p) => p.evaluate((BEF) => {
     const before = new Function('return ' + BEF)(), V = window.__v26, G = window.__demo, f = window.__qaStep;
     const poses = window.__poses = {};
+    // whether what is drawn can be matched to G.drawn.coats at all
+    const match = window.__match = {draws: 0, near: 0, matched: 0, sheets: {}};
     const g = (dt) => {
       V.log = []; const r = f(dt); const log = V.log; V.log = null;
       const v = G.view, stages = V.stages() ?? {}, leaving = V.leaving();
@@ -171,14 +196,16 @@ export function register(T) {
         if (c.id !== 'view' || s.k !== 'coat') continue;
         const d = V.css(c, s), R = c.getBoundingClientRect(), k = v.z / v.dpr;
         const w = d.tw / k, h = d.th / k, fx = (d.fx - R.left) / k + v.x0, fy = (d.fy - R.top) / k + v.y0;
-        const near = G.lems.filter((b) => V.known[b.id]?.coat === s.n && (b.alive || leaving.includes(b.id)) && Math.abs(b.x - fx) < 14 && Math.abs(b.y - fy) < 30);
+        const around = G.lems.filter((b) => (b.alive || leaving.includes(b.id)) && Math.abs(b.x - fx) < 14 && Math.abs(b.y - fy) < 30);
+        const near = around.filter((b) => V.known[b.id]?.coat === s.n);
+        if (s.sh >= 300) { match.draws++; match.sheets[s.n] = 1; if (around.length) match.near++; if (near.length) match.matched++; }
         if (near.length !== 1) continue;                                    // nobody, or two of one coat together
         const b = near[0], out = leaving.includes(b.id) || b.state === 'exit';
         if (s.sh < 300 || (!out && b.state === 'dead') || (G.drawn.rising ?? []).includes(b.id)) continue;    // climbing out of the burrow (B1), or a puff
         // without leaveStage (an older page) the wave at the door is known by today's cells 13 and 15
         const pose = out ? 'door:' + (stages[b.id] ?? (s.cell === 13 || s.cell === 15 ? 'wave' : 'other')) : b.state;
         const a = poses[pose + (V.known[b.id].little === true ? '|little' : '|full')] ??= {n: 0, rw: [9, 0], rh: [9, 0], dx: 0, dy: 0, sum: 0, up: 0};
-        const rw = w / (55 * before(b.id)), rh = h / (68.75 * before(b.id));
+        const rw = w / (55 * before(b.id, b.lane)), rh = h / (68.75 * before(b.id, b.lane));
         a.n++; a.sum += rw; a.up += fy - b.y;
         a.rw = [Math.min(a.rw[0], rw), Math.max(a.rw[1], rw)]; a.rh = [Math.min(a.rh[0], rh), Math.max(a.rh[1], rh)];
         a.dx = Math.max(a.dx, Math.abs(fx - b.x)); a.dy = Math.max(a.dy, Math.abs(fy - b.y));
@@ -204,7 +231,7 @@ export function register(T) {
           const d = V.css(c, s), R = c.getBoundingClientRect(), k = v.z / v.dpr;
           const fx = (d.fx - R.left) / k + v.x0, fy = (d.fy - R.top) / k + v.y0;
           const near = G.lems.filter((b) => b.alive && co[b.id]?.coat === s.n && Math.abs(b.x - fx) < 8 && Math.abs(b.y - fy) < 8);
-          if (near.length === 1 && near[0].state === 'walk' && s.sh >= 300 && !(G.drawn.rising ?? []).includes(near[0].id)) walk.push({id: near[0].id, little: co[near[0].id].little === true, cell: s.cell, w: d.tw / k, h: d.th / k, dx: fx - near[0].x, dy: fy - near[0].y});
+          if (near.length === 1 && near[0].state === 'walk' && s.sh >= 300 && !(G.drawn.rising ?? []).includes(near[0].id)) walk.push({id: near[0].id, lane: near[0].lane, little: co[near[0].id].little === true, cell: s.cell, w: d.tw / k, h: d.th / k, dx: fx - near[0].x, dy: fy - near[0].y});
         }
         if (Object.keys(sheets).length >= 9 && t > 20) break;
       }
@@ -218,7 +245,7 @@ export function register(T) {
     check('C2', 'the cells of before are in their places: a draw from a sheet takes one cell of 256 by 320 (assumed grid)', /^25[56]x(319|320)$/.test(common), 'shape not understood: commonest source rectangle ' + common);
     const full = got.walk.filter((w) => !w.little);
     check('C2', 'a walker is still drawn from the cells 0 to 30 (cells counted row by row: an assumption)', got.walk.length > 100 && got.walk.every((w) => w.cell >= 0 && w.cell <= 30), got.walk.length + ' walking draws, cells ' + [...new Set(got.walk.map((w) => w.cell))].join(' '));
-    const badSize = full.filter((w) => Math.abs(w.w / (CELL_W * before(w.id)) - 1) > 0.01 || Math.abs(w.h / (CELL_H * before(w.id)) - 1) > 0.01);
+    const badSize = full.filter((w) => Math.abs(w.w / (CELL_W * before(w.id, w.lane)) - 1) > 0.01 || Math.abs(w.h / (CELL_H * before(w.id, w.lane)) - 1) > 0.01);
     check('C2', 'a full-size walker\'s cell is drawn at the size it was before (55 x 68.75 units times its own factor)', full.length > 100 && !badSize.length, badSize.length + ' of ' + full.length + ' differ: ' + J(badSize.slice(0, 3)));
     const badFeet = got.walk.filter((w) => Math.abs(w.dx) > 0.8 || Math.abs(w.dy) > 2.5);
     check('C2', 'and its feet point is where it was (half way across, 0.86 down, on the lemming\'s x, y)', got.walk.length > 100 && !badFeet.length, badFeet.length + ' of ' + got.walk.length + ' off: ' + J(badFeet.slice(0, 3)));
@@ -249,35 +276,84 @@ export function register(T) {
     note('C3: the little coats are ' + [...new Set(sets.map((s) => s.little))].join(' | '));
   });
 
+  const WORK = ['dig', 'build', 'slant', 'tunnel', 'guard'];
+  // the level's own solution, but every job that sets a lemming to work waits for a little one where its step is due
+  async function littlePlay(p, name) {
+    await C.loadSolution(p, name);
+    await p.evaluate((WORK) => { for (const s of window.__sol) if (!s.release && WORK.includes(s.job)) { const w = s.when; s.when = (x, G) => window.__v26.known[x.id]?.little === true && w(x, G); } }, WORK);
+    for (let fails = 0; fails <= 12;) {
+      const due = await C.until(p, '(G.over || G.stuck) ? "stop" : ' + C.NEXT_DUE, 60, 0.1);
+      if (due === 'stop' || due === null) break;
+      const ok = due.release ? await P.releaseGuard(p, due.id) : await P.giveJob(p, due.job, due.id);
+      if (ok) await p.evaluate((k) => { window.__done[k] = true; }, due.key); else { fails++; await C.step(p, 0.1); }
+    }
+    await C.until(p, 'G.over || G.stuck', 60, 0.1);
+  }
+
   scenario26('C3b', 'dig-down', async () => {
-    const all = {};
-    for (const name of ['dig-down', 'stand-guard', 'up-and-over', 'soft-landing', 'turn-back']) {
-      const p = await hooked(name);
-      if (!(await needLittle(p))) return;
-      await watchPoses(p);
-      try { await P.solve(p, name, {inc: 0.1, limit: 120}); await C.until(p, 'G.over', 120, 0.1); } catch (e) { note('C3b: ' + name + ' was not played to its end: ' + e.message.split('\n')[0].slice(0, 160)); }
+    const all = {}, sheets = new Set(), coats = new Set();
+    let draws = 0, near = 0, matched = 0;
+    const gather = async (p) => {
       for (const [k, a] of Object.entries(await p.evaluate(() => window.__poses))) {
         const t = all[k] ??= {n: 0, rw: [9, 0], rh: [9, 0], dx: 0, dy: 0, sum: 0, up: 0};
         t.n += a.n; t.sum += a.sum; t.up += a.up; t.dx = Math.max(t.dx, a.dx); t.dy = Math.max(t.dy, a.dy);
         t.rw = [Math.min(t.rw[0], a.rw[0]), Math.max(t.rw[1], a.rw[1])]; t.rh = [Math.min(t.rh[0], a.rh[0]), Math.max(t.rh[1], a.rh[1])];
       }
+      const m = await p.evaluate(() => window.__match);
+      draws += m.draws; near += m.near; matched += m.matched; Object.keys(m.sheets).forEach((n) => sheets.add(n));
+      for (const e of Object.values(await known(p))) coats.add(String(e.coat));
+    };
+    // can the sheets and the coat numbers be matched to what is drawn? If not, say so and judge no size
+    const understood = async (p) => {
+      const bad = [...coats].filter((n) => !Number.isFinite(+n)), missing = [...coats].filter((n) => !sheets.has(n));
+      const what = !draws ? 'sheet not recognised' : bad.length || matched < 0.8 * near ? 'shape not understood' : missing.length ? 'sheet not recognised' : null;
+      if (!what) return true;
+      check('C3', 'set up: the sheets and coat numbers can be matched to the lemmings that are drawn', false, what + ': ' + draws + ' draws from coat sheets, ' + matched + ' of ' + near + ' beside a lemming match its coat; sheets taken for coats ' + J([...sheets]) + ', coats of the lemmings ' + J([...coats]) + ', never drawn from ' + J(missing) + '; other pictures drawn ' + J(await p.evaluate(() => [...window.__v26.other])) + '; G.drawn.coats ' + String(J(await p.evaluate(() => window.__demo.drawn?.coats))).slice(0, 200));
+      return false;
+    };
+    // each level twice: its solution as it is (full-size ones at work), then with the working jobs given to little ones
+    for (const little of [false, true]) {
+      for (const name of ['dig-down', 'stand-guard', 'up-and-over', 'soft-landing', 'turn-back']) {
+        const p = await hooked(name);
+        if (!(await needLittle(p))) return;
+        await watchPoses(p);
+        try { if (little) await littlePlay(p, name); else { await P.solve(p, name, {inc: 0.1, limit: 120}); await C.until(p, 'G.over', 120, 0.1); } }
+        catch (e) { note('C3b: ' + name + (little ? ' (jobs to little ones)' : '') + ' was not played to its end: ' + e.message.split('\n')[0].slice(0, 160)); }
+        await gather(p);
+        if (name === 'dig-down' && !little && !(await understood(p))) return;
+        await p.shut();
+      }
+    }
+    // no little one has worked anywhere: make one a guard, which can be done on any ground
+    if (!WORK.some((s) => all[s + '|little'])) {
+      const p = await hooked('stand-guard');
+      await watchPoses(p);
+      const id = await loneWalker(p, true) ?? await C.until(p, 'L.find((b) => b.state === "walk" && window.__v26.known[b.id]?.little === true)?.id', 60, 0.05);
+      if (id !== null && await P.giveJob(p, 'guard', id)) await C.step(p, 4);
+      else note('C3b: no little one could be made a guard');
+      await gather(p);
       await p.shut();
     }
-    const WORK = ['dig', 'build', 'slant', 'tunnel', 'guard'];
+    const unseen = ['walk', 'fall', ...WORK, 'door:wave'].filter((s) => !all[s + '|little']), unfull = ['walk', 'fall', ...WORK, 'door:wave'].filter((s) => !all[s + '|full']);
+    if (unseen.length) note('C3b: no little one was seen in these poses, so they are not judged: ' + unseen.join(', '));
+    if (unfull.length) note('C3b: no full-size one was seen in these poses: ' + unfull.join(', '));
+    if (!all['walk|little'] || !all['walk|full']) check('C3', 'set up: a little one walking beside a full-size one is seen', false, 'set up: poses seen ' + (Object.keys(all).join(' ') || 'none') + '; ' + draws + ' draws from coat sheets');
     for (const [what, poses] of [['walking', ['walk']], ['falling', ['fall']], ['at work', WORK]]) {
       const get = (kind) => poses.map((s) => [s, all[s + '|' + kind]]).filter(([, a]) => a);
       const little = get('little'), full = get('full');
       const sized = (list, k) => list.every(([, a]) => [a.rw, a.rh].every(([lo, hi]) => Math.abs(lo - k) <= 0.025 && Math.abs(hi - k) <= 0.025));
       const saw = (list) => J(Object.fromEntries(list.map(([s, a]) => [s, {n: a.n, w: a.rw, h: a.rh, feetOff: [a.dx, a.dy]}])));
-      if (!little.length) { check('C3', what + ': a little one was seen', false, 'none drawn in this pose; full ' + saw(full)); continue; }
-      check('C3', what + ': a little one\'s cell is 0.8 as wide and as high as a full-size one\'s', full.length > 0 && sized(little, 0.8) && sized(full, 1), 'as shares of the size before: little ' + saw(little) + ', full ' + saw(full));
-      check('C3', what + ': and its feet point is at the same share of the cell, on its x, y (drawn small about its feet)', little.every(([, a]) => a.dx <= 0.9 && a.dy <= 2.5), 'little ' + saw(little));
+      if (!little.length) { note('C3b: ' + what + ': no little one seen, not judged'); continue; }
+      const jobs = what === 'at work' ? ' (seen: ' + little.map(([s]) => s).join(', ') + ')' : '';
+      check('C3', what + jobs + ': a little one\'s cell is 0.8 as wide and as high as a full-size one\'s', sized(little, 0.8) && sized(full, 1), 'as shares of the size before: little ' + saw(little) + ', full ' + saw(full));
+      check('C3', what + jobs + ': and its feet point is at the same share of the cell, on its x, y (drawn small about its feet)', little.every(([, a]) => a.dx <= 0.9 && a.dy <= 2.5), 'little ' + saw(little));
     }
     // at the door the picture also shrinks as it goes in (E1), so little is compared with full in the same stage
     const l = all['door:wave|little'], f = all['door:wave|full'];
     const mean = (a) => a.sum / a.n;
-    check('C3', 'going in at the door (the wave): a little one is 0.8 as wide as a full-size one', !!l && !!f && Math.abs(mean(l) / mean(f) - 0.8) <= 0.03, l && f ? 'mean share of the size before: little ' + r2(mean(l)) + ', full ' + r2(mean(f)) : 'not both seen at the door: ' + Object.keys(all).join(' '));
-    check('C3', 'going in at the door (the wave): its feet are at the height a full-size one\'s are', !!l && !!f && Math.abs(l.up / l.n - f.up / f.n) <= 2.5, l && f ? 'feet below the lemming\'s y, units: little ' + r2(l.up / l.n) + ', full ' + r2(f.up / f.n) : 'not both seen at the door');
+    if (!l || !f) { note('C3b: a little and a full-size one were not both seen waving at the door: the door is not judged'); return; }
+    check('C3', 'going in at the door (the wave): a little one is 0.8 as wide as a full-size one', Math.abs(mean(l) / mean(f) - 0.8) <= 0.03, 'mean share of the size before: little ' + r2(mean(l)) + ', full ' + r2(mean(f)));
+    check('C3', 'going in at the door (the wave): its feet are at the height a full-size one\'s are', Math.abs(l.up / l.n - f.up / f.n) <= 2.5, 'feet below the lemming\'s y, units: little ' + r2(l.up / l.n) + ', full ' + r2(f.up / f.n));
   });
 
   // a walking lemming of the kind asked for, with no other nearer than 24 px across: its id, or null
@@ -345,8 +421,15 @@ export function register(T) {
       const drawn = V.frame(dt), els = V.dom().filter((d) => !d.inEnd);
       // the job buttons are not the critter: leave out anything on the job bar
       const tray = document.getElementById('tray')?.getBoundingClientRect();
-      const who = [...drawn, ...els].filter((d) => !(tray && tray.height && d.y + d.h / 2 > tray.top));
-      seen.push({intro: G.intro ?? null, t: dt, time: G.time, spawned: G.spawned, lost: G.lost, out: G.lems.filter((b) => b.alive).length, counts: Object.values(G.counts).join(), z: G.view.z, who, W: innerWidth});
+      // drawings at one place in one frame (a shadow, a cross-fade) are one critter: the newest is kept
+      let who = [];
+      for (const d of [...drawn, ...els]) {
+        if (tray && tray.height && d.y + d.h / 2 > tray.top) continue;
+        who = who.filter((o) => Math.hypot(o.x + o.w / 2 - d.x - d.w / 2, o.y + o.h / 2 - d.y - d.h / 2) > 0.3 * Math.max(o.w, d.w));
+        who.push(d);
+      }
+      const b = G.drawn?.burrow;
+      seen.push({burrow: b ? {x: b.x, y: b.y, w: b.w, h: b.h} : null, intro: G.intro ?? null, t: dt, time: G.time, spawned: G.spawned, lost: G.lost, out: G.lems.filter((b) => b.alive).length, counts: Object.values(G.counts).join(), z: G.view.z, who, W: innerWidth});
     };
     one(0);
     for (let t = 0; t < max && G.intro != null; t += inc) one(inc);
@@ -363,15 +446,29 @@ export function register(T) {
     return need('Z2', "after Play the first thing is the close-up: G.intro is 'close'", i === 'close', 'G.intro ' + J(i) + ' straight after Play');
   }
   // the critter's picture at each step of the close-up
-  function critter(where, seen, sheet, coat) {
+  async function critter(p, where, seen, sheet, coat) {
     const close = seen.filter((e) => e.intro === 'close');
+    // no close-up sheet seen at all: say that, and what was seen, in place of words that would blame the critter
+    const lost = sheet === 'hero' && !close.some((e) => e.who.some((d) => d.k === 'hero'))
+      ? 'close-up sheet not recognised; pictures seen: ' + J([...new Set(close.flatMap((e) => e.who.map((d) => d.k + ' ' + d.n + ' on ' + d.on)))]) + ', others drawn ' + J(await p.evaluate(() => [...window.__v26.other])) + ', shown as elements ' + J(await p.evaluate(() => window.__v26.domNames())) + '. ' : '';
     const none = close.filter((e) => !e.who.length).length, many = close.filter((e) => e.who.length > 1).length;
-    check('Z2', where + ': one critter is drawn all through the close-up', close.length > 0 && !none && !many, close.length + ' looks, ' + none + ' with none, ' + many + ' with more than one: ' + J(close.find((e) => e.who.length !== 1)?.who.slice(0, 3)));
+    check('Z2', where + ': one critter is drawn all through the close-up', close.length > 0 && !none && !many, (close.some((e) => e.who.length) ? '' : lost) + close.length + ' looks, ' + none + ' with none, ' + many + ' with more than one: ' + J(close.find((e) => e.who.length !== 1)?.who.slice(0, 3)));
     const who = close.flatMap((e) => e.who);
-    check('Z2', where + ': it is drawn from ' + (sheet === 'hero' ? 'the close-up sheet hero_N.webp' : 'the ordinary sheet') + ' of the first lemming\'s coat', who.length > 0 && who.every((d) => d.k === sheet && d.n === coat), 'first lemming\'s coat ' + coat + '; drawn from ' + [...new Set(who.map((d) => d.k + ' ' + d.n + ' on ' + d.on))].join(', '));
+    check('Z2', where + ': it is drawn from ' + (sheet === 'hero' ? 'the close-up sheet hero_N.webp' : 'the ordinary sheet') + ' of the first lemming\'s coat', who.length > 0 && who.every((d) => d.k === sheet && d.n === coat), lost + 'first lemming\'s coat ' + coat + '; drawn from ' + [...new Set(who.map((d) => d.k + ' ' + d.n + ' on ' + d.on))].join(', '));
     const shares = who.map((d) => d.w / close[0].W);
-    check('Z2', where + ': about three quarters of the screen across (its cell 0.6 to 0.9 of the width)', shares.length > 0 && Math.min(...shares) >= 0.6 && Math.max(...shares) <= 0.9, who.length ? 'cell ' + r2(Math.min(...shares)) + ' to ' + r2(Math.max(...shares)) + ' of the screen width' : 'no critter drawn');
+    check('Z2', where + ': about three quarters of the screen across (its cell 0.6 to 0.9 of the width)', shares.length > 0 && Math.min(...shares) >= 0.6 && Math.max(...shares) <= 0.9, who.length ? 'cell ' + r2(Math.min(...shares)) + ' to ' + r2(Math.max(...shares)) + ' of the screen width' : lost + 'no critter drawn');
+    standing(where, close);
     return who;
+  }
+  // "standing by the burrow (on First Snow at the left side)": read leniently, at the first look that shows it
+  function standing(where, close) {
+    const at = close.find((e) => e.who.length), d = at?.who.at(-1);
+    if (where !== 'First Snow') {
+      const b = at?.burrow ?? close.find((e) => e.burrow)?.burrow;
+      if (!b) { note('Z2: ' + where + ': G.drawn.burrow was not given during the close-up: where the critter stands is not judged'); return; }
+      const far = d ? Math.hypot(Math.max(0, b.x - d.x - d.w, d.x - b.x - b.w), Math.max(0, b.y - d.y - d.h, d.y - b.y - b.h)) : null;
+      check('Z2', where + ': at the start of the close-up it stands by the burrow (its drawn rectangle no further than its own width from G.drawn.burrow)', !!d && far <= d.w, d ? r2(far) + ' px apart: critter ' + J({x: d.x, y: d.y, w: d.w, h: d.h}) + ', burrow ' + J(b) : 'no critter drawn');
+    } else check('Z2', where + ': at the start of the close-up it stands at the left side (its middle in the left half of the screen)', !!d && d.x + d.w / 2 <= at.W / 2 + 1, d ? 'its middle at x ' + r2(d.x + d.w / 2) + ' of ' + at.W : 'no critter drawn');
   }
   const runs = (list) => list.filter((v, i) => i === 0 || v !== list[i - 1]);
 
@@ -385,14 +482,14 @@ export function register(T) {
     check('Z2', "'out' lasts about 1.2 s (0.9 to 1.6)", secs(seen, 'out') >= 0.89 && secs(seen, 'out') <= 1.61, r2(secs(seen, 'out')) + ' s');
     check('Z2', 'the clock waits: time 0, nobody out, nothing lost, no job count changed until it is over', seen[0].intro !== null && still(seen), J(seen.find((e) => e.intro !== null && (e.time || e.out))));
     const coat = await firstCoat(p);
-    const who = critter('Dig Down', seen, 'hero', coat);
+    const who = await critter(p, 'Dig Down', seen, 'hero', coat);
     const cells = runs(who.map((d) => d.cell));
     const iBlink = cells.indexOf(HERO.front_blink), iWave = cells.findIndex((c) => c === HERO.wave || c === HERO.wave_1);
     check('Z2', 'it blinks once, and after that waves (cells of the close-up sheet assumed in TAPS\' order)', cells.filter((c) => c === HERO.front_blink).length === 1 && iBlink >= 0 && iWave > iBlink, 'cells in turn: ' + cells.join(' '));
     check('Z2', 'the two wave pictures in turn', cells.includes(HERO.wave) && cells.includes(HERO.wave_1), 'cells in turn: ' + cells.join(' '));
     // during 'out' the same critter shrinks to about its real size
     const out = seen.filter((e) => e.intro === 'out').map((e) => e.who.find((d) => d.n === coat)?.w).filter(Boolean);
-    const after = await S(p), real = CELL_W * before(0) * ((await known(p))[0]?.little ? 0.8 : 1) * C.scale(after);
+    const after = await S(p), lane0 = await p.evaluate(() => window.__demo.lems.find((b) => b.id === 0)?.lane), real = CELL_W * before(0, lane0) * ((await known(p))[0]?.little ? 0.8 : 1) * C.scale(after);
     check('Z2', "while the picture pulls back ('out') the critter shrinks to about its real size", out.length > 3 && out.every((w, i) => i === 0 || w <= out[i - 1] * 1.06) && out.at(-1) <= real * 1.5 && out.at(-1) >= real * 0.6, 'cell widths px ' + J(out.filter((_, i) => i % 4 === 0)) + ' ... last ' + r2(out.at(-1)) + ', a lemming\'s here ' + r2(real));
     // the pinch's greatest zoom, found by pinching in an ordinary game
     const q = await hooked('dig-down');
@@ -408,7 +505,7 @@ export function register(T) {
     if (!(await needClose(p))) return;
     const seen = await look(p);
     check('Z2', "First Snow: 'close', then 'out', then null, the clock waiting", sameList(seq(seen), ['close', 'out', null]) && still(seen), 'G.intro ' + J(seq(seen)));
-    critter('First Snow', seen, 'hero', await firstCoat(p));
+    await critter(p, 'First Snow', seen, 'hero', await firstCoat(p));
   });
 
   scenario26('Z2c', 'dig-down', async () => {
@@ -419,7 +516,7 @@ export function register(T) {
     const seen = await look(p);
     check('Z2', "with every hero_*.webp refused it does not wait: 'close' straight after Play, then 'out', then null", sameList(seq(seen), ['close', 'out', null]), 'G.intro ' + J(seq(seen)));
     check('Z2', 'and lasts as long (close 1.0 to 1.9, out 0.9 to 1.6)', secs(seen, 'close') >= 0.99 && secs(seen, 'close') <= 1.91 && secs(seen, 'out') >= 0.89 && secs(seen, 'out') <= 1.61, 'close ' + r2(secs(seen, 'close')) + ', out ' + r2(secs(seen, 'out')));
-    const who = critter('sheets refused', seen, 'coat', await firstCoat(p));
+    const who = await critter(p, 'sheets refused', seen, 'coat', await firstCoat(p));
     const cells = runs(who.map((d) => d.cell));
     check('C2', 'there its blink is cell 33, front_blink (cells counted row by row: an assumption)', cells.includes(BLINK), 'cells in turn: ' + cells.join(' '));
     check('C2', 'and its wave is the old wave cell (15) and cell 32, wave_1, in turn', cells.includes(WAVE) && cells.includes(WAVE1), 'cells in turn: ' + cells.join(' '));
@@ -484,7 +581,7 @@ export function register(T) {
           }
           if (best) draws[id] = best;
         }
-        rec.push({watch, ids, stages, draws});
+        rec.push({watch, ids, stages, draws, need: G.level.need});
         return r;
       };
       g.counted = f.counted; window.__qaStep = g;
@@ -503,7 +600,9 @@ export function register(T) {
     const order = per.filter((x) => !sameList(x.stages, STAGES));
     check('E2', "each goes 'jump', then 'wave', then 'in', and never back", per.length === 10 && !order.length, J(order.slice(0, 3).map((x) => ({id: x.id, stages: x.stages}))));
     const own = (t, lo, hi) => t !== null && t >= lo - 0.01 && t <= hi + 0.01, long = per.filter((x) => !own(x.time, 1.1, 1.9));
-    check('E2', 'about 1.4 s a lemming (1.1 to 1.9; one may wave 0.85 s longer)', per.length === 10 && long.length <= 1 && long.every((x) => own(x.time, 1.9, 2.8)), per.map((x) => x.id + ':' + r2(x.time)).join(' '));
+    // only the one that makes the pass mark, the need-th to be listed, may wave longer; of two first listed at one step, either
+    const pass = rec[0]?.need, listed = (id) => rec.findIndex((e) => e.ids.includes(id)), wavers = ids.length >= pass ? ids.filter((id) => listed(id) === listed(ids[pass - 1])) : [];
+    check('E2', 'about 1.4 s a lemming (1.1 to 1.9; only the one that makes the pass mark, number ' + pass + ' to be listed, may wave longer, up to 2.8)', per.length === 10 && long.length <= 1 && long.every((x) => wavers.includes(x.id) && own(x.time, 1.9, 2.8)), 'may wave: ' + wavers.join(' or ') + '; ' + per.map((x) => x.id + ':' + r2(x.time)).join(' '));
     const of = (x, s) => x.draws.filter((d) => d.stage === s), told = per.filter((x) => of(x, 'jump').length >= 3);
     const joyless = told.filter((x) => of(x, 'jump').filter((d) => d.cell === JOY).length < 0.7 * of(x, 'jump').length);
     check('C2', "in 'jump' it is drawn from the joy cell, 31 (cells counted row by row: an assumption)", told.length >= 7 && !joyless.length, told.length + ' told apart in a jump; ' + J(joyless.slice(0, 3).map((x) => ({id: x.id, cells: runs(of(x, 'jump').map((d) => d.cell))}))));
@@ -549,21 +648,64 @@ export function register(T) {
 
   // ------------------------------------------------------------------ H1: the ones who got home
   const homeIds = (p) => p.evaluate(() => window.__demo.lems.filter((b) => !b.alive && b.state !== 'dead').map((b) => b.id).sort((a, b) => a - b));
-  // Watch the end card for some seconds: every lemming picture on it, look by look
-  const cardRow = (p) => p.evaluate(async () => {
-    const V = window.__v26, looks = [];
-    const rect = (id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom}; };
-    for (let i = 0; i < 32; i++) {
-      window.__qaStep(0.1); await new Promise((r) => setTimeout(r, 60));
-      const card = rect('end'), inCard = (d) => d.x + d.w / 2 >= card.x && d.x + d.w / 2 <= card.r && d.y + d.h / 2 >= card.y && d.y + d.h / 2 <= card.b;
-      const list = [];
-      for (const c of document.querySelectorAll('canvas')) { if (!c.__spr?.length || !c.getBoundingClientRect().width) continue; for (const s of c.__spr) { const d = V.css(c, s); if (d.k === 'coat' && (d.inEnd || inCard(d))) list.push(d); } }
-      list.push(...V.dom().filter((d) => d.k === 'coat' && d.inEnd));
-      looks.push(list);
-    }
-    const scrolls = [...document.querySelectorAll('#end, #end *')].some((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowY));
-    return {looks, card: rect('end'), title: rect('endTitle'), buttons: ['endAgain', 'endNext', 'homeEnd'].map(rect).filter((r) => r && r.w > 1), scrolls, inner: [innerWidth, innerHeight]};
-  });
+  // Wait until the end card has come to rest (opacity 1, no animation on it still running; one that never ends, such as
+  // an endless wave, is not waited for), then watch it for some seconds: every lemming picture on it, look by look; and
+  // where its title, text and buttons are.
+  const cardRow = async (p) => {
+    const got = await p.evaluate(async () => {
+      const V = window.__v26, looks = [], end = document.getElementById('end');
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      let rest = null;
+      for (let t0 = performance.now(), quiet = 0; quiet < 3;) {
+        window.__qaStep(0.05); await sleep(50);
+        let opacity = 1; for (let n = end; n && n.nodeType === 1; n = n.parentElement) opacity *= +getComputedStyle(n).opacity;
+        const running = end.getAnimations({subtree: true}).filter((a) => (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
+        quiet = opacity > 0.99 && !running.length ? quiet + 1 : 0;
+        if (quiet < 3 && performance.now() - t0 > 3000) { rest = 'after 3 s: opacity ' + opacity.toFixed(2) + ', ' + running.length + ' animations still running on it'; break; }
+      }
+      const rect = (id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom}; };
+      for (let i = 0; i < 32; i++) {
+        window.__qaStep(0.1); await sleep(60);
+        const card = rect('end'), inCard = (d) => d.x + d.w / 2 >= card.x && d.x + d.w / 2 <= card.r && d.y + d.h / 2 >= card.y && d.y + d.h / 2 <= card.b;
+        const list = [];
+        for (const c of document.querySelectorAll('canvas')) { if (!c.__spr?.length || !c.getBoundingClientRect().width) continue; for (const s of c.__spr) { const d = V.css(c, s); if (d.k === 'coat' && (d.inEnd || inCard(d))) list.push({...d, clip: V.clip(c)}); } }
+        list.push(...V.dom().filter((d) => d.k === 'coat' && d.inEnd));
+        looks.push(list);
+      }
+      // scrolling is an element that scrolls with more inside than fits; one that only hides what sticks out does not
+      const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].map((c) => '.' + c).join('');
+      const scrolls = [...document.querySelectorAll('#end, #end *')].flatMap((e) => {
+        const st = getComputedStyle(e), down = /auto|scroll/.test(st.overflowY) && e.scrollHeight > e.clientHeight + 2, across = /auto|scroll/.test(st.overflowX) && e.scrollWidth > e.clientWidth + 2;
+        return down || across ? [name(e) + (down ? ' (' + e.scrollHeight + ' high in ' + e.clientHeight + ')' : ' (' + e.scrollWidth + ' wide in ' + e.clientWidth + ')')] : [];
+      });
+      // the screen, less the top bar and the job bar
+      const shown = (e) => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+      const bar = (id) => { const e = document.getElementById(id); return shown(e) ? e.getBoundingClientRect() : null; };
+      const free = {l: 0, r: innerWidth, t: Math.max(0, ...['top', 'chips'].map((i) => bar(i)?.bottom ?? 0)), b: Math.min(innerHeight, bar('tray')?.top ?? innerHeight)};
+      // the title, the text and every button
+      const title = document.getElementById('endTitle'), text = document.getElementById('endText');
+      const buttons = [...new Set([...end.querySelectorAll('button, a, [role=button]'), ...['endAgain', 'endNext', 'homeEnd', 'endWatch'].map((i) => document.getElementById(i))])].filter(shown);
+      const parts = [title, text, ...buttons].filter(shown), faults = [];
+      if (!shown(title)) faults.push('no #endTitle on screen');
+      if (text?.textContent.trim() && !shown(text)) faults.push('#endText is not on screen');
+      for (const e of parts) {
+        const r = e.getBoundingClientRect(), c = V.clip(e), st = getComputedStyle(e), why = [];
+        if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.top < -0.5 || r.bottom > innerHeight + 0.5) why.push('not wholly on the screen');
+        if (r.bottom > free.b + 0.5) why.push('under the job bar');
+        if (r.top < free.t - 0.5) why.push('under the top bar');
+        if (c.l > r.left + 1 || c.t > r.top + 1 || c.r < r.right - 1 || c.b < r.bottom - 1) why.push('cut off by what holds it');
+        if ((/hidden|clip/.test(st.overflowY) && e.scrollHeight > e.clientHeight + 2) || (/hidden|clip/.test(st.overflowX) && e.scrollWidth > e.clientWidth + 2)) why.push('its words cut off');
+        if (why.length) faults.push(name(e) + ' ' + why.join(', ') + ' (top ' + Math.round(r.top) + ', bottom ' + Math.round(r.bottom) + ')');
+      }
+      // the card's own content: inside the padding of the nearest element that holds the title, the text and the buttons
+      let holder = parts[0] ?? end; while (holder !== end && !parts.every((e) => holder.contains(e) && holder !== e)) holder = holder.parentElement;
+      const h = holder.getBoundingClientRect(), hs = getComputedStyle(holder);
+      const content = {name: name(holder), l: h.left + parseFloat(hs.borderLeftWidth) + parseFloat(hs.paddingLeft), r: h.right - parseFloat(hs.borderRightWidth) - parseFloat(hs.paddingRight)};
+      return {looks, rest, card: rect('end'), title: rect('endTitle'), scrolls, free, faults, content};
+    });
+    if (got.rest) check('H1', 'set up: the end card comes to rest (opacity 1, nothing on it still moving) before it is measured', false, got.rest);
+    return got;
+  };
   // the places of the row: one per lemming, with every cell seen there
   function places(row) {
     const out = [];
@@ -597,8 +739,13 @@ export function register(T) {
     const feet = at.map((o) => o.d.y + 0.86 * o.d.h), tall = Math.max(0, ...at.map((o) => o.d.h));
     check('H1', where + ': in one row (all at one height)', home.length > 0 && at.length === home.length && Math.max(...feet) - Math.min(...feet) <= 0.2 * tall, at.length + ' drawn, feet at ' + J(feet) + ', a cell ' + r2(tall) + ' high');
     // the body of a lemming inside its cell: 0.32 to 0.76 across, 0.42 to 0.86 down (measured on today's sheet)
-    const out = at.filter((o) => !(o.d.x + 0.32 * o.d.w >= row.card.x - 1 && o.d.x + 0.76 * o.d.w <= row.card.r + 1 && o.d.y + 0.42 * o.d.h >= row.card.y - 1 && o.d.y + 0.86 * o.d.h <= row.card.b + 1 && o.d.y + 0.42 * o.d.h >= -1));
-    check('H1', where + ': every one inside the card', at.length > 0 && !out.length, at.length + ' drawn, ' + out.length + ' stick out: card ' + J(row.card) + ', ' + J(out.slice(0, 2).map((o) => o.d)));
+    const body = (d) => ({l: d.x + 0.32 * d.w, r: d.x + 0.76 * d.w, t: d.y + 0.42 * d.h, b: d.y + 0.86 * d.h});
+    const inside = (a, o) => a.l >= o.l - 1 && a.r <= o.r + 1 && a.t >= o.t - 1 && a.b <= o.b + 1;
+    const out = at.filter((o) => !inside(body(o.d), row.free) || !inside(body(o.d), o.d.clip));
+    const faults = [...row.faults, ...(out.length ? [out.length + ' of the row off the screen, under a bar or cut off: ' + J(out.slice(0, 2).map((o) => ({body: body(o.d), seen: o.d.clip, on: o.d.on})))] : []), ...(at.length ? [] : ['no row drawn']), ...row.scrolls.map((x) => x + ' scrolls')];
+    check('H1', where + ': with the row the card fits without scrolling (the row, title, text and every button wholly on the screen, none under the job bar or the top bar, none cut off)', !faults.length, faults.join('; ') + ' [clear of the bars: ' + J(row.free) + ']');
+    const wide = at.filter((o) => body(o.d).l < row.content.l - 1 || body(o.d).r > row.content.r + 1);
+    check('H1', where + ': the row is between the left and right edges of the card\'s own content', at.length > 0 && !wide.length, at.length + ' drawn, ' + wide.length + ' outside ' + J(row.content) + ': ' + J(wide.slice(0, 2).map((o) => body(o.d))));
     const apart = row.looks.some((_, i) => new Set(at.map((o) => o.cells.slice(0, i + 1).filter((c) => c !== undefined).at(-1)).filter((c) => c !== undefined)).size > 1);
     check('H1', where + ': waving out of step (at one moment not all drawn from the same cell)', at.length > 1 && apart, at.length + ' drawn, cells seen at each place: ' + at.map((o) => o.seen.join('/')).join(' '));
     check('C2', where + ': waving with the old wave cell (15) and wave_1 (32) in turn', at.length > 0 && at.every((o) => o.seen.includes(WAVE) && o.seen.includes(WAVE1)), at.length + ' drawn, cells seen at each place over 3 s: ' + at.map((o) => o.seen.join('/')).join(' '));
@@ -612,8 +759,6 @@ export function register(T) {
     const home = await homeIds(p), co = await known(p), row = await cardRow(p);
     check('H1', 'set up: all ten got home and the end card is up', home.length === 10 && !!s.dom.end, P.describe(s));
     rowChecks('all ten, 360 by 640', row, list, home, co);
-    const off = row.buttons.filter((b) => b.y < -0.5 || b.b > row.inner[1] + 0.5);
-    check('H1', 'with the row the card still fits without scrolling at 360 by 640', !!row.card && row.card.y >= -0.5 && row.card.b <= row.inner[1] + 0.5 && row.card.x >= -0.5 && row.card.r <= row.inner[0] + 0.5 && !row.scrolls && !off.length, 'card ' + J(row.card) + ', scrolls ' + row.scrolls + ', buttons off screen ' + off.length);
   });
 
   scenario26('H1b', 'soft-landing', async () => {

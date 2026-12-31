@@ -61,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 13:05 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 13:08 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -469,4 +469,20 @@ I searched both files. Things only an eye or ear can judge are left out.
 - I ran C3b, H1 and Z2 (with Z2b to Z2d) with V26_TRY=1, one at a time; SN2a and SN3a only in a copy with the "is it there" gates bypassed. I did not run LD4c, LD5a or LD6b themselves.
 - One slip: I ran a read-only `git status` once, although the brief says no git. It changed nothing.
 - No file of the tests was changed. My scratch files are in `check26/scratch/`.
+
+### Helper F2 (mends to the loading and sound checks)
+
+# helper F2: the eight mends to tests/lib/v26_loading_sound.mjs - DONE (copy from before: v26_loading_sound.before.mjs)
+1 landing = fall -> not fall, or still falling with `fall` gone down. land_check.mjs (rules): every landing found at 0.05 s looks, none false.
+  At 0.1 s looks two idle runs still miss some (turn-back 29/30, up-and-over 5/10): a short fall, then a longer one. Not mended further
+  (the brief fixes the rule; the scenarios that match 'land' look every 0.05 s while anybody falls).
+2 cardUp/endUp (displayed: client rects, no display none / visibility hidden; opacity not asked) used by win10, win8, toomany, stuck only.
+  `card`/`end` (seen) unchanged for SN1b and the rest. Today's page hides #card and #end with display:none (disp_probe.mjs).
+3 match(): never before the look (k), at most 0.25 watch s after. lo/hi removed (guard_walk, win*, toomany, stuck too).
+  Decided: 'play' on Play and "not from an idle lemming" (strokes) use the same 0.25 s.
+4 one NOTE (same text, printed once a run). 5 new SN3 check per speed: no gap over 1 s in 'dig' while three dig (and at least one).
+6 5 x (0.3 s of clock + 0.3 s real) before counting. 7 ERR_CONNECTION_REFUSED console lines after web.close() removed. 8 NOTE.
+Trials in fix26/trial/ (copy of check26/scratch with my file): SN2a 26/26 PASS.
+today.txt: 36 FAIL 0 PASS, 38 s. j3.txt: J3 alone, 1 PASS, nothing of mine.
+Not exercised: mend 6 (no page shows the failure words).
 <!-- helpers' progress: end -->
