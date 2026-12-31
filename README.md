@@ -164,6 +164,7 @@ node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # c
 - 2026-12-30, Peregrine: a test's own names in the page must not be the page's. A check kept its samples in `window.__rec`, the flight recorder, and the page threw on every frame of that section; only the suite's own count of page errors (5,814) showed it. Give test globals a prefix of their own.
 - 2026-12-30, Peregrine: `pkill` without `-9` does not stop a puppeteer test on the Mac either. A stray random-play run loaded the chip and doubled the frame cost I then measured. The Mac is also used by other chats, so measure a frame's cost only beside the build before, in the same minute, and compare.
 - 2026-12-30, Peregrine: every turn of a chat ends in a line that reaches James's phone, and an empty last line is refused. A chat that must stay silent keeps one turn open, with waits of a few minutes between looks at its helpers' files, until there is something for him to do.
+- 2026-12-31 (Peregrine): a whole session can be suspended for hours without notice (22:33 to 08:05 here). Committed work survives; helpers stop where they are; a wake-up set with send_later did not fire during it. So commit before every long run, keep each helper's notes file current, and expect the morning to start where the evening stopped.
 
 ## Lessons from Peregrine (2026-12-28)
 

@@ -7,7 +7,7 @@ In one line: the Moon level seen from above and behind, the ship at one height, 
 ## TM. Modes
 
 - TM1. On the plain page START starts this version. With `chase` in the address (`index.html#chase`) START starts the parked chase game exactly as round 5 flew, with its VIEW and GUNS switches. `#raised` and `#dev` stay as they are.
-- TM2. Every existing test hook that starts the chase game (`__fly`, `#gpucheck` and the rest) still starts the chase game, so no existing test changes. This version has its own: `__flyTop(...)`, and `top` in the address beside `gpucheck` (`#top&gpucheck&live=20`; the scan, `live` and `bench` forms all work with it).
+- TM2. Every existing test hook that starts the chase game (`__fly`, `#gpucheck` and the rest) still starts the chase game, so those tests do not change. The few old tests that tap START on the plain page (chase, recorder, guns, the messy library) take `#chase` in their page address: that is the only change to them. This version has its own: `__flyTop(...)`, and `top` in the address beside `gpucheck` (`#top&gpucheck&live=20`; the scan, `live` and `bench` forms all work with it).
 - TM3. Nothing the chase game does changes. Its guards pass as they do today.
 
 ## TV. The view
@@ -35,7 +35,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 - TO1. Nothing needs height or roll. Nothing hangs down to the ship's height across the way. No gap is narrower than 33 m (two and a half ships).
 - TO2. A rock standing in the channel either can be shot apart and stands on the centre third of the floor, or stands aside and leaves a way at least 33 m wide. It is in the picture for at least 2 s before it reaches the ship's home row.
-- TO3. Touching rock. Driven sideways into rock by the thumb: the wing is damaged (one hull point, at most one a second, and the HUD says which part and why) and the ship is held off the rock. Carried nose-first into the face of a rock: the ship is lost, as today. A wall that only sweeps across a still ship in a bend pushes it aside and does no damage.
+- TO3. Touching rock. Driven sideways into rock by the thumb: the wing is damaged (one hull point, at most one a second, and the HUD says which part and why) and the ship is held off the rock. Carried nose-first into the face of a rock: the ship is lost, as today. A wall that only sweeps across a still ship in a bend pushes it aside and does no damage. Walls never take the ship: the edge of the wall that limits the ship is taken far enough ahead that a jag in it slides the ship aside in time, so a thumb held against a wall for the whole level never loses the ship (added 31 Dec: the first build lost it to a jag met nose-first in 2 holds of 6). Only rock standing in the channel can take the ship nose-first.
 - TO4. The level keeps its length, speed and bends: 7,800 m at 125 m/s, about 63 s. A ship whose thumb never moves comes through the rock alive from start to end.
 
 ## TH. What is on the picture
@@ -60,7 +60,7 @@ True of every enemy:
 
 - TB1. Nose first. An enemy always points the way it is moving over the ground. Nothing slides backwards or sideways, and nothing hangs in the picture while the ground runs away under it. A craft may hover over one spot, facing up the canyon toward the ship: it then comes down the picture at the speed of the ground. (James on the 28 Dec build: enemies that "linger or move backwards" looked strange.)
 - TB2. Seen coming. An enemy from ahead is in the picture from the top edge. An enemy from behind or from the side is announced by a mark on that edge for a second before it comes in. Nothing appears in the middle of the picture.
-- TB3. It moves like a craft: it banks into turns, shows its underside in a pull-up or a flip, and takes at least 0.4 s to change direction. The 3D scout is used in four roles: drone (small, pale, no guns), scout, leader (a little larger, red trim) and heavy (nearly twice the size, dark, red lights).
+- TB3. It moves like a craft: it banks into turns, shows its underside in a pull-up or a flip, and takes at least 0.4 s to change direction. The 3D scout is used in four roles: drone (small, pale, no guns), scout, leader (a little larger, red trim) and heavy (nearly twice the size, dark, red lights). Every craft carries lights, so that it reads in the shadow of the wall, and one that can be shot is at least 24 px wide on a 390 px picture.
 - TB4. It arrives, acts and leaves. None stays more than 8 s. One that leaves does so by turning away over a wall or by passing the ship, never by fading.
 - TB5. Hit shapes are generous: a bolt that passes within the craft's outline widened by a third counts. A hit flashes the craft. A kill is an explosion whose pieces fall behind with the ground.
 
@@ -92,7 +92,7 @@ What the player gets:
   5. 34 to 36 s: a rest, in a bend.
   6. 36 to 50 s, combinations: flights that overlap, two overtakes, a pincer of two passes from the walls, and single-file snakes in the narrow part.
   7. 50 to 55 s: a breather, with a REPAIR.
-  8. Then the skull, with the camera easing down to face it, in its three phases as built. The level ends when the skull breaks or the ship is lost.
+  8. Then the skull, with the camera easing down to face it, in its three phases as built. The level ends when the skull breaks or the ship is lost. Not in the first battle build: the skull lives in the 28 Dec plane game (its own small world and sprite ships), which this version is not built on, so it needs a job of its own. Until then the level runs out and ends at 63 s with an end panel.
 
 How hard, measured with the scripted thumbs over six seeds, as round 5 was:
 
