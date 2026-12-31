@@ -1,0 +1,8 @@
+tunnel left, top: never taken  refused: No wall ahead to tunnel.
+tunnel left, f440: [any 164..284: 10] [any 304..420: 10] [any 448..460: 10] [after 164..284: 10] [after 304..420: 10] [after 448..460: 10]  refused: Ice and stone cannot be dug.
+tunnel left, f580: [any 100..128: 10] [any 164..172: 10] [after 100..128: 10] [after 164..172: 10]  refused: Ice and stone cannot be dug. / No wall ahead to tunnel.
+tunnel left, f720: [any 40..44: 10] [any 56..88: 10] [any 124..156: 10] [any 176..212: 10] [after 40..44: 10] [after 56..88: 10] [after 124..156: 10] [after 176..212: 10]  refused: Ice and stone cannot be dug.
+dig left, top: [any 204..204: 10] [after 204..204: 10]  refused: Ice and stone cannot be dug. / There is nothing there to dig.
+dig left, f440: [any 164..188: 10] [any 460..460: 10] [after 164..188: 10] [after 460..460: 10]  refused: Ice and stone cannot be dug.
+dig left, f580: [any 224..284: 10] [after 224..284: 10]  refused: Ice and stone cannot be dug.
+dig left, f720: [any 40..40: 10] [after 40..40: 10]  refused: Ice and stone cannot be dug.

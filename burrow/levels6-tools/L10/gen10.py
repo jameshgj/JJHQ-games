@@ -1,7 +1,7 @@
 # builds Level 10's blueprint from helper B's (before/). usage: gen10.py <out folder> [key=value ...]
 import json, sys, os
 P = dict(L=56, S=160, W=236, w=40, every=0.9, first=0.6, st=290, sw=22, st2=282, sw2=6, rx=150, ry=270, rm='snow', rt=200,
-         depth=560, pinx=168, ie=372, wall=14, x0=14, sh=5)
+         depth=560, f3=574, pinx=168, ie=372, wall=14, x0=14, sh=5)
 for a in sys.argv[2:]:
     k, v = a.split('=')
     try: P[k] = float(v) if '.' in v else int(v)
@@ -26,6 +26,8 @@ left1 = find(poly=[[100,386],[116,372],[270,372],[286,386],[286,440],[100,440]])
 wall = find(mat='snow', rect=[286,365,316,442])
 left2 = find(poly=[[100,526],[116,512],[270,512],[286,526],[286,580],[100,580]])
 hall = find(poly=[[40,666],[56,652],[424,652],[440,666],[440,720],[40,720]])
+for p in left2['poly']:
+    if p[1] > 560: p[1] = P['f3']
 shapes = base + [top, rright, left1, wall, left2, hall,
     # the pool, made narrow, with the ice shelf under its near lip
     ice([W-10,302,W+w+10,344]), air([W,296,W+w,306]),
@@ -48,7 +50,7 @@ shapes = base + [top, rright, left1, wall, left2, hall,
     {"mat":"stone","rect":[34,723,446,742],"crisp":True},
     air([316,410,380,440]),
     ice([190,440,286,460]),
-    ice([100,580,200,600])]
+    ice([100,P['f3'],200,P['f3']+20])]
 b['shapes'] = shapes
 b['labels']['water'] = [W + 20, 354]
 b['pin'] = {"x": P['pinx'], "y": 300}

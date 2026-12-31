@@ -20,3 +20,7 @@ second Build instead of Guard: max 5; Build at every x 160..238: no guard 4 home
 step 3 done: c2 installed (blueprint, demo, build, start_flat copy); sim 10 home 103.204 s, idle first death as above;
 masks and sketch looked at (reads as the mock-up; difference: a low snow roof over the shaft-to-burrow stretch, as Level 9).
 next: step 4, the sweep -> home-before-dark_after.{txt,json}
+c3 (kept, installed): as c2 but the second left chamber's floor 580 -> 574 (gen10 f3). Why: a spare Build given to a LEFT
+walker on floor 440 made a stair over the dig2 hole and a 176 fall (7 lost at x 268..296, same in helper B's version);
+at 574 no such loss at any x (lb10.mjs build), longest safe fall 148. sim 10 home. Sweep restarted on c3.
+left-walker checks: lb10.mjs (all floors), rescue.mjs (second job after a stuck lower-floor Build).

@@ -1,0 +1,6 @@
+home-before-dark: need 8 of 10, jobs guard 2, dig 4, tunnel 2, build 2; the demo: all (10 home)
+
+build (build): 17 tries
+  right  x 161-235  y 300..302  all
+  right  x 240-240  y 302       lost 0 home (3 water) [spare demo]  first: 3 water at 241,310
+  total: all 16, lost 1
