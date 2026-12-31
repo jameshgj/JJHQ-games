@@ -220,3 +220,7 @@ ice; the thump job and Climb; levels 11 to 20.
   message may have been meant for that chat. What is certain here: this game's page is 4.5 MB because it carries every
   level's picture. STEP 4d added (brief written): pictures fetched per level and cached; target Level 1 playable in under
   6 s on fast 3G, from 36 s. It goes to the page builder after 4c. He was told how I read his message.
+- 09:00, JAMES, a third message: "on the Shield tab, you could definitely visualize some of these things like closed doors
+  ... if the patio door's open ... that should be visualized ...". That is his home dashboard, so this and the 08:59
+  message (rules page, dashboard latency) were typed into the wrong chat; he was told to paste both into the home chat
+  (this chat cannot reach it). Step 4d stays all the same: the game's own page is 4.5 MB and would double with ten levels.
