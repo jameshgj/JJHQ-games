@@ -51,7 +51,8 @@ S.TV4=async()=>{ await page(390,844);size='390x844';await flight(null);await g.p
 S.TF1=async(W,H)=>{ for(const still of [true,false]){ await flight(220,still);await place(W*.5,H*.6);const rows=[];let lag=0,end=0;
     // [name, dx in W, dy in H, px a step]
     for(const [name,dx,dy,step] of [['slow right',.1,0,3],['fast left',-.3,0,45],['one huge jump up and right',.3,-.14,999],['down',0,.18,20],['diagonal, moderate',-.2,-.1,12]]){
-      if(!still)await g.at(220,false);
+      if(still)await place(W*.5,H*.6);
+      if(!still){await g.at(220,false);await place(W*.5,H*.6);}       // a flight that has run past is started again, so the ship is put back first
       const x0=W*.5,y0=H*.65;await g.hand.down(1,x0,y0);const a=await g.S();await record();await g.hand.drag(1,x0+dx*W,y0+dy*H,step,1);await g.frames(1);const rec=await stop();
       await wait(100);await g.frames(2);const z=await g.S(),e=Math.hypot(z.x-a.x-dx*W,z.y-a.y-dy*H);
       let l=0;for(const r of rec)if(r.stepped&&r.fx!=null)l=Math.max(l,Math.hypot((r.x-a.x)-(r.fx-x0),(r.y-a.y)-(r.fy-y0)));
@@ -74,8 +75,11 @@ S.TF3=async(W,H)=>{ const [y0,y1]=boxY(W,H),dirs={left:[-1,0],right:[1,0],top:[0
   const R=rows,yLo=Math.min(...R.map(r=>r.y)),yHi=Math.max(...R.map(r=>r.y)),side=Math.min(...R.map(r=>Math.min(r.sideL,r.sideR)));
   say('TF3','dragged far past every side and corner: centre between 38% of the height and 112 px above the bottom (scaled), whole ship 4% of the width inside each side',[ge(yLo,y0-.6),le(yHi,y1+.6),ge(side,4-.2)],{limitsY:[f1(y0),f1(y1)],y:[yLo,yHi],leastSidePct:side,rows:R.map(r=>[r.name,r.x,r.y,r.sideL,r.sideR])});
   say('TF3','the ship does reach the top and the bottom of its box',[le(Math.max(...R.filter(r=>r.d[1]<0).map(r=>r.y)),y0+1.5),ge(Math.min(...R.filter(r=>r.d[1]>0).map(r=>r.y)),y1-1.5)],{limitsY:[f1(y0),f1(y1)],reached:[yLo,yHi]});
+  // one quick drag from high against a side out past the bottom corner: the ship grows on the picture as it comes down, and every frame is judged
+  const dives=[];for(const d of [-1,1]){await flight(220,true);await place(W*.5,H*.6);await push(W,H,[0,-1]);await g.hand.up(1);await push(W,H,[d,0]);await g.hand.up(1);await g.hand.down(1,W*.5,H*.2);await record();await g.hand.move(1,W*.5+d*W*1.2,H*1.3,6);const rec=await stop();await g.hand.up(1);const q=rec.map(r=>Math.min(r.l,W-r.r)/W*100);dives.push({side:d<0?'left':'right',leastPct:f(Math.min(...q)),framesUnder:q.filter(v=>v<3.8).length,frames:q.length});}
+  say('TF3','one quick drag from high against a side down past the bottom corner: the whole ship stays 4% inside the side in every frame (3.8 allowed)',[ge(Math.min(...dives.map(q=>q.leastPct)),3.8),ge(Math.min(...dives.map(q=>q.frames)),4)],dives);
   // while the level flies, a thumb scrubbing round the whole glass, at five places (the finger is up while the run is moved, and the picture settles first)
-  await flight(100,false);await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;});const all=[];for(let k=0;k<5;k++){await g.at(100+k*750,false);await g.frames(8);await g.hand.down(1,W*.5,H*.6);await record();for(let i=0;i<9;i++){await g.hand.move(1,(rnd()*1.6-.3)*W,(rnd()*1.4-.2)*H,1);if(i%3===0)await g.frames(3);}all.push(...await stop());await g.hand.up(1);}
+  await flight(100,false);await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;});const all=[];for(let k=0;k<5;k++){await g.at(100+k*750,false);await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;});await g.frames(8);await g.hand.down(1,W*.5,H*.6);await record();for(let i=0;i<9;i++){await g.hand.move(1,(rnd()*1.6-.3)*W,(rnd()*1.4-.2)*H,1);if(i%3===0)await g.frames(3);}all.push(...await stop());await g.hand.up(1);}
   const P=(await g.S()).pic,a=all.filter(r=>r.alive&&r.mode==='play');const lo=Math.min(...a.map(r=>r.y-P.t)),hi=Math.max(...a.map(r=>r.y-P.t)),sd=Math.min(...a.map(r=>Math.min(r.l-P.l,P.l+W-r.r)/W*100));
   say('TF3','the same while the level flies and the thumb scrubs wildly (every frame judged)',[ge(a.length,60),ge(lo,y0-.6),le(hi,y1+.6),ge(sd,4-.2)],{frames:a.length,y:[f1(lo),f1(hi)],limitsY:[f1(y0),f1(y1)],leastSidePct:f1(sd),seed:SEED}); };
 
@@ -254,12 +258,139 @@ S.TH4=async()=>{ await g.load();const title=await g.p.evaluate(()=>document.quer
   say('TH4','the pause panel shows no VIEW or GUNS row',[is(r.rows,0),is(/\bVIEW\b|\bGUNS\b/.test(r.text),false)],{rows:r.rows,panel:r.text.slice(0,200)});
   say('TH4','the title and the help lines say this version is flown by dragging, from above',[is(/drag|thumb|finger/i.test(title),true),is(/from above/i.test(title),true),is(/drag|thumb|finger/i.test(r.text),true)],{title:title.slice(0,200),panel:r.text.slice(0,200)}); await g.tap('#restart');await g.tap('#pause');const t2=await g.p.evaluate(()=>[...document.querySelectorAll('#paused .seg, #paused .segnote')].filter(e=>__tm_shown(e)).length);say('TH4','still no such row after START AGAIN',[is(t2,0)],{rows:t2}); };
 
-const ORDER=['TM1','TV3','TV4','TF1','TF2','TF3','TF4','TF5','TF6','TF7','TF8','TF9','TO1','TO2','TO3','TO4','TH1','TH2','TH4'];
+// ---------------- the messy cases.  Every line starts with the id of the rule the mess could break ----------------
+const pdist=(a,b)=>f(dist(a,b));
+const drag1=async(id,dx,dy,step=12)=>{const [x,y]=g.hand.F.get(id);await g.hand.drag(id,x+dx,y+dy,step,1);await wait(100);await g.frames(2);return g.S();};
+const second=async sel=>{const q=await g.centre(sel);if(!q)throw new Error('second finger: not on screen '+sel);await g.hand.down(7,q[0],q[1]);await g.hand.up(7);};
+const lagOf=(rec,a,x0,y0)=>{let l=0;for(const r of rec)if(r.stepped&&r.fx!=null)l=Math.max(l,Math.hypot((r.x-a.x)-(r.fx-x0),(r.y-a.y)-(r.fy-y0)));return l;};
+
+S.Mmind=async(W,H)=>{ await flight(220,true);await place(W*.5,H*.6);
+  // changed minds: right, back, right again, up, down, up, without lifting
+  const x0=W*.5,y0=H*.75;await g.hand.down(1,x0,y0);const a=await g.S();await record();const legs=[[.18,0],[-.18,0],[.12,0],[.12,-.1],[-.15,.06],[0,-.08],[.05,.02]];for(const [dx,dy] of legs)await g.hand.stream(1,x0+dx*W,y0+dy*H,28);await g.frames(2);const rec=await stop();await wait(100);await g.frames(2);const z=await g.S(),end=[z.x-a.x-.05*W,z.y-a.y-.02*H];
+  say('TF1','seven reversals without lifting: ends 1 for 1 (0.5 px), never more than 12 px behind on the way',[le(Math.hypot(...end),.5),le(lagOf(rec,a,x0,y0),12),ge(rec.length,10)],{offAtEnd:f(Math.hypot(...end)),worstBehind:f(lagOf(rec,a,x0,y0)),frames:rec.length});
+  const roll=Math.max(...rec.map(r=>Math.abs(r.roll)));await g.play(.5);const rl=await g.p.evaluate(()=>__game.hero.roll);say('TF8','after all the reversals the ship never banked past about 30 degrees and is level again',[le(roll,34),le(Math.abs(rl),2)],{mostBank:f1(roll),then:f1(rl)});await g.hand.up(1);
+  // push past a limit, change your mind, push again, change it again
+  await place(W*.5,H*.6);await g.hand.down(1,W*.5,H*.7);let x=W*.5;const steps=[];for(const [d,ask] of [[W*1.2,null],[-3,-3],[W*.8,null],[-1,-1],[200,null],[-20,-20]]){const s=await g.S();x+=d;await g.hand.move(1,x,H*.7);await wait(100);await g.frames(2);const t=await g.S();if(ask!==null)steps.push([ask,f(t.x-s.x)]);}await g.hand.up(1);
+  say('TF4','push far past the side, come back a little, push again, come back again: every bit of travel back moves the ship at once',steps.map(([ask,got])=>near(got,ask,.6)),{'[asked,moved]':steps});
+  // fast taps
+  await place(W*.5,H*.6);const t0=await g.S();for(let i=0;i<14;i++){const p=[rnd()*W*.9+W*.05,H*(.25+rnd()*.6)];g.hand.F.set(20+i,p);await g.c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:20+i,x:p[0],y:p[1]}]});g.hand.F.delete(20+i);await g.c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}await wait(300);await g.frames(3);const t1=await g.S();
+  say('TF6','fourteen fast taps all over the glass move nothing and pause nothing',[le(dist(t0,t1),.5),is(t1.paused,false),is(t1.mode,'play')],{moved:pdist(t0,t1),paused:t1.paused,seed:SEED});
+  await g.hand.down(1,W*.5,H*.75);const h0=await g.S();for(let i=0;i<6;i++){await g.hand.down(2,W*rnd(),H*(.3+rnd()*.5),1);await g.hand.up(2,1);}await wait(200);await g.frames(2);const h1=await g.S(),h2=await drag1(1,30,-20);await g.hand.up(1);
+  say('TF6','six fast taps by another finger while one holds: nothing moves, and the holding finger still steers 1 for 1',[le(dist(h0,h1),.5),near(h2.x-h1.x,30,.6),near(h2.y-h1.y,-20,.6)],{moved:pdist(h0,h1),then:[f(h2.x-h1.x),f(h2.y-h1.y)]});
+  // a finger that goes down on a button and slides off
+  await place(W*.5,H*.6);const b0=await g.S(),pc=await g.centre('#pause');await g.hand.down(1,pc[0],pc[1]);await g.hand.drag(1,W*.4,H*.6,50);await g.hand.drag(1,W*.7,H*.75,50);await g.hand.up(1);await wait(200);const b1=await g.S();
+  say('TF7','a finger that goes down on the pause button and slides off does not pause',[is(b1.paused,false),is(b1.panel,false)],{paused:b1.paused});
+  say('TF6','and that finger, having started on a button, does not steer (TOUCH.md F7; TF6 and TF7 do not quote it)',[le(dist(b0,b1),.5)],{moved:pdist(b0,b1)});if(b1.paused)await g.tap('#resume');
+  await g.hand.down(1,W*.5,H*.75);await g.hand.drag(1,pc[0],pc[1],40);const over=await g.S();await g.hand.up(1);await wait(200);const o1=await g.S();
+  say('TF7','a steering drag that runs over the pause button and lifts there does not pause',[is(over.paused,false),is(o1.paused,false)],{overIt:over.paused,afterLift:o1.paused});if(o1.paused)await g.tap('#resume');
+  for(const [sel,name,check] of [['#resume','RESUME',s=>s.paused],['#restart','START AGAIN',s=>s.paused&&s.score===sc.score&&s.t===sc.t],['#sound','SOUND',s=>s.paused]]){ if(!(await g.S()).paused)await g.tap('#pause');var sc=await g.S();const l0=await g.p.evaluate(()=>document.querySelector('#sound').textContent),q=await g.centre(sel);await g.hand.down(1,q[0],q[1]);await g.hand.drag(1,W*.08,H*.92,60);await g.hand.up(1);await wait(250);const s=await g.S(),l1=await g.p.evaluate(()=>document.querySelector('#sound').textContent);
+    say('TF7',`a finger that goes down on ${name} and slides off does nothing`,[is(check(s),true),is(l1,l0)],{paused:s.paused,panel:s.panel,sound:[l0,l1],t:[sc.t,s.t]});
+    await g.hand.down(1,W*.08,H*.92);const q2=await g.centre(sel);if(q2){await g.hand.drag(1,q2[0],q2[1],60);}await g.hand.up(1);await wait(250);const s2=await g.S(),l2=await g.p.evaluate(()=>document.querySelector('#sound').textContent);say('TF7',`a finger that slides onto ${name} from outside and lifts there does nothing`,[is(check(s2),true),is(l2,l1)],{paused:s2.paused,sound:l2}); }
+  if((await g.S()).paused)await g.tap('#resume');
+  // fast taps on pause and resume in turn
+  for(let i=0;i<5;i++){const p1=await g.centre('#pause');if(p1)await g.hand.tap(...p1);const r=await g.centre('#resume');if(r)await g.hand.tap(...r);}const e=await g.S(),e1=(await g.play(.3),await g.S());
+  say('TF7','five fast rounds of pause and RESUME end flying, with the clock running and no panel',[is(e.paused,false),is(e.panel,false),is(e1.t>e.t,true)],{paused:e.paused,panel:e.panel,clock:[e.t,e1.t]});
+  // wrong moves against the walls
+  await flight(1545,false);await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;});await g.hand.down(1,W*.5,H*.7);await record();for(let i=0;i<10;i++)await g.hand.stream(1,W*(i%2?-.2:1.2),H*(.55+.3*rnd()),110);const r2=await stop();await g.hand.up(1);const c=await g.p.evaluate(()=>__game.overlaps);
+  say('TF5','slammed from one wall to the other ten times while flying: never in rock',[le(r2.filter(q=>q.over).length,0),le(c,0),ge(r2.length,20)],{frames:r2.length,framesInRock:r2.filter(q=>q.over).length,gameCounted:c,alive:r2.at(-1).alive,seed:SEED}); };
+
+S.Mtwo=async(W,H)=>{ await flight(220,true);const A=[W*.3,H*.75],B=[W*.7,H*.7];
+  // every order of down and up; moves are asked of one finger at a time, and only the oldest on the glass may move the ship
+  const orders={'1 down, 2 down, 2 up, 1 up':['d1','d2','u2','u1'],'1 down, 2 down, 1 up, 2 up':['d1','d2','u1','u2'],'2 down, 1 down, 1 up, 2 up':['d2','d1','u1','u2'],'2 down, 1 down, 2 up, 1 up':['d2','d1','u2','u1'],'1 2 3 down, 1 2 3 up':['d1','d2','d3','u1','u2','u3'],'1 2 3 down, 3 2 1 up':['d1','d2','d3','u3','u2','u1']};
+  for(const [name,seq] of Object.entries(orders)){ await place(W*.5,H*.6);const on=[],jumps=[],moves=[];
+    for(const op of seq){const id=+op[1],before=await g.S();if(op[0]==='d'){const p=id===1?A:id===2?B:[W*.5,H*.35];await g.hand.down(id,p[0],p[1]);on.push(id);}else{await g.hand.up(id);on.splice(on.indexOf(id),1);}await wait(120);await g.frames(2);jumps.push(pdist(before,await g.S()));
+      for(const m of on){const s=await g.S(),d=(m%2?1:-1)*14,t=await drag1(m,d,-10),want=m===on[0]?[d,-10]:[0,0];moves.push([op,m,f(t.x-s.x-want[0]),f(t.y-s.y-want[1])]);await drag1(m,-d,10);} }
+    const worst=Math.max(...moves.map(m=>Math.hypot(m[2],m[3])));say('TF6',`fingers ${name}: no jump at any down or up, and only the oldest finger on the glass steers, 1 for 1`,[le(Math.max(...jumps),.5),le(worst,.6),ge(moves.length,4)],{jumps,worstError:f(worst),'wrong[after,finger,dx,dy]':moves.filter(m=>Math.hypot(m[2],m[3])>.6).slice(0,4)}); }
+  // both at once
+  await place(W*.5,H*.6);const s0=await g.S();g.hand.F.set(1,A);g.hand.F.set(2,B);await g.c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:A[0],y:A[1]},{id:2,x:B[0],y:B[1]}]});await g.frames(3);const s1=await g.S();
+  g.hand.F.set(1,[A[0]+40,A[1]]);g.hand.F.set(2,[B[0]-40,B[1]]);await g.c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:A[0]+40,y:A[1]},{id:2,x:B[0]-40,y:B[1]}]});await wait(150);await g.frames(3);const s2=await g.S();g.hand.F.clear();await g.c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(150);await g.frames(3);const s3=await g.S();
+  say('TF6','two fingers down in one instant, moving apart, up in one instant: one of them steers, no jump',[le(dist(s0,s1),.5),near(Math.abs(s2.x-s1.x),40,.6),le(Math.abs(s2.y-s1.y),.6),le(dist(s2,s3),.5)],{onDown:pdist(s0,s1),moved:f(s2.x-s1.x),onUp:pdist(s2,s3)});
+  // the second finger on the pause button while the first steers
+  await place(W*.5,H*.6);await g.hand.down(1,W*.3,H*.75);await drag1(1,20,0);await second('#pause');await wait(150);const p=await g.S();say('TF7','a second finger taps pause while the first steers: it pauses',[is(p.paused,true),is(p.panel,true)],{paused:p.paused});
+  await g.hand.up(1);if(!p.paused)await g.tap('#pause');await g.tap('#resume');const q=await g.S();say('TF7','first finger lifted on the panel, then RESUME: no jump',[le(dist(p,q),.5),is(q.paused,false)],{moved:pdist(p,q)}); };
+
+S.Mhold=async(W,H)=>{ await flight(220,true);await place(W*.5,H*.6);await g.hand.down(1,W*.4,H*.75);await drag1(1,25,-15);const a=await g.S();
+  await second('#pause');const b1=await drag1(1,-W*.2,-H*.15,30);await second('#resume');await wait(200);await g.frames(2);const c=await g.S();
+  say('TF7','a finger held through pause and resume, moved while paused: the ship does not move then or at RESUME',[is(b1.paused,true),le(dist(a,b1),.5),is(c.paused,false),le(dist(a,c),.5)],{whilePaused:pdist(a,b1),atResume:pdist(a,c)});
+  const d=await drag1(1,30,20);say('TF1','the same finger, still down after RESUME, drags the ship 1 for 1 (TOUCH.md F5: fingers on the picture keep their places)',[near(d.x-c.x,30,.6),near(d.y-c.y,20,.6)],{moved:[f(d.x-c.x),f(d.y-c.y)],asked:[30,20]});
+  await second('#pause');await second('#restart');await wait(250);await g.peace();await g.frames(2);const n=await g.S();
+  say('TF7','a finger held through START AGAIN: a clean flight, ship at home, not paused',[is(n.paused,false),is(n.mode,'play'),le(n.t,1.5),near(n.x-n.pic.l,W/2,.6),is(n.broken,0),is(n.hits,0)],{t:n.t,x:n.x,y:n.y,score:n.score});
+  await g.p.evaluate(()=>{__game.spd=0;});await wait(300);await g.frames(3);const n1=await g.S();say('TF6','the finger still held over the restart moves nothing until it moves',[le(dist(n,n1),.5)],{moved:pdist(n,n1)});
+  const n2=await drag1(1,-30,-20);say('TF1','and then drags the new ship 1 for 1',[near(n2.x-n1.x,-30,.6),near(n2.y-n1.y,-20,.6)],{moved:[f(n2.x-n1.x),f(n2.y-n1.y)],asked:[-30,-20]});
+  await g.hand.up(1);await wait(200);const l0=await g.S();await g.hand.down(1,W*.5,H*.75);await drag1(1,10,0);const l1=await g.S();await second('#pause');await g.hand.up(1);await second('#resume');await wait(200);await g.frames(2);const l2=await g.S();say('TF6','a finger lifted while paused: the ship is where it was after RESUME',[le(dist(l1,l2),.5),is(l2.paused,false)],{moved:pdist(l1,l2)});
+  // held through the loss, the card and FLY AGAIN
+  await flight(400,true);await g.p.evaluate(()=>{__game.hero.fire=1e9;});await g.at(900,true);await place(W*.5,H*.75);await g.hand.down(1,W*.5,H*.8);await g.p.evaluate(()=>{__game.spd=1;});await g.p.waitForFunction('!__game.hero.alive',{timeout:240000,polling:50});await drag1(1,40,-30);
+  await g.p.waitForFunction('__game.mode==="end"&&__tm_shown("#again")',{timeout:240000,polling:100});await wait(900);const c0=await g.S();await drag1(1,-60,-40,20);const c1=await g.S();say('TF7','E3: the finger still down through the loss and on the card: nothing restarts or pauses',[is(c1.mode,'end'),is(c1.paused,false),is(c1.score,c0.score)],{mode:c1.mode,score:[c0.score,c1.score]});
+  await second('#again');await wait(250);await g.peace();await g.frames(2);const m0=await g.S();await g.p.evaluate(()=>{__game.spd=0;});await wait(200);await g.frames(2);const m1=await g.S(),m2=await drag1(1,30,-20);await g.hand.up(1);
+  say('TF7','FLY AGAIN tapped by a second finger while the first is still down: a clean flight',[is(m0.mode,'play'),is(m0.paused,false),le(m0.t,1.5),is(m0.broken,0),is(m0.hull,4)],{t:m0.t,hull:m0.hull});
+  say('TF1','and the finger held all along steers the new ship 1 for 1, with no jump first',[le(dist(m0,m1),.5),near(m2.x-m1.x,30,.6),near(m2.y-m1.y,-20,.6)],{jump:pdist(m0,m1),moved:[f(m2.x-m1.x),f(m2.y-m1.y)]}); };
+
+// twenty restarts in a row
+const COUNT=()=>{const G=__game,E=__engine,N=__tm_n;return {listeners:N.listen,timeouts:N.timeout,intervals:N.interval,frameCallbacks:N.raf,craft:G.fo.length+G.en.length,bolts:G.sh.length,flashes:G.fl.length,blocks:E.rocks.list.length,standing:__terrain.STACKS.filter(k=>k[11]&&!k[5]).length,elements:document.querySelectorAll('*').length};};
+const frameMs=()=>g.p.evaluate(()=>new Promise(res=>{const d=[];let p=performance.now();const s=()=>{const n=performance.now();d.push(n-p);p=n;if(d.length<31)requestAnimationFrame(s);else{d.shift();d.sort((a,b)=>a-b);res(+d[15].toFixed(1));}};requestAnimationFrame(s);}));
+S.Mrestart=async(W,H)=>{ await flight(null);const times=[],counts=[],starts=[];let ms1=0,ms20=0,first=null;
+  for(let i=1;i<=20;i++){ if(i%3===0||i===20){await g.at(700,false);}                // some restarts after the standing rock has been shot
+    const before=await g.S();if(i%3===0)first=first||before.broken;await g.tap('#pause');await g.p.evaluate(()=>{window.__tm_rs=null;const e=document.querySelector('#restart');e.addEventListener('pointerdown',()=>{},{once:true});addEventListener('pointerup',ev=>{const t0=performance.now();const look=()=>{if(__game.mode==='play'&&!__game.paused&&__game.t<1.5)requestAnimationFrame(()=>window.__tm_rs=performance.now()-t0);else __tm_raf(look);};__tm_raf(look);},{once:true,capture:true});});
+    const q=await g.centre('#restart');await g.hand.down(1,q[0],q[1],0);await g.hand.up(1,0);await g.p.waitForFunction('window.__tm_rs!==null',{timeout:120000,polling:30});times.push(Math.round(await g.p.evaluate(()=>__tm_rs)));await g.peace();const s=await g.S();starts.push([s.score<=200*Math.ceil(s.t),s.hull,s.broken,s.hits,before.broken]);
+    await g.play(1);if(i===1){ms1=await frameMs();}if(i===1||i===20){await g.at(300,false);await g.frames(5);counts.push(await g.p.evaluate(COUNT));if(i===20){ms20=await frameMs();}else{ms1=await frameMs();}} else if(i===19){} }
+  const [a,z]=counts,shotRuns=starts.filter(s=>s[4]>0).length;
+  say('TF7','P6: twenty START AGAINs, some after shooting a standing rock: each a clean start',[is(starts.every(s=>s[0]&&s[1]===4&&s[2]===0&&s[3]===0),true),ge(shotRuns,5)],{restarts:starts.length,afterARockWasShot:shotRuns,bad:starts.filter(s=>!(s[0]&&s[1]===4&&s[2]===0&&s[3]===0))});
+  say('TF7','no restart takes more than half a second, tap to the first frame of the new flight (software drawing)',[le(Math.max(...times),500)],{ms:times});
+  say('TF7','nothing piles up: listeners, timers, frame callbacks, craft, rock blocks and page elements after restart 20 as after restart 1 (same place)',[le(z.listeners-a.listeners,0),le(z.timeouts-a.timeouts,2),le(z.intervals-a.intervals,0),le(z.frameCallbacks,a.frameCallbacks),le(z.craft,0),le(Math.abs(z.blocks-a.blocks),0),le(z.elements-a.elements,0),le(z.bolts,a.bolts+6),le(z.flashes,a.flashes+8),is(z.standing,a.standing)],{after1:a,after20:z});
+  say('TF7','the frame does not grow: middle of 30 frame times after restart 20 against after restart 1 (no more than a quarter longer)',[le(ms20,ms1*1.25+5),ge(ms1,1)],{msAfter1:ms1,msAfter20:ms20}); };
+
+S.Mlost=async(W,H)=>{ await flight(220,true);await place(W*.5,H*.6);
+  const after=async(name,lose)=>{await lose();await wait(200);await g.frames(3);const c0=await g.S();await g.hand.down(3,W*.75,H*.4);await wait(120);await g.frames(2);const c1=await g.S(),c2=await (async()=>{const t=await drag1(3,-20,20);await g.hand.up(3);return t;})();
+    say('TF6',`${name}: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1`,[le(dist(c0,c1),.5),near(c2.x-c1.x,-20,.6),near(c2.y-c1.y,20,.6),is(c2.paused,false)],{jump:pdist(c0,c1),moved:[f(c2.x-c1.x),f(c2.y-c1.y)],paused:c2.paused});await place(W*.5,H*.6);return c0;};
+  let a;const hold=async(dx,dy)=>{await g.hand.down(1,W*.4,H*.75);await drag1(1,dx,dy);a=await g.S();};
+  await hold(20,-10);let c=await after('pointercancel on a resting finger',()=>g.hand.cancel());say('TF6','pointercancel itself does not move the ship',[le(dist(a,c),.5)],{moved:pdist(a,c)});
+  await hold(10,0);await after('pointercancel in the middle of a fast drag',async()=>{const [x,y]=g.hand.F.get(1);await g.hand.stream(1,x+50,y,25);await g.hand.cancel(0);});
+  await hold(10,0);await g.hand.down(2,W*.7,H*.8);await after('pointercancel with two fingers down',()=>g.hand.cancel());
+  await hold(0,0);c=await after('a drag that runs off the left edge and ends there',async()=>{await g.hand.drag(1,-60,H*.75,40);await g.hand.up(1);});say('TF4','off the left edge: the ship is at its limit, on the picture, not beyond',[ge(c.l-c.pic.l,.04*W-.6),is(c.alive,true)],{left:f1(c.l-c.pic.l)});
+  await hold(0,0);c=await after('a drag that ends below the bottom of the picture',async()=>{await g.hand.drag(1,W*.5,H+80,60);await g.hand.up(1);});say('TF3','off the bottom: the ship stays in its box',[le(c.y-c.pic.t,H-112*W/390+.6)],{y:f1(c.y),limit:f1(H-112*W/390)});
+  await hold(0,0);c=await after('a drag that ends far off the top right corner',async()=>{await g.hand.drag(1,W+90,-90,60);await g.hand.up(1);});say('TF3','off the top right: the ship stays in its box',[ge(c.y-c.pic.t,.38*H-.6),le(c.r-c.pic.l,.96*W+.6)],{y:f1(c.y),right:f1(c.r)});
+  const pc=await g.centre('#pause');await g.hand.down(1,pc[0],pc[1]);await g.hand.cancel();await wait(200);const p=await g.S();say('TF7','a touch lost while on the pause button does not pause',[is(p.paused,false)],{paused:p.paused});if(p.paused)await g.tap('#resume');
+  await g.tap('#pause');for(const sel of ['#restart','#resume']){const q=await g.centre(sel),s0=await g.S();await g.hand.down(1,q[0],q[1]);await g.hand.cancel();await wait(200);const s=await g.S();say('TF7',`a touch lost while on ${sel==='#restart'?'START AGAIN':'RESUME'} presses nothing`,[is(s.paused,true),is(s.t,s0.t)],{paused:s.paused,t:[s0.t,s.t]});}
+  await g.tap('#resume');const r=await g.S();say('TF7','after all the lost touches the pause and RESUME buttons still work',[is(r.paused,false),is(r.mode,'play')],{paused:r.paused}); };
+
+S.Mhide=async(W,H)=>{ for(const held of [false,true]){ await flight(700,false);await place(W*.6,H*.65);if(held){await g.hand.down(1,W*.4,H*.75);await drag1(1,15,0);}const a=await g.S();await g.hide();await wait(1500);await g.show();await g.frames(3);const b1=await g.S();
+    const how=held?'with a finger held':'with no finger';
+    say('TF7',`hidden and shown ${how}: it comes back paused with the panel, hardly any game time gone (TOUCH.md V1; TOPDOWN does not quote it)`,[is(b1.paused,true),is(b1.panel,true),le(b1.t-a.t,.6)],{paused:b1.paused,panel:b1.panel,gameSecondsGone:f(b1.t-a.t)});
+    say('TF2',`hidden and shown ${how}: the ship is where it was, alive`,[le(dist(a,b1),.5),is(b1.alive,true),is(b1.hits,0)],{moved:pdist(a,b1),alive:b1.alive});
+    if(held){await g.hand.cancel();}if(b1.paused)await g.tap('#resume');await wait(100);await g.frames(2);const c=await g.S();await g.p.evaluate(()=>{__game.spd=0;});await g.hand.down(1,W*.5,H*.8);await wait(100);const d0=await g.S(),d=await drag1(1,-25,-15);await g.hand.up(1);
+    say('TF1',`after coming back ${how}, RESUME and a finger steer 1 for 1`,[is(c.paused,false),le(dist(b1,c),1),near(d.x-d0.x,-25,.6),near(d.y-d0.y,-15,.6)],{atResume:pdist(b1,c),moved:[f(d.x-d0.x),f(d.y-d0.y)]}); }
+  // hidden while paused, and three times in a row
+  await g.tap('#pause');const p=await g.S();for(let i=0;i<3;i++){await g.hide();await g.show();}await g.frames(3);const q=await g.S();say('TF7','hidden three times while paused: still paused, nothing moved, no time gone',[is(q.paused,true),is(q.panel,true),is(q.t,p.t),le(dist(p,q),.5)],{paused:q.paused,t:[p.t,q.t]});await g.tap('#resume');await g.play(.5);const r=await g.S();say('TF9','and the guns fire again after it',[ge(r.bolts,4),is(r.paused,false)],{bolts:r.bolts}); };
+
+// the picture resized and turned while flying
+const inPlace=(s,note)=>{const W=s.pic.w,H=s.pic.h,y=s.y-s.pic.t;return {alive:s.alive,hits:s.hits,y:f1(y),box:[f1(.38*H),f1(H-112*W/390)],left:f1(s.l-s.pic.l),right:f1(s.pic.l+W-s.r),pic:[Math.round(W),Math.round(H)],...note};};
+S.Msize=async(W,H)=>{ const turns=[[H,W,'turned on its side'],[W,H,'and back'],[430,932,'to a bigger phone'],[375,667,'to a small phone'],[W,H,'back again']];
+  for(const [s,u,held] of [[700,.5,false],[1545,.12,false],[1545,.88,true],[2950,.15,false],[4500,.85,true],[5750,.5,false]]){ await g.view(W,H);await wait(150);await flight(s,true);await place(W*u,H*.6);await g.p.evaluate(()=>{__game.spd=1;});if(held)await g.hand.down(1,W*.5,H*.8);
+    const out=[];let ok={alive:true,inside:true,rock:0,unhurt:true};
+    for(const [w,h,name] of turns){await g.view(w,h);await wait(350);let st=await g.S();const paused=st.paused;if(held){await g.hand.cancel().catch(()=>{});}if(st.paused){const q=await g.centre('#resume');if(q)await g.hand.tap(...q);}await g.play(.7);st=await g.S();const over=st.alive?await g.p.evaluate(()=>__tm_over()):0,pw=st.pic.w,ph=st.pic.h,y=st.y-st.pic.t;
+      const inside=y>=.38*ph-1&&y<=ph-112*pw/390+1&&st.l>=st.pic.l+.04*pw-1&&st.r<=st.pic.l+pw*.96+1;ok.alive=ok.alive&&st.alive;ok.inside=ok.inside&&inside;ok.rock+=over;ok.unhurt=ok.unhurt&&st.hits===0;out.push(inPlace(st,{name,paused,inside}));await shot(`Msize_${s}_${w}x${h}`);}
+    const at=`at ${s} m${u!==.5?', near a side':''}${held?', finger held':''}`;
+    say('TF5',`${at}: resized and turned five times in flight, the ship is never lost and never in rock`,[is(ok.alive,true),le(ok.rock,0)],{alive:ok.alive,pointsInRock:ok.rock,unhurt:ok.unhurt,steps:out.map(o=>[o.name,o.alive,o.hits,o.paused])});
+    say('TF3',`${at}: after each size the ship is inside its box and on the picture`,[is(ok.inside,true)],{outside:out.filter(o=>!o.inside)});
+    await g.hand.all();await g.view(W,H);await wait(300);let st=await g.S();if(st.paused){await g.tap('#resume');}await g.p.evaluate(()=>{__game.spd=0;});await place(W*.5,H*.6);const a=await g.S();await g.hand.down(1,W*.5,H*.8);const c=await drag1(1,20,-15);await g.hand.up(1);
+    say('TF1',`${at}: after all that a finger still drags 1 for 1`,[near(c.x-a.x,20,.6),near(c.y-a.y,-15,.6)],{moved:[f(c.x-a.x),f(c.y-a.y)]}); }
+  await g.view(W,H); };
+
+// the page held to 30 or 20 frames a second.  The stepped stretches of these sections then use steps of 1/30 or 1/20 s.
+const slow=async(fps,W,H)=>{ FPS=fps;tag=`[held to ${fps} a second] `;try{ await flight(100,false);const r=await g.p.evaluate(()=>new Promise(res=>{let n=0;const a=performance.now();const s=()=>{if(++n<40)requestAnimationFrame(s);else res(+(1000*40/(performance.now()-a)).toFixed(1));};requestAnimationFrame(s);}));console.log(`# ${size}: held to ${fps}, this machine really drew ${r} frames a second`);
+    say('TF9','the page really is held at or below that rate on this machine',[le(r,fps+1),ge(r,3)],{framesASecond:r});
+    await S.TF1(W,H);await S.TF2(W,H);await S.TO3(W,H);await S.TO4(W,H);
+    // a still thumb, stepped at the slow rate, at many places and across the box
+    const rows=[];for(const s of [700,1500,2900,4500,5750])for(const [u,v] of [[.3,.5],[.5,.77],[.7,.6]]){await g.at(s,true);await place(W*u,H*v);await g.hand.down(1,W*.5,H*.85);rows.push(await g.p.evaluate((s,u,v,fps)=>{const G=__game;G.spd=1;G.hullMax=G.hull=4;const a=__top();let m=0;for(let i=0;i<3*fps&&G.hero.alive&&G.mode==='play';i++){__simSkip(1/fps-1e-9,1/fps);const q=__top();m=Math.max(m,Math.hypot(q.x-a.x,q.y-a.y));}const b=__top();return {s,u,v,moved:+m.toFixed(2),alive:G.hero.alive,hits:G.nHits,atSide:Math.abs(b.x-b.box.x0)<6||Math.abs(b.x-b.box.x1)<6};},s,u,v,fps));await g.hand.up(1);}
+    say('TF2','a still thumb at fifteen places, 3 s each, stepped at that rate: never lost; keeps its place (0.5 px) wherever rock is not pushing it',[is(rows.every(q=>q.alive),true),le(Math.max(0,...rows.filter(q=>!q.atSide).map(q=>q.moved)),.5),ge(rows.filter(q=>!q.atSide).length,8)],{'[metre,u,v,moved,hits,atRock]':rows.map(q=>[q.s,q.u,q.v,q.moved,q.hits,q.atSide])});
+  } finally { FPS=0;tag=''; } };
+S.Mslow30=(W,H)=>slow(30,W,H);S.Mslow20=(W,H)=>slow(20,W,H);
+
+const ORDER=['TM1','TV3','TV4','TF1','TF2','TF3','TF4','TF5','TF6','TF7','TF8','TF9','TO1','TO2','TO3','TO4','TH1','TH2','TH4','Mmind','Mtwo','Mhold','Mrestart','Mlost','Mhide','Msize','Mslow30','Mslow20'];
 const OWN=new Set(['TV3','TV4']);          // these choose their own picture sizes
 const want=name=>!ONLY||ONLY.some(o=>name.startsWith(o)||(o==='TH3'&&name==='TH1'));
-const section=async(name,fn,sizes)=>{const t0=Date.now();cur=name;for(const [w,h] of sizes){size=w+'x'+h;try{if(!b.connected){b=await launch();g=null;}await page(w,h);await fn(w,h);}catch(e){say(name.replace(/^M.*/,'TF1'),'the section could not be run to its end',false,{section:name,error:e.message.split('\n')[0]});await fresh();}if(g){await g.hand.all().catch(()=>{});if(g.lostPeace)console.log('# __peace had to be set again '+g.lostPeace+' times');}}await fresh();console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
+const section=async(name,fn,sizes)=>{const t0=Date.now();cur=name;for(const [w,h] of sizes){size=w+'x'+h;try{if(!b.connected){b=await launch();g=null;}await page(w,h);await fn(w,h);}catch(e){say(name.startsWith('M')?'TF1':name,'the section could not be run to its end',false,{section:name,error:e.message.split('\n')[0]});await fresh();}if(g){await g.hand.all().catch(()=>{});if(g.lostPeace)console.log('# __peace had to be set again '+g.lostPeace+' times');}}await fresh();console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
 for(const name of ORDER)if(want(name))await section(name,S[name],OWN.has(name)?[SIZES[0]]:SIZES);
-//MESSY
 const errs=allErrs.flatMap(([s,a])=>a.map(e=>'['+s+'] '+e));size='-';
 say('TF7','no page error and no console error over the whole run',[le(errs.length,0)],{errors:errs.length,first:errs.slice(0,5)});
 console.log(`# ${n.PASS} passed, ${n.FAIL} failed, ${n.SKIP} skipped`);
