@@ -192,3 +192,22 @@ ice; the thump job and Climb; levels 11 to 20.
   MOMENTS: composite; a door strip (arrives, hops, waves, goes in), the end card with ten waving, a guard with the others
   facing it (the weakest: walkers do not stop to look). I looked at all four: each reads at phone size and they are four
   really different ideas. Sent to James at 08:55 with one question: which of them.
+- 08:55, STEP 6, ROUND 1 DONE (Opus medium, 219,805 tokens; `out/check3/`). A RULES 2.5: PASS (2,685 Builds compared with
+  a forced builder: none refused that could have laid a piece, none taken that laid nothing; 4,702 digs: none spent
+  without digging ground; 136 pending jobs followed). One small fault, older than 2.5, A1: a Tunnel given near the top
+  of a stair that ends against a wall is refused in 161 of 201 tries ("No wall ahead to tunnel."), taken and spent on a
+  sliver in 14, right in 26 (`tunstair2.mjs`); it matters only where a level has Build and Tunnel (First Snow, 9, 10).
+  B LEVEL 6: PASS, fair (no lost rows; one more Build rescues every stuck first Build; nobody can die). LEVEL 7: MISS,
+  three faults: 7.1 with no tap the first lemming drowns 3.8 s after Play and the level is lost at 7.1 s; 7.2 the way out
+  of the ice shelf is a dead end for 41 of 129 second Builds; 7.3 a Build just past the far lip strands everybody (the
+  stair passes above the door); and the Guard is not needed at all. LEVEL 8: PASS with one trap, 8.1: two Digs can line
+  up into a deadly drop (about 4 of 40 quick taps). C PAGE: PASS at both sizes (Levels 7 and 10 won by real taps; the lost
+  card's words; the guards-only card; "No room to build here."; ten names whole; all nine coats in every band).
+  Taste: Level 6 is easier than the levels before it (random play wins 53 of 100 there, 16 on Turn Back, 0 on First Snow).
+- DECIDED by the coordinator, 09:00: my earlier decision on Level 7 was wrong and is withdrawn. The ice shelf goes; Level 7
+  gets its deadly shaft back, as in the mock-up James approved and as on Levels 9 and 10, with the most generous windows
+  of the three (nobody lost in the first 6.5 s with no taps; a Guard on the first, second or third lemming coming back
+  still passes; a wrong first Guard or Build can be answered with the second). The roof over the door is lowered (7.3).
+  Level 8 loses its trap (8.1). STEP 2c started 09:00 (fresh Sonnet high, `out/levels6/A2/`; helper A was lost to the
+  06:00 restart). A1 is mended after the designers finish, so that the rules do not change under their sweeps. Then
+  round 2 of the check: Levels 7, 8, 9, 10 and A1.

@@ -381,3 +381,52 @@ on Level 1 and on First Snow at phone size (peek, wave, start of ease, mid, near
 `leaving.jpg`, eight frames of three lemmings in different coats going home on one level, at phone size and the same
 frames enlarged three times; and two short films as animated WebP or GIF, `opening.webp` and `leaving.webp`, each under
 1.5 MB, phone size, real speed.
+
+## Step 2c (Sonnet, high): Level 7 gets its deadly drop back and Level 8 loses a trap. Folder `/home/claude/work/out/levels6/A2/`
+Levels: `hold-the-line` (Level 7) and `two-ways-down` (Level 8). You may edit only those two level folders
+(`blueprint.json`, `demo.js`, and what `tools/blueprint.py` builds). Not the rules, the page, the tests or the tools.
+What happened. A designer (helper A) reshaped these levels yesterday (`/home/claude/work/out/levels6/A/`: PROGRESS.md, the
+sweep tables, `before/` with the old level files, `hold-the-line_masks.png`, `two-ways-down_masks.png`). An independent
+checker then tried to break them. Its report is in `/home/claude/work/out/check3/` (PROGRESS.md and scripts; the ones
+named below are its proofs: run them before and after your changes).
+LEVEL 7, HOLD THE LINE. The band comes out walking right towards water; the first lemming builds a bridge; the builder
+turns the others back and they walk left towards a long shaft; a Guard given to the first one coming back holds the line
+until the bridge is done. James approved it from a mock-up that says "long drop: deadly"
+(`/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`). Helper A replaced the deadly shaft with an ice shelf 22 units
+down that catches whoever falls, with a spare Build to get them out. The checker found that this does not work:
+ 7.1 Too little time: with no tap the first lemming drowns 3.8 s after Play and the level is lost at 7.1 s (`idle.mjs`).
+ 7.2 The way out of the shelf is often a dead end: 41 of 129 second Builds (`late7.mjs`, `shelf7.mjs`).
+ 7.3 A Build just past the far lip (x 362 to 365, 372 to 373, 382 to 383) strands everybody: the stair passes above the
+     door and ends at the far wall (`far7.mjs`, `far7b.mjs`). Lowering the roof over the door from y 394 to 406 cured it
+     on the checker's copy: all 160 far-side Builds then brought ten home.
+ And with the shelf the Guard is not needed at all, on a level called Hold the Line.
+DECIDED by the coordinator: the shelf goes and the shaft is deadly again, as in the mock-up and as on Levels 9 and 10.
+Level 7 is the first level of this kind, so it gets the most generous windows of the three. FAIR here means (read also
+the section "Step 2b" above, points a to e, which are the same idea for Levels 9 and 10):
+ a. The danger is plain: an open shaft, its lip in full view; the water in full view.
+ b. Nobody can die before the player can act: with no taps, nobody is lost in the first 6.5 seconds after the first one
+    comes out. Start the band further left (the checker measured 6.6 s at x 150 and 7.5 s at x 130), keeping it at least
+    40 units from the shaft's lip, and move the solution with it.
+ c. The right move has a wide window. A Guard on the first lemming coming back: ten home. On the second: nine. On the
+    third: eight, still a pass. The tap works on that lemming anywhere along its walk back to within 24 units of the lip,
+    and the walk back takes at least 6 seconds.
+ d. A wrong first Guard can be answered: a Guard set in front of the band turns it towards the shaft; the second Guard,
+    on the first one coming back, must still save at least eight. A wrong first Build can be answered with the second.
+ e. No dig-free trick strands the band: cure 7.3 (lower the roof over the door, or whatever shape does it) so that a
+    Build anywhere on the far side still lets the band reach the door, and a Build at the spawn does not drown anyone.
+ Keep helper A's other mends (the narrower water, the ice lip on the far bank, the burrow). Jobs stay Guard 2, Build 2
+ unless your numbers say otherwise (tell me why). `demo.js` must bring ten home.
+LEVEL 8, TWO WAYS DOWN. It passed, with one trap to close before its picture is rendered:
+ 8.1 Two Digs can line up into a deadly drop: a first Dig at about x 160 to 181, then a second Dig in the cave directly
+     below within about 2 seconds of the first lemmings landing; the followers fall about 280 units (`line8b.mjs`,
+     `line8c.mjs`: about 4 of 40 such quick taps lose the level). The checker's suggestion, untried: start the ice under
+     the first cave at about x 150 instead of 184. Close it by shape, keep everything else, and show both scripts clean.
+     The 24 lost rows for a first Dig straight above the deep cave (x 389 to 445) stay: that is the level's plain danger.
+For each level: `node tests/sim.mjs <name>` ten home; `node tests/sweep.mjs --level <name> --all --spare --json <file>`
+before and after; the checker's scripts named above, before and after (copy them into your folder and point them at the
+live level; do not edit the originals); for Level 7 your own short scripts for a to e, with the numbers; `node
+tests/solve.mjs` (Level 7: say whether any win with ten home skips the Guard; it should not); fuzz 1000 games on seeds 13,
+59, 17 and 71: 0 failed. Give me `<name>_masks.png`: helper A's shape and yours side by side (for Level 7 also the shape
+before helper A). Do Level 8 first (it is small), then Level 7.
+Report per level: what you changed, the numbers for each of the checker's faults before and after, the sweep rows by
+outcome before and after, a to e for Level 7, the solution and its time, the fuzz, and anything you could not cure.
