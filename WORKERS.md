@@ -4,6 +4,16 @@ You are a worker chat: one job, on your own cloud machine, started by the lead (
 way of working on 31 Dec 2026; his sheet is in `COMMAND-CENTRE.md` ("HOW TO RUN BIG JOBS"). Read this file once and
 follow it exactly.
 
+## If an hourly queue task started you
+James approved one standing hourly task for each game (31 Dec 2026, "Fewer approval clicks"). Critter Escape's queue is
+`burrow/QUEUE.md`; another game's is `<its folder>/QUEUE.md`. Your prompt tells you how to take a job: the FIRST row whose
+state is `waiting` and whose "waits for" is `nothing` or names only rows that are `done`. Change that one row to
+`taken (<date, time>)`, commit only that, and push it to `studio`: that one line is the only thing a worker ever pushes to
+`studio`. If the push is refused, `git pull --rebase` and look again (another chat may have taken the row: then take the
+next ready one, or stop if there is none). Never write `done`: the lead does, after checking. If no row is ready, stop at
+once. If the file's first line says CLOSED, turn the hourly task off and stop. Then carry on below; your row names your
+brief, branch and handoff note.
+
 ## Start
 1. Get the repository `jameshgj/JJHQ-games` with push access (the add_repo tool, access "push") and clone it to
    `/home/claude/studio`, on the branch `studio`. The repository is PUBLIC: nothing personal goes into it, and no

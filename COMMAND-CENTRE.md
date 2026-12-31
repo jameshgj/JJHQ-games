@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 16 · 2026-12-31 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 17 · 2026-12-31 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -199,12 +199,51 @@ How the studio applies it (the coordinator, 31 Dec):
 - A copy of the studio branch is kept on James's MacBook in `~/claude-tools` once he has let a chat into that folder.
 - Small jobs stay as helpers in the lead chat; heavy or independent ones (renders, the full test run, long mock-up renders) go to their own chats.
 
+## FEWER APPROVAL CLICKS (James's sheet, sent to the Critter Escape chat on 31 Dec 2026, 09:56 Pacific)
+
+Word for word:
+
+> FEWER APPROVAL CLICKS (replaces any earlier version)
+> I approve ONE standing hourly scheduled task for this project, and I approve running it once straight away as a test. Set it up now, without asking me again.
+>
+> How it works
+> - Keep a file called QUEUE.md in this project's private GitHub repo. One line per job: what it is, where its brief is, what it must wait for, and its state (waiting / taken / done).
+> - Each hour the task starts a new chat on its own cloud machine. It marks the first ready job as taken, does only that job, and hands it back on its own GitHub branch.
+> - If no job is ready, it stops straight away.
+> - If the first line of QUEUE.md says CLOSED, it turns itself off. The lead chat writes CLOSED when the work is finished.
+> - Leave the task's approval setting on automatic, if that's allowed.
+>
+> What the task's instructions must say
+> - Each run starts with no memory of this chat, so write everything it needs.
+> - Name the exact GitHub repo, and say to attach it with push access, clone it, then read QUEUE.md.
+> - Say to finish the job without asking me anything.
+>
+> What you do
+> - Put at least one real job in QUEUE.md, then run the test. It passes when the job is marked taken and work appears on its branch.
+> - Add new jobs to QUEUE.md. Don't schedule more chats one by one.
+> - If several jobs need to start at once, plan them all first and ask me to approve them together.
+> - Make every brief complete, so the chat doing it never has to stop and ask me.
+> - If something is blocked, carry on with the other jobs and put all your questions to me in one message.
+>
+> Limits
+> - The task never publishes, deletes, spends money or messages anyone. The lead chat checks all its work first, and still asks me before doing any of those.
+
+How the studio applies it:
+
+- One standing hourly task per game, named "<Game>: queue" (Critter Escape's was made at once and run once as his test). No more one-time chats: a new job is a new row in the queue.
+- The queue is `<game folder>/QUEUE.md` on the `studio` branch (Critter Escape: `burrow/QUEUE.md`; Peregrine: `peregrine/QUEUE.md`), so two games sharing this repository never take each other's jobs. The repository is public, as it has always been: nothing personal goes into a queue or a brief.
+- A row: id, job, brief (file and section), waits for (ids that must be `done`, or `nothing`), branch, handoff note, state. A worker takes the first ready `waiting` row and writes `taken`; that one line is the only thing a worker pushes to `studio`. Only the lead writes `done`, after checking and joining the work. Rows beginning `lead` are the lead's own steps that others wait for.
+- Several jobs that should start at the same moment (the nine coats in three chats; the full test in four) are planned as a batch and put to James for one approval together; until he has given it, the queue hands out one job an hour.
+- The lead writes CLOSED on the first line when the work is finished, and the task turns itself off. An hour with nothing ready costs a chat's start for nothing, so the queue is kept stocked or closed.
+- A worker never publishes, deletes, spends money or messages anyone; the lead checks everything and still asks James before any of those.
+
 ## 10. Changes to this file
 
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 17, 2026-12-31, Critter Escape chat, from James: his sheet "FEWER APPROVAL CLICKS" added word for word: one standing hourly task per game works through `<game folder>/QUEUE.md`; no more one-time chats; batches that must start together are put to him for one approval.
 - Version 16, 2026-12-31, Critter Escape chat, from James: his sheet "HOW TO RUN BIG JOBS" added word for word: heavy or independent jobs run in separate chats on their own branches with a handoff note; TOOLS.md and one setup script; same-day pushes; a copy on his MacBook.
 - Version 15, 2026-12-30, Critter Escape chat, from James: "Yes stop asking for build cost". No more asking him for a yes on a build's token cost; costs are still kept down and written in the plan log.
 - Version 14, 2026-12-30, Critter Escape chat, from James: helpers may run in parallel where their jobs do not depend on each other.

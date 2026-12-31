@@ -599,3 +599,46 @@ replay a flagged game, and how to tell a test's fault from the page's. Say what 
 Hand back: `tests/` on your branch; the note with: checks added, reworded and removed (counts), the shake-down's numbers,
 every fault you believe is the page's, the questions for the lead, what you did not do. An Opus helper in your chat that
 did not write the checks reads ten of the new ones against TAPS and says whether each tests what TAPS says.
+
+## Step 1b (queue job R8, "Rules: the Tunnel on a stair, and two small things"). Folder `/home/claude/work/out/rules8/`
+Files you may edit: `engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs` (in the game folder). Not the page
+(`index.html`, `engine/view.js`), not `levels/`, `tools/` or `TAPS.md`: where the spec's words would have to change, write
+the sentence you propose in your handoff note and the lead changes TAPS. Branch `work/critter-escape-rules-8`; handoff note
+`handoff/critter-escape-rules-8.md`; your scripts go in `burrow/rules8/` on your branch. Setup:
+`bash toolkit/setup.sh --no-blender --no-assets`. Read "## Step 1" above for how a rules pass is done and reported here,
+and TAPS.md's R1 to R6 (the rules for refusing, keeping and giving back a job).
+Three things:
+1. A Tunnel given near the top of a stair that ends against a wall. Found by the independent check of 31 Dec with
+   `/home/claude/work/out/check3/tunstair2.mjs` (it uses `lib.mjs` beside it; the level is `up-and-over` with extra Tunnel
+   and Build jobs; drop its second half, which compares with an older rules file you do not have): of 201 tries the Tunnel
+   was refused in 161 ("No wall ahead to tunnel."), taken and spent on a sliver (a tunnel that removes almost nothing) in
+   14, and right in 26. It matters wherever a level has both Build and Tunnel (First Snow, Levels 9 and 10). What TAPS
+   says: a job that could do nothing from where the lemming stands is refused and kept; a job that can do its work is
+   taken. A player who builds a stair up to a wall and gives the Tunnel at the top expects to go through the wall. So: where
+   a wall lies ahead within the tunnel's reach (`TUNNEL_REACH`), the Tunnel is taken and bores a full tunnel, the lemming
+   first walking to the wall as it does on flat ground; where none does, it is refused and kept; it is never spent on a
+   sliver. Decide the right behaviour for each place on the stair, say it in one paragraph, and make the rules do it,
+   with checks that fail on the rules as they are and pass after.
+2. A possible fault a level designer met this morning: a Tunnel given from a stair into the snow left above an earlier
+   tunnel was spent and removed nothing (fuzz game seed 5900532, on an earlier shape of Level 9 kept in
+   `/home/claude/work/out/levels6/B2/rulesfault_shape/`; that designer's notes are `B2/PROGRESS.md`). Reproduce it. If it
+   is real it is of the same family as 1 (a job spent for nothing): mend it at the root, with a check. If you cannot
+   reproduce it within an hour of machine time, say exactly what you tried.
+3. The fuzz check's own fault: on `long-way-round`, fuzz seed 17 (game seed 1700358), the check that a spent job removed
+   ground charged the stair cells that lemming 4's tunnel removed to lemming 8 as well, a few units behind it (lemming 8
+   was rightly given its job back). Mend the check's bookkeeping; show that game failing before and passing after, and
+   show the check still catches a real case (break the rules on purpose in a scratch copy and see it fail).
+Then, on the mended rules: `node tests/rules_fair.mjs` (480 pass today and must still, plus yours); the ten sims, run
+BEFORE you change anything and after (`for l in dig-down stand-guard soft-landing turn-back level1 up-and-over
+hold-the-line two-ways-down long-way-round home-before-dark; do node tests/sim.mjs $l | tail -1; done`): the same homes
+and times, or say which changed and why (Levels 7, 8 and 10 are being reshaped by other chats: never touch a level, and
+if one of those fails before your change, note it and go on); `node tests/sweep.mjs --level level1 --all --spare` before
+and after, rows by outcome (First Snow has Build and Tunnel); fuzz, 1000 games each, on seeds not used before: every
+level on 23 and 67, `level1` also on 311 and 733: 0 failed. Every failure is replayed and treated the same way: a real
+fault is mended at the root with a check; a fault of the check is proved to be one.
+An Opus helper in your chat that did not write the change checks it with a probe of its own: the stair table again (what
+counts as right: none spent on a sliver, none refused where a wall is within reach, none taken where there is none), and
+2,000 random Tunnel gives on the stairs of First Snow, Level 9 and Level 10.
+Hand back: the three files in `burrow/game/` on your branch; in the note: what each change does (function names), the
+checks added (how many, and how many of them fail on the rules before), every number above, what you chose where TAPS was
+silent, the sentence you propose for TAPS, what you did not run.

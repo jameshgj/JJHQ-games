@@ -1,0 +1,29 @@
+OPEN
+# Critter Escape: job queue
+
+The lead chat (the Critter Escape chat) keeps this file. The hourly scheduled task "Critter Escape: queue", which James
+approved on 31 Dec 2026, starts a new chat each hour on its own cloud machine. That chat takes the FIRST row below whose
+state is `waiting` and whose "waits for" is `nothing` or names only rows that are `done`; it changes that one row to
+`taken`, does only that job by the rules in `WORKERS.md`, and hands it back on its own branch. If no row is ready it
+stops at once. Only the lead writes `done`, after checking the work and joining it into `studio`. Rows whose state begins
+`lead` are the lead's own steps that other jobs wait for: nobody takes them. When the first line of this file says
+CLOSED, the task turns itself off. A worker never publishes, deletes, spends money or messages anyone.
+
+| id | job | brief | waits for | branch | handoff note | state |
+|---|---|---|---|---|---|---|
+| L10 | Level 10 gets its deadly drop back | `burrow/PLAN-LEVELS-6-10-briefs.md`, section "## Step 2d" | nothing | `work/critter-escape-level-10` | `handoff/critter-escape-level-10.md` | taken (31 Dec 09:53, by a one-time chat started before this queue) |
+| P6 | The picture of Level 6 (`up-and-over`) | same file, "## Step 3w"; that level only | nothing | `work/critter-escape-picture-6` | `handoff/critter-escape-picture-6.md` | taken (31 Dec 09:54, by a one-time chat started before this queue) |
+| T1 | The browser tests brought up to date with TAPS 2.6 | same file, "## Step 5b" | nothing | `work/critter-escape-tests` | `handoff/critter-escape-tests.md` | taken (31 Dec 09:58, by a one-time chat started before this queue) |
+| R8 | Rules: the Tunnel on a stair, and two small things | same file, "## Step 1b" | nothing | `work/critter-escape-rules-8` | `handoff/critter-escape-rules-8.md` | waiting |
+| KIT | lead: the cuter critter's bake kit and the chosen look are on `studio`, with the brief "## Step K3" | | | | | lead: not yet |
+| KA | Cuter critters rendered: coats asnow, smallcap, longcape | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | waiting |
+| KB | Cuter critters rendered: coats rusty, golden, palebib | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | waiting |
+| KC | Cuter critters rendered: coats winter, summer, brown | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | waiting |
+| LV | lead: the ground of Levels 7 to 10 is final (the independent check, round 2, passed) | | | | | lead: not yet |
+| P78 | The pictures of Levels 7 and 8 (`hold-the-line`, `two-ways-down`) | same file, "## Step 3w"; those two levels | LV | `work/critter-escape-pictures-7-8` | `handoff/critter-escape-pictures-7-8.md` | waiting |
+| P910 | The pictures of Levels 9 and 10 (`long-way-round`, `home-before-dark`), and the older five | same file, "## Step 3w"; those two levels "and the older five" | LV | `work/critter-escape-pictures-9-10` | `handoff/critter-escape-pictures-9-10.md` | waiting |
+| PACK | lead: the finished ten-level build is on `studio`, with `burrow/game/tests/FULL_RUN.md` | | | | | lead: not yet |
+| FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | waiting |
+| FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | waiting |
+| FC | Full test, list C | `burrow/game/tests/FULL_RUN.md`, list C | PACK | `work/critter-escape-fulltest-c` | `handoff/critter-escape-fulltest-c.md` | waiting |
+| FD | Full test, list D | `burrow/game/tests/FULL_RUN.md`, list D | PACK | `work/critter-escape-fulltest-d` | `handoff/critter-escape-fulltest-d.md` | waiting |

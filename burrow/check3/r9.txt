@@ -1,0 +1,4 @@
+{"build":883,"refused":378,"took0":0,"refLay":0,"aim":34,"begun":29,"back":5,"dbl":0,"lostjob":1,"badDig":0,"digs":1554,"digRef":879}
+ended 5 [["dig-down","tunnel",7,"walk",69.4,295,"It never reached the wall, so the tunnel is given back.",29.6],["stand-guard","tunnel",7,"walk",66.2,939,"It never reached the wall, so the tunnel is given back.",94],["turn-back","tunnel",9,"walk",154.4,358,"It never reached the wall, so the tunnel is given back.",19],["soft-landing","tunnel",9,"fall",140,640.5,"It never reached the spot, so the tunnel is given back.",57.5],["up-and-over","tunnel",8,"fall",71.2,531,"Tunnel: straight ahead through snow or soil.",53.7]]
+ctx 1 [["[[0,\"fall\",102,688,1],[2,\"walk\",116,972,-1],[7,\"build\",245.8,560,-1],[8,\"fall\",71.2,531,-1],[9,\"walk\",71.8,531,-1]]","Tunnel: straight ahead through snow or soil.",53.7]]
+job count off 1 [["up-and-over","tunnel",0,{"end":1,"begun":0}]]

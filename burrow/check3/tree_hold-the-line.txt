@@ -1,0 +1,107 @@
+guard#0 x224 y440 R t1.03 -> stuck 0 home 0 lost  | NO RESCUE
+build#0 x224 y440 R t1.03 -> stuck 7 home 0 lost  | build#1 x215 y440 L t4.07 ; 8 home
+guard#0 x235 y440 R t1.5 -> stuck 0 home 0 lost  | NO RESCUE
+build#0 x235 y440 R t1.5 -> stuck 7 home 0 lost  | build#1 x225 y440 L t4.53 ; 8 home
+guard#0 x246 y440 R t2 -> stuck 0 home 0 lost  | NO RESCUE
+build#0 x246 y440 R t2 -> stuck 7 home 0 lost  | build#1 x235 y440 L t5.03 ; 8 home
+guard#0 x257 y437 R t2.5 -> stuck 0 home 0 lost  | NO RESCUE
+build#0 x257 y437 R t2.5 -> stuck 7 home 0 lost  | build#1 x221 y440 L t6.53 ; 8 home
+guard#1 x225 y440 R t2.5 -> stuck 0 home 1 lost water@284,450 | NO RESCUE
+build#1 x225 y440 R t2.5 -> stuck 6 home 1 lost water@284,450 | guard#2 x194 y440 L t7.53 (lost 1) ; 9 home
+guard#0 x269 y438 R t3.03 -> stuck 0 home 0 lost  | NO RESCUE
+guard#1 x238 y440 R t3.03 -> stuck 0 home 1 lost water@284,450 | NO RESCUE
+build#1 x238 y440 R t3.03 -> stuck 6 home 1 lost water@284,450 | guard#2 x207 y440 L t8.07 (lost 1) ; 9 home
+guard#0 x280 y442 R t3.53 -> stuck 0 home 0 lost  | NO RESCUE
+build#0 x280 y442 R t3.53 -> stuck 7 home 0 lost  | build#1 x275 y439 R t4.57 ; 8 home
+guard#1 x250 y439 R t3.53 -> stuck 0 home 1 lost water@284,450 | NO RESCUE
+build#1 x250 y439 R t3.53 -> stuck 6 home 1 lost water@284,450 | build#2 x243 y440 L t7.57 (lost 1) ; 8 home
+guard#1 x262 y438 R t4.03 (lost 1) -> stuck 0 home 1 lost water@284,450 | NO RESCUE
+build#1 x262 y438 R t4.03 (lost 1) -> stuck 7 home 1 lost water@284,450 | guard#2 x210 y440 L t10.07 (lost 1) ; 9 home
+guard#2 x224 y440 R t4.03 (lost 1) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x224 y440 R t4.03 (lost 1) -> stuck 5 home 2 lost water@284,450 | guard#3 x214 y440 L t7.07 (lost 2) ; 8 home
+guard#1 x274 y439 R t4.53 (lost 1) -> stuck 0 home 1 lost water@284,450 | NO RESCUE
+build#1 x274 y439 R t4.53 (lost 1) -> stuck 7 home 1 lost water@284,450 | build#2 x222 y440 L t10.57 (lost 1) ; 8 home
+guard#2 x236 y440 R t4.53 (lost 1) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x236 y440 R t4.53 (lost 1) -> stuck 5 home 2 lost water@284,450 | guard#3 x199 y440 L t8.57 (lost 2) ; 8 home
+guard#2 x247 y440 R t5.03 (lost 2) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x247 y440 R t5.03 (lost 2) -> stuck 5 home 2 lost water@284,450 | guard#3 x209 y440 L t9.07 (lost 2) ; 8 home
+guard#2 x259 y438 R t5.53 (lost 2) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x259 y438 R t5.53 (lost 2) -> stuck 6 home 2 lost water@284,450 | guard#3 x195 y440 L t10.57 (lost 2) ; 8 home
+guard#3 x225 y440 R t5.53 (lost 2) -> lost 0 home 3 lost water@284,450 | NO RESCUE
+build#3 x225 y440 R t5.53 (lost 2) -> lost 4 home 3 lost water@284,450 | NO RESCUE
+guard#2 x270 y438 R t6.03 (lost 2) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x270 y438 R t6.03 (lost 2) -> stuck 6 home 2 lost water@284,450 | guard#3 x205 y440 L t11.07 (lost 2) ; 8 home
+guard#3 x238 y440 R t6.03 (lost 2) -> lost 0 home 3 lost water@284,450 | NO RESCUE
+build#3 x238 y440 R t6.03 (lost 2) -> lost 4 home 3 lost water@284,450 | NO RESCUE
+guard#2 x282 y442 R t6.53 (lost 2) -> stuck 0 home 2 lost water@284,450 | NO RESCUE
+build#2 x282 y442 R t6.53 (lost 2) -> stuck 5 home 2 lost water@284,450 | guard#3 x191 y440 L t12.57 (lost 2) ; 8 home
+guard#3 x250 y439 R t6.53 (lost 2) -> lost 0 home 3 lost water@284,450 | NO RESCUE
+build#3 x250 y439 R t6.53 (lost 2) -> lost 4 home 3 lost water@284,450 | NO RESCUE
+guard#3 x263 y438 R t7.03 (lost 3) -> lost 0 home 3 lost water@284,450 | NO RESCUE
+build#3 x263 y438 R t7.03 (lost 3) -> lost 4 home 3 lost water@284,450 | NO RESCUE
+guard#4 x224 y440 R t7.03 (lost 3) -> lost 0 home 4 lost water@284,450 | NO RESCUE
+build#4 x224 y440 R t7.03 (lost 3) -> lost 3 home 4 lost water@284,450 | NO RESCUE
+guard#3 x275 y440 R t7.53 (lost 3) -> lost 0 home 3 lost water@284,450 | NO RESCUE
+build#3 x275 y440 R t7.53 (lost 3) -> lost 4 home 3 lost water@284,450 | NO RESCUE
+guard#4 x236 y440 R t7.53 (lost 3) -> lost 0 home 4 lost water@284,450 | NO RESCUE
+build#4 x236 y440 R t7.53 (lost 3) -> lost 3 home 4 lost water@284,450 | NO RESCUE
+guard#4 x248 y440 R t8.03 (lost 4) -> lost 0 home 4 lost water@284,450 | NO RESCUE
+build#4 x248 y440 R t8.03 (lost 4) -> lost 3 home 4 lost water@284,450 | NO RESCUE
+guard#4 x260 y438 R t8.53 (lost 4) -> lost 0 home 4 lost water@284,450 | NO RESCUE
+build#4 x260 y438 R t8.53 (lost 4) -> lost 4 home 4 lost water@284,450 | NO RESCUE
+guard#5 x224 y440 R t8.53 (lost 4) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x224 y440 R t8.53 (lost 4) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#4 x272 y439 R t9.03 (lost 4) -> lost 0 home 4 lost water@284,450 | NO RESCUE
+build#4 x272 y439 R t9.03 (lost 4) -> lost 4 home 4 lost water@284,450 | NO RESCUE
+guard#5 x235 y440 R t9.03 (lost 4) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x235 y440 R t9.03 (lost 4) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#5 x246 y440 R t9.53 (lost 4) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x246 y440 R t9.53 (lost 4) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#5 x258 y437 R t10.03 (lost 5) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x258 y437 R t10.03 (lost 5) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#6 x225 y440 R t10.03 (lost 5) -> lost 0 home 6 lost water@284,450 | NO RESCUE
+build#6 x225 y440 R t10.03 (lost 5) -> lost 1 home 6 lost water@284,450 | NO RESCUE
+guard#5 x269 y438 R t10.53 (lost 5) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x269 y438 R t10.53 (lost 5) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#6 x237 y440 R t10.53 (lost 5) -> lost 0 home 6 lost water@284,450 | NO RESCUE
+build#6 x237 y440 R t10.53 (lost 5) -> lost 1 home 6 lost water@284,450 | NO RESCUE
+guard#5 x280 y442 R t11.03 (lost 5) -> lost 0 home 5 lost water@284,450 | NO RESCUE
+build#5 x280 y442 R t11.03 (lost 5) -> lost 2 home 5 lost water@284,450 | NO RESCUE
+guard#6 x249 y439 R t11.03 (lost 5) -> lost 0 home 6 lost water@284,450 | NO RESCUE
+build#6 x249 y439 R t11.03 (lost 5) -> lost 1 home 6 lost water@284,450 | NO RESCUE
+guard#6 x262 y438 R t11.53 (lost 6) -> lost 0 home 6 lost water@284,450 | NO RESCUE
+build#6 x262 y438 R t11.53 (lost 6) -> lost 1 home 6 lost water@284,450 | NO RESCUE
+guard#7 x224 y440 R t11.53 (lost 6) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x224 y440 R t11.53 (lost 6) -> lost 1 home 7 lost water@284,450 | NO RESCUE
+guard#6 x274 y439 R t12.03 (lost 6) -> lost 0 home 6 lost water@284,450 | NO RESCUE
+build#6 x274 y439 R t12.03 (lost 6) -> lost 1 home 6 lost water@284,450 | NO RESCUE
+guard#7 x236 y440 R t12.03 (lost 6) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x236 y440 R t12.03 (lost 6) -> lost 1 home 7 lost water@284,450 | NO RESCUE
+guard#7 x248 y440 R t12.53 (lost 7) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x248 y440 R t12.53 (lost 7) -> lost 1 home 7 lost water@284,450 | NO RESCUE
+guard#7 x259 y438 R t13.03 (lost 7) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x259 y438 R t13.03 (lost 7) -> lost 1 home 7 lost water@284,450 | NO RESCUE
+guard#8 x225 y440 R t13.03 (lost 7) -> lost 0 home 8 lost water@284,450 | NO RESCUE
+build#8 x225 y440 R t13.03 (lost 7) -> lost 1 home 8 lost water@284,450 | NO RESCUE
+guard#7 x271 y438 R t13.53 (lost 7) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x271 y438 R t13.53 (lost 7) -> lost 1 home 7 lost water@284,450 | NO RESCUE
+guard#8 x238 y440 R t13.53 (lost 7) -> lost 0 home 8 lost water@284,450 | NO RESCUE
+build#8 x238 y440 R t13.53 (lost 7) -> lost 1 home 8 lost water@284,450 | NO RESCUE
+guard#7 x283 y442 R t14.03 (lost 7) -> lost 0 home 7 lost water@284,450 | NO RESCUE
+build#7 x283 y442 R t14.03 (lost 7) -> lost 1 home 9 lost water@284,450 | NO RESCUE
+guard#8 x251 y439 R t14.03 (lost 7) -> lost 0 home 8 lost water@284,450 | NO RESCUE
+build#8 x251 y439 R t14.03 (lost 7) -> lost 1 home 8 lost water@284,450 | NO RESCUE
+guard#8 x263 y438 R t14.53 (lost 8) -> lost 0 home 8 lost water@284,450 | NO RESCUE
+build#8 x263 y438 R t14.53 (lost 8) -> lost 1 home 8 lost water@284,450 | NO RESCUE
+guard#9 x224 y440 R t14.53 (lost 8) -> lost 0 home 10 lost water@284,450 | NO RESCUE
+build#9 x224 y440 R t14.53 (lost 8) -> lost 1 home 9 lost water@284,450 | NO RESCUE
+guard#8 x276 y440 R t15.03 (lost 8) -> lost 0 home 8 lost water@284,450 | NO RESCUE
+build#8 x276 y440 R t15.03 (lost 8) -> lost 1 home 8 lost water@284,450 | NO RESCUE
+guard#9 x237 y440 R t15.03 (lost 8) -> lost 0 home 10 lost water@284,450 | NO RESCUE
+build#9 x237 y440 R t15.03 (lost 8) -> lost 1 home 9 lost water@284,450 | NO RESCUE
+guard#9 x249 y440 R t15.53 (lost 9) -> lost 0 home 10 lost water@284,450 | NO RESCUE
+build#9 x249 y440 R t15.53 (lost 9) -> lost 1 home 9 lost water@284,450 | NO RESCUE
+guard#9 x261 y438 R t16.03 (lost 9) -> lost 0 home 10 lost water@284,450 | NO RESCUE
+build#9 x261 y438 R t16.03 (lost 9) -> lost 1 home 9 lost water@284,450 | NO RESCUE
+guard#9 x273 y439 R t16.53 (lost 9) -> lost 0 home 10 lost water@284,450 | NO RESCUE
+build#9 x273 y439 R t16.53 (lost 9) -> lost 1 home 9 lost water@284,450 | NO RESCUE

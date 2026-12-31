@@ -1,0 +1,24 @@
+# check3 round 1
+- 07:30 read brief, spec, log, rules.js. Noted: start_flat.jpg of L6/L7 shows the OLD shape (wide gap, no ice shelf, no low roof).
+- L6 sweep + depth-1 tree: no lost, 109 stuck all rescued by one more Build. PASS so far. tools: lib.mjs, tree.mjs (level every bin depth), files t6.out tree_*.txt
+- L6 two-build random (320 combos): 0 unrescued. L6 looks FAIR
+- L7 idle: first death 3.8 s, level lost 7.1 s (stand-guard 8.2/11.4, turn-back 12.8/16.0) => FAULT candidate: too little time to act; sweep blind to it (uses first walker). Guard-first plays recoverable with 2 good jobs (g7.mjs)
+- Sweeps done (sw_*.txt): L7 0 lost rows, L8 24 lost rows all dig1 above deep cave (x 389-445), as claimed. L8 tunnel claim holds in sweep.
+- L7: Build alone + second Build out of the shelf wins without Guard (measuring)
+- L7 FAULT (late7.mjs, shelf7.mjs): good first Build then no Guard => 3 on shelf, 7 home. Second Build on shelf facing LEFT (all x 40-115) or RIGHT past x~65: dead end at 7 home, no rescue (right x<=60 always 10). 41 of 129 second Builds are dead ends. Also winnable with 2 Builds no Guard (~31/82 shelf places).
+- L7: Build past far lip: x ~362-364.5, 372.5-373.5, ~382 => 0 to 6 home, nobody dead, dead end (far7.mjs, far7b.mjs): stair passes over door more than 12 units up and ends at the far wall, band paces over the door forever. Guards after Build all rescued (131/131).
+- L7: 3 Builds would cure shelf dead ends (87 of 87 ok), not the far-lip ones; guard release at any time >=12 s fine (rel7.mjs)
+- L7 far-lip cure tested on a copy in memory: door roof at y 406 instead of 394 => 160/160 Builds there win (fix7.mjs)
+- L8 in hand: first wrong job then demo policy after a delay (w8.mjs)
+- L8 FAULT candidate: first Dig x ~165-181 then second Dig in the chamber right under the first shaft => shafts line up, band falls 282 units and dies (w8.txt fall@177,580). Quantifying in line8.mjs
+- L8 lined-up shafts: real but narrow: first Dig x 160-181, second Dig within ~2 s of the first ones landing (line8b: 4 of ~40 such taps lose the level at each X; line8c: 4 of 1567 taps when played later). MINOR fault. Cure: ice at y446 starting further left (x~150).
+- L8/L7 random play: deaths on L8 only deep cave + lined shafts + odd left-edge digs; L7 only the pool.
+- A: rprobe.mjs seed 9: 883 Builds 0 mismatches either way; 1554 digs 0 spent for nothing; 1 case "pending tunnel ended, not begun, not returned" on up-and-over, looking
+- A: rprobe seed 101: 1802 Builds, 3148 digs, 102 pending jobs: 0 mismatches. Small fault: Tunnel on a stair top hard against a wall (tunstair2.mjs)
+- A tunnel-from-stair: same before 2.5 (old fault): 14 of 201 spent for a sliver, 161 refused "No wall ahead" with the wall in front.
+- C: page.mjs being written/run (log page.log)
+- C at 390: wins L7, L10 by taps; lost card "...only 0 home."; guards-only card ok; no room ok; coats 9 of 9 on all ten, unchanged; page_390.log. To look: does title text overlap a button at 390? 360 to run.
+- C at 360: same, all right. Titles whole at both. L7 start card hides burrow and pool; clock starts at Play. C = PASS.
+- last: L7 cure test (spawn further left), easiness by random play; then report
+- ROUND 1 DONE. A PASS (1 old small fault), L6 FAIR, L7 NOT FAIR (time to act; dead-end Builds on shelf; far-lip Builds), L8 FAIR with one minor fault, C PASS. Random-play wins of 100: turn-back 16, First Snow 0, up-and-over 53; L7 16 of 400, L8 19 of 250.
+- Reuse for round 2: tree.mjs / two.mjs / rnd8.mjs / idle.mjs take a level name; page.mjs <390|360>; edit names in idle.mjs, rprobe.mjs.
