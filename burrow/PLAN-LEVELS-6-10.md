@@ -293,3 +293,19 @@ worker owns.
   resumed by message. The rules builder and the Opus checker of this morning are lost; fresh ones will take A1 and round 2.
 - The MacBook: `~/claude-tools/jjhq-games` is a clone of the `studio` branch (made by the Peregrine chat at 09:52, at this
   branch's head then). Refresh after pushes: `git -C ~/claude-tools/jjhq-games pull --ff-only`. Nothing is left running there.
+
+## 31 Dec, 09:56 to 10:05: "Fewer approval clicks" (James's second sheet of the day)
+
+- His sheet is in COMMAND-CENTRE.md (version 17), word for word. Done at once: `burrow/QUEUE.md` (first line OPEN; a row a
+  job: id, job, brief, waits for, branch, handoff note, state); the queue rules added to WORKERS.md; the standing hourly task
+  "Critter Escape: queue" (runs at two minutes past each hour; automatic approval; this chat's model, since it cannot be
+  set from here without his word; no notifications). No more one-time chats.
+- His test, run once straight away at 10:02: the chat took row R8 (rules: the Tunnel on a stair, the fuzz check's
+  bookkeeping, a possible fault a designer met; brief Step 1b) and pushed "taken (31 Dec 10:03 Pacific)" to `studio`.
+- The three one-time chats started just before his sheet are running and each has pushed its branch and first note:
+  Level 10 (setup READY), the picture of Level 6 (setup with Blender on a new machine: READY in 84 s, nothing to mend),
+  the tests (setup READY in 65 s, `check_packed` 62 of 62). So the setup script is proved on new machines.
+- Batches that should start together, to put to James for one approval: KA, KB, KC (the nine coats, when the kit is on
+  `studio`); P78 and P910 (the pictures, when the ground is final); FA to FD (the full test, when the build is packed).
+  Until he says yes the queue hands out one job an hour.
+- The Peregrine chat set up its own queue and hourly task the same morning (`peregrine/QUEUE.md`).
