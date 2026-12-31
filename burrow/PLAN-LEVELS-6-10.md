@@ -309,3 +309,13 @@ worker owns.
   `studio`); P78 and P910 (the pictures, when the ground is final); FA to FD (the full test, when the build is packed).
   Until he says yes the queue hands out one job an hour.
 - The Peregrine chat set up its own queue and hourly task the same morning (`peregrine/QUEUE.md`).
+- 10:10, STEP 2c DONE (Levels 7 and 8, designer A2, 298,122 tokens; `out/levels6/A2/REPORT.md`). Level 8: trap 8.1 closed
+  (the ice under the first cave now starts at x 150: no column a Dig can open through both floors; line8b and line8c 0);
+  solution unchanged, 10 home in 83.909 s; fuzz clean on four seeds. Level 7: the deadly shaft is back (lip at x 56), the
+  first drowning 6.7 s after the first one comes out; a Guard on the first, second, third coming back gives ten, nine,
+  eight home when given left of the burrow; right of it the second Guard answers; a first Build before x 282 ends short of
+  the water and the second Build answers; 10 home needs the Guard, 8 or 9 can be had with the second builder as a stand-in
+  guard; solution 10 home in 44.753 s; fuzz clean. The coordinator accepts both, and Level 9, subject to the independent
+  check: STEP 6b, round 2 (a fresh Opus, medium; `out/check4/`), started at 10:14 for Levels 7, 8 and 9. Level 10 comes
+  from its own chat and gets its check when it is back.
+- The queue's picture rows follow that: LV789 gates the pictures of 7, 8 and 9 (P78, P9), LV10 gates Level 10's (P10).

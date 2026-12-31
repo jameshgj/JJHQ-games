@@ -642,3 +642,44 @@ counts as right: none spent on a sliver, none refused where a wall is within rea
 Hand back: the three files in `burrow/game/` on your branch; in the note: what each change does (function names), the
 checks added (how many, and how many of them fail on the rules before), every number above, what you chose where TAPS was
 silent, the sentence you propose for TAPS, what you did not run.
+
+## Step 6b (Opus, medium): independent check, round 2: Levels 7, 8 and 9. Folder `/home/claude/work/out/check4/`
+You did not see any of this being made. Run things yourself; trust no report. Edit nothing under
+`/home/claude/work/critter/` (scratch in your folder). No interim messages; one report at the end; keep PROGRESS.md as you
+go (the server sometimes restarts). Aim under 220,000 tokens. The machine has two cores and two other helpers are at work
+(a renderer and a page builder): at most one long run at a time, started detached, looked at no more often than every
+5 minutes.
+Read in this file: "## Step 6" part B (what a level check is here, and round 1's brief), "## Step 2" (the paragraph that
+begins "The judge is"), "## Step 2b" (FAIR for a deadly drop: points a to e) and "## Step 2c". Round 1's checker (another
+Opus, this morning) left its scripts in `/home/claude/work/out/check3/` (`lib.mjs`; for Level 7 `late7`, `shelf7`, `far7`,
+`far7b`, `cure7`, `fix7`; for Level 8 `line8b`, `line8c`, `rnd8`; `idle.mjs`): it found Level 7 a MISS (7.1 the first
+drowning 3.8 s after Play; 7.2 dead ends on the ice shelf; 7.3 a Build past the far lip strands everybody; and the Guard
+was not needed) and on Level 8 a trap, 8.1 (two Digs could line up into a deadly drop). Since then three levels were
+reshaped by two designers. Their reports are claims to test:
+- Levels 7 and 8: `/home/claude/work/out/levels6/A2/REPORT.md` (its scripts: `A2/my/`, `A2/ck_after/`, tables beside them).
+- Level 9: `/home/claude/work/out/levels6/B2/PROGRESS.md`, the part headed "Level 9 report" (scripts `ae.mjs`, `rec.mjs`,
+  `ans.mjs`, `xb.mjs`, `lb.mjs`, `skip.mjs`, `gen9.py`). In short: the deadly shaft is back at x 14 to 54; a low snow roof
+  over x 14 to 150 so that a second Build cannot bridge the shaft and win with no Guard; one lemming every 0.9 s; point c
+  met for a Guard given left of the burrow (first back: ten home; second: nine; third: eight), not right of it, where a
+  Guard turns the newcomers to the shaft and the second Guard then saves nine or ten; a late Build at x 231 to 235 lets a
+  Guard on the third give only 7, and at 233 to 235 the level passes with no Guard (8 home); after a wrong first Guard,
+  releasing it before building gives 9 or 10 "except that one case at x 224 can end with 0"; a Build at x 236 to 241 (the
+  last step before the water) drowns three; solve.mjs ran 8,000 games only.
+The lead has accepted, subject to your check: (i) on Levels 7 and 9 a Guard set between the burrow and the water sends the
+newcomers to the shaft, because the second Guard answers it; (ii) on Level 7 a Build given too early ends short of the
+water, because the second Build answers it and the short stair is plain to see; (iii) Level 7 can be passed with eight
+or nine home without a Guard by using the second builder as a stand-in guard. Say if you disagree, with the games.
+For each of the three levels say FAIR or NOT, with the rows or games that show it: re-measure a to e yourself on Levels 7
+and 9 (seconds to the first death with no taps; home counts and the stretch where the tap works for a Guard on the
+first, second, third lemming coming back; the answer to a wrong first Guard and to a too-early or too-late Build); on
+Level 8 the trap 8.1 and whether the new ice makes a sensible second Dig be refused with no reason a player could see;
+then go beyond the designers: jobs the solution does not use, a second and third misplaced job, both directions, a guard
+released at the wrong moment, the "x 224 can end with 0" case, the pit at x 325 to 328 on Level 8. Look for: a sensible tap
+that loses the level or lemmings with no warning in the picture; stuck with no way back; a cheap win that skips the level's
+idea; anybody in mid-air or falling as the band comes out; a level easier than the one before it or a step in difficulty
+too big for someone who has only played the levels before it (the order is 6 Up and Over, 7 Hold the Line, 8 Two Ways
+Down, 9 The Long Way Round, 10 Home Before Dark; Level 10 is being reshaped in another chat and is not yours). The
+mock-ups James approved: `/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`, `49_levels_9_and_10.jpg`: say where a
+level has lost the idea he approved.
+Report: per level PASS or MISS with numbered faults, each with the script or rows that show it and the fairness point it
+breaks, and for each fault the smallest cure you can see; matters of taste separately; what you did not run.
