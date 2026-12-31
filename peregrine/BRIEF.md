@@ -54,7 +54,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Queue ("James" marks what needs him)
 
-1. Waiting for James's yes (asked 30 Dec, 18:10, with a rough estimate of 300,000 helper tokens and an hour and a half): clear the play area. The mirror a third of its size in the top-left corner; a small number at a kill and chain bonuses beside the score; banners as one smaller line near the top. Sonnet builds, Opus checks, the game chat looks at four sizes and the Mac runs the suite (`MODEL-PLAN.md`).
+1. Running since 30 Dec, 18:15, on James's yes ("Get this polished"): clear the play area. The mirror a quarter of the width in a top corner; a small number at a kill and chain bonuses beside the score; banners in one band below the top row; rule A5 in `game/TOUCH.md`. A Sonnet builder (branch peregrine-r6, output in the cloud machine's `work/out/r6/`), then an Opus check, the game chat's look at four sizes, the suite on the Mac, the page. Asked of James at 18:15, with an estimate of 500,000 helper tokens and two to three hours: danger and punch next (STATUS, 18:08)?
 2. Small, on his yes with the next job: the tester's F2 and P7 limits looked at by a second pair of eyes; a guard for the old canyon or its removal.
 3. Then, as before, each after an estimate and his yes: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
 
@@ -62,7 +62,7 @@ Noted for James, not built: a small picture of the locked scout in the HUD (a ta
 
 ## Waiting on James
 
-- His yes to the job that clears the play area of notices and the mirror (asked 30 Dec, 18:10, with the estimate).
+- A yes or another pick for what answers "it still feels a bit dull" (asked 30 Dec, 18:15: danger and punch first, about 500,000 helper tokens).
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
