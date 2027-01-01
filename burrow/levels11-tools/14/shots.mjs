@@ -12,7 +12,7 @@ console.log(await p.evaluate(() => window.__demo.level.text.name));
 await p.screenshot({path: path.join(out, '0_start.png')});
 await p.evaluate(() => window.__showMe());
 let t = 0; const at = (s) => p.evaluate((s) => { const G = window.__demo; let n = 0; while (G.time < s && !G.over && n++ < 4000) window.__qaStep(0.05); return [G.time, G.home, G.lost]; }, s);
-for (const [s, name] of [[4, '1_out'], [9.6, '2_guard'], [12, '3_gliding'], [23, '4_building'], [32, '5_tunnel'], [41, '6_landing'], [52, '7_home']]) {
+for (const [s, name] of [[4, '1_out'], [9.6, '2_guard'], [12, '3_gliding'], [23, '4_building'], [32, '5_tunnel'], [42, '6_landing'], [60, '7_home']]) {
   const r = await at(s); await p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))); await p.screenshot({path: path.join(out, name + '.png')}); console.log(name, r.map((v) => +v.toFixed(1)).join(' '));
 }
 await b.close();

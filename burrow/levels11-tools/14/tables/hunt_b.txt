@@ -1,0 +1,6 @@
+{"variant":"build","plays":5000,"best":0,"wins":0,"homes":[5000,0,0,0,0,0,0,0,0,0,0],"bestEx":null}
+{"variant":"build","sets":{}}
+{"variant":"tunnel","plays":5000,"best":0,"wins":0,"homes":[5000,0,0,0,0,0,0,0,0,0,0],"bestEx":null}
+{"variant":"tunnel","sets":{}}
+{"variant":"guard","plays":5000,"best":3,"wins":0,"homes":[4997,1,1,1,0,0,0,0,0,0,0],"bestEx":[{"job":"glide","id":1,"x":286,"y":590,"t":11.53},{"job":"build","id":1,"x":352,"y":538,"t":16.63},{"job":"tunnel","id":1,"x":223,"y":562,"t":27.77}]}
+{"variant":"guard","sets":{}}
