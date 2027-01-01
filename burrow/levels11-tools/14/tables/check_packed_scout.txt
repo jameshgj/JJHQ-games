@@ -1,0 +1,6 @@
+ok    starts clean: The Scout
+FAIL  start card: "Level 10", name, pass mark, no opening words ("Level 14 The Scout Pass mark: 8 of 10 home Play")
+ok    The Scout: the word "Lesson" nowhere, no Finish button
+ok    The Scout: home 10 of 10, lost 0
+ok    with the speed at 4x, The Scout: home 10 of 10, lost 0
+FAIL  ten levels in the order of A6: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, The Scout
