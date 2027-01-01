@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Fit of a full picture against its level's map, measured as tool/render_level.py does it, (a) against the map as it is
-and (b) with the map's specks left out. Usage: fit.py <level name>"""
+and (b) with the map's specks left out. Usage: fit.py <level name> <the render's path without .png> (it reads <path>_face.png,
+which tools/render_level.py writes beside the picture, and the level's mask.bin and level.json in /home/claude/work/critter/levels/)"""
 import json, sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, label, binary_opening, find_objects
 name = sys.argv[1]
 FOLDER = '/home/claude/work/critter/levels/' + name
-STEM = sys.argv[2] if len(sys.argv) > 2 else '/home/claude/work/out/art6/%s/full' % name
+STEM = sys.argv[2]
 LW, LH, PPU = 480, 1040, 2.0
 cells = np.fromfile(FOLDER + '/mask.bin', np.uint8).reshape(LH, LW)
 solid = (cells & 1).astype(bool)
