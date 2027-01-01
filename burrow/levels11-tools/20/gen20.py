@@ -18,14 +18,18 @@ P = dict(
     gap=20, mouth=8,      # the run's roof above its floor
     over=5,               # the roof reaches this far past the lip, so that a Build at the lip is refused too
     p0=182, p1=232,       # the patch of snow in the run's floor: the only place up there that takes a Dig
-    back=31, hx1=238,     # the hollow under it: it reaches `back` units behind the patch, and to hx1
+    back=31, hx1=241,     # the hollow under it: it reaches `back` units behind the patch, and to hx1. The snow plug in its way out
+                          # is 14 thick and the shaft's roof 20 above it: no twig can be laid out over the pit from there
     slab=16, hh=20,       # the floor over the hollow, and the hollow's height
     # 2. and 3. the two screes: a steep foot, then the slope
-    L2=256, u=5,          # the face the hollow opens in; the kerb's face is u further in
-    n1=12, h1=30, slope=0.62, notch=42,   # the kerb stands `notch` above the scree's foot
-    F2=532, W2=50,        # the shaft's foot, and how far its far wall is from the kerb
+    L2=255, u=5,          # the face the hollow opens in; the scout's kerb stands u further in than the run's lip
+    u2=4, pit=12, div=8, dh=30, pd=12,    # under the hollow's way out: an ice pit, 12 wide (no stair fits), `pd` deep; its far side stands `dh`
+                          # above the scree's foot. Whoever drops from the hollow too soon, glider or not, lives but sits in it;
+                          # the scout's stair, from the other side, passes over it
+    n1=12, h1=30, slope=0.62, notch=42, notch2=36,      # the scout's kerb stands `notch` above its scree's foot, the shelf `notch2` above the other's
+    F2=525, W2=50,        # the shaft's foot, and how far its far wall is from the kerb
     wall1=30, ledge=12, k=10,             # from the shaft to the scout's room: the snow wall, the ledge, the kerb
-    F1=495, lip1=14, W1=60,               # the scout's room: its foot, the kerb above the ledge, the length of its scree
+    F1=493, lip1=10, W1=60,               # the scout's room: its foot, the kerb above the ledge, the length of its scree
     # 4. the ice room
     shelf=41,             # the kerb of the shaft is this wide on top: an ice shelf that hangs over the bank
     bank=31, bh=40, ytop=562,             # the snow bank under the shelf: how long, how high, and its top
@@ -43,11 +47,11 @@ for a in sys.argv[2:]:
     P[key] = float(v) if '.' in v else int(v)
 globals().update(P)
 H = S + slab + hh; hx0 = p0 - back                  # the hollow's floor, and its closed end
-E2 = L2 - u; X2 = E2 + W2; T2 = F2 - notch          # the shaft: kerb face, far wall, kerb top
+Q2 = L2 - u2; E2 = Q2 + pit + div; X2 = E2 + W2; T2 = F2 - notch2; PF = F2 - dh + pd     # the shaft: the kerb's face, the scree's foot, far wall, kerb top
 B0 = X2 + wall1; B1 = B0 + ledge                    # the ledge
 E1 = B1 + k; X1 = E1 + W1; T1 = F1 - notch; yb = T1 + lip1; L1 = E1 + u     # the scout's room; L1 is the run's lip
 C = ytop + bh; D = C + dA; ceilR = C + dc
-K0 = E2 - shelf; K1 = K0 + bank                     # the bank lies under the shelf, from K0 (foot) to K1 (top)
+K0 = Q2 - shelf; K1 = K0 + bank                     # the bank lies under the shelf, from K0 (foot) to K1 (top)
 yt = lambda F, W: F - h1 - slope * (W - n1)          # the top of a scree, at its wall
 y1, y2 = yt(F1, W1), yt(F2, W2)
 open1, open2 = F1 - 104, F2 - 104                    # the openings over the kerbs: every stair passes, with room to stand on it
@@ -80,11 +84,11 @@ shapes = [
     # the ice the run lies in
     poly("ice", [[cx1 - 4, S - 44], [cx1 + 60, S - 52], [L1 - 90, S - 46], [L1 + over, S - 54], [L1 + over, S + 26], [X2, S + 26], [L2, S + 20], [hx0 - 20, H + 24], [hx0 - 50, S + 34], [cx1 - 4, S + 28]], False),
     # the rock on the scout's side, from the snow's surface down to the last room
-    poly("stone", [[X1 - 4, top + 40], [X1 + 16, top + 14], [480, top + 24], [480, D - 60], [b1 + 8, D - 92], [b1 - 16, ceilR - 16], [B1 + 14, ceilR - 22], [B1 + 2, F1 + 80], [E1 - 6, F1 + 20], [E1, F1 - 4], [X1 - 4, y1 - 4]], False),
+    poly("stone", [[X1 + 3, top + 40], [X1 + 16, top + 14], [480, top + 24], [480, D - 60], [b1 + 8, D - 92], [b1 - 16, ceilR - 16], [B1 + 14, ceilR - 22], [B1 + 2, F1 + 80], [E1 - 6, F1 + 20], [E1 + 3, F1 + 3], [E1 + n1 + 3, F1 - h1 + 6], [X1 + 3, y1 + 6]], False),
     # the cleft the scout goes down, open to the sky
     poly("air", [[L1 + over, top - 40], [X1, top - 40], [X1, y1], [E1 + n1, F1 - h1], [E1, F1], [E1, S + 50], [L1 + over, S + 50]], False),
     # the shaft under the hollow's way out
-    poly("air", [[L2, S + slab - 1], [X2 - 6, S + slab - 1], [X2, S + slab + 6], [X2, y2], [E2 + n1, F2 - h1], [E2, F2], [L2, open2]], False),
+    poly("air", [[L2, S + slab], [X2 - 6, S + slab], [X2, S + slab + 6], [X2, y2], [E2 + n1, F2 - h1], [E2, F2], [E2, PF], [Q2, PF], [Q2, open2], [L2, open2]], False),
     # the ice room and the deadly shaft at its end
     poly("air", [[a0, C - 88], [a0 + 16, C - 104], [a1 + 50, C - 112], [K0 - 24, C - 124], [K0, roof2], [K0, C], [a1, C], [a1, D - 8], [a0, D - 8]], False),
     # the last room
@@ -100,6 +104,7 @@ shapes = [
     rect("air", cx1, S - gap - up, cx1 + mouth, S - gap),
     rect("air", cx1, S - gap, L1 + over, S),
     rect("ice", cx1, S, L1, S + slab - 1),
+    rect("ice", L2, S, L1, S + slab),
     rect("air", L1, S - gap, L1 + 30, S + 50),
     rect("snow", p0, S, p1, S + slab),
     # the hollow: its roof behind the patch is ice, towards its way out snow
@@ -113,14 +118,15 @@ shapes = [
     rect("air", B1, open1, L1, T1),
     rect("air", L1, S + 40, L1 + 30, F1 - 60),
     rect("air", E1, open1, L1 + 30, F1 - h1),
-    poly("air", [[E1, F1 - h1 - 1], [X1, F1 - h1 - 1], [X1, y1], [E1 + n1, F1 - h1], [E1, F1]]),
+    poly("air", [[E1, open1], [X1, open1], [X1, y1], [E1 + n1, F1 - h1], [E1, F1]]),
     rect("ice", B1 - 10, open1 - 10, B1, roof1),
     rect("ice", L2 - 10, H + 13, L2, open2),
-    rect("air", E2 - k, open2, L2, T2),
-    rect("air", L2, S + slab - 1, X2 - 4, S + 40),
+    rect("air", Q2 - k, open2, L2, T2),
+    rect("air", L2, S + slab, X2 - 4, S + 40),
     rect("air", L2, S + 36, X2, y2 - 2),
-    rect("air", E2, open2, X2 - 4, F2 - h1),
-    poly("air", [[E2, F2 - h1 - 1], [X2, F2 - h1 - 1], [X2, y2], [E2 + n1, F2 - h1], [E2, F2]]),
+    rect("air", Q2, open2, E2, F2 - dh),
+    rect("air", Q2, F2 - dh, Q2 + pit, PF),
+    poly("air", [[E2, open2], [X2, open2], [X2, y2], [E2 + n1, F2 - h1], [E2, F2]]),
     # the scout's ledge: an icy floor and a snow wall
     rect("snow", X2, yb - 34, B0, yb),
     rect("ice", B0 - 4, roof1 - 12, B1, roof1),
@@ -129,13 +135,15 @@ shapes = [
     # the kerbs and the screes
     rect("ice", B1, T1, E1, F1 + 8),
     scree(E1, F1, W1, top + 44, [[X1 + 10, y1 + 30], [E1 + n1 + 14, F1 + 12], [E1, F1 + 12]]),
-    poly("ice", [[K0, T2], [E2, T2], [E2, F2], [E2, under2(E2)], [K1, under2(K1)]] + stairs(-21)[::-1]),
+    poly("ice", [[K0, T2], [Q2, T2], [Q2, F2], [Q2, under2(Q2)], [K1, under2(K1)]] + stairs(-21)[::-1]),
+    poly("ice", [[Q2, PF], [Q2 + pit, PF], [Q2 + pit, F2 - dh], [E2, F2 - dh], [E2, under2(E2)], [Q2, under2(Q2)]]),
     scree(E2, F2, W2, yb + 12, [[X2 + 10, under2(X2 + 10)], [E2, under2(E2)]]),
     # the ice room: the roof over the shelf, an icy floor, and the one bank of snow
-    rect("ice", K0 + 4, roof2 - 14, E2 - k, roof2),
-    rect("ice", E2 - k - 10, open2 - 10, E2 - k, roof2),
-    rect("air", K0 - 2, roof2, E2 - k, T2),
+    rect("ice", K0 + 4, roof2 - 14, Q2 - k, roof2),
+    rect("ice", Q2 - k - 10, open2 - 10, Q2 - k, roof2),
+    rect("air", K0 - 2, roof2, Q2 - k, T2),
     rect("air", a1, C - 40, K0, C),
+    rect("air", K0 - 26, roof2, K0, C),
     rect("ice", a1, C, K0, C + 12),
     poly("snow", [[K0, C + 34], [K0, C]] + stairs(0) + [[K1, steps[-1] - 21], [K1, under2(K1)], [E2, under2(E2)], [E2 + 6, under2(E2 + 6)], [E2 + 6, C + 34]]),
     poly("air", stairs(0) + stairs(-21)[::-1]),
@@ -189,4 +197,4 @@ json.dump(bp, open(sys.argv[1] + '/blueprint.json', 'w'), indent=1)
 G = {n: v for n, v in globals().items() if isinstance(v, (int, float)) and not n.startswith('_')}
 json.dump(G, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geo.json'), 'w'), indent=0)
 print('run to', L1, '| hollow', hx0, hx1, 'floor', H, '| scout: kerb', T1, 'foot', F1, 'x', E1, X1, 'ledge', B0, B1, 'at', yb, 'bare drop', round(F1 - h1 / n1 * (u + .5) - S, 1),
-      '| shaft: kerb', T2, 'foot', F2, 'x', E2, X2, 'scree top', round(y2, 1), 'bare drop', round(F2 - h1 / n1 * (u + .5) - H, 1), '| ice room', C, 'bank', K0, K1, '| last floor', D)
+      '| shaft: kerb', T2, 'foot', F2, 'x', E2, X2, 'scree top', round(y2, 1), '| pit', PF, 'fall into it', PF - H, '| ice room', C, 'bank', K0, K1, '| last floor', D)

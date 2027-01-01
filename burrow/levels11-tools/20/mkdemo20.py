@@ -9,6 +9,8 @@ head = '''// The scout goes first and far; the hollow holds the band, not a guar
 way = ('// the band sets off to the left: `at` and `way` count from the burrow\'s side\nconst at = (b) => 480 - b.x, way = (b) => -b.dir;\n' if g['mirror'] else
        '// `at` and `way` count from the burrow\'s side\nconst at = (b) => b.x, way = (b) => b.dir;\n')
 body = f'''const walks = (b, y0, y1) => b.state === 'walk' && !b.aim && b.y > y0 && b.y <= y1;
+// the digger is not the one that goes ahead: that one has the glider, or is the first and will get it
+const next = (b, state) => !b.glide && b.id > 0 && (state.counts.glide > 0 || state.lems.some((l) => l.glide && l.id < b.id));
 const last = (state) => state.spawned >= state.level.total;
 // coming back down the rocks, in the scout's room or in the shaft
 const onRocks = (b) => way(b) < 0 && ((walks(b, {G.S + 60}, {G.F1}) && at(b) > {G.E1 + 14} && at(b) < {G.X1 - 8}) ||
@@ -18,7 +20,7 @@ const ready = (state) => state.counts.build === 0 && state.counts.guard < 2 && s
 
 export default [
   {{key: 'glide', job: 'glide', when: (b) => b.id === 0 && walks(b, {G.S - 4}, {G.S}) && at(b) >= {G.p1}}},
-  {{key: 'dig', job: 'dig', when: (b) => walks(b, {G.S - 4}, {G.S}) && b.id > 0 && way(b) > 0 && at(b) >= {G.p0 + 18} && at(b) < {G.p1 - 7}}},
+  {{key: 'dig', job: 'dig', when: (b, state) => walks(b, {G.S - 4}, {G.S}) && next(b, state) && way(b) > 0 && at(b) >= {G.p0 + 18} && at(b) < {G.p1 - 7}}},
   {{key: 'build', job: 'build', when: onRocks}},
   {{key: 'tunnel', job: 'tunnel', when: (b) => walks(b, {G.yb - 1}, {G.yb}) && at(b) > {G.B0} && at(b) < {G.B1} && way(b) < 0}},
   {{key: 'build2', job: 'build', when: onRocks}},
