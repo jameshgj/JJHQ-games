@@ -556,6 +556,47 @@ export function register(T) {
   }
   const none = (rec, name, sentence) => check('SN2', sentence, !of(rec, name).length, brief(of(rec, name).slice(0, 4)));
 
+  // SN2 and SN3 (2.7): 'land' only at the end of a survived fall of more than 30 units, no more than three a second. A fall is
+  // due from 32 units and must be silent under 28 (between, either). A due one may go unheard only where three 'land' entries
+  // are already in the second before it (thinned).
+  function lands(rec, where) {
+    const got = of(rec, 'land'), left = got.slice(), unheard = [], loud = [];
+    // the drop: the lemming's `fall` once landed; if it fell again inside the step, at least what it had and at most 8 more
+    const events = landings(rec).map((e) => { const a = rec.steps[e.k - 1].lems[e.id], b = stepAt(rec, e.k).lems[e.id], again = b.state === 'fall'; return {...e, lo: again ? a.fall : b.fall, hi: again ? a.fall + 8 : b.fall}; });
+    const take = (e) => { const i = left.findIndex((x) => inTime(rec, x, e.k) && x.id === e.id); if (i < 0) return false; left.splice(i, 1); return true; };
+    const due = events.filter((e) => e.lo >= 32), short = events.filter((e) => e.hi < 28), between = events.filter((e) => !due.includes(e) && !short.includes(e));
+    let thinned = 0;
+    for (const e of due) {
+      if (take(e)) continue;
+      if (got.filter((x) => x.k <= e.k && x.watch > stepAt(rec, e.k).watch - 1.051).length >= 3) { thinned++; continue; }
+      unheard.push('at step ' + e.k + ' #' + e.id + ', a fall of ' + Math.round(e.lo) + ' units');
+    }
+    between.forEach(take);
+    for (const e of short) if (take(e)) loud.push('at step ' + e.k + ' #' + e.id + ', a fall of ' + Math.round(e.hi) + ' units');
+    check('SN2', where + ": one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one", !unheard.length && !loud.length && !left.length,
+      events.length + ' landings (' + due.length + ' over 32 units, ' + short.length + ' under 28), ' + got.length + " 'land' entries, " + thinned + ' thinned' + (unheard.length ? '; unheard: ' + brief(unheard.slice(0, 4), 260) : '') + (loud.length ? '; heard though short: ' + brief(loud.slice(0, 4), 260) : '') + (left.length ? '; extra: ' + brief(left.slice(0, 3).map((x) => ({step: x.k, id: x.id})), 160) : ''));
+    const most = got.length ? Math.max(...got.map((x, i) => got.filter((y, j) => j >= i && y.watch - x.watch < 0.999).length)) : 0;
+    check('SN3', where + ": 'land' no more than three times a second", most <= 3, 'most in one second: ' + most);
+  }
+  // SN2 (2.7): 'glide' sounds when a gliding fall has gone 30 units. A glide that gets past 32 is due, one that ends under 28 is
+  // silent, between the two either.
+  function glides(rec, where) {
+    const got = of(rec, 'glide'), left = got.slice(), wrong = [], loud = [], starts = opens(rec);
+    const events = starts.map((e) => {
+      const next = starts.find((o) => o.id === e.id && o.k > e.k)?.k ?? rec.steps.length;
+      let far = 0, at = null;
+      for (let k = e.k; k < next; k++) { const b = rec.steps[k].lems[e.id]; if (!b?.gliding) break; far = Math.max(far, b.fall); if (at === null && b.fall > 30) at = k; }
+      return {...e, next, far, at};
+    });
+    const take = (e, f) => { const i = left.findIndex((x) => x.id === e.id && f(x)); if (i < 0) return false; left.splice(i, 1); return true; };
+    const due = events.filter((e) => e.far >= 32), short = events.filter((e) => e.far < 28);
+    for (const e of due) if (!take(e, (x) => inTime(rec, x, e.at))) wrong.push('at step ' + e.at + ' #' + e.id);
+    for (const e of events) if (!due.includes(e) && !short.includes(e)) take(e, (x) => x.k >= e.k && x.k < e.next);
+    for (const e of short) if (take(e, (x) => x.k >= e.k && x.k < e.next)) loud.push('at step ' + e.k + ' #' + e.id + ', a glide of ' + Math.round(e.far) + ' units');
+    check('SN2', where + ": one 'glide' when each gliding fall has gone 30 units, with its id, none for a shorter one", due.length > 0 && !wrong.length && !loud.length && !left.length,
+      events.length + ' glides opened (' + due.length + ' past 32 units, ' + short.length + ' under 28), ' + got.length + " 'glide' entries" + (wrong.length ? '; unheard: ' + brief(wrong.slice(0, 4), 200) : '') + (loud.length ? '; heard though short: ' + brief(loud.slice(0, 4), 200) : '') + (left.length ? '; extra: ' + brief(left.slice(0, 3).map((x) => ({step: x.k, id: x.id})), 160) : ''));
+  }
+
   // the moments every game may have
   const outs = (rec) => { const seen = new Set(Object.keys(rec.steps[0].lems)), out = []; rec.steps.forEach((s, k) => { for (const id of Object.keys(s.lems)) if (!seen.has(id)) { seen.add(id); out.push({k, id: +id}); } }); return out; };
   const homes = (rec) => lemEvents(rec, (a, b) => a?.state === 'exit' && a.alive && !b.alive && b.state !== 'dead');
@@ -568,7 +609,7 @@ export function register(T) {
     match(rec, 'out', outs(rec), where + ": one 'out' for each lemming as it comes out of the burrow, with its id");
     match(rec, 'home', homes(rec), where + ": one 'home' as each is counted home, with its id", {some: false});
     check('SN2', where + ": 'home' has n = how many are home now (1, 2, 3 …)", J(of(rec, 'home').map((e) => e.n)) === J(homes(rec).map((e, i) => i + 1)), 'n: ' + of(rec, 'home').map((e) => e.n).join(' ') + '; home ' + homes(rec).length);
-    match(rec, 'land', landings(rec), where + ": one 'land' at the end of each fall that is survived", {some: false});
+    lands(rec, where);
     match(rec, 'fall', hurts(rec), where + ": one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise", {some: false});
     match(rec, 'land_hard', deaths(rec, 'fall'), where + ": one 'land_hard' with the puff of each fall that is not survived", {some: false});
     match(rec, 'lost', deaths(rec, 'water'), where + ": one 'lost' for each lemming lost any other way (water), none for a fall", {some: false});
@@ -627,7 +668,7 @@ export function register(T) {
     const rec = await recording(p), where = 'Soft Landing, nine gliders';
     shapes(rec, where);
     jobs(rec, given, 'glide', where);
-    match(rec, 'glide', opens(rec), where + ": one 'glide' when each glide opens, with its id");
+    glides(rec, where);
     lives(rec, where);
     check('SN2', where + ': set up: one fell too far and nine landed', hurts(rec).length === 1 && deaths(rec, 'fall').length === 1 && landings(rec).length >= 9, hurts(rec).length + ' hurting falls, ' + deaths(rec, 'fall').length + ' deaths, ' + landings(rec).length + ' landings');
     match(rec, 'win8', firstOf(rec, (s) => s.endUp), where + ": 'win8' once, on the end card of a level passed with fewer than ten", {id: false});
@@ -645,7 +686,8 @@ export function register(T) {
     for (let k = 1; k < rec.steps.length; k++) for (const [id, b] of Object.entries(rec.steps[k].lems)) {
       const a = rec.steps[k - 1].lems[id];
       if (!a || !a.alive || a.state !== 'walk' || a.aim || b.dir === a.dir) continue;
-      const g = Object.entries(rec.steps[k].lems).find(([i, o]) => i !== id && o.alive && o.state === 'guard' && (o.x - a.x) * a.dir > 0 && Math.abs(o.x - a.x) < 9 && Math.abs(o.y - a.y) < 16);
+      // the walker may still be a step's walk (1.2 units) short of the guard's reach at the look before it turned
+      const g = Object.entries(rec.steps[k].lems).find(([i, o]) => i !== id && o.alive && o.state === 'guard' && (o.x - a.x) * a.dir > 0 && Math.abs(o.x - a.x) < 10.5 && Math.abs(o.y - a.y) < 16);
       if (g) turns.push({k, id: +id, guard: +g[0]});
     }
     match(rec, 'turned', turns, where + ": one 'turned' each time a guard turns a walker (id: the walker's or the guard's)", {ids: (x, e) => x.id === e.id || x.id === e.guard});
@@ -744,15 +786,16 @@ export function register(T) {
     await P.when(p, 'G.spawned >= 2', 30, 'two out', 0.05);
     rec = await recording(p);
     check('SN2', "and after it one 'out' for each lemming that comes out", of(rec, 'out').length === during.length + rec.steps.at(-1).spawned, of(rec, 'out').length + " 'out', " + rec.steps.at(-1).spawned + ' out of the burrow, ' + during.length + ' at the opening');
-    await C.tapSel(p, '#again'); await C.step(p, 0);
-    if ((await S(p)).card === 'start') {
-      const from = (await recording(p)).sounds.length;
-      await C.tapSel(p, '#cardA');
-      await C.until(p, 'G.intro === null', 8, 0.05);
-      rec = await recording(p);
-      const short = rec.sounds.slice(from).filter((e) => e.event === 'out' && stepAt(rec, e.k).spawned === 0);
-      check('SN2', "the short second opening (no close-up) has no 'out'", !short.length, short.length + " 'out' before anybody was out");
-    } else note('SN2j: Start again did not lead to a start card: the second opening was not looked at');
+    // "Start again" asks "Leave this game?" first where a game is on, and may then start the new one at once or show the start card
+    const from = (await recording(p)).sounds.length, k0 = (await recording(p)).steps.length;
+    await C.tapSel(p, '#again'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA');
+    await C.step(p, 0);
+    if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
+    const second = await p.evaluate(() => ({intro: window.__demo.intro ?? null, spawned: window.__demo.spawned}));
+    await C.until(p, 'G.intro === null', 8, 0.05); await C.step(p, 0.05);
+    rec = await recording(p);
+    const short = rec.sounds.slice(from).filter((e) => e.event === 'out' && stepAt(rec, e.k).spawned === 0);
+    check('SN2', "the short second opening (no close-up) has no 'out'", second.intro === 'out' && second.spawned === 0 && rec.steps.length > k0 && !short.length, "the second opening began as " + J(second) + '; ' + short.length + " 'out' before anybody was out");
   });
 
   // SN1
@@ -831,6 +874,11 @@ export function register(T) {
       note('SN3a at ' + speed + 'x: three were digging together for ' + J(long) + ' watch seconds' + (long.some((x) => x >= 1) ? '' : ": under 1 s, so only 'at least one dig in that time' is asked"));
       check('SN3', 'at ' + speed + "×, while three dig 'dig' is still added in every watch second (at least one): thinned is not silenced", three.length > 0 && !silent.length, three.length ? silent.length ? brief(silent) + ", 'dig' entries in all " + digs.length : '' : 'set up: three never dug at once');
       check('SN3', 'at ' + speed + '×, in any one watch second no one name is added to G.sounds more than eight times', rec.sounds.length > 0 && Object.values(most).every((n) => n <= 8), J(most));
+      // SN3 (2.7): 'land' no more than three a second; a working lemming's strokes no more than two a second for each lemming
+      const each = {};
+      for (const e of rec.sounds) if (['dig', 'tunnel', 'slant'].includes(e.event)) (each[e.event + '#' + e.id] ??= []).push(e.watch);
+      const busiest = Math.max(0, ...Object.values(each).map((t) => Math.max(...t.map((x, i) => t.filter((y, j) => j >= i && y - x < 0.999).length))));
+      check('SN3', 'at ' + speed + "×, 'land' no more than three times a second, and one lemming's strokes no more than twice a second", (most.land ?? 0) <= 3 && busiest > 0 && busiest <= 2, "'land' " + (most.land ?? 0) + ", one lemming's strokes " + busiest);
       await p.shut();
     }
   });
@@ -1031,9 +1079,10 @@ export function register(T) {
     await C.step(p, 0.2);
     const zoom = await C.centre(p, '#zoom');
     if (!zoom) return check('SN7', 'set up: a zoom button to fill the list with', false, 'no #zoom');
+    // SN3 thins every name to eight a second: the taps are stepped 0.14 s apart (about seven a second) so that each is kept
     for (let i = 0; i < 530; i++) {
       await C.rawTap(p, ...zoom);
-      await p.evaluate(() => window.__qaStep(0.05));
+      await p.evaluate(() => window.__qaStep(0.14));
     }
     await C.settle(p, 100); await C.step(p, 0.1);
     const rec = await recording(p), list = await p.evaluate(() => window.__demo.sounds.map((e) => ({event: e.event, at: e.at})));

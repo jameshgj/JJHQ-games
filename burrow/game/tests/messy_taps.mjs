@@ -39,7 +39,7 @@ const EXTRA = () => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) if (!n.parentElement.closest('script,style,noscript,template')) words += ' ' + n.textContent;
   for (const e of document.body.querySelectorAll('[aria-label],[title],[alt]')) words += ' ' + ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) ?? '').join(' ');
-  const sound = (i) => { const e = q(i); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return {pressed: e.getAttribute('aria-pressed'), x: r.left, y: r.top, w: r.width, h: r.height}; };
+  const sound = (i) => { const e = q(i); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return {pressed: e.getAttribute('aria-pressed'), x: r.left, y: r.top, w: r.width, h: r.height, ow: e.offsetWidth, oh: e.offsetHeight}; };       // ow, oh: the size as laid out, which the pressed flash does not shrink
   const card = buttons(q('card'));
   if (vis(q('soundCard')) && !card.includes('soundCard')) card.push('soundCard');
   return {showMe: /show\s*me/i.test(words), slowNames: ['slowOn', 'slowed'].filter((k) => k in G), slowSwitch: !!q('slowSwitch'), intro: G.intro === undefined ? 'undefined' : G.intro,
@@ -96,7 +96,7 @@ function expectLevel(S, x, y) {
     if (S.job) {
       const c = near.filter((e) => e.d <= near[0].d + tie && can(S, e.b, S.job));
       // whether a dig would meet only ice (R1) cannot be told from here: then the refusal, or the next one in reach, may be right
-      for (const e of DIGS.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);
+      for (const e of MAYREFUSE.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);       // nor whether a Build could lay anything
       if (c.length && MAYREFUSE.includes(S.job)) out.add('refuse:' + N.id);
       if (!c.length) out.add(N.state === 'guard' ? 'guardChosen:' + N.id : 'refuse:' + N.id);          // G1: that is the only answer for a guard
     } else if (N.id === chosen) out.add((N.state === 'guard' ? 'release:' : 'letGo:') + N.id);
@@ -167,7 +167,7 @@ async function game(seed, {replay = false} = {}) {
     for (const [id, b] of [['#soundCard', A.soundCard], ['#sound', A.sound]]) {
       if (!b) continue;
       if (b.pressed !== String(A.soundOn)) await fail('SN4', 'aria-pressed of ' + id + ' does not say whether sound is on', 'aria-pressed ' + b.pressed + ', G.soundOn ' + A.soundOn);
-      if (b.w < 43.5 || b.h < 43.5) await fail('SN4', id + ' is smaller than 44 pixels', Math.round(b.w) + 'x' + Math.round(b.h));
+      if (b.ow < 43.5 || b.oh < 43.5) await fail('SN4', id + ' is smaller than 44 pixels', b.ow + 'x' + b.oh);
     }
     if (kind === 'start' && !A.soundCard) await fail('SN4', 'no sound button on the start card');
     if (!A.loading) await fail('LD6', 'there is no G.loading');
@@ -231,7 +231,7 @@ async function game(seed, {replay = false} = {}) {
       } else if (S.wentHome !== null || !S.paused || !S.dom.bar || (S.dom.card?.kind ?? null) !== cardUnder || S.time !== before.time) await fail('A7', '"Keep playing" did not return to the paused game with the bar showing', 'wentHome ' + S.wentHome + ', paused ' + S.paused + ', bar ' + !!S.dom.bar + ', card ' + S.dom.card?.kind);
     } else {
       if (S.wentHome !== null) { await fail('A7', 'G.wentHome was set by something other than "All games"', (on.id ?? on.what) + ' ' + S.wentHome); await p.evaluate(() => { delete window.__demo.wentHome; }); }
-      if (kind === 'leave' && id) leaveFor = null;
+      if (kind === 'leave' && id && S.dom.card?.kind !== 'leave') leaveFor = null;       // a job button only nudges the card: it stays, and so does what it asks
     }
   }
 

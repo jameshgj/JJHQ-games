@@ -586,3 +586,13 @@ worker owns.
   taught the render tool to draw water in ice that is not black and a deadly drop that darkens toward its foot. Their
   looks will be laid side by side when both are in, one chosen as the standard (also for Level 10), and the other's
   levels rendered again with it if they differ to the eye.
+- 16:25, THE TESTS AND THE PAGE AGREE (Step 5c's follow-up; 328,908 tokens in all for that helper, which is over the
+  300,000 mark: the follow-up was kept to three test edits and three short runs rather than start a fresh helper that
+  would have had to learn the suite again). On a fresh pack with the three page mends: the checks that had been red,
+  233 checks, 232 pass; the 49 scenarios for 2.6, 389 checks, 387 pass; `check_packed` 62 from disk and served. Nothing
+  broken by the mends. The two reds: the wave at the door (E2; the rules, still to come) and the 6-second aim, measured
+  on a pack that still held Level 1's heavy picture. With the lighter pictures in (pack `out/preview_ten_j`, 8.3 MB),
+  the coordinator ran that check alone: Level 1 playable 4.96 s after a first visit on the slow line (aim 6) and 0.35 s
+  on a second: PASS. The mended tests are in `burrow/game/tests/`. Not run again after the last test edit: random play
+  and the real-touch wins (they are lists C and D of the full test). A third server restart, at about 16:20, cut the
+  coordinator's turn; nothing was lost.

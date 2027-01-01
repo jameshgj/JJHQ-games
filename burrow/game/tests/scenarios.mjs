@@ -2144,7 +2144,7 @@ const recordHome = (p) => p.evaluate(() => {
   const f = window.__qaStep, G = window.__demo, rec = window.__home = []; let watch = 0;
   // the end card is "on the page" as soon as it is displayed at all, whatever its opacity (it fades in on the real clock)
   const shown = (id) => { const e = document.getElementById(id); if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden') return false; } return e.getBoundingClientRect().width > 1; };
-  const note = () => rec.push({need: G.level.need, exit: G.lems.filter((b) => b.state === 'exit').map((b) => b.id), watch, t: G.time, paused: !!G.paused, home: G.home, total: G.level.total, lv: (G.drawn?.leaving ?? []).map((x) => (typeof x === 'object' ? x.id : x)), hasList: Array.isArray(G.drawn?.leaving), counter: (document.getElementById('cHome')?.innerText ?? '').replace(/\s+/g, ' ').trim(), end: shown('end')});
+  const note = () => rec.push({need: G.level.need, exit: G.lems.filter((b) => b.state === 'exit').map((b) => b.id), watch, t: G.time, paused: !!G.paused, over: !!G.over, home: G.home, total: G.level.total, lv: (G.drawn?.leaving ?? []).map((x) => (typeof x === 'object' ? x.id : x)), hasList: Array.isArray(G.drawn?.leaving), counter: (document.getElementById('cHome')?.innerText ?? '').replace(/\s+/g, ' ').trim(), end: shown('end')});
   const g = (s) => { const r = f(s); if (!G.paused) watch += s; note(); return r; };
   g.counted = f.counted; window.__qaStep = g; note();
 });
@@ -2227,14 +2227,15 @@ scenario('E1b', 'dig-down', async () => {
   const one = await playHome(1), base = stays(one.rec);
   noteLong(base, wavers(base, one.rec[0].need));
   // the 0.9 to 1.8 band is E1's to judge: here only that the speed changes the watch time and not the game time
-  const sorted = (a) => a.map((x) => x.game).sort((x, y) => x - y);
   const gone = (a) => a.every((x) => x.to), close = (a, b) => Math.abs(a - b) <= 0.12;
   for (const speed of [2, 4]) {
     const {rec, s} = await playHome(speed), list = stays(rec);
     noteLong(list, wavers(list, rec[0].need), speed);
-    const was = sorted(base), now = sorted(list);
+    // The last pictures may run on after the level has ended, when G.time stands still: a stay is therefore measured on the
+    // watch and multiplied by the speed; while the level is on, G.time must agree with it.
+    const was = gone(base) ? base.map((x) => x.watch).sort((x, y) => x - y) : [], now = gone(list) ? list.map((x) => x.watch * speed).sort((x, y) => x - y) : [];
     const sameGame = gone(base) && gone(list) && now.length === was.length && now.every((g, i) => close(g, was[i]));
-    const onWatch = gone(list) && list.every((x) => close(x.watch * speed, x.game));
+    const onWatch = gone(list) && list.every((x) => (x.to.over ? x.game <= x.watch * speed + 0.12 : close(x.watch * speed, x.game)));
     check('E1', 'at ' + speed + 'x each stays as long by the game\'s clock as at 1x, and ' + (speed === 2 ? 'half' : 'a quarter') + ' of that on the player\'s watch', s.speed === speed && list.length >= 8 && sameGame && onWatch, 'speed ' + s.speed + '; at 1x ' + staySaw(base) + '; at ' + speed + 'x ' + staySaw(list));
   }
 });

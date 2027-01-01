@@ -455,8 +455,11 @@ export function register(T) {
     check('Z2', where + ': one critter is drawn all through the close-up', close.length > 0 && !none && !many, (close.some((e) => e.who.length) ? '' : lost) + close.length + ' looks, ' + none + ' with none, ' + many + ' with more than one: ' + J(close.find((e) => e.who.length !== 1)?.who.slice(0, 3)));
     const who = close.flatMap((e) => e.who);
     check('Z2', where + ': it is drawn from ' + (sheet === 'hero' ? 'the close-up sheet hero_N.webp' : 'the ordinary sheet') + ' of the first lemming\'s coat', who.length > 0 && who.every((d) => d.k === sheet && d.n === coat), lost + 'first lemming\'s coat ' + coat + '; drawn from ' + [...new Set(who.map((d) => d.k + ' ' + d.n + ' on ' + d.on))].join(', '));
-    const shares = who.map((d) => d.w / close[0].W);
-    check('Z2', where + ': about three quarters of the screen across (its cell 0.6 to 0.9 of the width)', shares.length > 0 && Math.min(...shares) >= 0.6 && Math.max(...shares) <= 0.9, who.length ? 'cell ' + r2(Math.min(...shares)) + ' to ' + r2(Math.max(...shares)) + ' of the screen width' : lost + 'no critter drawn');
+    // Z2: "the cell is drawn about 360 wide" (CSS pixels, on a phone); 2.7: the same for every critter, little ones too.
+    // The looks of the pop into view are allowed their swing; the middle look is held closer.
+    const widths = who.map((d) => d.w).sort((a, b) => a - b), mid = widths[widths.length >> 1];
+    check('Z2', where + ': the cell is drawn about 360 CSS px wide, for every critter (middle look 320 to 389, every look 288 to 414)', widths.length > 0 && mid >= 360 * 0.89 && mid <= 360 * 1.08 && widths[0] >= 360 * 0.8 && widths.at(-1) <= 360 * 1.15,
+      widths.length ? 'cell ' + r2(widths[0]) + ' to ' + r2(widths.at(-1)) + ' px, middle look ' + r2(mid) + ', screen ' + close[0].W : lost + 'no critter drawn');
     standing(where, close);
     return who;
   }

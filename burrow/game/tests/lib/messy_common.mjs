@@ -226,7 +226,7 @@ export const hit = (p, x, y) => p.evaluate((x, y) => {
   const e = document.elementFromPoint(x, y); if (!e) return {what: 'off'};
   if (e.id === 'view' || e.id === 'ripple' || e.id === 'finger') return {what: 'level'};
   const b = e.closest('button,a,[role=button]');
-  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || (b.parentElement?.id === 'tray' ? ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'][[...b.parentElement.children].indexOf(b)] : b.textContent.trim().slice(0, 30))), disabled: !!b.disabled};
+  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || (b.parentElement?.id === 'tray' ? ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'][[...b.parentElement.children].indexOf(b)] : b.textContent.trim().slice(0, 30))), disabled: !!b.disabled || b.getAttribute('aria-disabled') === 'true'};
   return {what: 'other', id: e.closest('[id]')?.id ?? e.tagName};
 }, x, y);
 
@@ -234,7 +234,7 @@ export const lastHit = (p) => p.evaluate(() => {
   const e = window.__down; if (!e) return {what: 'off'};
   if (e.id === 'view' || e.id === 'ripple' || e.id === 'finger') return {what: 'level'};
   const b = e.closest('button,a,[role=button]');
-  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || b.textContent.trim().slice(0, 30)), disabled: !!b.disabled};
+  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || b.textContent.trim().slice(0, 30)), disabled: !!b.disabled || b.getAttribute('aria-disabled') === 'true'};
   return {what: 'other', id: e.closest('[id]')?.id ?? e.tagName};
 });
 export const pictureHash = (p) => p.evaluate(() => {
