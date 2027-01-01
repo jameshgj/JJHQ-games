@@ -15,21 +15,23 @@ P = dict(
     PL=180, PR=230,       # the snow patch where a Dig is taken
     D0=29, sl=1.06,       # how deep the stone lies at PL, and how fast it falls away (1 or more: a Tunnel back to the left is refused)
     plate=6,              # the ice over the snow between the patch and the step; a Tunnel out of the shallowest pit passes under it
-    XS=248, hs=100,       # the step: its face, and how far down the lower run lies
+    XS=264, hs=118,       # the step: its face, and how far down the lower run lies. The wall of snow between the patch and the face is
+                          # thick enough for a second pit (the way back when the first lemming digs); the stone meets the face's foot
     dropw=12,             # the open bit under the step, before the low roof begins again
-    L=322, over=5, u=3,   # the lip; the roof reaches `over` past it; it stands `u` out over the gallery's edge (E)
+    L=338, over=5, u=3,   # the lip; the roof reaches `over` past it; it stands `u` out over the gallery's edge (E)
     thick=50,             # the shelf under the lower run
     DG=162, notch=42,     # from the lower run down to the gallery; the gallery's edge above the foot of the notch
     n1=12, h1=30, W=95, slope=0.62,      # the slope of stone: its steep foot, its width, its rise
     hall=131,             # how far the gallery is high (room for the stair), left of its edge
-    W0=58, Z0=96, Z1=156, # the gallery's left end; the snow in its floor
-    tz=10, CL=58, XM=196, # the low way under that snow: how thick its roof (10 at most: then a Slant breaks it at its first
+    W0=58, Z0=98, Z1=172, # the gallery's left end; the snow in its floor
+    tz=10, CL=58, XM=212, # the low way under that snow: how thick its roof (10 at most: then a Slant breaks it at its first
                           # bite; a thicker one is met by the ice beside the snow, and the Slant is lost), its left end, its mouth
+    way=36,               # how high it is
     md=64, mw=12,         # the drop at its mouth, and how wide
     door=84, dx0=36, slab=12,
-    HX=320, HW=80, hd=60, # the hollow
+    HX=336, HW=80, hd=60, # the hollow
     every=1.5, first=0.6, top=196,
-    guard=1, dig=2, tunnel=1, slant=1, glide=1, build=2,
+    guard=1, dig=2, tunnel=2, slant=1, glide=1, build=2,
 )
 for a in sys.argv[2:]:
     k, v = a.split('=')
@@ -37,7 +39,7 @@ for a in sys.argv[2:]:
     P[k] = float(v) if '.' in v else int(v)
 globals().update(P)
 S2 = S1 + hs; E = L - u; F0 = S2 + DG; C = F0 + notch; X = E + W
-YC = F0 + tz + gap; YF = YC + md; YH = YF + hd
+YC = F0 + tz + way; YF = YC + md; YH = YF + hd
 GO = E - hall                                  # where the gallery's roof comes down low
 yt = C - h1 - slope * (W - n1)                 # the top of the stone slope, at the rock wall
 cx0, cx1 = sx - 56, sx + 17
@@ -50,8 +52,9 @@ def poly(m, pts, crisp=True):
     if crisp: s["crisp"] = True
     return s
 def bed(x): return S1 + D0 + sl * (x - PL)     # the top of the stone under the patch
-def rough(x0, x1, y, k=0.5):                   # an uneven underside, never lower than y and never more than 1.2 above it
-    return [(x0, y)] + [(x, y - 0.6 - k * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(int(x0) + 6, int(x1) - 4, 7)] + [(x1, y)]
+def rough(m, x0, x1, y):                       # the underside of a low roof, uneven to look at: nowhere above y, at most 1.3 below it
+    pts = [(x, y + 0.65 + 0.65 * math.sin(x * 0.16) * math.cos(x * 0.043 + 1)) for x in range(int(x0) + 5, int(x1) - 4, 6)]
+    return poly(m, [(x0, y - 2), (x0, y)] + pts + [(x1, y), (x1, y - 2)])
 
 shapes = [
     {"mat": "snow", "band": [0, 480], "top": top, "bottom": 660},
@@ -60,6 +63,8 @@ shapes = [
     {"mat": "stone", "stones": [[104, YF + 96, 50, 32], [196, YF + 168, 62, 38], [66, YF + 196, 36, 24], [262, YF + 104, 34, 22]]},
     # ---- weathered: the cleft open to the sky, the high part of the gallery, the burrow's chamber, the door's room
     poly("air", [[L + over, top - 30], [X, top - 30], [X, yt], [E + n1, C - h1], [E, C], [E, S2 + 40], [L + over, S2 + 40]], False),
+    # (the gallery's high part has a shell of ice: in snow, a stair up to its wall and a Tunnel from there would be a back way)
+    poly("ice", [[E + 2, S2 + thick - 12], [E - 50, S2 + thick - 16], [GO + 12, F0 - 78], [GO - 16, F0 - 62], [GO - 16, F0 + 8], [E + 2, F0 + 8]], False),
     poly("air", [[E + 4, S2 + thick], [E - 44, S2 + thick], [GO + 24, F0 - 62], [GO, F0 - 50], [GO, F0], [E + 4, F0]], False),
     poly("air", [[cx0, S1 - up - ch + 12], [cx0 + 14, S1 - up - ch], [cx1 - 10, S1 - up - ch], [cx1, S1 - up - ch + 10], [cx1, S1 - up], [cx0, S1 - up]], False),
     poly("air", [[dx0, YC + slab + 12], [dx0 + 14, YC + slab], [XM, YC + slab], [XM, YF], [dx0, YF]], False),
@@ -72,7 +77,7 @@ shapes = [
     rect("ice", cx1 + mouth, S1 - gap - 7, XS + dropw + 9, S1 - gap),
     rect("air", cx1, S1 - gap - up, cx1 + mouth, S1 - gap),
     rect("air", cx1, S1 - gap, XS + dropw, S1),
-    poly("air", rough(cx1 + mouth, XS + dropw, S1 - gap) + [(XS + dropw, S1 - gap + 1), (cx1 + mouth, S1 - gap + 1)]) if 0 else rect("air", cx1 + mouth, S1 - gap, XS + dropw, S1 - gap + 1),
+    rough("ice", cx1 + mouth, XS, S1 - gap),
     rect("air", cx1 - 14, S1 - up - 30, cx1, S1 - up),
     rect("ice", cx0 - 12, S1 - up, cx1, S1 + 12),
     rect("ice", cx0 - 12, S1 - up - 34, cx0, S1),
@@ -87,6 +92,7 @@ shapes = [
     poly("ice", [[XS + dropw, S2 - gap - 16], [L - 40, S2 - gap - 18], [L + over - 2, S2 - gap - 15], [L + over - 2, S2 - gap - 3], [XS + dropw, S2 - gap - 3]], False),
     rect("ice", XS + dropw, S2 - gap - 7, L + over, S2 - gap),
     rect("air", XS + dropw, S2 - gap, L + over, S2),
+    rough("ice", XS + dropw, L + over, S2 - gap),
     rect("ice", XS, S2, L, S2 + 12),
     rect("stone", XS - 5, S2 - 2, XS, S2 + 12),
     poly("snow", [[L - 40, S2 + 12], [L, S2 + 12], [L, S2 + thick - 16], [L - 5, S2 + thick - 6], [L - 15, S2 + thick - 1], [L - 27, S2 + thick - 3], [L - 40, S2 + thick - 9]]),
@@ -102,7 +108,9 @@ shapes = [
     # the low part of the gallery: ice above and below, but for the stretch of snow
     rect("ice", W0 - 12, F0 - gap - 12, GO, F0 + 12),
     rect("air", W0, F0 - gap, GO + 1, F0),
+    rough("ice", W0, GO + 1, F0 - gap),
     rect("snow", Z0, F0 - gap - 12, Z1, F0 - gap),
+    rough("snow", Z0, Z1, F0 - gap),
     # BOTTOM: the low way under the snow, its mouth, the last passage, the hollow
     rect("ice", CL - 12, F0 + 8, XM + mw + 12, YC + slab),
     rect("snow", Z0, F0, Z1, F0 + tz),
@@ -116,6 +124,7 @@ shapes = [
     rect("stone", HX - 12, YF, HX + HW + 12, YH + 14),
     rect("air", XM + mw, YF - gap, HX + HW, YF),
     rect("air", HX, YF - gap, HX + HW, YH),
+    rough("stone", XM + mw, HX + HW, YF - gap),
 ]
 bp = {
     "name": "The Long Winter", "kicker": "Level 19",
@@ -133,10 +142,10 @@ bp = {
         {"text": "The next one digs in the snow on the stone. The rest fall in, and wait.", "at": [(PL + PR) // 2, S1 - 36]},
         {"text": "As the scout comes back down the slope, build over the notch.", "at": [E + 62, C - h1 - slope * 50 - 28]},
         {"text": "Slant down through the snow in the gallery's floor.", "at": [(Z0 + Z1) // 2, F0 - 40]},
-        {"text": "The scout stands guard before the hollow.", "at": [XM + 84, YF - 36]},
+        {"text": "The scout stands guard before the hollow.", "at": [XM + 70, YF - 36]},
         {"text": "Tunnel out of the pit. Everyone lands on the steps.", "at": [XS - 24, S1 + 50]},
         {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 40, YF - 30]}],
-    "labels": {"stone": [440, 760], "snow": [150, 440], "ice": [132, F0 + 62], "soil": [150, 880]},
+    "labels": {"stone": [440, YH + 40], "snow": [110, 440], "ice": [232, F0 + 34], "soil": [150, YF + 220]},
     "shapes": shapes,
 }
 os.makedirs(sys.argv[1], exist_ok=True)

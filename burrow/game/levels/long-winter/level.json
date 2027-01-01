@@ -20,7 +20,7 @@
   "jobs": {
     "guard": 1,
     "dig": 2,
-    "tunnel": 1,
+    "tunnel": 2,
     "slant": 1,
     "climb": 0,
     "glide": 1,
@@ -35,7 +35,7 @@
   },
   "door": {
     "x": 84,
-    "y": 646
+    "y": 680
   },
   "camera": {
     "overview": {
@@ -43,7 +43,7 @@
       "y": 520.0
     },
     "noLemmingY": 300,
-    "lowY": 604,
+    "lowY": 638,
     "lowLead": 0
   },
   "burrow": {
