@@ -1,0 +1,194 @@
+PASS TF7 393x852 enemies on, seed 101: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 101: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2080,"nanFrames":0,"jumpFrames":0,"worstStillPx":9}
+FAIL TF3 393x852 enemies on, seed 101: the ship stays in its box and on the picture {"outOfBox":1,"offPicture":0,"leastSidePct":-6,"box":{"seed":101,"action":185,"first":{"x":375.1,"y":666.3,"W":430,"H":932,"sidePct":3.5,"m":583,"t":4.7},"lastTen":["176: up 1","177: playing on","178: move (no finger)","179: size 430,932","180: move (no finger)","181: move (no finger)","182: hold 0 ms","183: down 2 149,60","184: jump 2 100,211","185: go on with #resume"]}}
+FAIL TF3 393x852 enemies on, seed 101: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":21,"first":{"seed":101,"action":179,"first":{"x":415.4,"y":666.3,"W":430,"H":932,"sidePct":-6},"lastTen":["170: move (no finger)","171: tap 129,363","172: hold 343 ms","173: drag (no finger)","174: down 1 167,229","175: jump 1 317,189","176: up 1","177: playing on","178: move (no finger)","179: size 430,932"]}}
+PASS TF5 393x852 enemies on, seed 101: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 101: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":13,"bolts":8,"own":30,"marks":1,"caps":2,"waiting":1}
+PASS TF7 393x852 enemies on, seed 101: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 101 393x852: 121 s
+PASS TF7 393x852 enemies on, seed 102: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 102: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2321,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.7}
+FAIL TF3 393x852 enemies on, seed 102: the ship stays in its box and on the picture {"outOfBox":1,"offPicture":0,"leastSidePct":3.22,"box":{"seed":102,"action":18,"first":{"x":55,"y":739.1,"W":393,"H":852,"sidePct":3.22,"m":650,"t":5.2},"lastTen":["9: drag 1 179,446","10: jump 2 99,442","11: jump 2 40,7","12: down 1 321,376","13: up 1","14: up 2","15: drag (no finger)","16: down 1 295,185","17: tap 89,742","18: jump 1 192,706"]}}
+PASS TF3 393x852 enemies on, seed 102: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies on, seed 102: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 102: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":13,"bolts":5,"own":37,"marks":1,"caps":2,"waiting":1}
+PASS TF7 393x852 enemies on, seed 102: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 102 393x852: 135 s
+PASS TF7 393x852 enemies on, seed 103: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 103: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2239,"nanFrames":0,"jumpFrames":0,"worstStillPx":8.7}
+FAIL TF3 393x852 enemies on, seed 103: the ship stays in its box and on the picture {"outOfBox":6,"offPicture":0,"leastSidePct":3.94,"box":{"seed":103,"action":271,"first":{"x":92.2,"y":338.4,"W":244,"H":393,"sidePct":30.22,"m":1644,"t":13.2},"lastTen":["262: move (no finger)","263: lost touch (no finger)","264: down 1 844,124","265: jump 1 853,13","266: down 1 96,208","267: up 1","268: drag (no finger)","269: down 1 13,106","270: jump 1 692,332","271: go on with #resume"]}}
+FAIL TF3 393x852 enemies on, seed 103: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":36,"first":{"seed":103,"action":259,"first":{"x":99.8,"y":340.9,"W":244,"H":393,"sidePct":33.38},"lastTen":["250: up 2","251: move (no finger)","252: move (no finger)","253: hold 21 ms","254: playing on","255: move (no finger)","256: move (no finger)","257: move (no finger)","258: down 1 360,314","259: size 852,393"]}}
+PASS TF5 393x852 enemies on, seed 103: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 103: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":8,"own":30,"marks":1,"caps":3,"waiting":1}
+PASS TF7 393x852 enemies on, seed 103: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 103 393x852: 121 s
+PASS TF7 393x852 enemies on, seed 104: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 104: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2340,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.5}
+FAIL TF3 393x852 enemies on, seed 104: the ship stays in its box and on the picture {"outOfBox":2,"offPicture":0,"leastSidePct":2.71,"box":{"seed":104,"action":71,"first":{"x":52.7,"y":739.1,"W":393,"H":852,"sidePct":2.71,"m":521,"t":4.2},"lastTen":["62: jump 2 184,464","63: jump 2 336,702","64: jump 2 422,162","65: jump 2 407,57","66: down 1 69,379","67: drag 2 352,712","68: go on with #resume","69: drag 2 167,117","70: tap 331,577","71: jump 2 61,730"]}}
+PASS TF3 393x852 enemies on, seed 104: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies on, seed 104: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 104: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":12,"bolts":8,"own":30,"marks":1,"caps":2,"waiting":1}
+PASS TF7 393x852 enemies on, seed 104: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 104 393x852: 131 s
+PASS TF7 393x852 enemies on, seed 105: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 105: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2198,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.5}
+FAIL TF3 393x852 enemies on, seed 105: the ship stays in its box and on the picture {"outOfBox":3,"offPicture":0,"leastSidePct":1.21,"box":{"seed":105,"action":389,"first":{"x":345.6,"y":739.1,"W":393,"H":852,"sidePct":1.21,"m":800,"t":6.4},"lastTen":["380: down 1 46,365","381: tap 325,376","382: jump 2 150,758","383: tap 282,459","384: down 1 193,771","385: jump 2 321,504","386: down 1 351,788","387: down 1 24,81","388: up 2","389: jump 1 55,674"]}}
+PASS TF3 393x852 enemies on, seed 105: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies on, seed 105: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 105: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":8,"own":30,"marks":1,"caps":2,"waiting":1}
+PASS TF7 393x852 enemies on, seed 105: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 105 393x852: 118 s
+PASS TF7 393x852 enemies on, seed 106: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies on, seed 106: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2117,"nanFrames":0,"jumpFrames":0,"worstStillPx":8.8}
+FAIL TF3 393x852 enemies on, seed 106: the ship stays in its box and on the picture {"outOfBox":6,"offPicture":0,"leastSidePct":3.98,"box":{"seed":106,"action":48,"first":{"x":116.5,"y":338.4,"W":244,"H":393,"sidePct":40.33,"m":1331,"t":10.7},"lastTen":["39: jump 1 328,588","40: tap 174,655","41: jump 1 345,375","42: tap 250,201","43: go on with #resume","44: tap 33,306","45: size 852,393","46: down 2 638,186","47: hold 190 ms","48: press #resume"]}}
+FAIL TF3 393x852 enemies on, seed 106: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":27,"first":{"seed":106,"action":45,"first":{"x":117.9,"y":340.9,"W":244,"H":393,"sidePct":40.88},"lastTen":["36: hold 353 ms","37: up 1","38: down 1 370,382","39: jump 1 328,588","40: tap 174,655","41: jump 1 345,375","42: tap 250,201","43: go on with #resume","44: tap 33,306","45: size 852,393"]}}
+PASS TF5 393x852 enemies on, seed 106: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies on, seed 106: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":12,"bolts":8,"own":30,"marks":1,"caps":2,"waiting":1}
+PASS TF7 393x852 enemies on, seed 106: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 106 393x852: 99 s
+PASS TF7 375x667 enemies on, seed 201: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 201: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":1999,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.3}
+FAIL TF3 375x667 enemies on, seed 201: the ship stays in its box and on the picture {"outOfBox":2,"offPicture":0,"leastSidePct":-3.54,"box":{"seed":201,"action":388,"first":{"x":203.4,"y":312.1,"W":233,"H":375,"sidePct":4.81,"m":2008,"t":16.1},"lastTen":["379: move (no finger)","380: move (no finger)","381: move (no finger)","382: down 2 531,236","383: drag 2 409,26","384: down 1 580,102","385: lost touch","386: down 1 579,128","387: drag 1 674,166","388: press #resume"]}}
+FAIL TF3 375x667 enemies on, seed 201: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":200,"first":{"seed":201,"action":2,"first":{"x":400.8,"y":781.5,"W":430,"H":932,"sidePct":-3.54},"lastTen":["0: down 2 209,200","1: drag 2 342,290","2: size 430,932"]}}
+PASS TF5 375x667 enemies on, seed 201: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 201: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":9,"own":34,"marks":1,"caps":4,"waiting":1}
+PASS TF7 375x667 enemies on, seed 201: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 201 375x667: 100 s
+PASS TF7 375x667 enemies on, seed 202: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 202: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2330,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.6}
+PASS TF3 375x667 enemies on, seed 202: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4}
+PASS TF3 375x667 enemies on, seed 202: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies on, seed 202: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 202: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":9,"own":30,"marks":1,"caps":3,"waiting":1}
+PASS TF7 375x667 enemies on, seed 202: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 202 375x667: 131 s
+PASS TF7 375x667 enemies on, seed 203: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 203: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2297,"nanFrames":0,"jumpFrames":0,"worstStillPx":8.9}
+PASS TF3 375x667 enemies on, seed 203: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":3.89}
+PASS TF3 375x667 enemies on, seed 203: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies on, seed 203: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 203: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":8,"own":32,"marks":1,"caps":2,"waiting":1}
+PASS TF7 375x667 enemies on, seed 203: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 203 375x667: 130 s
+PASS TF7 375x667 enemies on, seed 204: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 204: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2208,"nanFrames":0,"jumpFrames":0,"worstStillPx":7.5}
+FAIL TF3 375x667 enemies on, seed 204: the ship stays in its box and on the picture {"outOfBox":4,"offPicture":0,"leastSidePct":3.98}
+FAIL TF3 375x667 enemies on, seed 204: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":25,"first":{"seed":204,"action":389,"first":{"x":229.7,"y":578.6,"W":375,"H":667,"sidePct":30.38},"lastTen":["380: hold 198 ms","381: lost touch","382: move (no finger)","383: press #pause","384: down 2 198,245","385: down 2 420,414","386: hold 72 ms","387: up 2","388: drag (no finger)","389: size 375,667"]}}
+PASS TF5 375x667 enemies on, seed 204: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 204: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":9,"own":39,"marks":1,"caps":4,"waiting":1}
+PASS TF7 375x667 enemies on, seed 204: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 204 375x667: 109 s
+PASS TF7 375x667 enemies on, seed 205: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 205: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2301,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.1}
+FAIL TF3 375x667 enemies on, seed 205: the ship stays in its box and on the picture {"outOfBox":2,"offPicture":0,"leastSidePct":-0.83,"box":{"seed":205,"action":145,"first":{"x":200.1,"y":312.1,"W":233,"H":375,"sidePct":6.28,"m":519,"t":4.1},"lastTen":["136: playing on","137: playing on","138: press #pause","139: hold 10 ms","140: size 667,375","141: move (no finger)","142: press #sound","143: down 1 107,367","144: up 1","145: go on with #resume"]}}
+FAIL TF3 375x667 enemies on, seed 205: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":52,"first":{"seed":205,"action":140,"first":{"x":192.2,"y":314.5,"W":233,"H":375,"sidePct":9.73},"lastTen":["131: hold 19 ms","132: drag (no finger)","133: drag (no finger)","134: playing on","135: move (no finger)","136: playing on","137: playing on","138: press #pause","139: hold 10 ms","140: size 667,375"]}}
+PASS TF5 375x667 enemies on, seed 205: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 205: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":13,"bolts":8,"own":30,"marks":1,"caps":1,"waiting":1}
+PASS TF7 375x667 enemies on, seed 205: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 205 375x667: 122 s
+PASS TF7 375x667 enemies on, seed 206: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies on, seed 206: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2281,"nanFrames":0,"jumpFrames":0,"worstStillPx":7.8}
+PASS TF3 375x667 enemies on, seed 206: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":3.99}
+PASS TF3 375x667 enemies on, seed 206: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies on, seed 206: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies on, seed 206: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":8,"own":31,"marks":1,"caps":4,"waiting":1}
+PASS TF7 375x667 enemies on, seed 206: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 206 375x667: 110 s
+PASS TF7 393x852 enemies off, seed 1101: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1101: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2465,"nanFrames":0,"jumpFrames":0,"worstStillPx":10.1}
+PASS TF3 393x852 enemies off, seed 1101: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4}
+PASS TF3 393x852 enemies off, seed 1101: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies off, seed 1101: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1101: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1101: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1101 393x852: 112 s
+PASS TF7 393x852 enemies off, seed 1102: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1102: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2482,"nanFrames":0,"jumpFrames":0,"worstStillPx":9.8}
+PASS TF3 393x852 enemies off, seed 1102: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":3.99}
+PASS TF3 393x852 enemies off, seed 1102: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies off, seed 1102: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1102: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1102: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1102 393x852: 132 s
+PASS TF7 393x852 enemies off, seed 1103: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1103: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2121,"nanFrames":0,"jumpFrames":0,"worstStillPx":9.2}
+FAIL TF3 393x852 enemies off, seed 1103: the ship stays in its box and on the picture {"outOfBox":4,"offPicture":0,"leastSidePct":4,"box":{"seed":1103,"action":369,"first":{"x":241.8,"y":574.8,"W":375,"H":667,"sidePct":27.12,"m":2750,"t":22},"lastTen":["360: lift (no finger)","361: move (no finger)","362: hold 127 ms","363: playing on","364: down 2 123,718","365: jump 2 105,98","366: jump 2 113,670","367: playing on","368: size 375,667","369: go on with #resume"]}}
+FAIL TF3 393x852 enemies off, seed 1103: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":14,"first":{"seed":1103,"action":368,"first":{"x":232,"y":578.6,"W":375,"H":667,"sidePct":29.73},"lastTen":["359: move (no finger)","360: lift (no finger)","361: move (no finger)","362: hold 127 ms","363: playing on","364: down 2 123,718","365: jump 2 105,98","366: jump 2 113,670","367: playing on","368: size 375,667"]}}
+PASS TF5 393x852 enemies off, seed 1103: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1103: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1103: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1103 393x852: 102 s
+PASS TF7 393x852 enemies off, seed 1104: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1104: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2299,"nanFrames":0,"jumpFrames":0,"worstStillPx":8.3}
+PASS TF3 393x852 enemies off, seed 1104: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4}
+PASS TF3 393x852 enemies off, seed 1104: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies off, seed 1104: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1104: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1104: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1104 393x852: 113 s
+PASS TF7 393x852 enemies off, seed 1105: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1105: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2292,"nanFrames":0,"jumpFrames":0,"worstStillPx":9.8}
+PASS TF3 393x852 enemies off, seed 1105: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4.01}
+FAIL TF3 393x852 enemies off, seed 1105: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":13,"first":{"seed":1105,"action":233,"first":{"x":95.2,"y":340.9,"W":244,"H":393,"sidePct":31.42},"lastTen":["224: lost touch","225: hold 480 ms","226: hold 103 ms","227: down 2 278,794","228: hold 38 ms","229: lost touch","230: level runs on 4.3 s","231: hold 267 ms","232: down 2 363,806","233: size 852,393"]}}
+PASS TF5 393x852 enemies off, seed 1105: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1105: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1105: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1105 393x852: 113 s
+PASS TF7 393x852 enemies off, seed 1106: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 393x852 enemies off, seed 1106: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":1957,"nanFrames":0,"jumpFrames":0,"worstStillPx":7.2}
+FAIL TF3 393x852 enemies off, seed 1106: the ship stays in its box and on the picture {"outOfBox":1,"offPicture":0,"leastSidePct":3.2,"box":{"seed":1106,"action":41,"first":{"x":55,"y":739.1,"W":393,"H":852,"sidePct":3.2,"m":796,"t":6.4},"lastTen":["32: playing on","33: down 1 302,574","34: jump 2 88,367","35: playing on","36: down 1 350,728","37: down 1 31,303","38: lost touch","39: down 2 28,668","40: down 2 37,408","41: jump 2 -34,803"]}}
+PASS TF3 393x852 enemies off, seed 1106: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 393x852 enemies off, seed 1106: never overlapping rock {"framesInRock":0}
+PASS TB7 393x852 enemies off, seed 1106: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 393x852 enemies off, seed 1106: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1106 393x852: 88 s
+PASS TF7 375x667 enemies off, seed 1201: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1201: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2473,"nanFrames":0,"jumpFrames":0,"worstStillPx":7.6}
+PASS TF3 375x667 enemies off, seed 1201: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":3.93}
+PASS TF3 375x667 enemies off, seed 1201: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1201: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1201: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1201: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1201 375x667: 125 s
+PASS TF7 375x667 enemies off, seed 1202: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1202: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2157,"nanFrames":0,"jumpFrames":0,"worstStillPx":3.8}
+PASS TF3 375x667 enemies off, seed 1202: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":9.37}
+PASS TF3 375x667 enemies off, seed 1202: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1202: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1202: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1202: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1202 375x667: 88 s
+PASS TF7 375x667 enemies off, seed 1203: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1203: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2208,"nanFrames":0,"jumpFrames":0,"worstStillPx":7}
+PASS TF3 375x667 enemies off, seed 1203: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":3.98}
+PASS TF3 375x667 enemies off, seed 1203: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1203: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1203: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1203: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1203 375x667: 113 s
+PASS TF7 375x667 enemies off, seed 1204: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1204: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2433,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.9}
+FAIL TF3 375x667 enemies off, seed 1204: the ship stays in its box and on the picture {"outOfBox":1,"offPicture":0,"leastSidePct":3.65,"box":{"seed":1204,"action":152,"first":{"x":328.4,"y":559.3,"W":375,"H":667,"sidePct":3.65,"m":175,"t":1.4},"lastTen":["143: down 1 4,584","144: jump 2 23,65","145: tap 212,605","146: jump 1 212,-50","147: tap 198,435","148: press #again","149: jump 1 247,215","150: drag 2 355,2","151: hold 116 ms","152: jump 2 369,572"]}}
+PASS TF3 375x667 enemies off, seed 1204: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1204: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1204: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1204: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1204 375x667: 130 s
+PASS TF7 375x667 enemies off, seed 1205: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1205: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":1925,"nanFrames":0,"jumpFrames":0,"worstStillPx":5.2}
+PASS TF3 375x667 enemies off, seed 1205: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4.04}
+PASS TF3 375x667 enemies off, seed 1205: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1205: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1205: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1205: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1205 375x667: 102 s
+PASS TF7 375x667 enemies off, seed 1206: 400 of 400 actions, no page error {"actions":400,"errors":[]}
+PASS TF1 375x667 enemies off, seed 1206: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":2338,"nanFrames":0,"jumpFrames":0,"worstStillPx":4.8}
+PASS TF3 375x667 enemies off, seed 1206: the ship stays in its box and on the picture {"outOfBox":0,"offPicture":0,"leastSidePct":4}
+PASS TF3 375x667 enemies off, seed 1206: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+PASS TF5 375x667 enemies off, seed 1206: never overlapping rock {"framesInRock":0}
+PASS TB7 375x667 enemies off, seed 1206: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":32,"marks":0,"caps":0,"waiting":0}
+PASS TF7 375x667 enemies off, seed 1206: the game can always be brought back to play by the buttons on the screen {"checks":5,"recovered":5}
+# session 1206 375x667: 112 s
+# 148 passed, 20 failed, 0 skipped
+exit 1 secs 2756

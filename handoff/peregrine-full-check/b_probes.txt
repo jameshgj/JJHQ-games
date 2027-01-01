@@ -1,0 +1,39 @@
+# Part B probe numbers (PROBE=<name> node peregrine/tests/top_messy_why.mjs; side: top_messy_probe.mjs)
+# heavy 393x852
+[{"t":1,"pass":1,"move":"heavy","away":false,"aheadM":599},{"t":4.8,"pass":2,"move":"heavy","away":true,"aheadM":-47},{"t":5.92,"pass":2,"move":"overtake","away":false,"phase":0,"aheadM":-66},{"t":8.38,"pass":2,"move":"overtake","away":false,"phase":1,"aheadM":341},{"t":9.63,"pass":2,"move":"overtake","away":false,"phase":2,"aheadM":251},{"t":10.1,"pass":2,"move":"overtake","away":false,"phase":3,"aheadM":183},{"t":11.23,"taken":"away for good","last":{"pass":2,"move":"overtake","hp":88,"aheadM":12}}]
+# lane 393x852
+{"t":21.27,"lane":21.8,"boxU":[-33.4,11.2],"shipU":-10.1,"shipAheadM":0,"shipMovedAheadThisStepM":0.01,"floorU":[-40,40],"boxPx":[53,221],"W":393,"bolts":[-28.1,-25.3,-24.8,-18.9,-18.5,-16.6,-10.6],"fresh":1,"standingRocksWithin300m":[[-18,16.8]]}
+# slowstill 393x852
+2900 0.3 0.5 steps a second 60 {"from":[118,426],"to":[141,429],"farthestPx":23.54,"stepsThatMoved":13,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[89,350],"overlaps":0}
+2900 0.3 0.5 steps a second 30 {"from":[118,426],"to":[141,429],"farthestPx":23.54,"stepsThatMoved":8,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[89,350],"overlaps":0}
+2900 0.3 0.5 steps a second 20 {"from":[118,426],"to":[141,429],"farthestPx":23.54,"stepsThatMoved":5,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[89,350],"overlaps":0}
+5750 0.7 0.6 steps a second 60 {"from":[275,511],"to":[263,513],"farthestPx":12.58,"stepsThatMoved":6,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[46,347],"overlaps":0}
+5750 0.7 0.6 steps a second 30 {"from":[275,511],"to":[263,513],"farthestPx":12.58,"stepsThatMoved":4,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[46,347],"overlaps":0}
+5750 0.7 0.6 steps a second 20 {"from":[275,511],"to":[263,513],"farthestPx":12.58,"stepsThatMoved":4,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[46,347],"overlaps":0}
+# lag, after the ship is placed first (8 drags)
+# lag 393x852
+drag [0,0.18] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 21
+drag [-0.2,-0.1] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 24
+drag [0,0.18] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 19
+drag [-0.2,-0.1] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 23
+drag [0,0.18] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 21
+drag [-0.2,-0.1] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 31
+drag [0,0.18] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 24
+drag [-0.2,-0.1] worst px behind: the test's watcher 0 ; straight after the game's own frame 0 frames 34
+# side, quick jumps
+# side 393x852
+left [x, y, side % of width, bank, box limit] [[50.3,324,6.78,0,50.3],[50.3,324,6.78,0,50.3],[54.4,739,3.03,3,54.4],[57.9,739,3.89,5,57.8],[57.9,739,3.92,3,57.8],[57.9,739,3.96,2,57.8],[57.9,739,3.98,1,57.8],[57.9,739,4,1,57.8],[57.9,739,4.01,0,57.8]] at rest 4.02
+right [x, y, side % of width, bank, box limit] [[337,324,8.23,0,339],[337,324,8.23,0,339],[335.2,739,3.97,-1,335.2],[335.2,739,3.98,-1,335.2],[335.2,739,3.99,-1,335.2],[335.2,739,4,0,335.2],[335.2,739,4,0,335.2],[335.2,739,4.01,0,335.2],[335.2,739,4.01,0,335.2]] at rest 4.02
+# side, thumb scrubbing (top_messy_probe.mjs)
+# side 393x852
+pass 0 frames 37 under 4%: 0 []
+pass 1 frames 37 under 4%: 0 []
+pass 2 frames 37 under 4%: 0 []
+pass 3 frames 37 under 4%: 0 []
+around [frame,metre,x,y,box x0,hits,finger x,finger y] [[27,3396,57.6,739,57.6,5,106,675],[28,3402,57.6,739,57.6,5,106,675],[29,3408,57.6,739,57.6,5,106,675],[30,3415,57.7,739,57.6,5,106,675],[31,3421,57.7,739,57.6,5,106,675],[32,3427,47.7,395,47.7,5,70,-34],[33,3433,48.6,395,48.1,5,70,-34],[34,3440,48.6,395,43.1,5,70,-34],[35,3446,52.7,739,52.7,5,-82,766],[36,3452,56.7,739,57.7,5,-82,766]]
+pass 4 frames 37 under 4%: 2 [{"frame":35,"metre":3446,"leftPct":2.63,"rightPct":77.1,"roll":0.7,"centreX":52.7,"boxX":[52.7,335.2],"y":739,"camYaw":1,"shipYaw":1,"pitch":-3.2,"parts":"{\"L\":1,\"R\":1,\"H\":0,\"E\":0}","hits":5},{"frame":36,"metre":3452,"leftPct":3.62,"rightPct":76.07,"roll":4.1,"centreX":56.7,"boxX":[57.7,335.3],"y":739,"camYaw":0.9,"shipYaw":0.9,"pitch":-1.4,"parts":"{\"L\":1,\"R\":1,\"H\":0,\"E\":0}","hits":5}]
+# size 375x667
+to 430x932 from 375x667 {"before":{"paused":false,"mode":"play","W":375,"H":667,"x":323,"y":480,"leftPct":79.3,"rightPct":6.3,"lowestBoxY":559,"u":0.86,"v":0.72,"t":1.2},"atOnce":{"paused":true,"mode":"play","W":430,"H":932,"x":404,"y":671,"leftPct":85.7,"rightPct":-3.2,"lowestBoxY":809,"u":0.86,"v":0.72,"t":1.25},"after1500ms":{"paused":true,"mode":"play","W":430,"H":932,"x":404,"y":671,"leftPct":85.7,"rightPct":-3.2,"lowestBoxY":809,"u":0.86,"v":0.72,"t":1.25},"flying400ms":{"paused":false,"mode":"play","W":430,"H":932,"x":370,"y":671,"leftPct":77.8,"rightPct":4.8,"lowestBoxY":809,"u":0.86,"v":0.72,"t":1.92}}
+to 375x667 from 375x667 {"before":{"paused":false,"mode":"play","W":375,"H":667,"x":323,"y":480,"leftPct":79.3,"rightPct":6.3,"lowestBoxY":559,"u":0.86,"v":0.72,"t":1.23},"atOnce":{"paused":false,"mode":"play","W":375,"H":667,"x":323,"y":480,"leftPct":79.3,"rightPct":6.3,"lowestBoxY":559,"u":0.86,"v":0.72,"t":1.38},"after1500ms":{"paused":false,"mode":"play","W":375,"H":667,"x":323,"y":480,"leftPct":79.3,"rightPct":6.3,"lowestBoxY":559,"u":0.86,"v":0.72,"t":3},"flying400ms":{"paused":false,"mode":"play","W":375,"H":667,"x":323,"y":480,"leftPct":79.2,"rightPct":6.2,"lowestBoxY":559,"u":0.86,"v":0.72,"t":3.75}}
+to 852x393 from 375x667 {"before":{"paused":false,"mode":"play","W":375,"H":667,"x":188,"y":559,"leftPct":42,"rightPct":42,"lowestBoxY":559,"u":0.5,"v":0.839,"t":1.22},"atOnce":{"paused":true,"mode":"play","W":244,"H":393,"x":122,"y":330,"leftPct":42.8,"rightPct":42.8,"lowestBoxY":323,"u":0.5,"v":0.839,"t":1.27},"after1500ms":{"paused":true,"mode":"play","W":244,"H":393,"x":122,"y":330,"leftPct":42.8,"rightPct":42.8,"lowestBoxY":323,"u":0.5,"v":0.839,"t":1.27},"flying400ms":{"paused":false,"mode":"play","W":244,"H":393,"x":122,"y":323,"leftPct":42.9,"rightPct":42.9,"lowestBoxY":323,"u":0.5,"v":0.822,"t":1.9}}
+to 430x932 from 375x667 {"before":{"paused":false,"mode":"play","W":375,"H":667,"x":52,"y":480,"leftPct":6.3,"rightPct":79.3,"lowestBoxY":559,"u":0.14,"v":0.72,"t":1.23},"atOnce":{"paused":true,"mode":"play","W":430,"H":932,"x":26,"y":671,"leftPct":-3.2,"rightPct":85.7,"lowestBoxY":809,"u":0.14,"v":0.72,"t":1.28},"after1500ms":{"paused":true,"mode":"play","W":430,"H":932,"x":26,"y":671,"leftPct":-3.2,"rightPct":85.7,"lowestBoxY":809,"u":0.14,"v":0.72,"t":1.28},"flying400ms":{"paused":false,"mode":"play","W":430,"H":932,"x":60,"y":671,"leftPct":4.8,"rightPct":77.8,"lowestBoxY":809,"u":0.14,"v":0.72,"t":1.93}}
