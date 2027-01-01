@@ -23,7 +23,8 @@ water a hole (x 445 to 462) drops 107 to a second chute, which ends at an ice wa
 4. Tunnel to one in the pit that faces right, at any time. The band comes out under the ice, over both stairs and home.
 Longest fall survived: 146.
 
-**What a first-time player tries** (a blind look by an Opus helper that saw only the unmarked picture and the tray, `burrow/levels11-tools/15/check/first-look.md`): first the stair over the water, as
+**What a first-time player tries** (a blind look by an Opus helper that saw only the unmarked picture and the tray, on an earlier shape of the same idea: `burrow/levels11-tools/15/check/first-look.md`; what
+happens then is told for the ground as it is): first the stair over the water, as
 on Levels 7, 9 and 10; the three behind walk back past the burrow and off the edge of the shaft, in full view, from about 20 s on: 7 left, 8 needed. Then either the second stair over
 the shaft (it holds everybody, and then there is none for the wall below: all ten alive and stuck), or the pit (all alive; then how do they get out?). It had the whole idea at the
 third try, "more from the tray than the picture".
@@ -65,7 +66,7 @@ third try, "more from the tray than the picture".
   - build2, 32 rows on the hill at x 144 to 230, facing the shaft: the same idea begun too far off; the stair ends in the air over the shaft and one to three walk off it, in plain view.
   - tunnel, 1 row: the single step in which the dig stops ("For the lead", 3).
   A spare Build would answer these rows and would also give the level away: a stair over the shaft would then hold the band for good, with no pit.
-- **a.** The shaft is open from the hill down 321 units, nothing solid in it, its lip in the middle of the picture (Proofs; Checker).
+- **a.** The shaft is open from the hill down 321 units, nothing solid in it, both its sides and its lip in view (Proofs; Checker).
 - **b.** No taps: the first one dies 8.1 s after it came out, by water, then one after another (Proofs; Checker).
 - **c.** The Dig given to the first one back: ten home in all 820 plays, 20 places of the first stair by 14 of the Dig, at 1/30, 1/60 and 1/24 of a second a step. To the second: nine in 801,
   eight in 33 (at the snow's far end, when the third walks close behind). To the third: eight in all 813. To nobody: 7 (6 in 8 of 20 at 1/24). Checker, 9,720 plays: ten; nine with 57 eights in 3,240; eight.
@@ -73,7 +74,7 @@ third try, "more from the tray than the picture".
 - **d.** Before the first stair every wrong tap is refused and kept: a Build on the hill and in the chutes, a Dig off the snow, a Tunnel anywhere but to the right out of the pit. There is no second
   Dig because there is nowhere to waste the first. A SECOND Build spent anywhere but at the wall cannot be answered: see the sweep.
 - **e.** One tap at every frame to everybody (Proofs; 1/30 and 1/60, pits at five places, first stairs at four): every Dig and every Tunnel taken brings ten home but for the one step named under "For the
-  lead", 3. Checker: 14,558 Builds taken in the cellar, by anybody, with one or many about: every one brings home all who are alive.
+  lead", 3. (A Dig tapped on the first stair beside the water, when that stair was begun in the shore's last units, is taken, walks a few units and is given back: nothing is lost by it.) Checker: 14,558 Builds taken in the cellar, by anybody, with one or many about: every one brings home all who are alive.
 - **No pass without the pit.** Solver (20,000 plays): 1 set of jobs wins, Dig, Tunnel and both Builds. Without the Dig, without the Tunnel, or with one Build: no win in 20,000, 8,000 and 8,000. Every Build by
   lemmings 0 to 3 at every step to the water at four frame times, and the second anywhere: 7 home at most (Proofs, about 7,000 plays; Checker, 9,600 and 36,000 random ones).
 - **Fuzz**, 1000 games each on seeds 13, 59, 17 and 71: 0 failed.
