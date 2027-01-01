@@ -1,5 +1,6 @@
 # Critter Escape: the path-traced picture of Level 10 (`home-before-dark`)
-NOT READY: the final render is running (started 31 Dec, 17:49 Pacific); then come the measures, the sheets and the independent check.
+NOT READY, but usable: the picture on this branch fits the ground (2.12 units at worst, limit 3) and the page plays the level with it; one last render, the same
+but for two dry stalks that stood on nothing over the pit, is running (since 18:46 Pacific); then the independent check.
 
 ## Done
 - Row P10 of `burrow/QUEUE.md` marked taken and pushed to `studio` (that one line only).
@@ -11,15 +12,16 @@ NOT READY: the final render is running (started 31 Dec, 17:49 Pacific); then com
   patch as of 7946153. The tool on this branch is untouched.
 
 ## In hand
-- Picture D: Level 7's final options (fetched at 17:44, commit 7946153) plus `--pit`:
-  `--width 1075 --shade 32 --lining 2 --deep --murk 0.7 --pit --tiles`.
-- Then picture S, the same without `--pit`, complete beside it, so that either can be taken at no cost.
+- Picture D, in the level folder now: Level 7's final options (commit 7946153, unchanged at 18:45) plus `--pit`:
+  `--width 1075 --shade 32 --lining 2 --deep --murk 0.7 --pit --tiles`. The last render replaces it.
+- Picture S, complete, in `burrow/playtests/2026-12-31-pictures/home-before-dark-picture-S/`: the same without `--pit`.
 
 ## Not done
-- The measures, the looks, the sheets, the independent check.
+- The last render, its measures and sheets, the independent check.
 
 ## Checked (what, how, by whom, the numbers)
-- Nothing final yet. (Both superseded renders: 2.12 units off the ground at worst, limit 3.)
+- By the helper that measured it (Sonnet), on D: 2.12 units off the ground at worst; `start.jpg` 388,868 bytes at quality 82; `sim` ten home;
+  `check_packed` 62 ok, 0 failed.
 
 ## Not checked
 - Everything else.
