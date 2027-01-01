@@ -46,7 +46,7 @@ Nothing here touches that build. Briefs are in `PLAN-LEVELS-11-20-briefs.md`; th
 |---|---|---|---|---|---|
 | M1 | research, then light mock-ups: Climb, Thump, the bar with eight jobs (`mocks/54`, `55`, `56`) | worker chat (Sonnet renders) | its Opus helper; the coordinator judges before James sees them | anything | nothing |
 | J1 | James picks, in ONE message with the weasel question | | | | M1, and the ten-level build delivered |
-| N1 | next rules base: the rules chat's last four changes (proved on `work/critter-escape-rules-8b`) joined; ten levels proved again | lead copies files; Sonnet helper runs sims, sweeps, fuzz | the branch's Opus check; the coordinator reads it | M1 | the ten-level build delivered |
+| N1 | next rules base: the rules chat's last four changes (proved on `work/critter-escape-rules-8b`) joined with the two of the delivered build; ten levels proved again | worker chat from the queue (Sonnet, high) | its Opus helper, independent; the coordinator reads | M1 | nothing (queued 31 Dec, 21:40) |
 | S1 | `TAPS.md` 2.8: Climb and Thump, every edge case in a table | coordinator decides; a Sonnet helper drafts the table | Opus reads spec against rules | N1 | J1 |
 | R1 | rules: Climb and Thump; `rules_fair`, fuzz, solver and sweep know them | rules chat (Sonnet, high) | Opus, independent | A1 | S1 |
 | A1 | new cells in nine coats (three chats, three coats each, as job K3) and the job pictures | worker chats | each chat's checker; the coordinator's eye | R1 | J1 |
@@ -75,3 +75,4 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   browser tests come first); then the three pictures. Climb C may become "Scramble" (as a vole climbs) if a twig in
   each paw does not come out right at the second try. Then an Opus check of the pictures and of the research note's
   links, then the coordinator's eye, then James. Lesson for briefs: say the ORDER, and name the heart of the job.
+- 31 Dec, 21:34: job N1 added to the queue (the hourly task takes it at 22:02): one rules.js with both of today's lines of rules work, proved; the helper 2f's scripts are now in `burrow/rules2f/` for it. It does not touch the delivered build.

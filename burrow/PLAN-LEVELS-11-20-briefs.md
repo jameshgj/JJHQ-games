@@ -101,3 +101,59 @@ its source says (open each link once) and the "not found" line is honest.
   it would cost to put into the game: new cells for each coat, times nine coats (a sheet has 40 cells and 34 are used:
   say whether a sixth row is needed), and one line each on the page work and the rules work; what you could not do.
 - Budget: if the whole job passes about 300,000 tokens, stop, hand back what exists and say what is missing.
+
+## Step N1 (queue job N1, "Rules: the next base"). Folder `/home/claude/work/out/rulesN1/`
+
+Two lines of rules work ran side by side on 31 Dec and never met. Your job is ONE `rules.js` that has both, proved:
+the base of the next version (2.8). The ten-level build that is being delivered is NOT changed by this job, and nothing
+of yours is joined into `studio` until the lead decides.
+- Line (a), on `studio` today (`burrow/game/`): the rules chat's first three commits (`467e5fa`, `b1f69a1`, `8fba87d`)
+  and on top two changes by a helper, called A and B: A, the wave at the door goes to the lemming that makes the pass
+  mark (`need - 1` became `need`, one line); B, ice or stone under a stair stays ice or stone (`!wood` became `!stair`
+  in `carve()`, `digClips()` and `bite()`). `node tests/rules_fair.mjs`: 589 pass. `TAPS.md`, section "Rules that
+  changed on 31 Dec (2.7)", says what each is for; `burrow/rules2f/report.md` and `burrow/check5/REPORT.md` hold the
+  proofs and an independent check of them.
+- Line (b), on the branch `work/critter-escape-rules-8b`: four more commits on top of `8fba87d` (`f17f8c4` a job that
+  ends having taken nothing is given back; `6a4e0e4` on a stair a Tunnel is for the wall the stair leads to; `df124ac`
+  no Tunnel from a stair into a wall with the level's side close behind it; `fc99fb9` the word of a Tunnel refused on a
+  stair), proved there with 753 checks but WITHOUT A and B. Its note `handoff/critter-escape-rules-8b.md` (on `studio`
+  too) lists every function touched and every proof with its script (`burrow/rules8b/` on that branch).
+
+Setup: `bash toolkit/setup.sh --no-blender --no-assets`. Branch `work/critter-escape-rules-next`, cut from `studio`;
+note `handoff/critter-escape-rules-next.md`; your scripts in `burrow/rulesN1/`. Only three game files change:
+`engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs` (under `burrow/game/`). Never touch a level.
+
+THE ORDER MATTERS (an earlier job ran out of budget doing side work first): the merge and `rules_fair` are the heart.
+1. THE MERGE. Bring the four commits of line (b) on to your branch (`git fetch origin work/critter-escape-rules-8b`,
+   then cherry-pick them one by one; keep them as four commits if you can). They will conflict where A and B touched
+   `carve`, `digClips`, `bite` and the wave's line: resolve by hand so that BOTH hold. Then `node tests/rules_fair.mjs`
+   must pass every check of `studio`'s file (589) and every check line (b) added: about 790 in all. A check of one
+   line that contradicts the other line's rule is NOT bent to pass: report the two rules' sentences and what the page
+   would do, and keep `studio`'s behaviour, since A and B are in the delivered build. Push after this step.
+2. THE TEN LEVELS STILL PROVE. `node tests/sim.mjs <level>` for all ten: ten home each, at today's times (78.809,
+   70.366, 50.292, 58.182, 87.947, 34.609, 44.753, 83.909, 79.829, 103.204 s in the game's order; the order of the
+   folders is in `tools/pack.mjs`), or say which changed and why; the stair cells every level's own `demo.js` lays are
+   the same, cell for cell (`burrow/rules2f/probe/cells.mjs`, `cmp.mjs`). Push.
+3. SWEEPS. `node tests/sweep.mjs --level <name> --all --spare` for all ten levels, before (the rules of `studio`) and
+   after: rows by outcome, every changed row listed and judged; no new lost or stuck row (`burrow/rules2f/compare.py`
+   compares two sweeps; First Snow alone takes about 40 minutes: run two at a time, detached).
+4. THE STAIR PROOFS of both lines, on the merged rules: line (b)'s `tunstair2.mjs` (201 full tunnels), `survey.mjs`
+   (no slivers on First Snow, Level 9, Level 10) and `fine.mjs` on Levels 7 and 9 (ten home up to the brink); line (a)'s
+   `burrow/rules2f/probe/stairjobs.mjs` on Levels 7, 9 and 10 (no tap by a stair cuts ice or stone: 0; taps that lose
+   somebody not above today's 4375, 0 and 0) and the checker's `burrow/check5/` probes that its REPORT names.
+5. FUZZ: 1000 games a level on seeds 23 and 67, `level1` also on 311 and 733. On `studio`'s rules about 230 of 20,000
+   fail, nearly all "a spent job removed no ground" with two workers on one ground; with `f17f8c4` in, that kind should
+   be gone. Report failures by kind; replay and judge every one that is left.
+6. THE PAGE: `cd /home/claude/work && node critter/tools/pack.mjs out/rulesN1/pack`, `node critter/tests/check_packed.mjs
+   out/rulesN1/pack` (62 ok), and in the browser `node tests/scenarios.mjs --build <pack> --size 390x844 --home --with26
+   --only E1,E2,R1,R2,R3` (45 of 45 on `studio`'s rules). A scenario that now meets the new word "No wall ahead to
+   tunnel." is a test to mend: say which, and mend it on your branch.
+7. ONE OPUS HELPER that wrote none of it checks the merge with probes of its own: each conflict's resolution line by
+   line; A and B still hold (the three E1 checks and the 22 of B); each of line (b)'s four changes still does what its
+   note says; and at least twenty probes of its own invention around stairs near ice and water on Levels 7, 9 and 10.
+8. `TAPS.md` is the lead's file: do not edit it. Write `handoff/critter-escape-rules-next-taps.md`: the sentences TAPS
+   2.8 needs for line (b)'s four changes, and which lines of "Open after 2.7" each closes or leaves open.
+Hand back: a table commit by commit (what, functions, checks added and how many of them fail before); every proof with
+its numbers; the Opus check's verdicts; what is still open. The solver's reports go to `burrow/rulesN1/reports/`, not
+over `burrow/game/tests/reports/`. Budget: past about 300,000 tokens stop starting new things and hand back what
+exists; the long runs cost time, not tokens, so start them early and look in rarely.

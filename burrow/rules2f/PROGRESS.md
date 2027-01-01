@@ -7,3 +7,4 @@
 - 17:41 chain.sh started detached (L10 tunnel/slant search, sweeps, fuzz, solve; logs/chain.log, *.ok per step, logs/chain.done). Restart with: setsid nohup sh chain.sh & (skips finished steps). Browser tests NOT in it.
 - 18:38 lead asked for two wide: chain.sh stopped (its level1 'before' sweep left running); front.sh + back.sh + common.sh started (no 'before' fuzz/solve). Restart after a stop: remove *.started folders that have no .ok, then start front.sh and back.sh. Next: report.md with sweep tables of the five Build levels as soon as they exist.
 - 19:08 all 20 sweeps done; tables in report.md. fuzz/solve running (front.sh, back.sh). Then browser step.
+- 19:57 fuzz 20/20 and solve 10/10 done, report handed to lead; browser step NOT run (lead's). Finished.
