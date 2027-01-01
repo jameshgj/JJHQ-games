@@ -1,0 +1,121 @@
+PASS TM1 START on the plain page {"top":true,"fly":true}
+PASS TM1 START with #chase {"top":false,"fly":true,"view":"chase"}
+PASS TM2 #gpucheck starts the chase game, #top&gpucheck this one, __fly the chase game {"gpucheck":{"top":false,"t":4.4,"errors":0,"bad":0},"top&gpucheck":{"top":true,"t":4.2,"errors":0,"bad":0},"__fly":{"top":false,"fly":true}}
+PASS TV3 375x667 t=3 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":77,"missing":0,"W":375,"H":667}
+PASS TV3 393x852 t=3 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":106,"missing":0,"W":393,"H":852}
+PASS TV3 430x932 t=3 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":130,"missing":0,"W":430,"H":932}
+PASS TV3 844x390 t=3 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":54,"missing":0,"W":242,"H":390}
+PASS TV3 375x667 t=20 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":313,"missing":0,"W":375,"H":667}
+PASS TV3 393x852 t=20 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":365,"missing":0,"W":393,"H":852}
+PASS TV3 430x932 t=20 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":410,"missing":0,"W":430,"H":932}
+PASS TV3 844x390 t=20 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":214,"missing":0,"W":242,"H":390}
+PASS TV3 375x667 t=41 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":300,"missing":0,"W":375,"H":667}
+PASS TV3 393x852 t=41 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":361,"missing":0,"W":393,"H":852}
+PASS TV3 430x932 t=41 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":405,"missing":0,"W":430,"H":932}
+PASS TV3 844x390 t=41 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":203,"missing":0,"W":242,"H":390}
+PASS TV3 375x667 t=62 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":232,"missing":0,"W":375,"H":667}
+PASS TV3 393x852 t=62 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":245,"missing":0,"W":393,"H":852}
+PASS TV3 430x932 t=62 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":287,"missing":0,"W":430,"H":932}
+PASS TV3 844x390 t=62 ground everywhere, no rock left out {"n":1025,"bare":0,"at":[],"seen":149,"missing":0,"W":242,"H":390}
+PASS TV4 ship at home: 18% of the width (16 to 20), 77% down (75 to 79) {"widthPct":18.26,"downPct":77.49,"cam":{"h":165.6966688632965,"x":0,"y":-121,"pitch":-35,"fov":48,"roll":0,"yaw":0}}
+PASS TV1 camera: 35 degrees down, 48 field of view, 138 m up and 121 m back {"pitch":-35,"fov":48,"roll":0}
+PASS TF1 five drags, 1 px for 1 px (0.5 px after; never more than 12 behind) {"worstAfter":0,"worstWhileMoving":0.71,"rows":[{"drag":[70,0],"ship":[70,0],"off":0},{"drag":[-90,0],"ship":[-90,0],"off":0},{"drag":[0,-120],"ship":[0,-120],"off":0},{"drag":[0,60],"ship":[0,60],"off":0},{"drag":[55,-45],"ship":[55,-45],"off":0}]}
+PASS TF2 a still finger for 3 s on a straight {"moved":0,"cameraTurned":1.1,"metres":1137,"alive":true,"at":[195,654]}
+PASS TF2 a still finger for 3 s in a bend {"moved":0,"cameraTurned":17,"metres":3338,"alive":true,"at":[195,654]}
+PASS TF3 left limit {"ship":[53.7,654],"halfWidth":38,"box":53.7}
+PASS TF4 left: 10 px back after dragging far past {"moved":10}
+PASS TF3 right limit {"ship":[336.3,654],"halfWidth":38,"box":336.3}
+PASS TF4 right: 10 px back after dragging far past {"moved":10}
+PASS TF3 top limit {"ship":[326.3,320.7],"halfWidth":23.8,"box":320.7}
+PASS TF4 top: 10 px back after dragging far past {"moved":10}
+PASS TF3 bottom limit {"ship":[326.3,732],"halfWidth":41.1,"box":732}
+PASS TF4 bottom: 10 px back after dragging far past {"moved":10}
+PASS TF3 left wall: the ship stops at rock, inside the picture's own limit {"ship":57.3,"box":57.3,"screenLimit":40.4,"pointsInRock":0,"floor":[70.1,331.2]}
+PASS TF4 left wall: 10 px back after dragging far past {"moved":10}
+PASS TF3 right wall: the ship stops at rock, inside the picture's own limit {"ship":320.1,"box":320.6,"screenLimit":350.4,"pointsInRock":0,"floor":[70.3,331.1]}
+PASS TF4 right wall: 10 px back after dragging far past {"moved":10}
+PASS TF5 375x667 weave: never in rock, never off the box {"frames":3000,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,10,"alive",996],[1500,10,"alive",992],[3000,10,"alive",994],[4500,10,"alive",993],[6000,10,"alive",994]]}
+PASS TF5 375x667 any finger: never in rock, never off the box {"frames":7669,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,7.8,"lost",0],[450,8,"alive",994],[900,8,"alive",994],[1350,8,"alive",993],[1800,8,"alive",995],[2250,8,"alive",993],[2700,8,"alive",994],[3150,8,"alive",994],[3600,8,"alive",994],[4050,8,"alive",995],[4500,8,"alive",994],[4950,8,"alive",994],[5400,8,"alive",992],[5850,8,"alive",993],[6300,8,"alive",994],[6750,8,"alive",993]]}
+PASS TF5 375x667 casual: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF5 375x667 still: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF5 390x844 weave: never in rock, never off the box {"frames":3000,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,10,"alive",999],[1500,10,"alive",996],[3000,10,"alive",995],[4500,10,"alive",996],[6000,10,"alive",997]]}
+PASS TF5 390x844 any finger: never in rock, never off the box {"frames":7214,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,7.9,"lost",0],[450,8,"alive",996],[900,0.3,"lost",0],[1350,8,"alive",994],[1800,8,"alive",994],[2250,8,"alive",995],[2700,8,"alive",997],[3150,8,"alive",997],[3600,8,"alive",996],[4050,8,"alive",995],[4500,8,"alive",995],[4950,8,"alive",995],[5400,8,"alive",994],[5850,8,"alive",994],[6300,8,"alive",996],[6750,8,"alive",996]]}
+PASS TF5 390x844 casual: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF5 390x844 still: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF5 430x932 weave: never in rock, never off the box {"frames":3000,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,10,"alive",999],[1500,10,"alive",996],[3000,10,"alive",995],[4500,10,"alive",996],[6000,10,"alive",997]]}
+PASS TF5 430x932 any finger: never in rock, never off the box {"frames":7219,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,8,"alive",996],[450,8,"alive",996],[900,0.3,"lost",0],[1350,8,"alive",994],[1800,8,"alive",994],[2250,8,"alive",995],[2700,8,"alive",997],[3150,8,"alive",997],[3600,8,"alive",996],[4050,8,"alive",995],[4500,8,"alive",995],[4950,8,"alive",995],[5400,8,"alive",994],[5850,8,"alive",994],[6300,8,"alive",996],[6750,8,"alive",996]]}
+PASS TF5 430x932 casual: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF5 430x932 still: never in rock, never off the box {"frames":3781,"inRock":0,"worst":0,"offBox":0,"counted":0,"runs":[[0,63,"alive",4]]}
+PASS TF6 lifting leaves the ship; a new touch moves nothing {"before":[235,624],"lifted":[235,624],"touched":[235,624]}
+PASS TF6 a second finger does nothing and does not disturb the first {"secondFinger":[0,0],"firstThen":[-20,20]}
+PASS TF6 the first lifts: the second takes over with no jump {"jump":0,"moved":[25,15]}
+PASS TF6 a touch the phone takes away: the ship stays, and the next one steers with no jump {"jump":0,"moved":[-20,20]}
+PASS TF9 the guns fire by themselves, about 8 pairs a second, straight ahead; none of the chase game's craft {"shots":84,"pairsPerSecond":8.37,"inTheAir":16,"straight":true,"furthest":402,"enemies":0}
+PASS TK __game.top, __top(), __flyTop() {"fly":{"finished":false,"t":2.0166666666666644,"hull":4,"hits":0,"lost":false,"overlaps":0,"shots":34,"skull":{"reached":false,"broken":false,"t":0,"at":0,"ph":null,"hp":0,"max":0}},"x":183.7,"y":594.5,"box":{"x0":48.9,"x1":341.1,"y0":320.7,"y1":732},"floor":[56.9,333.1]}
+PASS TF9 a faint aim line on the ground ahead of the ship, leaning to the middle as it goes up [{"ship":[105,654],"from":[123.2,599.3],"to":[175.2,-3.9],"points":54},{"ship":[285,654],"from":[266.6,603.8],"to":[215.5,-28.2],"points":53}]
+PASS TF7 the pause button stops everything {"paused":{"mode":"play","paused":true,"t":2.15,"scroll":1502.75,"u":0.5,"v":0.7749,"score":720,"hull":4,"shield":3,"hits":0,"bolts":19,"bolt":507.36,"rocks":2},"later":{"mode":"play","paused":true,"t":2.15,"scroll":1502.75,"u":0.5,"v":0.7749,"score":720,"hull":4,"shield":3,"hits":0,"bolts":19,"bolt":507.36,"rocks":2}}
+PASS TF7 a finger on the panel outside its buttons does nothing {"u":0.5,"v":0.7749,"paused":true}
+PASS TF7 RESUME carries on from there {"before":[2.15,0.5,0.7749],"after":[2.217,0.5,0.7749]}
+PASS TF7 a finger that moves while paused moves nothing, then or later {"atPause":[0.5513,0.7631],"afterResume":[0.5513,0.7631],"thenMovedPx":25}
+PASS TF7 START AGAIN (a double tap): one clean start {"rocksShotBefore":2,"fresh":[1.2,4,3],"again":{"mode":"play","paused":false,"t":0.417,"scroll":1286.08,"u":0.5,"v":0.7749,"score":0,"hull":4,"shield":3,"hits":0,"bolts":8,"bolt":178.36,"rocks":3}}
+PASS TF7 SOUND answers one tap, a double tap leaves it, and it stays off through a restart {"states":["SOUND: ON","SOUND: OFF","SOUND: OFF","SOUND: OFF"]}
+PASS TO3 nose-first into a rock loses the ship, and the card says what was hit {"why":"You flew nose-first into the standing rock.","at":1067,"card":"MARE SMYTHII SHIP LOST SCORE 200 BEST 2,460 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN You flew nose-first into the standing rock."}
+PASS TF7 the breaking-up beat and the card outside its buttons take no touch {"beat":{"paused":false,"mode":"play"},"pauseButtonShown":false,"mode":"end"}
+PASS TF7 FLY AGAIN after a loss starts fresh {"mode":"play","paused":false,"t":0.15,"scroll":1252.75,"u":0.5,"v":0.7749,"score":0,"hull":4,"shield":3,"hits":0,"bolts":4,"bolt":66.36,"rocks":3}
+PASS TF7 the end card shows the score, and FLY AGAIN starts fresh {"card":"MARE SMYTHII CLEARED SCORE 2,460 BEST 2,460 DOWNED 0 of 70 HITS TAKEN 0 BEST CHAIN 0 FLY AGAIN This is one test flight. Tell me what felt right and what felt of","score":2460,"mode":"end","again":{"t":0.217,"score":0}}
+PASS TF8 banks about 30 degrees into a sideways move, level again within 0.4 s {"right":29.4,"left":-29.3,"after04s":[0.2,-0.2]}
+PASS TF8 nose dips a little and the plumes lengthen going up the picture {"up":{"roll":0,"pitch":-6.8,"plume":1.6},"level":{"roll":0,"pitch":0,"plume":1},"after":{"roll":0,"pitch":0,"plume":1},"down":{"roll":0,"pitch":0,"plume":1}}
+PASS TF8 the shape that hits things stays level {"level":{"x0":49.96102849210778,"x1":340.0389715078922,"y0":320.72,"y1":732},"banked":{"x0":49.96102849210778,"x1":340.0389715078922,"y0":320.72,"y1":732}}
+PASS TO1 nowhere narrower than 33 m at the height of the ship, and two and a half ships {"narrowest":37,"atMetres":2640,"shipSpan":13.2}
+PASS TO2 every rock standing in the channel can be shot and stands on the centre third (or leaves 33 m: TO1) {"standing":[{"s0":488,"s1":512,"x":-1.9,"half":30,"shoot":true,"centreThird":true},{"s0":1068,"s1":1091,"x":-1.5,"half":40,"shoot":true,"centreThird":true},{"s0":2206,"s1":2210,"x":32.6,"half":25,"shoot":false,"centreThird":false},{"s0":2630,"s1":2653,"x":2.4,"half":40,"shoot":true,"centreThird":true},{"s0":4118,"s1":4124,"x":47,"half":40,"shoot":false,"centreThird":false}]}
+PASS TO2 each is in the picture 2 s (250 m) before it reaches the ship [{"rock":500,"ahead":260,"standing":true,"onPicture":true,"downPct":19},{"rock":1080,"ahead":260,"standing":true,"onPicture":true,"downPct":21},{"rock":2642,"ahead":260,"standing":true,"onPicture":true,"downPct":19}]
+PASS TO3 thumb sideways into rock on the left: that wing, one hull point, at most one a second, the HUD says which and why, the ship held off {"times":[12.18],"hull":[4,3],"why":["LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"],"lost":false,"framesInRock":0}
+PASS TO3 thumb sideways into rock on the right: that wing, one hull point, at most one a second, the HUD says which and why, the ship held off {"times":[12.45],"hull":[4,3],"why":["RIGHT WING DAMAGED","pushed it into a boulder on the canyon wall"],"lost":false,"framesInRock":0}
+PASS TO3 a thumb that keeps pushing: one hull point a second at most; with the hull gone the ship is lost and the card will say why [{"sd":-1,"gaps":[1.03,1.02,1.02],"lost":true,"why":"Hull gone: you pushed it into a boulder on the canyon wall.","hullAtStart":4},{"sd":1,"gaps":[1.03,1.03,1.03],"lost":true,"why":"Hull gone: you pushed it into a boulder on the canyon wall.","hullAtStart":4}]
+PASS TO3 a wall that sweeps across a still ship pushes it and does no damage {"pushedAndAlive":[[1500,0.2,16.4,2.5],[2150,0.2,39.6,2.4],[2150,0.8,9.1,2.4],[2950,0.2,26.9,2.4],[2950,0.8,17.7,2.6],[3750,0.2,14,2.6],[3750,0.8,27.7,2.4],[4500,0.2,29.2,2.4],[5750,0.2,24,2.5],[5750,0.8,31.5,2.4]],"lost":[],"damaged":0}
+PASS TO3 a standing rock under a wing: that wing is damaged, one point, and the ship is held off [{"u":0.36,"first":["RIGHT WING DAMAGED","clipped the standing rock",1067],"hits":1,"hull":3,"lost":false,"inRock":0},{"u":0.39,"first":null,"hits":0,"hull":0,"lost":true,"inRock":0},{"u":0.61,"first":["LEFT WING DAMAGED","clipped the standing rock",1067],"hits":1,"hull":3,"lost":false,"inRock":0},{"u":0.64,"first":["LEFT WING DAMAGED","clipped the standing rock",1070],"hits":1,"hull":3,"lost":false,"inRock":0}]
+PASS TO5 60 frames a second: the thumb hard against each wall for the whole level, the ship is never lost [{"side":"left","mode":"once","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"left","mode":"lean","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"left","mode":"push","alive":true,"why":"","t":63,"hits":17,"overlaps":0},{"side":"right","mode":"once","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"right","mode":"lean","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"right","mode":"push","alive":true,"why":"","t":63,"hits":15,"overlaps":0}]
+PASS TO5 60 frames a second: a still or leaning thumb is never damaged by a wall [["left","once",0],["left","lean",0],["right","once",0],["right","lean",0]]
+PASS TO5 30 frames a second: the thumb hard against each wall for the whole level, the ship is never lost [{"side":"left","mode":"once","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"left","mode":"lean","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"left","mode":"push","alive":true,"why":"","t":63,"hits":18,"overlaps":0},{"side":"right","mode":"once","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"right","mode":"lean","alive":true,"why":"","t":63,"hits":0,"overlaps":0},{"side":"right","mode":"push","alive":true,"why":"","t":63,"hits":14,"overlaps":0}]
+PASS TO5 30 frames a second: a still or leaning thumb is never damaged by a wall [["left","once",0],["left","lean",0],["right","once",0],["right","lean",0]]
+PASS FX a hit shows as a glow at the edges only, and is gone in under 0.3 s {"atHit":1,"goneAfter":0.25,"picture":"none","edge":"rgba(255, 36, 16, 0.92) 0px 0px 34px 12px inset, rgba(255, 1","inset":true}
+PASS 2b.1 FLY AGAIN after shot rock takes under 0.3 s, and the rock stands again {"broken":3,"ms":9,"standing":3,"off":0}
+PASS 2b.2 a loss blows up where the ship was {"lost":true,"ship":[43,0,28],"flashes":[[43,0,28],[43,0,28],[43,0,28]]}
+PASS 2b.3 a wall pushes and never takes a parked ship, at 60, 30 and 20 frames a second [[2050,0.2,0.45,"ok","ok","ok"],[2850,0.2,0.775,"ok","ok","ok"],[6150,0.2,0.45,"ok","ok","ok"]]
+PASS 2b.5 TO4 a ship parked anywhere in its box is never lost to rock (24 places) [{"fps":60,"n":24,"lost":[]},{"fps":30,"n":24,"lost":[]}]
+PASS 2b.6 with the finger still no frame moves the ship more than 12 px {"worstPx":11.9,"at":["low corner",5919]}
+PASS 2b.7 TF2 at the top of the box too: a still ship does not creep [[700,0.38,0.101,true],[1300,0.38,0.008,true],[3400,0.38,0.001,true],[700,0.775,0,true]]
+PASS 2b.4 a phone turned in flight: the game pauses, and the ship goes on from a free place [[700,0.2,true,true,0],[700,0.8,true,true,0],[1500,0.2,true,true,0],[1500,0.8,true,true,0],[2150,0.2,true,true,0],[2150,0.8,true,true,0],[2950,0.2,true,true,0],[2950,0.8,true,true,0],[3750,0.2,true,true,0],[3750,0.8,true,true,0],[4500,0.2,true,true,0],[4500,0.8,true,true,0],[5750,0.2,true,true,0],[5750,0.8,true,true,0]]
+PASS TO4 a still thumb comes through from start to end (60 frames a second) {"mode":"end","alive":true,"t":63,"hull":4,"hits":0,"overlaps":0,"metres":7877,"rocksShot":3,"u":0.5}
+PASS TO4 a still thumb comes through from start to end (30 frames a second) {"mode":"end","alive":true,"t":63,"hull":4,"hits":0,"overlaps":0,"metres":7879,"rocksShot":3,"u":0.5}
+PASS TO4 125 m/s {"metresASecond":125}
+PASS TH3 390x844 between 20% and 86% down only the aim line and small numbers clear of the ship; the banner above {"frames":133,"others":[],"seen":{"aim":133,"pops":3,"banner":8},"popOnShip":0}
+PASS TH1 390x844 no height bar and no ALT line {"texts":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TH2 390x844 the hull picture low, to one side, clear of the box; HULL pips too {"hull":[328,760,372,805],"boxBottom":732,"W":390,"H":844}
+PASS TH3 375x667 between 20% and 86% down only the aim line and small numbers clear of the ship; the banner above {"frames":133,"others":[],"seen":{"aim":133,"pops":14,"banner":8},"popOnShip":0}
+PASS TH1 375x667 no height bar and no ALT line {"texts":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TH2 375x667 the hull picture low, to one side, clear of the box; HULL pips too {"hull":[315,586,358,629],"boxBottom":559,"W":375,"H":667}
+PASS TH3 430x932 between 20% and 86% down only the aim line and small numbers clear of the ship; the banner above {"frames":133,"others":[],"seen":{"aim":133,"pops":3,"banner":8},"popOnShip":0}
+PASS TH1 430x932 no height bar and no ALT line {"texts":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TH2 430x932 the hull picture low, to one side, clear of the box; HULL pips too {"hull":[361,840,411,889],"boxBottom":809,"W":430,"H":932}
+PASS TH3 844x390 between 20% and 86% down only the aim line and small numbers clear of the ship; the banner above {"frames":133,"others":[],"seen":{"aim":133,"pops":25,"banner":8},"popOnShip":0}
+PASS TH1 844x390 no height bar and no ALT line {"texts":["SCORE","SHIELD","POWER","HULL","MARE SMYTHII","SPD","125 m/s","LEFT WING DAMAGED","pushed it into a boulder on the canyon wall"]}
+PASS TH2 844x390 the hull picture low, to one side, clear of the box; HULL pips too {"hull":[203,338,231,366],"boxBottom":321,"W":242,"H":390}
+PASS TH4 no VIEW or GUNS row in the pause panel {"rows":0,"paused":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN Speed: 9 frames a second, detail low"}
+PASS TH4 the title and the help lines say how this version is flown {"title":"TEST FLIGHT · LEVEL ONE PEREGRINE Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down their scouts, dodge the green bolts, and keep off the walls. TAP TO LAUNCH On a keyboard: arrows or WASD to fly, P to pause.","paused":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN Speed: 9 frames a second, detail low"}
+PASS TM3 the chase game keeps its own rows and words {"rows":2,"paused":"PAUSED Drag anywhere: your thumb moves the aim ring and the ship follows it. Put the ring on a scout and it turns green: your guns are locked on. A second finge"}
+PASS TM3 the chase game keeps its canyon and gates; the three new rocks are this version's alone {"chase":{"blocks":15499,"h":342423762,"tall":0},"top":{"blocks":15507,"h":-2107656181,"tall":3},"chaseAfterTop":{"blocks":15499,"h":342423762,"tall":0}}
+PASS TB1 nose first: every craft points the way it moves over the ground, and none flies backwards in the picture {"craft":70,"worstDeg":0,"backward":[]}
+PASS TB3 no craft swings its nose a right angle in under 0.2 s {"mostDegreesIn02s":53.7}
+PASS TB2 seen coming: from behind only after a mark of a second; nothing appears in the middle of the picture {"middle":[],"unmarked":[]}
+PASS TB4 none stays more than 8 s, and none goes by fading {"longest":4.6,"goneInPicture":[]}
+PASS TB6 bolts take 1.5 s or more to the ship's row, aimed where it was {"fired":33,"leastSeconds":1.59,"widestMiss":1.7}
+PASS TB7 every volley leaves a lane 26 m wide, and no more than 10 bolts at once {"narrowestLane":26.8,"most":8,"there":{"span":65.4,"bolts":5,"t":44.5}}
+PASS TB8 no craft fires in its first 0.6 s or from nearer than 90 m {"young":[],"near":[]}
+PASS TB6 bolts are drawn over everything else; between 20% and 86% down only they, pick-ups, the aim line and small numbers {"frames":120,"boltOps":708,"under":0,"caps":172,"bad":[]}
+PASS TB10 shield cells first, then hull and parts; the HUD says what was hit and the shield shows the hit [{"shield":2,"hull":4,"head":"SHIELD HIT","why":"enemy fire: 2 cells left","glow":true},{"shield":1,"hull":4,"head":"SHIELD HIT","why":"enemy fire: 1 cell left","glow":true},{"shield":0,"hull":4,"head":"SHIELD DOWN","why":"enemy fire: the next hit reaches the hull","glow":true},{"shield":0,"hull":3,"head":"HULL DAMAGED","why":"enemy fire","glow":false},{"shield":0,"hull":2,"head":"HULL DAMAGED","why":"enemy fire","glow":false},{"shield":0,"hull":1,"head":"HULL DAMAGED","why":"enemy fire","glow":false}]
+PASS TB11 a whole flight downed pays a chain bonus and leaves its capsule; one that escapes ends the chain {"one":{"downed":3,"whole":1,"chain":1,"gained":1050,"caps":["P"]},"two":{"chain":2,"gained":2320},"drawn":["CHAIN ×2"],"afterOneEscapes":0}
+PASS TB11 the four capsules: taken by flying over, named by the HUD; one takes 2.5 s or more to cross the box {"seconds":3.6,"P":{"lab":"POWER UP","shown":true,"hull":4,"shield":3,"pow":2,"rapid":false,"left":0},"R":{"lab":"RAPID FIRE","shown":true,"hull":4,"shield":3,"pow":2,"rapid":true,"left":0},"S":{"lab":"SHIELD CELLS","shown":true,"hull":4,"shield":2,"pow":2,"rapid":true,"left":0},"H":{"lab":"REPAIR","shown":true,"hull":3,"shield":2,"pow":2,"rapid":true,"left":0}}
+PASS TK/TV the title times the scene of the version that will be flown {"plain":{"n":3,"first":[true,true,null,"title"],"all":["[true,true,null,\"title\"]"]},"chase":{"n":2,"first":[false,true,"chase","title"],"all":["[false,true,\"chase\",\"title\"]"]}}
+PASS no page errors []
+EXIT 0 after 809 s

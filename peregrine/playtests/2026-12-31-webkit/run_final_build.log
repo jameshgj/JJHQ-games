@@ -1,0 +1,95 @@
+ok WebKit gives a WebGL2 context headless
+info ---- A: starting, and the probe
+info browser  {"webkit": "26.6", "profile": "iPhone 15", "viewport": {"width": 393, "height": 659}, "dpr": 3}
+ok plain page: window.__ready
+info GL  {"version": "WebGL 2.0", "glsl": "WebGL GLSL ES 3.00", "renderer": "WebKit WebGL", "vendor": "WebKit", "unmaskedRenderer": "Apple GPU", "maxTexture": 16384, "maxRenderbuffer": 16384, "maxSamples": 4, "ext": {"EXT_color_buffer_float": true, "EXT_color_buffer_half_float": true, "EXT_texture_filter_anisotropic": true, "WEBGL_debug_renderer_info": true}}
+ok a float colour buffer extension is there (without one the engine falls back to 8-bit)  {"EXT_color_buffer_float": true, "EXT_color_buffer_half_float": true, "EXT_texture_filter_anisotropic": true, "WEBGL_debug_renderer_info": true}
+info extension EXT_texture_filter_anisotropic: present (skipped without it)
+info extension WEBGL_debug_renderer_info: present (only names the chip in the flight record)
+info on the title, as loaded  {"quality": {"level": "high", "samples": 4, "blur": 12, "hdr": true}, "size": [708, 1187], "gfx": {"colour": "RGBA16F", "extension": "float", "samples": 4, "offered": "4", "blur": 12, "shadow1024": "depth24", "shadow2048": "depth24"}}
+ok plain page, title frame: gl.getError() after a drawn frame is 0  {"error": 0, "mode": "title", "t": 0.02, "level": "high", "samples": 4, "size": [708, 1187], "gfx": {"colour": "RGBA16F", "extension": "float", "samples": 4, "offered": "4", "blur": 12, "shadow1024": "depth24", "shadow2048": "depth24"}}
+ok plain page: a real tap on START begins a flight
+ok plain page, frame in flight: gl.getError() after a drawn frame is 0  {"error": 0, "mode": "play", "t": 0.35, "level": "low", "samples": 0, "size": [444, 744], "gfx": {"colour": "RGBA16F", "extension": "float", "samples": 0, "offered": "4", "blur": 0, "shadow1024": "depth24", "shadow2048": "depth24", "shadow512": "depth24"}}
+info quality the page chose by itself on this machine  {"quality": {"level": "low", "samples": 0, "blur": 0, "hdr": true}, "size": [444, 744], "log": [{"at": 2.017, "why": "very slow", "level": "low", "mp": 0.33}]}
+ok plain page: every shader compiles and every program links  {"shaders": 24, "programs": 12, "bad": []}
+ok plain page: every framebuffer drawn into is complete  {"draw calls checked": 576, "bad": []}
+ok plain page: no GL error  []
+ok features.json written  46 answers
+ok part A: no page error  []
+ok part A: no console error  []
+info part A: other console messages  none
+info (13 s)
+info ---- B: a whole flight and touches
+info audio contexts before START  []
+ok B.1 real tap on START: the top-down version starts  {"mode": "play", "top": true, "t": 0.25, "paused": false, "alive": true}
+info audio contexts just after the tap  ["suspended", "suspended"]
+ok B.1 sound: every audio context the page made is running 1.5 s later  ["running", "running"]
+info thumb seeds tried at this size  ["seed 1 reaches the skull, broken"]
+ok B.2 __flyTop(63,"casual",1), stepped on until a card: the skull is reached, and the card is the end card with it broken, or the ship lost  {"finished": false, "t": 113.2, "hull": 2, "hits": 7, "lost": false, "overlaps": 0, "shots": 1580, "skull": {"reached": true, "broken": true, "t": 54.36666666666486, "at": 56.24999999999809, "ph": "fight", "hp": 0, "max": 0}, "mode": "end", "alive": true, "why": ""}
+ok B.2 the end panel shows  MARE SMYTHII CLEARED SCORE 29,850 BEST 29,850 DOWNED 54 of 70 HITS TAKEN 8 BEST CHAIN 4 GLASS SKULL BROKEN FLY AGAIN This is one test flight. Tell me what felt 
+info flight stepped in 5.3 s of real time
+ok B.3 real tap on FLY AGAIN: a new flight starts  {"mode": "play", "top": true, "t": 0.02, "paused": false, "alive": true}
+ok B.4 MOUSE pointer drag, not a touch (Playwright has no touch drag for WebKit): the ship follows  {"pointer moved": [-90, -110], "ship moved": [-90.0, -110.0], "real s": 10.1, "game s": 1.7, "events": ["pointerdown:mouse", "pointerup:mouse"]}
+ok B.4 real tap on the pause button: paused, panel shows  {"mode": "play", "top": true, "t": 2.45, "paused": true, "alive": true}
+info events the page got from that tap  ["pointerdown:touch", "touchstart", "pointerup:touch"]
+ok B.4 the game time stands while paused  2.4499999999999993
+info audio contexts while paused  ["running", "suspended"]
+ok B.4 real tap on RESUME: the flight goes on  {"mode": "play", "top": true, "t": 2.67, "paused": false, "alive": true}
+ok B.4 picture size changed to 844x390: pauses or carries on, no error  {"mode": "play", "top": true, "t": 2.67, "paused": true, "alive": true, "size": [453, 729], "errors": []}
+ok B.4 at 844x390 the screenshot still shows the picture behind the panel (mean of the top middle, 0-255)  36.4
+ok B.4 picture size changed to 393x659: pauses or carries on, no error  {"mode": "play", "top": true, "t": 2.67, "paused": true, "alive": true, "size": [444, 744], "errors": []}
+ok B.4 at 393x659 the screenshot still shows the picture behind the panel (mean of the top middle, 0-255)  46.1
+ok B.4 resume after the size change  {"mode": "play", "top": true, "t": 2.68, "paused": false, "alive": true}
+info B.5 NOT DONE as a real hide: this WebKit leaves visibilityState "visible" with another tab in front
+ok B.5 MADE-UP visibilitychange event (not a real hide): the handler pauses  {"mode": "play", "top": true, "t": 2.88, "paused": true, "alive": true, "audio": ["suspended", "suspended"]}
+ok B.5 real tap on RESUME afterwards  {"mode": "play", "top": true, "t": 2.88, "paused": false, "alive": true}
+info audio contexts after that resume  ["running", "running"]
+ok part B (the page after the drag): every shader compiles and every program links  {"shaders": 24, "programs": 12, "bad": []}
+ok part B (the page after the drag): every framebuffer drawn into is complete  {"draw calls checked": 3558, "bad": []}
+ok part B (the page after the drag): no GL error  []
+ok B.6 #chase: real tap on START, 5 s stepped and drawn  {"mode": "play", "top": false, "t": 5.02, "paused": true, "alive": true}
+ok part B: no page error  []
+ok part B: no console error  []
+info part B: other console messages  none
+info (63 s)
+info ---- B.2 stills in WebKit
+info webkit stills: thumb seed  1
+ok webkit still 04s  {"t": 4.02, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit still 12s  {"t": 12.02, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit still 23s_heavy  {"t": 23, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit still 40s  {"t": 40, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit still fight  {"t": 65.45, "mode": "play", "skull": {"reached": true, "broken": false, "t": 6.649999999999982, "at": 56.24999999999809, "ph": "fight", "hp": 1435, "max": 1500}, "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit still end  {"t": 113.17, "mode": "end", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok webkit at #q=high&mp=.84: gl.getError() after a drawn frame is 0  {"error": 0, "mode": "end", "t": 113.17, "level": "high", "samples": 4, "size": [708, 1187], "gfx": {"colour": "RGBA16F", "extension": "float", "samples": 4, "offered": "4", "blur": 12, "shadow1024": "depth24", "shadow2048": "depth24"}}
+ok webkit stills: every shader compiles and every program links  {"shaders": 24, "programs": 12, "bad": []}
+ok webkit stills: every framebuffer drawn into is complete  {"draw calls checked": 7210, "bad": []}
+ok webkit stills: no GL error  []
+ok webkit stills: no page error  []
+ok webkit stills: no console error  []
+info webkit stills: other console messages  none
+info (216 s)
+info ---- D: beside Chrome
+info Chrome  159.0.8154.112
+info chrome stills: thumb seed  1
+ok chrome still 04s  {"t": 4.02, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome still 12s  {"t": 12.02, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome still 23s_heavy  {"t": 23, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome still 40s  {"t": 40, "mode": "play", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome still fight  {"t": 65.45, "mode": "play", "skull": {"reached": true, "broken": false, "t": 6.649999999999982, "at": 56.24999999999809, "ph": "fight", "hp": 1435, "max": 1500}, "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome still end  {"t": 113.17, "mode": "end", "level": "high", "samples": 4, "size": [708, 1187], "alive": true}
+ok chrome at #q=high&mp=.84: gl.getError() after a drawn frame is 0  {"error": 0, "mode": "end", "t": 113.17, "level": "high", "samples": 4, "size": [708, 1187], "gfx": {"colour": "RGBA16F", "extension": "float", "samples": 4, "offered": "8/4", "blur": 12, "shadow1024": "depth24", "shadow2048": "depth24"}}
+ok chrome stills: every shader compiles and every program links  {"shaders": 24, "programs": 12, "bad": []}
+ok chrome stills: every framebuffer drawn into is complete  {"draw calls checked": 7241, "bad": []}
+ok chrome stills: no GL error  []
+ok chrome stills: no page error  []
+ok chrome stills: no console error  []
+info chrome stills: other console messages  ["warning: [.WebGL-0x18840034e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", "warning: [.WebGL-0x18840034e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"]
+ok D 04s: mean pixel difference (0-255, limit 12)  {"mean": 4.15, "rgb": [4.05, 4.29, 4.09], "size": [1179, 1977]}
+ok D 12s: mean pixel difference (0-255, limit 12)  {"mean": 3.38, "rgb": [3.34, 3.46, 3.34], "size": [1179, 1977]}
+ok D 23s_heavy: mean pixel difference (0-255, limit 12)  {"mean": 3.24, "rgb": [3.18, 3.31, 3.23], "size": [1179, 1977]}
+ok D 40s: mean pixel difference (0-255, limit 12)  {"mean": 3.53, "rgb": [3.51, 3.6, 3.47], "size": [1179, 1977]}
+ok D fight: mean pixel difference (0-255, limit 12)  {"mean": 5.02, "rgb": [4.9, 5.2, 4.95], "size": [1179, 1977]}
+ok D end: mean pixel difference (0-255, limit 12)  {"mean": 3.7, "rgb": [3.73, 3.79, 3.59], "size": [1179, 1977]}
+ok D webkit_vs_chrome.jpg written  680 KB
+info (272 s)
+count: 65 ok, 0 FAIL, 565 s

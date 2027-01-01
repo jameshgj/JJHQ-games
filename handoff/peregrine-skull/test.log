@@ -1,0 +1,165 @@
+PASS A 393x852 #at=53: the banner at 53.0 s, the tip 0.5 s later, the cut 2.0 s after the banner {"banner":53.02,"tip":53.52,"cut":55.02}
+PASS A 393x852 the camera tips from 35 degrees down to the old view's 19.2, field of view 48 to 55, never back {"pitch":[-35,-19.21],"fov":[48,55]}
+PASS A 393x852 the white rises only over the last 0.4 s of the tip, and falls away in the fight {"early":0,"last":0.958333,"rising":true,"falling":true,"gone":0}
+PASS A 393x852 a ship away from the sides keeps its place on the picture through the banner and the tip {"px":0}
+PASS A 393x852 a ship parked at the left side: as it grows in the tip it stays whole in the picture (TF3), eased inward smoothly and never thrown {"px":[54.22,104.24],"easedInward":50.02,"mostInOneFrame":1.17}
+PASS A 393x852 nothing of the canyon is in the picture during the tip or crosses the cut {"duringTip":0,"afterCut":[0,0,0,0,0,0,0,0]}
+PASS A 393x852 after the cut it is the old game's world, with the page still dressed as the view from above {"top":false,"fly":false,"view":null,"lists":[0,0,0,0,0,0,0,0],"white":1,"t":58.8,"cls":true}
+PASS A 393x852 the skull arrives with the strength the level gives it {"secondsAfterCut":6.85,"hp":1844,"max":2000,"want":2000}
+PASS A 393x852 __flyTop and __tally give skull: {reached, broken, t} {"before":{"reached":false,"broken":false,"t":0,"at":0,"ph":null,"hp":0,"max":0},"inFight":{"reached":true,"broken":false,"t":14.850000000000318,"at":55.01666666666655,"ph":"fight","hp":1844,"max":2000}}
+PASS A 393x852 the fight shows the instruments of the view from above and the skull's bar, not the old rows {"texts":["SCORE","GLASS SKULL","SHIELD","POWER","HULL","MARE SMYTHII","SPD"]}
+PASS A 393x852 no old help text from the cut on: only the fight's own lines are told ["Its eye bar marks the lanes before it bu"]
+PASS A 393x852 a real START at #at=53 runs by itself through the banner, the tip and the white into the fight {"ph":"fight","t":61.7,"white":0}
+PASS A 375x667 #at=53: the banner at 53.0 s, the tip 0.5 s later, the cut 2.0 s after the banner {"banner":53.02,"tip":53.52,"cut":55.02}
+PASS A 375x667 the camera tips from 35 degrees down to the old view's 19.2, field of view 48 to 55, never back {"pitch":[-35,-19.21],"fov":[48,55]}
+PASS A 375x667 the white rises only over the last 0.4 s of the tip, and falls away in the fight {"early":0,"last":0.958333,"rising":true,"falling":true,"gone":0}
+PASS A 375x667 a ship away from the sides keeps its place on the picture through the banner and the tip {"px":0}
+PASS A 375x667 a ship parked at the left side: as it grows in the tip it stays whole in the picture (TF3), eased inward smoothly and never thrown {"px":[45.68,86],"easedInward":40.31,"mostInOneFrame":0.94}
+PASS A 375x667 nothing of the canyon is in the picture during the tip or crosses the cut {"duringTip":0,"afterCut":[0,0,0,0,0,0,0,0]}
+PASS A 375x667 after the cut it is the old game's world, with the page still dressed as the view from above {"top":false,"fly":false,"view":null,"lists":[0,0,0,0,0,0,0,0],"white":1,"t":58.8,"cls":true}
+PASS A 375x667 the skull arrives with the strength the level gives it {"secondsAfterCut":6.85,"hp":1844,"max":2000,"want":2000}
+PASS A 375x667 __flyTop and __tally give skull: {reached, broken, t} {"before":{"reached":false,"broken":false,"t":0,"at":0,"ph":null,"hp":0,"max":0},"inFight":{"reached":true,"broken":false,"t":14.850000000000318,"at":55.01666666666655,"ph":"fight","hp":1844,"max":2000}}
+PASS A 375x667 the fight shows the instruments of the view from above and the skull's bar, not the old rows {"texts":["SCORE","GLASS SKULL","SHIELD","POWER","HULL","MARE SMYTHII","SPD"]}
+PASS A 375x667 no old help text from the cut on: only the fight's own lines are told ["Its eye bar marks the lanes before it bu"]
+PASS A 375x667 a real START at #at=53 runs by itself through the banner, the tip and the white into the fight {"ph":"fight","t":61.65,"white":0}
+PASS B 393x852 score, hull, shield, power, rapid fire, hits taken, craft downed and best chain are the same on both sides of the cut (casual thumb, seed 1, cut at 60.82 s) {"before":{"score":50460,"hull":4,"shield":5,"pow":4,"rapid":true,"fast":false,"kills":63,"landed":330,"nHits":0},"after":{"score":50460,"hull":4,"shield":5,"pow":4,"rapid":true,"fast":false,"kills":63,"landed":330,"nHits":0},"tally":"{\"downed\":63,\"best\":9,\"whole\":17,\"caps\":10}","firedInTheCutsOwnStep":0}
+PASS B 393x852 the ship is on the same place of the picture after the cut (and a step before it was within one step of the thumb's travel) {"aStepBefore":[170.68,678],"atTheCut":[170.58,676.91],"after":[170.58,676.91]}
+PASS B 393x852 a hit in the fight counts once in the same tally {"hits":[[1,1],[1,1]]}
+PASS B 393x852 the ship lost in the fight: the lost panel of the view from above, with the same counts and no line about the skull {"title":"SHIP LOST","note":"The skull’s fire got through the hull.","rows":["DOWNED=63 of 70","HITS TAKEN=3","BEST CHAIN=9"],"tally":{"downed":63,"hits":3,"best":9}}
+PASS B 375x667 score, hull, shield, power, rapid fire, hits taken, craft downed and best chain are the same on both sides of the cut (casual thumb, seed 1, cut at 60.82 s) {"before":{"score":52820,"hull":4,"shield":5,"pow":4,"rapid":true,"fast":false,"kills":62,"landed":310,"nHits":2},"after":{"score":52820,"hull":4,"shield":5,"pow":4,"rapid":true,"fast":false,"kills":62,"landed":310,"nHits":2},"tally":"{\"downed\":62,\"best\":10,\"whole\":16,\"caps\":11}","firedInTheCutsOwnStep":0}
+PASS B 375x667 the ship is on the same place of the picture after the cut (and a step before it was within one step of the thumb's travel) {"aStepBefore":[227.04,525.32],"atTheCut":[227.29,524.44],"after":[227.29,524.44]}
+PASS B 375x667 a hit in the fight counts once in the same tally {"hits":[[1,1],[1,1]]}
+PASS B 375x667 the ship lost in the fight: the lost panel of the view from above, with the same counts and no line about the skull {"title":"SHIP LOST","note":"The skull’s fire got through the hull.","rows":["DOWNED=62 of 70","HITS TAKEN=5","BEST CHAIN=10"],"tally":{"downed":62,"hits":5,"best":10}}
+PASS C 393x852 a finger put down in the fight moves nothing {"px":0}
+PASS C 393x852 the thumb drags the ship 1 px for 1 px in the fight (not 1.12) [{"asked":[60,-40],"target":[60,-40],"ship":[59.99,-39.99]},{"asked":[-110,25],"target":[-110,25],"ship":[-109.91,24.97]},{"asked":[35,-70],"target":[35,-70],"ship":[34.91,-69.97]},{"asked":[40,95],"target":[40,95],"ship":[40,94.97]}]
+PASS C 393x852 lifting the finger leaves the ship where it is {"px":0.01}
+PASS C 393x852 the guns fire by themselves in the fight, with no finger on the glass {"bolts":20}
+PASS C 393x852 a finger held down from before the tip, through the white: the ship is on the same place of the picture after the cut, and the same finger then moves it 1 px for 1 px {"draggedIn":"tip","placeBeforeCut":[166.5,640.23],"afterCut":[166.5,640.23],"thenMove":[40,-30]}
+PASS C 375x667 a finger put down in the fight moves nothing {"px":0}
+PASS C 375x667 the thumb drags the ship 1 px for 1 px in the fight (not 1.12) [{"asked":[60,-40],"target":[60,-40],"ship":[59.99,-39.99]},{"asked":[-110,25],"target":[-110,25],"ship":[-109.98,24.99]},{"asked":[35,-70],"target":[35,-70],"ship":[34.98,-69.98]},{"asked":[40,95],"target":[40,95],"ship":[40,94.97]}]
+PASS C 375x667 lifting the finger leaves the ship where it is {"px":0.01}
+PASS C 375x667 the guns fire by themselves in the fight, with no finger on the glass {"bolts":22}
+PASS C 375x667 a finger held down from before the tip, through the white: the ship is on the same place of the picture after the cut, and the same finger then moves it 1 px for 1 px {"draggedIn":"tip","placeBeforeCut":[157.5,496.87],"afterCut":[157.5,496.87],"thenMove":[40,-30]}
+PASS D 393x852 paused in the wait for the call (a capsule still in the picture): the moment was caught, and the panel shows {"ph":"wait","white":0,"pitch":-35,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":12,"sparks":36}}
+PASS D 393x852 paused in the wait for the call (a capsule still in the picture): nothing moves while paused, though a thumb is dragged over the glass {"t":53.4167}
+PASS D 393x852 paused in the wait for the call (a capsule still in the picture): after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["wait","wait"],"white":[0,0],"pitch":[-35,-35]}
+PASS D 393x852 paused in the banner: the moment was caught, and the panel shows {"ph":"in","white":0,"pitch":-35,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":14,"sparks":12}}
+PASS D 393x852 paused in the banner: nothing moves while paused, though a thumb is dragged over the glass {"t":53.0167}
+PASS D 393x852 paused in the banner: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["in","in"],"white":[0,0],"pitch":[-35,-35]}
+PASS D 393x852 paused in the tip: the moment was caught, and the panel shows {"ph":"tip","white":0,"pitch":-30.67,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":10,"sparks":40}}
+PASS D 393x852 paused in the tip: nothing moves while paused, though a thumb is dragged over the glass {"t":54.0333}
+PASS D 393x852 paused in the tip: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["tip","tip"],"white":[0,0],"pitch":[-30.67,-29.69]}
+PASS D 393x852 paused in the white as it rises: the moment was caught, and the panel shows {"ph":"tip","white":0.5,"pitch":-19.97,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":12,"sparks":33}}
+PASS D 393x852 paused in the white as it rises: nothing moves while paused, though a thumb is dragged over the glass {"t":54.8167}
+PASS D 393x852 paused in the white as it rises: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["tip","tip"],"white":[0.5,0.6667],"pitch":[-19.97,-19.55]}
+PASS D 393x852 paused in the white as it falls, in the fight: the moment was caught, and the panel shows {"ph":"fight","white":0.5667,"pitch":-19.2,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":4,"sparks":0}}
+PASS D 393x852 paused in the white as it falls, in the fight: nothing moves while paused, though a thumb is dragged over the glass {"t":59.0167}
+PASS D 393x852 paused in the white as it falls, in the fight: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0.5667,0.4333],"pitch":[-19.2,-19.2]}
+PASS D 393x852 paused in phase 1: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.2,"phase":1,"attack":"rake:1.7667","inFlight":{"skullBolts":0,"mouthShots":0,"ours":0,"sparks":52}}
+PASS D 393x852 paused in phase 1: nothing moves while paused, though a thumb is dragged over the glass {"t":67.4333}
+PASS D 393x852 paused in phase 1: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.2,-19.2]}
+PASS D 393x852 paused in phase 2: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.21,"phase":2,"attack":"mouth:0.2","inFlight":{"skullBolts":0,"mouthShots":1,"ours":0,"sparks":19}}
+PASS D 393x852 paused in phase 2: nothing moves while paused, though a thumb is dragged over the glass {"t":66.9}
+PASS D 393x852 paused in phase 2: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.21,-19.21]}
+PASS D 393x852 paused in phase 3: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.18,"phase":3,"attack":"rake:1.5167","inFlight":{"skullBolts":0,"mouthShots":0,"ours":2,"sparks":52}}
+PASS D 393x852 paused in phase 3: nothing moves while paused, though a thumb is dragged over the glass {"t":67.1833}
+PASS D 393x852 paused in phase 3: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.18,-19.2]}
+PASS D 375x667 paused in the wait for the call (a capsule still in the picture): the moment was caught, and the panel shows {"ph":"wait","white":0,"pitch":-35,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":12,"sparks":35}}
+PASS D 375x667 paused in the wait for the call (a capsule still in the picture): nothing moves while paused, though a thumb is dragged over the glass {"t":53.4167}
+PASS D 375x667 paused in the wait for the call (a capsule still in the picture): after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["wait","wait"],"white":[0,0],"pitch":[-35,-35]}
+PASS D 375x667 paused in the banner: the moment was caught, and the panel shows {"ph":"in","white":0,"pitch":-35,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":14,"sparks":12}}
+PASS D 375x667 paused in the banner: nothing moves while paused, though a thumb is dragged over the glass {"t":53.0167}
+PASS D 375x667 paused in the banner: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["in","in"],"white":[0,0],"pitch":[-35,-35]}
+PASS D 375x667 paused in the tip: the moment was caught, and the panel shows {"ph":"tip","white":0,"pitch":-30.67,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":10,"sparks":48}}
+PASS D 375x667 paused in the tip: nothing moves while paused, though a thumb is dragged over the glass {"t":54.0333}
+PASS D 375x667 paused in the tip: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["tip","tip"],"white":[0,0],"pitch":[-30.67,-29.69]}
+PASS D 375x667 paused in the white as it rises: the moment was caught, and the panel shows {"ph":"tip","white":0.5,"pitch":-19.97,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":12,"sparks":34}}
+PASS D 375x667 paused in the white as it rises: nothing moves while paused, though a thumb is dragged over the glass {"t":54.8167}
+PASS D 375x667 paused in the white as it rises: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["tip","tip"],"white":[0.5,0.6667],"pitch":[-19.97,-19.55]}
+PASS D 375x667 paused in the white as it falls, in the fight: the moment was caught, and the panel shows {"ph":"fight","white":0.5667,"pitch":-19.2,"phase":null,"attack":null,"inFlight":{"skullBolts":0,"mouthShots":0,"ours":4,"sparks":0}}
+PASS D 375x667 paused in the white as it falls, in the fight: nothing moves while paused, though a thumb is dragged over the glass {"t":59.0167}
+PASS D 375x667 paused in the white as it falls, in the fight: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0.5667,0.4333],"pitch":[-19.2,-19.2]}
+PASS D 375x667 paused in phase 1: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.2,"phase":1,"attack":"rake:1.7667","inFlight":{"skullBolts":0,"mouthShots":0,"ours":0,"sparks":60}}
+PASS D 375x667 paused in phase 1: nothing moves while paused, though a thumb is dragged over the glass {"t":67.4333}
+PASS D 375x667 paused in phase 1: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.2,-19.2]}
+PASS D 375x667 paused in phase 2: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.12,"phase":2,"attack":"mouth:0.15","inFlight":{"skullBolts":0,"mouthShots":1,"ours":2,"sparks":12}}
+PASS D 375x667 paused in phase 2: nothing moves while paused, though a thumb is dragged over the glass {"t":66.85}
+PASS D 375x667 paused in phase 2: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.12,-19.16]}
+PASS D 375x667 paused in phase 3: the moment was caught, and the panel shows {"ph":"fight","white":0,"pitch":-19.25,"phase":3,"attack":"rake:1.4667","inFlight":{"skullBolts":0,"mouthShots":0,"ours":0,"sparks":51}}
+PASS D 375x667 paused in phase 3: nothing moves while paused, though a thumb is dragged over the glass {"t":67.1333}
+PASS D 375x667 paused in phase 3: after RESUME nothing jumps, and the dragged thumb has moved nothing {"seconds":0.07,"thumbMoved":0,"ph":["fight","fight"],"white":[0,0],"pitch":[-19.25,-19.19]}
+PASS E 393x852 five restarts from each of the wait for the call, the banner, the tip, the white (both halves) and the three phases: each time the level's start seen from above, nothing left over {"restarts":40,"pausedIn":{"wait":"wait","in":"in","tip":"tip","white":"tip","back":"fight","p0":"fight p0","p1":"fight p1","p2":"fight p2"},"wrong":[]}
+PASS E 393x852 after 80 restarts a frame costs no more than before {"msBefore":2.4,"msAfter":1.9,"sparks":239,"flashes":9,"ours":12,"rock":36,"nodes":68}
+PASS E 375x667 five restarts from each of the wait for the call, the banner, the tip, the white (both halves) and the three phases: each time the level's start seen from above, nothing left over {"restarts":40,"pausedIn":{"wait":"wait","in":"in","tip":"tip","white":"tip","back":"fight","p0":"fight p0","p1":"fight p1","p2":"fight p2"},"wrong":[]}
+PASS E 375x667 after 80 restarts a frame costs no more than before {"msBefore":2.3,"msAfter":1.8,"sparks":233,"flashes":8,"ours":12,"rock":33,"nodes":68}
+PASS E hooks: __flyTop while the ship breaks up in the fight, from the lost panel and from the end card: a fresh flight each time {"ship":{"was":{"mode":"play","alive":false,"on":true,"broken":false},"wrong":[]},"lost card":{"was":{"mode":"end","alive":false,"on":true,"broken":false},"wrong":[]},"end card":{"was":{"mode":"end","alive":true,"on":true,"broken":true},"wrong":[]}}
+PASS E hooks: the chase game (__fly) and the old game (__simInit) started from the middle of the fight are their own games, with nothing of the skull {"chase":{"top":false,"fly":true,"sk":null,"white":0,"view":"chase","boss":false,"t":0},"old":{"top":false,"fly":false,"sk":null,"white":0,"boss":false,"t":0,"events":62}}
+PASS F 393x852 lost in the fight: SHIP LOST, why, and the counts of the view from above {"title":"SHIP LOST","note":"The skull’s fire got through the hull.","rows":["DOWNED=0 of 70","HITS TAKEN=1","BEST CHAIN=0"]}
+PASS F 393x852 FLY AGAIN from the lost panel starts the level from its beginning, seen from above, with nothing of the skull left []
+PASS F 393x852 the ship lost while the camera tips: the camera does not jump back, no white, no banner, and the lost panel of the view from above {"pitchAtLoss":-30.67,"after":[-30.67,-30.67,-30.67,-30.67,-30.67,-30.67],"title":"SHIP LOST"}
+PASS F 393x852 FLY AGAIN after that starts fresh []
+PASS F 375x667 lost in the fight: SHIP LOST, why, and the counts of the view from above {"title":"SHIP LOST","note":"The skull’s fire got through the hull.","rows":["DOWNED=0 of 70","HITS TAKEN=1","BEST CHAIN=0"]}
+PASS F 375x667 FLY AGAIN from the lost panel starts the level from its beginning, seen from above, with nothing of the skull left []
+PASS F 375x667 the ship lost while the camera tips: the camera does not jump back, no white, no banner, and the lost panel of the view from above {"pitchAtLoss":-30.67,"after":[-30.67,-30.67,-30.67,-30.67,-30.67,-30.67],"title":"SHIP LOST"}
+PASS F 375x667 FLY AGAIN after that starts fresh []
+PASS G 393x852 the skull breaks, pays its 2,500 points, and the card comes after the break has been seen {"paid":2500}
+PASS G 393x852 the end card of the view from above, with one more line: GLASS SKULL BROKEN {"title":"CLEARED","rows":["DOWNED=0 of 70","HITS TAKEN=0","BEST CHAIN=0","GLASS SKULL=BROKEN"],"score":"2,500"}
+PASS G 393x852 FLY AGAIN from the end card starts the level from its beginning, seen from above []
+PASS G 393x852 a later flight lost in the canyon shows no line about the skull {"rows":["DOWNED=25 of 70","HITS TAKEN=7","BEST CHAIN=2"]}
+PASS G 375x667 the skull breaks, pays its 2,500 points, and the card comes after the break has been seen {"paid":2500}
+PASS G 375x667 the end card of the view from above, with one more line: GLASS SKULL BROKEN {"title":"CLEARED","rows":["DOWNED=0 of 70","HITS TAKEN=0","BEST CHAIN=0","GLASS SKULL=BROKEN"],"score":"2,500"}
+PASS G 375x667 FLY AGAIN from the end card starts the level from its beginning, seen from above []
+PASS G 375x667 a later flight lost in the canyon shows no line about the skull {"rows":["DOWNED=25 of 70","HITS TAKEN=7","BEST CHAIN=2"]}
+PASS H a new size in the fight as the skull arrives (393x852 to 375x667): the game pauses and nothing is thrown {"paused":true,"shipMovedMetres":0}
+PASS H after the new size as the skull arrives the thumb is still 1 px for 1 px {"asked":[40,-30],"target":[40,-30]}
+PASS H a new size in the fight in phase 3 (393x852 to 375x667): the game pauses and nothing is thrown {"paused":true,"shipMovedMetres":0}
+PASS H after the new size in phase 3 the thumb is still 1 px for 1 px {"asked":[40,-30],"target":[40,-30]}
+PASS H a new size during the tip: the game pauses, and after RESUME the cut comes and the fight starts {"pausedIn":"tip","then":"fight"}
+PASS H a touch the phone loses in the fight: the ship stays, a new touch moves nothing until it moves, and then 1 px for 1 px {"afterLoss":0,"newTouch":0,"move":[-20,25]}
+PASS H a second finger in the fight does nothing; when the first lifts it takes over with no jump {"secondDown":0,"secondMoved":0,"firstLifted":0,"thenMove":[25,15]}
+PASS H the graphics context lost and given back in the fight: the game pauses, the fight is still there after RESUME, the ship where it was, the thumb 1 px for 1 px {"paused":true,"restored":true,"ph":"fight","shipMovedMetres":0,"move":[30,-30]}
+PASS H the page hidden and shown in the banner: the game pauses, no time passes, and RESUME carries on from there {"pausedIn":"in","white":0,"secondsAfter":0.07}
+PASS H the page hidden and shown in the white: the game pauses, no time passes, and RESUME carries on from there {"pausedIn":"tip","white":0.5,"secondsAfter":0.07}
+PASS H the page hidden and shown in the fight: the game pauses, no time passes, and RESUME carries on from there {"pausedIn":"fight","white":0,"secondsAfter":0.07}
+PASS I in peace (no craft) no skull comes: the level runs out to its end card as before {"t":63.02,"skull":{"reached":false,"broken":false,"t":0,"at":0,"ph":null,"hp":0,"max":0},"rows":["DOWNED=0 of 70","HITS TAKEN=0","BEST CHAIN=0"]}
+PASS I a flight sent by hand (__send) in place of the level's script gets no skull {"t":63.02,"mode":"end"}
+PASS I #chase: the chase game starts and flies, and knows nothing of the skull {"top":false,"fly":true,"sk":null,"white":0,"view":"chase"}
+PASS I the old game on its own: its thumb still moves the ship 1.12 px for 1 px, and its guns still wait for a finger {"asked":[50,-30],"target":[56,-33.6],"firingNoFinger":false}
+PASS I the old game's own jump to the skull (OLD VIEW: SKULL): 810 points of strength, the old rows, no white {"hp":810,"texts":["SCORE","GLASS SKULL","GLASS SKULL","HULL","SHIELD","POWER","RAPID","MARE SMYTHII","ALT","SPD"]}
+PASS I #at=57 (a start after the call): the skull is called at once, and the cut is 2.0 s after the banner {"banner":57.03333333333333,"cut":59.03333333333322,"on":true}
+PASS I #at=60 (too late for the cut to be over before the level's own end): no skull is called, and the level runs out to its end card {"sk":null,"mode":"end","t":63.03333333333316,"card":"CLEARED","rows":3}
+PASS I a capsule still in the picture: the call waits for it, the banner comes at 59.5 s at the latest, and what is left is gone before the tip {"waited":6.5,"banner":59.51666666666624,"atBanner":1,"cut":61.516666666666126,"inTip":0,"after":0}
+PASS W the stretch of the old game's ground made at the cut is, cell for cell, what a whole build of that world makes there (heights, shadows, sky, packed picture) {"sameAsWholeBuild":true,"rowsFrom":3500}
+PASS W the next start puts the canyon back exactly as it was made, with its standing rocks still known to their blocks {"same":true,"rocksNamed":true}
+PASS W the cut and the start after a fight hold the page far less long than a whole build (which is what the old game's own start from the fight still does) {"cutMs":[375,355],"startAfterFightMs":29,"wholeBuildMs":1989}
+PASS W after a fight the level's first nine seconds go exactly as on a new page (the rock on the line of fire shot down, the same strip, the same score) {"fresh":{"rocks":2,"down":2,"hits":"161616161616161616161616161616161616161616161616161616-6.516-8","blocks":15523,"strip":181059551,"score":1780,"alive":true},"after":{"rocks":2,"down":2,"hits":"161616161616161616161616161616161616161616161616161616-6.516-8","blocks":15523,"strip":181059551,"score":1780,"alive":true}}
+     the skull's strength: 2000
+     thumb    seed  downed  hits canyon+fight  cut at  hull shield power  ended
+     casual      1   62/70       3+9         60.8     4      5     4R  lost after 70.8 s of fight (4% of the skull left)
+     casual      2   60/70       2+7         60.8     4      5     4R  skull broken after 73.0 s of fight
+     casual      3   57/70       7+5         60.8     3      2     2R  lost after 63.0 s of fight (21% of the skull left)
+     casual      4   58/70       6+3         60.8     3      5     4R  skull broken after 72.5 s of fight
+     casual      5   60/70       3+7         60.8     4      5     4R  skull broken after 73.5 s of fight
+     casual      6   60/70       3+8         60.8     4      5     4R  skull broken after 72.5 s of fight
+     still       1   27/70       7              -                      lost in the canyon at 23.3 s
+     still       2   27/70       7              -                      lost in the canyon at 23.3 s
+     still       3   25/70       7              -                      lost in the canyon at 21.7 s
+     still       4   27/70       7              -                      lost in the canyon at 23.3 s
+     still       5   25/70       7              -                      lost in the canyon at 21.7 s
+     still       6   25/70       7              -                      lost in the canyon at 21.7 s
+     skilled     1   59/70       1+3         60.8     4      5     4R  skull broken after 72.4 s of fight
+     skilled     2   61/70       2+4         60.8     4      5     4R  skull broken after 72.4 s of fight
+     skilled     3   64/70       1+2         60.8     4      5     4R  skull broken after 72.4 s of fight
+     skilled     4   63/70       0+4         60.8     4      5     4R  skull broken after 72.4 s of fight
+     skilled     5   62/70       0+4         60.8     4      5     4R  skull broken after 72.4 s of fight
+     skilled     6   62/70       0+3         60.8     4      5     4R  skull broken after 72.4 s of fight
+     SUMMARY casual: downed 85% (81% to 89%), hit 4.0 times before the skull (2 to 7), reached the skull in 6 of 6, broke it in 4 of 6
+     SUMMARY still: downed 37% (36% to 39%), hit 7.0 times before the skull (7 to 7), reached the skull in 0 of 6, broke it in 0 of 6
+     SUMMARY skilled: downed 88% (84% to 91%), hit 0.7 times before the skull (0 to 2), reached the skull in 6 of 6, broke it in 6 of 6
+PASS M every whole flight of the level that met the skull, from its first second, ended on the right card: CLEARED with GLASS SKULL BROKEN, or SHIP LOST {"flights":12,"broken":10,"lost":2}
+PASS M a casual thumb reaches the skull in at least 5 flights of 6 {"reached":6,"of":6}
+PASS M a casual thumb breaks the skull in 3 to 5 flights of 6 (strength 2000) {"broken":4,"of":6,"fightSeconds":[70.85,72.97,62.97,72.55,73.55,72.47]}
+PASS M a skilled thumb breaks the skull in at least 5 flights of 6 (strength 2000) {"broken":6,"of":6,"fightSeconds":[72.38,72.38,72.38,72.38,72.38,72.38]}
+PASS M a thumb that never moves is lost before the heavy and never meets the skull {"lostAt":[23.35,23.35,21.75,23.35,21.75,21.75]}
+PASS no page errors []
+EXIT 0 after 1238 s
