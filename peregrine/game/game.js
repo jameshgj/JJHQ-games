@@ -1841,8 +1841,8 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ the skull at the end of the level (TB12 item 8): the call, the tip of the camera, the cut, and the 28 Dec skull fight, wrapped
 // Level seconds: at, the call; latest, the banner comes by then whatever is still in the picture.  Seconds: lead (banner before the tip), tip, white (its rise, the end of the tip), back (its fall, in the fight).
 // clock: the second of the old game's clock at which the fight starts.  land: metres of the old game's ground made before that place (skullLand).  hp: the skull's strength, what tuning changes
-// (2000 from the three scripted thumbs over six seeds, tests/top_skull_test.mjs section M; the old game on its own keeps its 810).  view: the old game's camera, as aimCam sets it.
-const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,land:760,hp:2000,view:{back:57,up:41,down:19.2,fov:55}};
+// (1500 from the three scripted thumbs over six seeds, tests/top_skull_test.mjs section M, so that the fight is not longer than the level before it; the old game on its own keeps its 810).  view: the old game's camera, as aimCam sets it.
+const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,land:760,hp:1500,view:{back:57,up:41,down:19.2,fov:55}};
 // G.sk: null but from the call to the next start.  ph 'wait', 'in', 'tip', then 'fight' (on: true, from the cut, through the card after it).  G.skJ: a flight has just begun (its first step looks whether the address jumped past the call)
 G.sk=null;G.skJ=0;LEVEL_ONE.push([SKULL.at,skullCall,0]);
 const skW=document.createElement('div');skW.id='skullWhite';skW.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none';wrap.insertBefore(skW,hudC);    // over the scene, under the instruments
