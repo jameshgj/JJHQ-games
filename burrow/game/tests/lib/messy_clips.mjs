@@ -66,11 +66,11 @@ const CLIPS = {
     await press('#fast'); await shot('Tap: back to 1x');
   }],
   '03_pause_bar': ['The pause bar: jobs are taken and given while paused', async () => {
-    await open('dig-down'); await P.when(p, 'L.length >= 4'); await shot('Running: no bar');
+    // the walker to be tapped is waited for before the pause: nobody walks anywhere in a paused game
+    await open('dig-down'); await P.when(p, 'L.length >= 4'); const id = await P.onSnow(p); await shot('Running: no bar');
     await press('#pause'); await shot('Tap Pause: the bar');
-    const id = await P.onSnow(p).catch(() => null);
     await press(C.jobSel('dig')); await shot('A job taken while paused');
-    if (id !== null) { await tapId(id); await shot('And given while paused'); }
+    await tapId(id); await shot('And given while paused. Dig left ' + (await G()).counts.dig);
     await press('#resume'); await shot('Resume: the bar goes');
   }],
   '05_dig_on_ice': ['A Dig on ice is refused, not spent', async () => {
@@ -120,14 +120,14 @@ const CLIPS = {
   }],
   'c24_3_burrow_and_chips': ['2.4: the burrow, a lemming climbing out, chips where a dig stops', async () => {
     for (const n of C.LEVELS.slice(0, 4)) { await open(n, {}, '360x640'); await C.step(p, 0.75); await shot(n + ': 0.15 s after the first came out; rising ' + JSON.stringify((await G()).drawn?.rising), null); }
-    await open('level1', {}, '360x640'); await P.boxSlant(p); await C.until(p, 'G.lems.some((b) => b.alive && b.state === "slant") ? null : true', 60, 0.05); await shot('Slant meets ice: chips, "' + await said() + '"', null);
+    await open('level1', {}, '360x640'); await P.boxSlant(p); await C.until(p, 'G.lems.some((b) => b.alive && b.state === "slant") ? null : true', 60, 0.05); await shot('Slant meets stone: chips, "' + await said() + '"', null);
   }],
   'c24_4_cards': ['2.4: hopeless card, stuck card with "Finish here", pause bar at 360', async () => {
     await open('soft-landing', {}, '360x640'); await P.when(p, 'G.hopeless', 90, 'hopeless', 0.1); await C.step(p, 0.6); await shot('Too many lost: the level goes on', null);
     await open('stand-guard', {}, '360x640'); await P.stuckPassed(p); await shot('Passed and stuck: "Finish here"', null);
     await open('dig-down', {home: true}, '360x640'); await P.when(p, 'L.length >= 3'); await press('#pause'); await shot('Pause bar, one line, with "All games"');
   }],
-  'c24_5_close_ups': ['2.4: close-ups (3x): climbing out of the burrow hole, and chips where a dig stops on ice', async () => {
+  'c24_5_close_ups': ['2.4: close-ups (3x): climbing out of the burrow hole, and chips where a slant stops on stone', async () => {
     // a third of the screen each way, at three device pixels to the point, round a place given in level units
     const close = async (label, x, y) => { const s = await G(), k = C.scale(s), w = 120, h = 213, sx = s.view.left + (x - s.view.x0) * k, sy = s.view.top + (y - s.view.y0) * k;
       frames.push({label, data: await p.screenshot({type: 'jpeg', quality: 90, encoding: 'base64', clip: {x: Math.max(0, Math.min(360 - w, sx - w / 2)), y: Math.max(0, Math.min(640 - h, sy - h / 2)), width: w, height: h}})}); };
@@ -138,7 +138,7 @@ const CLIPS = {
     await open('level1', {dpr: 3}, '360x640'); await P.boxSlant(p);
     let at = null;                                                                  // where the slant last was before the chips flew
     for (let i = 0; i < 1800; i++) { const z = await G(); if (z.drawn?.chips) break; const d = z.lems.find((l) => l.state === 'slant'); if (d) at = d; await C.step(p, 0.05); }
-    await shot('A dig stops on ice: chips and the line "' + await said() + '"', null);
+    await shot('A slant stops on stone: chips and the line "' + await said() + '"', null);
     if (at) { await close('the same, 3x', at.x, at.y); await C.step(p, 0.1); await close('0.1 s later, 3x', at.x, at.y); }
   }],
   'c24_6_turn_back_slant': ['2.4: Turn Back, a Slant given to a left-walker at about x 178 breaks through into the cave', async () => {
@@ -156,7 +156,8 @@ const CLIPS = {
   'c25_1_new_levels': ['2.5: the five new levels, start card and the demo (started by the test) part way through (360 wide)', async () => {
     for (const n of C.LEVELS.slice(5)) {
       await open(n, {play: false}, '360x640'); await C.step(p, 0); await shot(C.LEVEL[n].text.name + ': start card', null);
-      await p.evaluate(() => window.__showMe()); await C.step(p, 25); await shot('The demo, 25 s on', null);
+      const on = n === 'up-and-over' ? 12 : 25;               // the demo of Up and Over is over after about 25 s of watching
+      await p.evaluate(() => window.__showMe()); await C.step(p, on); await shot('The demo, ' + on + ' s on', null);
     }
   }],
   'c25_2_changes': ['2.5: no room to build, only the guard left, a lost level\'s reason (360 wide)', async () => {

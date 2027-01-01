@@ -128,15 +128,17 @@ export async function boxIn(p, note = async () => {}) {
 
 // Soft Landing: gliders for nine only, so one is lost and nine get home (S4)
 export const nine = (p) => solve(p, 'soft-landing', {only: ['g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8'], stop: 'G.lems.filter((b) => b.glide).length >= 9'});
-// Stand Guard: the solution until eight are home, then the second guard on the leading one of the last two: the other is
-// penned behind it. The pass mark is reached and the game is stuck, so the stuck card has "Finish here" (S1, S3).
+// Stand Guard: the solution until the eighth has reached the door, then the second guard on the leading one of the last
+// two: the other is penned behind it. The pass mark is reached and the game is stuck, so the stuck card has "Finish here"
+// (S1, S3). It stops at the eighth arrival (home or in the doorway), not at the count of eight, so that it does not hang on
+// how long anybody waves at the door: by the time eight are counted home the ninth may already be going in (TAPS 2.7, E1).
 export async function stuckPassed(p) {
-  await solve(p, 'stand-guard', {stop: 'G.home >= 8'});
+  await solve(p, 'stand-guard', {stop: 'G.home + G.lems.filter((b) => b.alive && b.state === "exit").length >= 8'});
   const S = await C.snap(p), door = C.LEVEL['stand-guard'].door;
   const w = S.lems.filter((b) => b.state === 'walk').sort((a, b) => Math.hypot(a.x - door.x, (a.y - door.y) * 3) - Math.hypot(b.x - door.x, (b.y - door.y) * 3));
-  if (S.over || w.length < 2) throw new Gone('wanted two walkers left with eight home (' + brief(S) + ', ' + w.length + ' walking)');
+  if (S.over || w.length < 2) throw new Gone('wanted two walkers left with eight home or in the doorway (' + brief(S) + ', ' + w.length + ' walking)');
   if (!(await giveJob(p, 'guard', w[0].id))) throw new Gone('the second guard was not taken (' + brief(await C.snap(p)) + ')');
-  await when(p, 'G.stuck', 90, 'passed and stuck', 0.25);
+  await when(p, 'G.stuck && G.home === 8', 90, 'passed and stuck', 0.25);
   await C.step(p, 0.3);
 }
 // First Snow: the Slant of the owner's boxed-in game, which ends on ice

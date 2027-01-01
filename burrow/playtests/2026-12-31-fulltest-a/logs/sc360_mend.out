@@ -1,0 +1,20 @@
+PASS S3   "Finish here" is nowhere but on a stuck card after the pass mark
+PASS P1   set up: a fresh level at time zero
+PASS P1   29 button taps: each shows the pressed flash
+PASS P1   and the flash is brief
+PASS P1   the buttons on the stuck, hopeless, watched and end cards flash too (7 taps)
+PASS S3   passed and stuck with lemmings out: the level is not over
+PASS S1   the stuck card says "No way on from here." (guard standing)
+PASS S1   the stuck card after the pass mark: to tap there is exactly "Start again", "Finish here"; "Show me" is nowhere, no #endWatch
+PASS S1   its first button is "Start again"
+PASS S1   with a guard it adds "Or tap a guard twice to send it walking."
+PASS S3   once the pass mark is reached it has a second button, "Finish here", on the card
+PASS S1   it sits just above the job bar
+PASS S3   "Finish here" ends the level with the result so far
+PASS S4   passed with some left behind: "8 of 10 home."
+PASS S4   the end card after "Finish here": to tap there is exactly "Next level", "Play again"; "Show me" is nowhere, no #endWatch
+PASS S3   #finish is gone with the stuck card
+
+360x640  /home/claude/work/out/messy/full26/pack  without home=1
+16 checks, 16 pass, 0 fail; rules touched: P1 S1 S3 S4
+failing rules: none; took 69 s

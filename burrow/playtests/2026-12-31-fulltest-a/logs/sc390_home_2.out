@@ -1,0 +1,1256 @@
+PASS P1   after a job given to a chosen lemming: #homePause shows the pressed flash
+PASS T6   after a job given to a chosen lemming: one answer, {button, homePause}
+PASS A7   after a job given to a chosen lemming: asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS P1   after Start again, nothing given in the new game: #homePause shows the pressed flash
+PASS T6   after Start again, nothing given in the new game: one answer, {button, homePause}
+PASS A7   after Start again, nothing given in the new game: asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS A7   nothing given: "Leave" then goes
+PASS A7   end card, all ten, First Snow, at 360: set up
+PASS A7   end card, all ten, First Snow, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, all ten, First Snow, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, all ten, First Snow, at 360 fits at 360x640 without scrolling
+PASS P1   end card, all ten, First Snow, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, all ten, First Snow, at 360: one answer, {button, homeEnd}
+PASS A7   end card, all ten, First Snow, at 360: goes at once, to the folder above the game
+PASS A7   no home=1, start card: no "All games"
+PASS A7   no home=1, playing: no "All games"
+PASS A7   no home=1, pause bar: no "All games"
+PASS A7   no home=1, pause bar after a job: no "All games"
+PASS A7   no home=1, leave card: no "All games"
+PASS A7   no home=1, stuck card: no "All games"
+PASS A7   no home=1, watching bar: no "All games"
+PASS A7   no home=1, watched card: no "All games"
+PASS A7   no home=1, end card (all ten): no "All games"
+PASS A7   no home=1, end card (passed): no "All games"
+PASS A7   no home=1, hopeless card: no "All games"
+PASS A7   no home=1, end card (lost): no "All games"
+PASS A7   start card: "All games" shows once, as #homeCard
+PASS A7   start card: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   G.wentHome is not set before anything is pressed
+PASS P1   start card: #homeCard shows the pressed flash
+PASS T6   start card: one answer, {button, homeCard}
+PASS A7   start card: goes at once, to the folder above the game
+PASS A7   playing (none in the top bar or play area): no "All games"
+PASS A7   pause bar: "All games" shows once, as #homePause
+PASS A7   pause bar: #homePause reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS P1   pause bar before any job: #homePause shows the pressed flash
+PASS T6   pause bar before any job: one answer, {button, homePause}
+PASS A7   pause bar before any job: asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS A7   before any job, "Keep playing" returns to the paused game with the bar showing
+PASS A7   after Resume: no "All games"
+PASS P1   pause bar with a job in hand and one refused, none given: #homePause shows the pressed flash
+PASS T6   pause bar with a job in hand and one refused, none given: one answer, {button, homePause}
+PASS A7   pause bar with a job in hand and one refused, none given: asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS P1   pause bar after a job was given: #homePause shows the pressed flash
+PASS T6   pause bar after a job was given: one answer, {button, homePause}
+PASS A7   pause bar after a job was given: asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS A7   leave card up (only the bar behind it may still show its own): no "All games"
+PASS A7   the leave card holds no "All games"
+PASS A7   "Keep playing": back to the paused game, pause bar still showing, not gone
+PASS P1   pause bar after "Keep playing": #homePause shows the pressed flash
+PASS T6   pause bar after "Keep playing": one answer, {button, homePause}
+PASS A7   pause bar after "Keep playing": asks first with the leave card ("Leave", "Keep playing"), not gone yet
+PASS A7   "Leave" goes to the folder above the game
+PASS A7   dig-down start card at 360: "All games" shows once, as #homeCard
+PASS A7   dig-down start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   dig-down: the start card fits at 360x640 without scrolling
+PASS A7   stand-guard start card at 360: "All games" shows once, as #homeCard
+PASS A7   stand-guard start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   stand-guard: the start card fits at 360x640 without scrolling
+PASS A7   soft-landing start card at 360: "All games" shows once, as #homeCard
+PASS A7   soft-landing start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   soft-landing: the start card fits at 360x640 without scrolling
+PASS A7   turn-back start card at 360: "All games" shows once, as #homeCard
+PASS A7   turn-back start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   turn-back: the start card fits at 360x640 without scrolling
+PASS A7   level1 start card at 360: "All games" shows once, as #homeCard
+PASS A7   level1 start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   level1: the start card fits at 360x640 without scrolling
+PASS A7   up-and-over start card at 360: "All games" shows once, as #homeCard
+PASS A7   up-and-over start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   up-and-over: the start card fits at 360x640 without scrolling
+PASS A7   hold-the-line start card at 360: "All games" shows once, as #homeCard
+PASS A7   hold-the-line start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   hold-the-line: the start card fits at 360x640 without scrolling
+PASS A7   two-ways-down start card at 360: "All games" shows once, as #homeCard
+PASS A7   two-ways-down start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   two-ways-down: the start card fits at 360x640 without scrolling
+PASS A7   long-way-round start card at 360: "All games" shows once, as #homeCard
+PASS A7   long-way-round start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   long-way-round: the start card fits at 360x640 without scrolling
+PASS A7   home-before-dark start card at 360: "All games" shows once, as #homeCard
+PASS A7   home-before-dark start card at 360: #homeCard reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   home-before-dark: the start card fits at 360x640 without scrolling
+PASS A7   end card, all ten, at 360: set up
+PASS A7   end card, all ten, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, all ten, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, all ten, at 360 fits at 360x640 without scrolling
+PASS P1   end card, all ten, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, all ten, at 360: one answer, {button, homeEnd}
+PASS A7   end card, all ten, at 360: goes at once, to the folder above the game
+PASS A7   end card, passed, some left ("Finish here", with Next level), at 360: set up
+PASS A7   end card, passed, some left ("Finish here", with Next level), at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, passed, some left ("Finish here", with Next level), at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, passed, some left ("Finish here", with Next level), at 360 fits at 360x640 without scrolling
+PASS P1   end card, passed, some left ("Finish here", with Next level), at 360: #homeEnd shows the pressed flash
+PASS T6   end card, passed, some left ("Finish here", with Next level), at 360: one answer, {button, homeEnd}
+PASS A7   end card, passed, some left ("Finish here", with Next level), at 360: goes at once, to the folder above the game
+PASS A7   end card, 9 of 10, at 360: set up
+PASS A7   end card, 9 of 10, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, 9 of 10, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, 9 of 10, at 360 fits at 360x640 without scrolling
+PASS P1   end card, 9 of 10, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, 9 of 10, at 360: one answer, {button, homeEnd}
+PASS A7   end card, 9 of 10, at 360: goes at once, to the folder above the game
+PASS A7   end card, lost, at 360: set up
+PASS A7   end card, lost, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, lost, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, lost, at 360 fits at 360x640 without scrolling
+PASS P1   end card, lost, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, lost, at 360: one answer, {button, homeEnd}
+PASS A7   end card, lost, at 360: goes at once, to the folder above the game
+PASS A7   end card, lost, Stand Guard, at 360: set up
+PASS A7   end card, lost, Stand Guard, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, lost, Stand Guard, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, lost, Stand Guard, at 360 fits at 360x640 without scrolling
+PASS P1   end card, lost, Stand Guard, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, lost, Stand Guard, at 360: one answer, {button, homeEnd}
+PASS A7   end card, lost, Stand Guard, at 360: goes at once, to the folder above the game
+PASS A7   end card, lost, Turn Back, at 360: set up
+PASS A7   end card, lost, Turn Back, at 360: "All games" shows once, as #homeEnd
+PASS A7   end card, lost, Turn Back, at 360: #homeEnd reads "All games", is at least 44 high, after the other buttons, in its place and tappable
+PASS A7   the end card, lost, Turn Back, at 360 fits at 360x640 without scrolling
+PASS P1   end card, lost, Turn Back, at 360: #homeEnd shows the pressed flash
+PASS T6   end card, lost, Turn Back, at 360: one answer, {button, homeEnd}
+PASS A7   end card, lost, Turn Back, at 360: goes at once, to the folder above the game
+PASS A7   stuck card: no "All games"
+PASS A7   stuck and paused: only the pause bar has it: "All games" shows once, as #homePause
+PASS A7   hopeless card: no "All games"
+PASS A7   watching bar: no "All games"
+PASS A7   watched card: no "All games"
+PASS A7   360x640 dig-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 dig-down: paused with the taller bar, dig is taken and given (lemming at screen y 202, bar ends 156)
+PASS A7   360x640 stand-guard: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 stand-guard: paused with the taller bar, guard is taken and given (lemming at screen y 241, bar ends 156)
+PASS A7   360x640 soft-landing: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 soft-landing: paused with the taller bar, glide is taken and given (lemming at screen y 189, bar ends 156)
+PASS A7   360x640 turn-back: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 turn-back: paused with the taller bar, guard is taken and given (lemming at screen y 187, bar ends 156)
+PASS A7   360x640 level1: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 level1: paused with the taller bar, guard is taken and given (lemming at screen y 202, bar ends 156)
+PASS A7   360x640 up-and-over: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 up-and-over: paused with the taller bar, build is taken and given (lemming at screen y 340, bar ends 156)
+PASS A7   360x640 hold-the-line: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 hold-the-line: paused with the taller bar, guard is taken and given (lemming at screen y 247, bar ends 156)
+PASS A7   360x640 two-ways-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 two-ways-down: paused with the taller bar, glide is taken and given (lemming at screen y 202, bar ends 156)
+PASS A7   360x640 long-way-round: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 long-way-round: paused with the taller bar, guard is taken and given (lemming at screen y 190, bar ends 156)
+PASS A7   360x640 home-before-dark: the pause bar covers no top-bar or job button and is on screen
+PASS L8   360x640 home-before-dark: paused with the taller bar, guard is taken and given (lemming at screen y 202, bar ends 156)
+PASS A7   390x844 dig-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 dig-down: paused with the taller bar, dig is taken and given (lemming at screen y 231, bar ends 156)
+PASS A7   390x844 stand-guard: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 stand-guard: paused with the taller bar, guard is taken and given (lemming at screen y 336, bar ends 156)
+PASS A7   390x844 soft-landing: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 soft-landing: paused with the taller bar, glide is taken and given (lemming at screen y 280, bar ends 156)
+PASS A7   390x844 turn-back: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 turn-back: paused with the taller bar, guard is taken and given (lemming at screen y 277, bar ends 156)
+PASS A7   390x844 level1: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 level1: paused with the taller bar, guard is taken and given (lemming at screen y 206, bar ends 156)
+PASS A7   390x844 up-and-over: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 up-and-over: paused with the taller bar, build is taken and given (lemming at screen y 443, bar ends 156)
+PASS A7   390x844 hold-the-line: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 hold-the-line: paused with the taller bar, guard is taken and given (lemming at screen y 343, bar ends 156)
+PASS A7   390x844 two-ways-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 two-ways-down: paused with the taller bar, glide is taken and given (lemming at screen y 231, bar ends 156)
+PASS A7   390x844 long-way-round: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 long-way-round: paused with the taller bar, guard is taken and given (lemming at screen y 281, bar ends 156)
+PASS A7   390x844 home-before-dark: the pause bar covers no top-bar or job button and is on screen
+PASS L8   390x844 home-before-dark: paused with the taller bar, guard is taken and given (lemming at screen y 232, bar ends 156)
+PASS A7   430x932 dig-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 dig-down: paused with the taller bar, dig is taken and given (lemming at screen y 255, bar ends 156)
+PASS A7   430x932 stand-guard: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 stand-guard: paused with the taller bar, guard is taken and given (lemming at screen y 371, bar ends 156)
+PASS A7   430x932 soft-landing: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 soft-landing: paused with the taller bar, glide is taken and given (lemming at screen y 309, bar ends 156)
+PASS A7   430x932 turn-back: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 turn-back: paused with the taller bar, guard is taken and given (lemming at screen y 306, bar ends 156)
+PASS A7   430x932 level1: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 level1: paused with the taller bar, guard is taken and given (lemming at screen y 211, bar ends 156)
+PASS A7   430x932 up-and-over: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 up-and-over: paused with the taller bar, build is taken and given (lemming at screen y 489, bar ends 156)
+PASS A7   430x932 hold-the-line: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 hold-the-line: paused with the taller bar, guard is taken and given (lemming at screen y 379, bar ends 156)
+PASS A7   430x932 two-ways-down: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 two-ways-down: paused with the taller bar, glide is taken and given (lemming at screen y 255, bar ends 156)
+PASS A7   430x932 long-way-round: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 long-way-round: paused with the taller bar, guard is taken and given (lemming at screen y 310, bar ends 156)
+PASS A7   430x932 home-before-dark: the pause bar covers no top-bar or job button and is on screen
+PASS L8   430x932 home-before-dark: paused with the taller bar, guard is taken and given (lemming at screen y 256, bar ends 156)
+PASS A7   for real, start card: the top window is on the games page, one folder up
+PASS A7   for real, pause bar with no job given: it asks and the page stays
+PASS A7   for real, pause bar: the top window is on the games page, one folder up
+PASS A7   for real, pause bar after a job: it asks and the page stays
+PASS A7   for real, pause bar after a job: the top window is on the games page, one folder up
+PASS A7   for real, end card: the top window is on the games page, one folder up
+PASS A7   for real, inside a frame: the top window is on the games page, one folder up
+PASS A7   someone.github.io (no home=1), start card: "All games" shows once, as #homeCard
+PASS P1   someone.github.io: #homeCard shows the pressed flash
+PASS T6   someone.github.io: one answer, {button, homeCard}
+PASS A7   someone.github.io: goes at once, to the folder above the game
+PASS A7   someone.github.io, pause bar: "All games" shows once, as #homePause
+PASS A7   someone.github.io.example.com (no home=1), start card: no "All games"
+PASS A7   someone.github.io.example.com, pause bar: no "All games"
+PASS A7   github.example.com (no home=1), start card: no "All games"
+PASS A7   github.example.com, pause bar: no "All games"
+PASS J3   another job button: that one is in hand instead
+PASS J5   nothing else puts the job away (pause, speed, zoom, empty ground, drag, pinch, time)
+PASS J5   a new game starts with nothing in hand
+PASS J6   at 1x, another job taken in hand (J3): one watch second moves the game 1 s
+PASS J6   at 1x, a tap on empty ground with a job in hand: one watch second moves the game 1 s
+PASS J6   at 1x, a button with none left: one watch second moves the game 1 s
+PASS J6   at 1x, a job given to a chosen lemming (L4): one watch second moves the game 1 s
+PASS P2   level1 played to the end at 4x gives the same result as at 1x
+PASS L1   two together: tapping the one that cannot take it gives the job to the other
+PASS L6   empty ground: kind empty, job stays in hand, nothing spent
+PASS L6   a small ripple where the finger was
+PASS L6   the ripple goes
+PASS L6   empty ground lets go of a chosen lemming
+PASS L7   a 12 px drag from a lemming is not a tap
+PASS L7   a long drag is not a tap
+PASS L7   a pinch is not a tap
+PASS L7   two fingers down and up without moving is not a tap
+PASS L7   a finger that wobbles 4 px still taps
+PASS L8   paused: a job can be taken in hand
+PASS L8   paused: it can be given
+PASS L8   paused: a lemming can be chosen
+PASS G1   Glide in hand: a guard with no glider gets one and stays a guard
+PASS G1   Glide in hand, a guard that has its glider already: the tap chooses the guard, nothing spent
+PASS L4   guard chosen, then Dig: the reason is given and it stays chosen
+PASS G1   after the choice has lapsed, one tap chooses the guard again (does not release it)
+PASS G3   a guard whose ground is dug away falls
+PASS G3   and walks on, with nothing left chosen on it and no error
+PASS L4   guard chosen, Dig in hand, tap dig: the reason, still chosen, Dig still in hand
+PASS L4   guard chosen, Dig in hand, tap tunnel: the reason, still chosen, Dig still in hand
+PASS L4   guard chosen, Dig in hand, tap Glide: the guard gets it, Dig stays in hand
+PASS S3   "Finish here" is nowhere but on a stuck card after the pass mark
+PASS S4   First Snow, all home: "All ten home!" and, no longer the last level, "Next level"
+PASS A4   no button or link at all inside the play area (no Finish in play either)
+PASS LD1  a loading sign with words within 2 s on fast 3G
+NOTE LD1: playable after 9.3 s on fast 3G (served without compression)
+PASS LD1  and it stays until the level can be played
+PASS LD1  then it goes
+PASS REPa Dig given at x 246 walks to the clear place and the hole goes through
+PASS REPa Dig given at x 228 (over the ice patch) walks to the shaft and goes through
+PASS REPa Dig given at x 216 (near the left end of the window) walks to the shaft and goes through
+PASS REPb no dig and no slant left
+PASS R1   a Slant and a Dig that remove something and then meet ice or stone are spent, as before
+PASS REPb the stuck card appears within 30 s of game time
+PASS S1   the stuck card says "No way on from here." (guard standing)
+PASS S1   the stuck card before the pass mark: to tap there is exactly "Start again"; "Show me" is nowhere, no #endWatch
+PASS S1   its first button is "Start again"
+PASS S1   with a guard it adds "Or tap a guard twice to send it walking."
+PASS S3   before the pass mark it has no "Finish here"
+PASS S1   it sits just above the job bar
+PASS REPb tapping the guard twice sends it walking
+PASS REPb and the card clears
+PASS A3   "Start again" on the stuck card does not ask
+PASS REPc lemming, then job: given
+PASS REPc job, then lemming: given, and the job stays in hand
+PASS REPd 129 stray taps all over the screen (126 on the level): game running, progress intact
+PASS R1   Build with no room (job button then lemming): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (job button then lemming): the line says "No room to build here."
+PASS R1   Build with no room (lemming then job button): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (lemming then job button): the line says "No room to build here."
+PASS R1   a Build that cannot lay where it walked to is given back: the count returns, nothing is being built
+PASS W1   and the line says so, as for a dig that never reached its spot
+PASS R3   set up a lemming on its way to tunnel
+PASS R3   the mark of a pending job is drawn over its head while it walks
+PASS R3   the mark of a pending job is drawn over its head while it drops
+PASS X1   a Slant that meets ice: the line says why it stopped
+PASS X1   a Slant that meets ice: a burst of chips
+PASS X1   a Slant that meets ice: still showing at a quarter second
+PASS X1   a Slant that meets ice: gone by 0.9 s
+PASS X1   a Slant that meets the edge of the level: the line says why it stopped
+PASS X1   a Slant that meets the edge of the level: a burst of chips
+PASS X1   a Slant that meets the edge of the level: still showing at a quarter second
+PASS X1   a Slant that meets the edge of the level: gone by 0.9 s
+PASS R2   a stair built the wrong way at x 344 turns nobody round: walkers turn only where they did before
+PASS Z1   First Snow: after Play the look plays: 'close', then 'out', then null
+PASS Z1   First Snow: until it is over the clock stands at 0:00, nobody comes out, nothing is lost, no job count changes
+PASS Z1   First Snow: the whole look takes 1.6 to 3.4 watch seconds
+PASS Z1   First Snow: the first part ('close') takes 0.7 to 1.9 watch seconds
+PASS Z1   First Snow: the way out ('out') takes 0.9 to 1.6 watch seconds
+PASS Z1   First Snow: the last picture is the whole level (the scale of an ordinary game, within 2 per cent)
+PASS Z1   First Snow: it starts zoomed in, with the zoom button lit, and ends on a wider picture with the light off
+PASS Z1   First Snow: as the picture comes to rest the zoom button pulses
+NOTE Z1: the zoom button at rest after the look: {"lit":false,"cls":"round","anims":[],"pulse":[],"css":"none"}; while pulsing: {"lit":false,"cls":"round teach","anims":["border-bottom-color x1","border-left-color x1","border-right-color x1","border-top-color x1","color x1","teach x2"],"pulse":["teach x2"],"css":"teach"}
+PASS Z1   First Snow: it pulses twice
+PASS Z1   First Snow: when it is over the clock runs and the lemmings come out
+NOTE R1e: checked on First Snow, dig on a stair over nothing at 314,814
+PASS R1   First Snow, dig on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, dig on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, slant on a stair over nothing at 314,814
+PASS R1   First Snow, slant on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, slant on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, tunnel on a stair over nothing at 314,814
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: the line says "There is nothing there to dig." or "No wall ahead to tunnel." and the job stays in hand
+NOTE R1e: the line for the Tunnel on the stair was "No wall ahead to tunnel."
+PASS R1   First Snow, a second after the refusals: the stair is still whole
+PASS R1   First Snow, a second after the refusals: the walker walks on over it
+PASS LD3  First Snow: opening the level fetches its start.jpg from the files beside the page
+PASS LD3  First Snow: while its pictures are held back G.loading.level is 'coming', the start card is up and its button reads "Loading…"
+PASS LD3  First Snow: a tap on "Loading…" flashes it (class pressed)
+PASS LD3  First Snow: and does nothing else: card still start, clock 0, nobody out
+PASS LD3  First Snow: also after a stepped second: no level is played on the stand-in
+PASS LD3  a stand-in is on the screen, not blank (at least two colours of 5% or more)
+NOTE LD3 level1: flat colours are not judged (TAPS gives no figure): the six commonest colours of the stand-in's screen cover 93%
+PASS LD3  it is drawn from the level's own ground: ground and open air (mask.bin) have different colours at their places
+PASS LD3  First Snow: with only start.jpg still on the way it still reads "Loading…"
+PASS LD3  First Snow: when the pictures are here G.loading.level is 'here' and the button reads "Play"
+PASS LD3  First Snow: Play starts the game
+PASS LD6  First Snow, pictures held: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD3  First Snow: opening the level fetches its start.jpg from the files beside the page
+PASS LD3  First Snow: while its pictures are held back G.loading.level is 'coming', the start card is up and its button reads "Loading…"
+PASS LD3  First Snow: with only its other picture still on the way it still reads "Loading…"
+PASS LD3  First Snow: when the pictures are here G.loading.level is 'here' and the button reads "Play"
+PASS LD3  First Snow: Play starts the game
+PASS LD6  First Snow, pictures held: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS Z2   First Snow: 'close', then 'out', then null, the clock waiting
+PASS Z2   First Snow: one critter is drawn all through the close-up
+PASS Z2   First Snow: it is drawn from the close-up sheet hero_N.webp of the first lemming's coat
+PASS Z2   First Snow: the cell is drawn about 360 CSS px wide, for every critter (middle look 320 to 389, every look 288 to 414)
+PASS Z2   First Snow: at the start of the close-up it stands at the left side (its middle in the left half of the screen)
+PASS J1   a job button with some left takes the job in hand
+PASS J1   its button, and only it, is lit
+PASS J1   the line says what it does
+PASS J1   one answer, kind inHand
+PASS J2   the lit button again: the job stays in hand and lit
+PASS J2   kind inHand (not putAway)
+PASS W1   a job taken again says nothing (J1: only the first time)
+PASS J1   taken again after the words have gone: nothing is said, the line is empty and hidden
+PASS J4   a job with none left takes nothing in hand and says so
+PASS J4   kind noneLeft
+PASS J4   with another job in hand, an empty button leaves nothing in hand
+PASS J5   the job stays in hand while any are left (9 gives)
+PASS J5   when the last is given it is put away
+PASS J2   tap 2 on the lit button: still in hand, lit, a pulse, kind inHand
+PASS J2   tap 3 on the lit button: still in hand, lit, a pulse, kind inHand
+PASS J2   job, lemming, job, lemming, job, lemming: each of the three gets it
+PASS J2   the job stays lit throughout and no lemming is ever "chosen"
+PASS J6   no slow time in play: no G.slowOn, no G.slowed, no #slowSwitch, no words about it
+PASS J6   nor on the pause bar
+PASS J6   at 1x, just after a job button tap: one watch second moves the game 1 s
+PASS J6   at 1x, just after a tap on the lit button again: one watch second moves the game 1 s
+PASS J6   at 1x, just after choosing a lemming: one watch second moves the game 1 s
+PASS J6   at 2x, just after a job button tap: one watch second moves the game 2 s
+PASS J6   at 2x, just after a tap on the lit button again: one watch second moves the game 2 s
+PASS J6   at 2x, just after choosing a lemming: one watch second moves the game 2 s
+PASS J6   at 4x, just after a job button tap: one watch second moves the game 4 s
+PASS J6   at 4x, just after a tap on the lit button again: one watch second moves the game 4 s
+PASS J6   at 4x, just after choosing a lemming: one watch second moves the game 4 s
+PASS J6   real time: the clock runs as fast just after a job button tap as just before it
+PASS P1   set up: a fresh level at time zero
+PASS P1   29 button taps: each shows the pressed flash
+PASS P1   and the flash is brief
+PASS P1   the buttons on the stuck, hopeless, watched and end cards flash too (7 taps)
+PASS P2   "Play again" after a 4x game: the new game is at 1x
+PASS P2   "Next level" after a 4x game: the new game is at 1x
+PASS P2   "Play" from the watching bar after setting 4x: your game is at 1x
+PASS A5   tapping the speed button while watching leaves the demo at its own pace
+PASS P2   a game starts at 1x, shown in words, not lit
+PASS P2   next tap: 2x shown, lit above 1x, the game runs that fast
+PASS P2   next tap: 4x shown, lit above 1x, the game runs that fast
+PASS P2   next tap: 1x shown, lit above 1x, the game runs that fast
+PASS P2   Start again: the new game is at 1x
+PASS P2   another level: starts at 1x
+PASS P2   dig-down played to the end at 4x gives the same result as at 1x
+PASS P2   left alone, the level ends the same at 4x as at 1x
+PASS P3   not before 8 s without a touch
+NOTE P3: the clock started 2.4 s after Play; the speed line is looked for 9.5 s after that
+PASS P3   after 8 s untouched, lemmings out, 1x: the line says it
+PASS P3   and the speed button pulses
+PASS P3   only once in a visit
+PASS P3   not said above 1x
+PASS P3   a touch starts the 8 s again (nothing 10 s after Play, 5 s after a tap)
+PASS P3   and it is said once 8 s have passed since that touch
+PASS P3   not said a second time on the next level of the same visit
+PASS P4   no pause bar while the game runs
+PASS P4   Pause stops the game and shows the bar, no word "Paused"
+PASS P4   the pause bar at 390x844: #resume, #sound, #homePause and nothing else (no switch, no words), on one line
+PASS P4   the bar is just under the top bar, inside the screen, clear of the job bar
+PASS P4   nothing moves while paused
+PASS P4   it does not block the level, and jobs can be taken and given while paused
+PASS P4   Resume goes on and the bar goes
+PASS P4   the pause bar at 360x640: #resume, #sound, #homePause and nothing else (no switch, no words), on one line
+PASS P5   both level arrows are at least 44 x 44 on every level at three sizes (60 looked at)
+PASS R1   Dig given on ice: refused, the count unchanged
+PASS R1   the line says "Ice and stone cannot be dug."
+PASS R1   the same by lemming first: refused, not spent, stays chosen
+PASS R1   Slant given on ice or stone: refused, the count unchanged, the line
+PASS L1   with a job in hand a tap gives it to the lemming
+PASS L1   the lemming that got it flashes a ring
+PASS L1   the flash is only for a moment
+PASS G1   guard in hand, walker 7 px from the guard, tap on the guard: the guard is chosen, nothing given or spent, the job stays
+PASS G1   guard in hand, walker 7 px from the guard, tap on the guard: the line says "Tap the guard again to send it walking."
+PASS G1   guard in hand, walker 7 px from the guard, tap on the guard: no red "no" on it
+PASS G1   guard in hand, walker 7 px from the guard, tap on the walker: the guard is chosen, nothing given or spent, the job stays
+PASS G1   guard in hand, walker 7 px from the guard, tap on the walker: the line says "Tap the guard again to send it walking."
+PASS G1   guard in hand, walker 7 px from the guard, tap on the walker: no red "no" on it
+PASS G1   tunnel in hand, walker 7 px from the guard, tap on the walker: the guard is chosen, nothing given or spent, the job stays
+PASS G1   tunnel in hand, walker 7 px from the guard, tap on the walker: the line says "Tap the guard again to send it walking."
+PASS G1   tunnel in hand, walker 7 px from the guard, tap on the walker: no red "no" on it
+PASS L2   a lone guard tapped with Tunnel in hand: nothing given, the job stays
+PASS G1   and only G1 shows: chosen, its own line, kind guardChosen, no red "no"
+PASS G2   a second tap releases it, with a job in hand
+PASS L2   nobody can take it: nothing given, the job stays in hand
+PASS L2   the line gives the rules' reason
+PASS L2   kind refuse, with that lemming
+PASS L2   that lemming shows a "no" (red ring or shake: the picture changes)
+PASS L3   a tap with no job chooses the lemming
+PASS L3   the line says "Chosen. Pick a job for it."
+PASS L3   a ring is on it
+PASS L3   and on nobody else
+PASS L3   the ring follows it
+PASS L3   choosing another moves the choice and the ring
+PASS L3   the choice lasts 6 seconds: there at 5.4, gone at 6.5
+PASS L3   ?qa=1: paused seconds do not count
+PASS L3   the choice goes when the lemming dies
+PASS L4   chosen then a job button: that lemming gets it at once
+PASS L4   the job is not left in hand
+PASS L4   a job it cannot take: the line says why and it stays chosen
+PASS L4   tapping the chosen lemming again lets go
+PASS L5   a tap on one going home says so and chooses nothing
+PASS G1   a tap on a guard chooses it, with a ring
+PASS G1   the line says "Tap the guard again to send it walking."
+PASS G2   a tap on the chosen guard releases it
+PASS G2   the line says "Walking on."
+PASS G2   it walks after the band it was holding
+PASS G4   the words "Only your guard is left. Tap it twice to send it home." show once, in the line or (stuck) on the card
+PASS W1   they are still there 10 s later
+PASS S1   left alone with only the guard, the game is stuck in the end and the card is up
+PASS S1   (2.5) with only guards left the stuck card says G4's words in place of its own
+PASS S1   (2.5) and the line is hidden while the card is up
+PASS S1   the stuck card with G4's words, the mark reached: to tap there is exactly "Start again", "Finish here"; "Show me" is nowhere, no #endWatch
+PASS S1   the sentence is on the screen exactly once
+PASS G5   while only guards are left the mark is bright
+PASS G5   the bright mark pulses (its picture changes over 2.3 s)
+PASS G4   the guard's ring pulses
+PASS S1   the guard released: the card goes and the line is back ("Walking on.")
+PASS G2   tapped twice it goes home: all ten
+PASS G2   walker on top of the chosen guard: a tap on the walker releases the guard
+PASS G2   walker on top of the chosen guard, Tunnel in hand: a tap on the walker releases the guard
+PASS S1   the stuck card says "No way on from here."
+PASS S1   the stuck card before the pass mark: to tap there is exactly "Start again"; "Show me" is nowhere, no #endWatch
+PASS S1   its first button is "Start again"
+PASS S1   with no guard it says nothing about guards
+PASS S3   before the pass mark it has no "Finish here"
+PASS S1   it sits just above the job bar
+PASS S1   the card does not block taps on the level
+PASS S1   the card goes as soon as the game is no longer stuck
+PASS S2   the pass mark is on screen at the start
+PASS T7   G.hopeless is false and G.drawn has its fields
+PASS S3   no Finish button before the pass mark
+PASS S2   the line says "Eight are home. Bring the rest in."
+PASS S2   there is no Finish button in play
+PASS S2   the home counter shows the mark is passed
+PASS S2   the pass mark is still on screen
+PASS S2   and says it once (not again when the next gets home)
+PASS S2   no Finish button appears while the rest come in
+PASS S3   the level goes on past the pass mark and ends when the last one is home
+PASS S3   passed and stuck with lemmings out: the level is not over
+PASS S1   the stuck card says "No way on from here." (guard standing)
+PASS S1   the stuck card after the pass mark: to tap there is exactly "Start again", "Finish here"; "Show me" is nowhere, no #endWatch
+PASS S1   its first button is "Start again"
+PASS S1   with a guard it adds "Or tap a guard twice to send it walking."
+PASS S3   once the pass mark is reached it has a second button, "Finish here", on the card
+PASS S1   it sits just above the job bar
+PASS S3   "Finish here" ends the level with the result so far
+PASS S4   passed with some left behind: "8 of 10 home."
+PASS S4   the end card after "Finish here": to tap there is exactly "Next level", "Play again", "All games"; "Show me" is nowhere, no #endWatch
+PASS S3   #finish is gone with the stuck card
+PASS S3   pass mark reached and one lost or about to be: not over while any is out
+PASS R5   the level ended only when nobody was left out
+PASS S4   one lost: the end card says "9 of 10 home."
+PASS S4   the end card, 9 of 10: to tap there is exactly "Next level", "Play again", "All games"; "Show me" is nowhere, no #endWatch
+PASS W2   no opening words or hint on that end card
+PASS S4   all home: "All ten home!"
+PASS S4   the end card, all ten home: to tap there is exactly "Next level", "Play again", "All games"; "Show me" is nowhere, no #endWatch
+PASS W2   no opening words or hint on that end card
+PASS A3   Play again on the end card does not ask
+PASS S5   two lost: the mark can still be reached, no card
+PASS R5   the third lost does not end the level: G.hopeless is true and it goes on
+PASS S5   a card with data-kind "hopeless" says the rules' reason
+PASS S5   the too-many-lost card: to tap there is exactly "Start again"; "Show me" is nowhere, no #endWatch
+PASS S5   it has no "Finish here"
+PASS T1   G.card names that card
+PASS S5   it sits just above the job bar, like the stuck card
+PASS R5   the card during play keeps "only 7 left" after a further loss (2.5)
+PASS S5   play goes on behind it
+PASS S5   the card does not block taps on the level
+PASS S5   and a job can still be given
+PASS R5   it ends, lost, when nobody is left out
+PASS R5   the reason at the end gives the count as it ended: "... only 1 home." (2.5)
+PASS S4   lost: the rules' reason and nothing else (no hint)
+PASS S4   lost: the end card (no "Next level"): to tap there is exactly "Play again", "All games"; "Show me" is nowhere, no #endWatch
+PASS S5   hopeless and stuck: the hopeless card is the one shown
+PASS S5   its "Start again" starts the level again without asking
+PASS A1   dig-down: opens on a start card with number, name and pass mark
+PASS A1   dig-down: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   dig-down: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   dig-down: no opening words or hint on the start card
+PASS A1   dig-down: paused and nothing plays itself
+PASS W1   dig-down: after Play the line is empty and hidden (no idle line)
+PASS W2   dig-down: 6 s into play no opening words or hint
+PASS A1   stand-guard: opens on a start card with number, name and pass mark
+PASS A1   stand-guard: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   stand-guard: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   stand-guard: no opening words or hint on the start card
+PASS A1   stand-guard: paused and nothing plays itself
+PASS W1   stand-guard: after Play the line is empty and hidden (no idle line)
+PASS W2   stand-guard: 6 s into play no opening words or hint
+PASS A1   soft-landing: opens on a start card with number, name and pass mark
+PASS A1   soft-landing: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   soft-landing: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   soft-landing: no opening words or hint on the start card
+PASS A1   soft-landing: paused and nothing plays itself
+PASS W1   soft-landing: after Play the line is empty and hidden (no idle line)
+PASS W2   soft-landing: 6 s into play no opening words or hint
+PASS A1   turn-back: opens on a start card with number, name and pass mark
+PASS A1   turn-back: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   turn-back: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   turn-back: no opening words or hint on the start card
+PASS A1   turn-back: paused and nothing plays itself
+PASS W1   turn-back: after Play the line is empty and hidden (no idle line)
+PASS W2   turn-back: 6 s into play no opening words or hint
+PASS A1   level1: opens on a start card with number, name and pass mark
+PASS A1   level1: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   level1: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   level1: no opening words or hint on the start card
+PASS A1   level1: paused and nothing plays itself
+PASS W1   level1: after Play the line is empty and hidden (no idle line)
+PASS W2   level1: 6 s into play no opening words or hint
+PASS A1   up-and-over: opens on a start card with number, name and pass mark
+PASS A1   up-and-over: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   up-and-over: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   up-and-over: no opening words or hint on the start card
+PASS A1   up-and-over: paused and nothing plays itself
+PASS W1   up-and-over: after Play the line is empty and hidden (no idle line)
+PASS W2   up-and-over: 6 s into play no opening words or hint
+PASS A1   hold-the-line: opens on a start card with number, name and pass mark
+PASS A1   hold-the-line: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   hold-the-line: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   hold-the-line: no opening words or hint on the start card
+PASS A1   hold-the-line: paused and nothing plays itself
+PASS W1   hold-the-line: after Play the line is empty and hidden (no idle line)
+PASS W2   hold-the-line: 6 s into play no opening words or hint
+PASS A1   two-ways-down: opens on a start card with number, name and pass mark
+PASS A1   two-ways-down: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   two-ways-down: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   two-ways-down: no opening words or hint on the start card
+PASS A1   two-ways-down: paused and nothing plays itself
+PASS W1   two-ways-down: after Play the line is empty and hidden (no idle line)
+PASS W2   two-ways-down: 6 s into play no opening words or hint
+PASS A1   long-way-round: opens on a start card with number, name and pass mark
+PASS A1   long-way-round: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   long-way-round: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   long-way-round: no opening words or hint on the start card
+PASS A1   long-way-round: paused and nothing plays itself
+PASS W1   long-way-round: after Play the line is empty and hidden (no idle line)
+PASS W2   long-way-round: 6 s into play no opening words or hint
+PASS A1   home-before-dark: opens on a start card with number, name and pass mark
+PASS A1   home-before-dark: the start card: to tap there is exactly "Play", "All games", "sound"; "Show me" is nowhere, no #endWatch
+PASS A1   home-before-dark: nothing else on it (the pass mark in a few words, and its buttons)
+PASS W2   home-before-dark: no opening words or hint on the start card
+PASS A1   home-before-dark: paused and nothing plays itself
+PASS W1   home-before-dark: after Play the line is empty and hidden (no idle line)
+PASS W2   home-before-dark: 6 s into play no opening words or hint
+PASS A1   first level of a visit (real time): start card, not playing itself
+PASS A6   the first level of a visit is Dig Down
+PASS A2   the watching bar: to tap there is exactly "Play"; "Show me" is nowhere, no #endWatch
+PASS A2   window.__showMe() starts the demo: a bar "Watching. Tap Play to try it yourself." with a Play button
+PASS A2   a tap on the level does nothing during it
+PASS A2   drag and pinch still work
+PASS A2   at its end: "That is one way." with "Play" and "Watch again"
+PASS A2   the watched card: to tap there is exactly "Play", "Watch again"; "Show me" is nowhere, no #endWatch
+PASS A2   "Watch again" plays it again
+PASS A2   "Play" on the bar gives a fresh game of your own
+PASS A2   without ?qa=1 and without film mode window.__showMe starts nothing
+PASS A2   and Play there gives a game of your own, not the demo
+PASS A2   film mode (?film=1) opens straight into the demo
+PASS A2   and __film(dt) moves it on: the demo gives its jobs
+PASS A3   #prev with a job given asks first
+PASS A3   the leave card: to tap there is exactly "Leave", "Keep playing"; "Show me" is nowhere, no #endWatch
+PASS A3   #prev: "Keep playing" keeps the game
+PASS A3   #next with a job given asks first
+PASS A3   #next: "Keep playing" keeps the game
+PASS A3   #again with a job given asks first
+PASS A3   #again: "Keep playing" keeps the game
+PASS A3   "Leave" after Start again restarts the level
+PASS A3   with no job given Start again does not need to ask
+PASS A3   "Leave" after the next arrow goes to the next level
+PASS A5   the demo plays at its own pace with the button set to 4x before it starts
+PASS A6   the levels come in order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark
+PASS A6   called Level 1 to Level 10
+PASS A6   after Level 10 the right arrow stops, or goes round to Level 1
+NOTE A6: the right arrow on Level 10 led to Dig Down
+PASS A6   the word "Lesson" is nowhere (words, title, labels)
+PASS A6   Level 1 won: "Next level" is offered
+PASS A6   "Next level" from Level 1 leads to Level 2, Stand Guard, on its start card
+PASS A6   Level 2 won: "Next level" is offered
+PASS A6   "Next level" from Level 2 leads to Level 3, Soft Landing, on its start card
+PASS A6   Level 3 won: "Next level" is offered
+PASS A6   "Next level" from Level 3 leads to Level 4, Turn Back, on its start card
+PASS A6   Level 4 won: "Next level" is offered
+PASS A6   "Next level" from Level 4 leads to Level 5, First Snow, on its start card
+PASS A6   Level 5 won: "Next level" is offered
+PASS A6   "Next level" from Level 5 leads to Level 6, Up and Over, on its start card
+PASS A6   Level 6 won: "Next level" is offered
+PASS A6   "Next level" from Level 6 leads to Level 7, Hold the Line, on its start card
+PASS A6   Level 7 won: "Next level" is offered
+PASS A6   "Next level" from Level 7 leads to Level 8, Two Ways Down, on its start card
+PASS A6   Level 8 won: "Next level" is offered
+PASS A6   "Next level" from Level 8 leads to Level 9, The Long Way Round, on its start card
+PASS A6   Level 9 won: "Next level" is offered
+PASS A6   "Next level" from Level 9 leads to Level 10, Home Before Dark, on its start card
+PASS A6   Level 10 won: no "Next level"
+PASS A6   390x844 "Dig Down" is whole in the top bar, one line or two
+PASS A6   390x844 "Stand Guard" is whole in the top bar, one line or two
+PASS A6   390x844 "Soft Landing" is whole in the top bar, one line or two
+PASS A6   390x844 "Turn Back" is whole in the top bar, one line or two
+PASS A6   390x844 "First Snow" is whole in the top bar, one line or two
+PASS A6   390x844 "Up and Over" is whole in the top bar, one line or two
+PASS A6   390x844 "Hold the Line" is whole in the top bar, one line or two
+PASS A6   390x844 "Two Ways Down" is whole in the top bar, one line or two
+PASS A6   390x844 "The Long Way Round" is whole in the top bar, one line or two
+PASS A6   390x844 "Home Before Dark" is whole in the top bar, one line or two
+PASS A6   360x640 "Dig Down" is whole in the top bar, one line or two
+PASS A6   360x640 "Stand Guard" is whole in the top bar, one line or two
+PASS A6   360x640 "Soft Landing" is whole in the top bar, one line or two
+PASS A6   360x640 "Turn Back" is whole in the top bar, one line or two
+PASS A6   360x640 "First Snow" is whole in the top bar, one line or two
+PASS A6   360x640 "Up and Over" is whole in the top bar, one line or two
+PASS A6   360x640 "Hold the Line" is whole in the top bar, one line or two
+PASS A6   360x640 "Two Ways Down" is whole in the top bar, one line or two
+PASS A6   360x640 "The Long Way Round" is whole in the top bar, one line or two
+PASS A6   360x640 "Home Before Dark" is whole in the top bar, one line or two
+PASS WIN  dig-down: won with ten home by real taps
+PASS WIN  stand-guard: won with ten home by real taps
+PASS WIN  soft-landing: won with ten home by real taps
+PASS WIN  turn-back: won with ten home by real taps
+PASS WIN  level1: won with ten home by real taps
+PASS WIN  up-and-over: won with ten home by real taps
+PASS WIN  hold-the-line: won with ten home by real taps
+PASS WIN  two-ways-down: won with ten home by real taps
+PASS WIN  long-way-round: won with ten home by real taps
+PASS WIN  home-before-dark: won with ten home by real taps
+PASS LD2  change 1: the old level's canvases are set to 0 x 0
+PASS LD2  change 1: and before the new ones are made
+PASS LD2  change 2: the old level's canvases are set to 0 x 0
+PASS LD2  change 2: and before the new ones are made
+PASS D1   dig-down: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   dig-down: the job is put away when the script ends
+PASS D1   dig-down: the demo ends on "watched" with all ten home
+PASS D1   stand-guard: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   stand-guard: the job is put away when the script ends
+PASS D1   stand-guard: releases its guard with two taps (chosen, then sent)
+PASS D1   stand-guard: the demo ends on "watched" with all ten home
+PASS D1   soft-landing: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   soft-landing: the job is put away when the script ends
+PASS D1   soft-landing: the demo ends on "watched" with all ten home
+PASS D1   turn-back: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   turn-back: the job is put away when the script ends
+PASS D1   turn-back: releases its guard with two taps (chosen, then sent)
+PASS D1   turn-back: the demo ends on "watched" with all ten home
+PASS D1   level1: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   level1: the job is put away when the script ends
+PASS D1   level1: the demo ends on "watched" with all ten home
+PASS D1   up-and-over: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   up-and-over: the job is put away when the script ends
+PASS D1   up-and-over: the demo ends on "watched" with all ten home
+PASS D1   hold-the-line: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   hold-the-line: the job is put away when the script ends
+PASS D1   hold-the-line: releases its guard with two taps (chosen, then sent)
+PASS D1   hold-the-line: the demo ends on "watched" with all ten home
+PASS D1   two-ways-down: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   two-ways-down: the job is put away when the script ends
+PASS D1   two-ways-down: the demo ends on "watched" with all ten home
+PASS D1   long-way-round: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   long-way-round: the job is put away when the script ends
+PASS D1   long-way-round: releases its guard with two taps (chosen, then sent)
+PASS D1   long-way-round: the demo ends on "watched" with all ten home
+PASS D1   home-before-dark: takes a job only when it is not already in hand (never puts it away and takes it again)
+PASS D1   home-before-dark: the job is put away when the script ends
+PASS D1   home-before-dark: releases its guard with two taps (chosen, then sent)
+PASS D1   home-before-dark: the demo ends on "watched" with all ten home
+PASS W1   the words for a job show, and G.drawn.line is them
+PASS W1   still there after 3.5 s of watching
+PASS W1   gone, and hidden, after 4.5 s
+PASS W1   the reason a tap was refused shows
+PASS W1   the 4 seconds are of watching: still there after 10 s paused
+PASS W1   and gone after 4.5 s of watching
+PASS J1   a job not taken before in this visit says what it does, on the next level too
+PASS J1   a job taken before in this visit says nothing, on coming back to its level
+PASS J1   nor after Start again
+PASS G5   no guard, no mark and no arrow
+PASS G5   bright when a lemming has just become a guard
+PASS G5   still bright at 2.5 s
+PASS G5   faint in ordinary play after 3 s
+PASS G5   exactly the standing guards are marked; no arrow while none is chosen
+PASS G5   zoomed out: the mark is just above its head, clear of the face
+PASS G5   zoomed out: it is big enough to read and on screen
+PASS G5   zoomed the other way: the mark is just above its head, clear of the face
+PASS G5   zoomed the other way: it is big enough to read and on screen
+PASS G5   a tap on the mark is a tap on the guard: it chooses it
+PASS G5   while chosen: the mark is bright and the arrow is at its feet
+PASS G5   when the choice lapses: faint again (unless stuck by then), no arrow
+PASS G5   two taps on the mark send it walking; mark and arrow go
+PASS G5   bright while the game is stuck
+PASS G5   bright while the game is hopeless
+PASS G5   390x844, the phone's fallback font, as it opens: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   390x844, the phone's fallback font, zoomed the other way: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   390x844, wide fallback font, as it opens: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   390x844, wide fallback font, zoomed the other way: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   360x640, the phone's fallback font, as it opens: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   360x640, the phone's fallback font, zoomed the other way: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   360x640, wide fallback font, as it opens: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS G5   360x640, wide fallback font, zoomed the other way: "×2" stays clear of the badge's edge (at least 1.5 pixels of badge after it)
+PASS B1   dig-down: the burrow is drawn where the level puts it
+PASS B1   dig-down: none is falling when it first appears
+PASS B1   dig-down: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   stand-guard: the burrow is drawn where the level puts it
+PASS B1   stand-guard: none is falling when it first appears
+PASS B1   stand-guard: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   soft-landing: the burrow is drawn where the level puts it
+PASS B1   soft-landing: none is falling when it first appears
+PASS B1   soft-landing: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   turn-back: the burrow is drawn where the level puts it
+PASS B1   turn-back: none is falling when it first appears
+PASS B1   turn-back: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   level1: no burrow, so the band must walk in from the edge of the picture (not appear in mid-air)
+PASS B1   level1: no burrow drawn
+PASS B1   level1: none is falling when it first appears
+PASS B1   level1: nothing is ever drawn climbing out
+PASS B1   up-and-over: the burrow is drawn where the level puts it
+PASS B1   up-and-over: none is falling when it first appears
+PASS B1   up-and-over: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   hold-the-line: the burrow is drawn where the level puts it
+PASS B1   hold-the-line: none is falling when it first appears
+PASS B1   hold-the-line: each lemming is drawn rising for its first 0.4 s, then walks (5 watched)
+PASS B1   two-ways-down: the burrow is drawn where the level puts it
+PASS B1   two-ways-down: none is falling when it first appears
+PASS B1   two-ways-down: each lemming is drawn rising for its first 0.4 s, then walks (3 watched)
+PASS B1   long-way-round: the burrow is drawn where the level puts it
+PASS B1   long-way-round: none is falling when it first appears
+PASS B1   long-way-round: each lemming is drawn rising for its first 0.4 s, then walks (5 watched)
+PASS B1   home-before-dark: the burrow is drawn where the level puts it
+PASS B1   home-before-dark: none is falling when it first appears
+PASS B1   home-before-dark: each lemming is drawn rising for its first 0.4 s, then walks (5 watched)
+PASS B1   it can be tapped from the moment it comes out (still climbing)
+PASS R3   no wall ahead: refused, not spent, "No wall ahead to tunnel."
+PASS R3   a wall further on: taken and spent, it walks on
+PASS R3   another job tapped onto it: "It is on its way to tunnel.", nothing spent
+PASS R3   the same for a Guard, lemming first
+PASS R3   and starts when it gets to the wall
+PASS R4   Turn Back: a Slant at x 178, walking left, gets through (eight home)
+PASS P4   the pause bar is one line at three sizes, every level, with and without "All games": its buttons only, no other words
+PASS P4   a tap on the bar between its buttons goes through to the level
+PASS P4   360x640 turn-back (12 s of play): a second after Pause no lemming is hidden under the bar
+PASS P4   360x640 dig-down (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS P4   390x844 soft-landing (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS P4   360x640 level1 (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS Z1   Dig Down: after Play the look plays: 'close', then 'out', then null
+PASS Z1   Dig Down: until it is over the clock stands at 0:00, nobody comes out, nothing is lost, no job count changes
+PASS Z1   Dig Down: the whole look takes 1.6 to 3.4 watch seconds
+PASS Z1   Dig Down: the first part ('close') takes 0.7 to 1.9 watch seconds
+PASS Z1   Dig Down: the way out ('out') takes 0.9 to 1.6 watch seconds
+PASS Z1   Dig Down: the last picture is the whole level (the scale of an ordinary game, within 2 per cent)
+PASS Z1   Dig Down: it starts zoomed in, with the zoom button lit, and ends on a wider picture with the light off
+PASS Z1   Dig Down: as the picture comes to rest the zoom button pulses
+PASS Z1   Dig Down: it pulses twice
+PASS Z1   Dig Down: when it is over the clock runs and the lemmings come out
+PASS Z1   a tap on the level, at once, skips the look: G.intro null, the picture straight out, the clock starts
+PASS Z1   a tap on a job button, on the way out, skips the look: G.intro null, the picture straight out, the clock starts
+PASS Z1   a tap on #pause during the look skips it at once: G.intro null
+NOTE Z1: after a tap on #pause during the look: paused true, speed 1x, zoom button not lit
+PASS Z1   a tap on #fast during the look skips it at once: G.intro null
+NOTE Z1: after a tap on #fast during the look: paused false, speed 2x, zoom button not lit
+PASS Z1   a tap on #zoom during the look skips it at once: G.intro null
+NOTE Z1: after a tap on #zoom during the look: paused false, speed 1x, zoom button not lit
+PASS Z1   after "Start again" on the same level: the short version, 'out' only, about 0.4 s, clock still until then
+PASS Z1   after "Start again": a quick ease out, its first picture closer than its last, its last the whole level
+PASS Z1   the next level, played for the first time in the visit, gets the full look
+PASS Z1   a level already played in this visit, come back to by the arrow, does not get the full look again (no first part, over within 0.65 s)
+NOTE Z1: coming back to Dig Down by the arrow: G.intro out > null, 0.40 s
+PASS Z1   after "Play again" on the end card: the short version, 'out' only, about 0.4 s
+PASS Z1   after "Play again": a quick ease out, its first picture closer than its last, its last the whole level
+PASS Z1   with ?qa=1 alone the look is skipped: G.intro stays null and the clock runs at once
+PASS Z1   never in film mode (?film=1)
+PASS Z1   never in film mode (?film=1&intro=1)
+PASS Z1   for real (no ?qa=1): after Play the look plays for a while, then G.intro is null
+PASS Z1   for real: the clock stays at 0 until it is over, then runs
+PASS E1   G.drawn.leaving lists every lemming that goes home while it is drawn leaving
+PASS E1   each is in it for about 1.2 s of the game's clock (0.9 to 1.8; only the one that makes the pass mark, number 8 to be listed, may be longer, up to 2.7)
+NOTE E1: at 1x lemming 9 was drawn leaving for 2.20 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   every lemming is listed from the very step the rules have it on its way out through the door, also when another is already leaving (10 seen going out, 5 of them beside another)
+PASS E1   the home counter shows the new number at the step the rules count a lemming home
+NOTE E1: 0 of 10 left G.drawn.leaving at the very step they were counted home (the picture ends with the count, it does not run on after it)
+PASS E1   the end card is never on the page, not even fading in, while G.drawn.leaving lists anybody, and comes once the list is empty
+PASS E1   two leaving at once overlap, neither waiting: one is first listed while another is still listed (7 overlapped)
+NOTE E1: at 2x lemming 9 was drawn leaving for 1.10 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   at 2x each stays as long by the game's clock as at 1x, and half of that on the player's watch
+NOTE E1: at 4x lemming 3 was drawn leaving for 0.55 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   at 4x each stays as long by the game's clock as at 1x, and a quarter of that on the player's watch
+PASS E1   paused, the leaving does not move on: after 4 watch seconds the same are still leaving
+PASS E1   and it takes up where it stopped: its time without the pause is about 1.2 s
+PASS C1   Dig Down: in the ten, all nine coats appear, one of them twice
+NOTE C1: G.drawn.coats reads like [{"id":0,"coat":5,"little":true},{"id":3,"coat":4,"little":false},{"id":6,"coat":3,"little":false},{"id":9,"coat":1,"little":false},{"id":1,"coat":8,"little":true},{"id":4,"coat":9,"little":true},{"id":7,"coat":7,"little":false},{"id":2,"coat":1,"little":false},{"id":5,"coat":2,"little":false},{"id"
+NOTE C1: Dig Down order 5 8 1 4 9 2 3 7 6 1
+PASS C1   Dig Down: a second play has the same lemming in the same coat
+PASS C1   Dig Down: and so has the demo
+PASS C1   Dig Down: and film mode
+PASS C1   Stand Guard: in the ten, all nine coats appear, one of them twice
+NOTE C1: Stand Guard order 4 8 2 9 5 1 6 3 2 7
+PASS C1   Stand Guard: a second play has the same lemming in the same coat
+PASS C1   Stand Guard: and so has the demo
+PASS C1   Stand Guard: and film mode
+PASS C1   Soft Landing: in the ten, all nine coats appear, one of them twice
+NOTE C1: Soft Landing order 3 2 7 9 6 4 1 3 5 8
+PASS C1   Soft Landing: a second play has the same lemming in the same coat
+PASS C1   Soft Landing: and so has the demo
+PASS C1   Soft Landing: and film mode
+PASS C1   Turn Back: in the ten, all nine coats appear, one of them twice
+NOTE C1: Turn Back order 8 3 4 5 9 2 1 6 7 4
+PASS C1   Turn Back: a second play has the same lemming in the same coat
+PASS C1   Turn Back: and so has the demo
+PASS C1   Turn Back: and film mode
+PASS C1   First Snow: in the ten, all nine coats appear, one of them twice
+NOTE C1: First Snow order 1 9 6 5 2 8 7 5 4 3
+PASS C1   First Snow: a second play has the same lemming in the same coat
+PASS C1   First Snow: and so has the demo
+PASS C1   First Snow: and film mode
+PASS C1   Up and Over: in the ten, all nine coats appear, one of them twice
+NOTE C1: Up and Over order 9 6 2 4 3 1 5 6 7 8
+PASS C1   Up and Over: a second play has the same lemming in the same coat
+PASS C1   Up and Over: and so has the demo
+PASS C1   Up and Over: and film mode
+PASS C1   Hold the Line: in the ten, all nine coats appear, one of them twice
+NOTE C1: Hold the Line order 7 8 9 3 5 6 2 1 4 7
+PASS C1   Hold the Line: a second play has the same lemming in the same coat
+PASS C1   Hold the Line: and so has the demo
+PASS C1   Hold the Line: and film mode
+PASS C1   Two Ways Down: in the ten, all nine coats appear, one of them twice
+NOTE C1: Two Ways Down order 2 8 1 3 9 5 6 7 8 4
+PASS C1   Two Ways Down: a second play has the same lemming in the same coat
+PASS C1   Two Ways Down: and so has the demo
+PASS C1   Two Ways Down: and film mode
+PASS C1   The Long Way Round: in the ten, all nine coats appear, one of them twice
+NOTE C1: The Long Way Round order 6 3 8 1 9 7 5 4 9 2
+PASS C1   The Long Way Round: a second play has the same lemming in the same coat
+PASS C1   The Long Way Round: and so has the demo
+PASS C1   The Long Way Round: and film mode
+PASS C1   Home Before Dark: in the ten, all nine coats appear, one of them twice
+NOTE C1: Home Before Dark order 8 6 4 2 1 3 9 5 1 7
+PASS C1   Home Before Dark: a second play has the same lemming in the same coat
+PASS C1   Home Before Dark: and so has the demo
+PASS C1   Home Before Dark: and film mode
+PASS C1   two levels next to each other never have the same order of coats
+PASS C1   the eight extra sheets are refused (the check really blocked them)
+NOTE C1b: with the eight sheets refused every lemming is listed with coat 1
+PASS C1   with them refused everybody is listed, all in the FIRST coat
+PASS C1   with them refused and a lemming really is drawn there, not blank (the pixels at its place differ from the same place empty)
+PASS C1   late sheets, set up: the extra sheets are asked for and held back
+NOTE C1c: 8 of the extra sheets were asked for while held back
+PASS C1   while the sheets are on their way everybody is listed, all in the FIRST coat
+PASS C1   while the sheets are on their way and a lemming really is drawn there, not blank (the pixels at its place differ from the same place empty)
+PASS C1   once they have arrived, within a few seconds nine coats are listed among the ten, each lemming in the coat it has in an ordinary game
+NOTE C1d: states the lemmings were listed in over the whole game: walk, dig, fall, exit
+PASS C1   set up: Dig Down played to the end, all ten home, and listed at work, falling and on the way out
+PASS C1   every lemming is listed with its coat while it is drawn going in at the door
+PASS C1   no lemming's coat ever changes, from the first frame it is listed in to the last
+PASS C1   set up: the drawing of each of the ten is seen (a cell of a sheet, at its place, while it stands clear)
+PASS C1   different coats are drawn from different pictures, the two that share a coat from the same one: nine pictures in all
+PASS LD3  Dig Down: opening the level fetches its start.jpg from the files beside the page
+PASS LD3  Dig Down: while its pictures are held back G.loading.level is 'coming', the start card is up and its button reads "Loading…"
+PASS LD3  Dig Down: a tap on "Loading…" flashes it (class pressed)
+PASS LD3  Dig Down: and does nothing else: card still start, clock 0, nobody out
+PASS LD3  Dig Down: also after a stepped second: no level is played on the stand-in
+PASS LD3  a stand-in is on the screen, not blank (at least two colours of 5% or more)
+NOTE LD3 dig-down: flat colours are not judged (TAPS gives no figure): the six commonest colours of the stand-in's screen cover 96%
+PASS LD3  it is drawn from the level's own ground: ground and open air (mask.bin) have different colours at their places
+PASS LD3  Dig Down: with only start.jpg still on the way it still reads "Loading…"
+PASS LD3  Dig Down: when the pictures are here G.loading.level is 'here' and the button reads "Play"
+PASS LD3  Dig Down: Play starts the game
+PASS LD6  Dig Down, pictures held: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD3  Dig Down: opening the level fetches its start.jpg from the files beside the page
+PASS LD3  Dig Down: while its pictures are held back G.loading.level is 'coming', the start card is up and its button reads "Loading…"
+PASS LD3  Dig Down: with only its other picture still on the way it still reads "Loading…"
+PASS LD3  Dig Down: when the pictures are here G.loading.level is 'here' and the button reads "Play"
+PASS LD3  Dig Down: Play starts the game
+PASS LD6  Dig Down, pictures held: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD3  Dig Down: its start picture and its door picture are fetched from levels/dig-down/ (two files at least)
+PASS LD3  the page carries no level picture (no level's start.jpg is inside its html or scripts)
+PASS LD3  First Snow: its start picture and its built picture are fetched from levels/level1/ (two files at least)
+PASS LD4  refused once (the request fails): the page asks again by itself, with no tap
+PASS LD4  refused once (the request fails): the level then comes to "Play"
+PASS LD4  refused once (the request fails): the card never said the picture did not load
+PASS LD4  refused once (the request fails): it never waits silently (at every look "Loading…", the failure words, or playable)
+PASS LD4  refused once (the request fails): Play starts the game
+PASS LD6  refused once (the request fails): at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD4  refused once (answered 404): the page asks again by itself, with no tap
+PASS LD4  refused once (answered 404): the level then comes to "Play"
+PASS LD4  refused once (answered 404): the card never said the picture did not load
+PASS LD4  refused once (answered 404): it never waits silently (at every look "Loading…", the failure words, or playable)
+PASS LD4  refused once (answered 404): Play starts the game
+PASS LD6  refused once (answered 404): at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD4  every picture refused twice: the card says "The picture did not load." and G.loading.level is 'failed'
+PASS LD4  every picture refused twice: it never waits silently on the way there
+PASS LD4  every picture refused twice: it has one button, "Try again" (the sound button and "All games" not counted)
+PASS LD4  every picture refused twice: the page had tried once more by itself: two requests of what was refused, no more
+PASS LD4  every picture refused twice: it does not go on asking by itself (4 s real, 16 s of the clock)
+PASS LD4  every picture refused twice: "Try again" flashes when tapped (P1)
+PASS LD4  every picture refused twice: "Try again" fetches it again and the card comes to "Play"
+PASS LD4  every picture refused twice: after "Try again" it never waits silently
+PASS LD4  every picture refused twice: Play starts the game
+PASS LD6  every picture refused twice: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD4  start.jpg refused twice: the card says "The picture did not load." and G.loading.level is 'failed'
+PASS LD4  start.jpg refused twice: it never waits silently on the way there
+PASS LD4  start.jpg refused twice: it has one button, "Try again" (the sound button and "All games" not counted)
+PASS LD4  start.jpg refused twice: the page had tried once more by itself: two requests of what was refused, no more
+PASS LD4  start.jpg refused twice: it does not go on asking by itself (4 s real, 16 s of the clock)
+PASS LD4  start.jpg refused twice: "Try again" flashes when tapped (P1)
+PASS LD4  start.jpg refused twice: "Try again" fetches it again and the card comes to "Play"
+PASS LD4  start.jpg refused twice: after "Try again" it never waits silently
+PASS LD4  start.jpg refused twice: Play starts the game
+PASS LD6  start.jpg refused twice: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD4  the door picture refused twice, start.jpg let through: the card says "The picture did not load." and G.loading.level is 'failed'
+PASS LD4  the door picture refused twice, start.jpg let through: it never waits silently on the way there
+PASS LD4  the door picture refused twice, start.jpg let through: it has one button, "Try again" (the sound button and "All games" not counted)
+PASS LD4  the door picture refused twice, start.jpg let through: the page had tried once more by itself: two requests of what was refused, no more
+PASS LD4  the door picture refused twice, start.jpg let through: it does not go on asking by itself (4 s real, 16 s of the clock)
+PASS LD4  the door picture refused twice, start.jpg let through: "Try again" flashes when tapped (P1)
+PASS LD4  the door picture refused twice, start.jpg let through: "Try again" fetches it again and the card comes to "Play"
+PASS LD4  the door picture refused twice, start.jpg let through: after "Try again" it never waits silently
+PASS LD4  the door picture refused twice, start.jpg let through: Play starts the game
+PASS LD6  the door picture refused twice, start.jpg let through: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD5  Level 1: while its own pictures are on the way no other level's picture is asked for
+PASS LD5  Level 1: when it is playable the next level's pictures are fetched: G.loading.next goes to 'here'
+PASS LD5  Level 1: nothing else is fetched ahead: no request under another level's folder but stand-guard
+PASS LD6  Level 1: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD5  Level 5: while its own pictures are on the way no other level's picture is asked for
+PASS LD5  Level 5: when it is playable the next level's pictures are fetched: G.loading.next goes to 'here'
+PASS LD5  Level 5: nothing else is fetched ahead: no request under another level's folder but up-and-over
+PASS LD6  Level 5: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD5  Level 10: while its own pictures are on the way no other level's picture is asked for
+PASS LD5  Level 10: the last level: G.loading.next is 'none'
+PASS LD5  Level 10: nothing else is fetched ahead: no request under another level's folder
+PASS LD6  Level 10: at every look G.loading.level is 'coming', 'here' or 'failed', and next one of those or 'none'
+PASS LD5  "Next level" opens at once: with every further request held back the next level's card reads "Play" within a second
+PASS LD5  Stand Guard with the line dead: Play starts the game
+PASS LD5  with every coat sheet (lem_2 to 9) and close-up (hero_*) held back for good the level still comes to "Play"
+PASS LD5  coats and close-ups held: Play starts the game
+NOTE LD5c: coat and close-up requests held: 8
+PASS LD5  with the next level's pictures refused the level in hand still comes to "Play"
+PASS LD5  the next level's pictures refused: Play starts the game
+PASS LD6  a next level whose pictures never arrived is not called 'here'
+PASS LD6  every file is asked for by a plain address (no "?")
+PASS LD6  a picture's address is the same on two visits
+PASS LD6  first visit (max-age=600 server): G.loading says level and next are 'here'
+PASS LD6  second visit with no network at all (server closed, a new page, not a reload): the level seen before can be played
+PASS LD6  with no network: Play starts the game
+NOTE LD6r: Level 1 on 1.6 Mbit/s, 150 ms, html/js/json gzipped: playable after 5.09 s on a first visit, 0.33 s on a second
+PASS LD6  on a fast 3G line (1.6 Mbit/s, 150 ms; text gzipped as the site does) Level 1 can be played within 6 s of a first visit
+PASS LD6  and within 1 s of a second visit
+PASS SN7  Dig Down won: every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Dig Down won: 'at' never goes down
+PASS SN2  Dig Down won: only the names SN2 gives are in G.sounds
+PASS SN2  Dig Down won: one 'play', on Play
+PASS SN2  Dig Down won: one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Dig Down won: one 'home' as each is counted home, with its id
+PASS SN2  Dig Down won: 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Dig Down won: one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Dig Down won: 'land' no more than three times a second
+PASS SN2  Dig Down won: one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Dig Down won: one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Dig Down won: one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN2  Dig Down won: one 'job_dig' for each dig given, with the id of the lemming
+NOTE SN2: the number of 'dig', 'tunnel' and 'slant' for each stroke is not checked (strokes are not counted from here), only at least one while a lemming works and none from a lemming that is not working
+PASS SN2  Dig Down won: at least one 'dig' from each lemming while it works
+PASS SN2  Dig Down won: no 'dig' from a lemming that is not at that work
+PASS SN2  Dig Down won: 'pass' once, at the step the pass mark is reached
+PASS SN2  Dig Down won: 'win10' once, on the end card with all ten home
+PASS SN2  Dig Down won: no 'win8'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'toomany'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'turned'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'guard_walk'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'tunnel'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'slant'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'build'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'glide'
+PASS SN2  Dig Down won: nothing of that kind happens, no 'refused'
+PASS SN1  Dig Down won: on the end card of a passed level the tune's layer is 'end'
+PASS SN7  Soft Landing, nine gliders: every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Soft Landing, nine gliders: 'at' never goes down
+PASS SN2  Soft Landing, nine gliders: only the names SN2 gives are in G.sounds
+PASS SN2  Soft Landing, nine gliders: one 'job_glide' for each glide given, with the id of the lemming
+PASS SN2  Soft Landing, nine gliders: one 'glide' when each gliding fall has gone 30 units, with its id, none for a shorter one
+PASS SN2  Soft Landing, nine gliders: one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Soft Landing, nine gliders: one 'home' as each is counted home, with its id
+PASS SN2  Soft Landing, nine gliders: 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Soft Landing, nine gliders: one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Soft Landing, nine gliders: 'land' no more than three times a second
+PASS SN2  Soft Landing, nine gliders: one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Soft Landing, nine gliders: one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Soft Landing, nine gliders: one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN2  Soft Landing, nine gliders: set up: one fell too far and nine landed
+PASS SN2  Soft Landing, nine gliders: 'win8' once, on the end card of a level passed with fewer than ten
+PASS SN2  Soft Landing, nine gliders: no 'win10'
+PASS SN7  Stand Guard: every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Stand Guard: 'at' never goes down
+PASS SN2  Stand Guard: only the names SN2 gives are in G.sounds
+PASS SN2  Stand Guard: one 'job_guard' for each guard given, with the id of the lemming
+PASS SN2  Stand Guard: one 'job_tunnel' for each tunnel given, with the id of the lemming
+PASS SN2  Stand Guard: at least one 'tunnel' from each lemming while it works
+PASS SN2  Stand Guard: no 'tunnel' from a lemming that is not at that work
+PASS SN2  Stand Guard: one 'turned' each time a guard turns a walker (id: the walker's or the guard's)
+PASS SN2  Stand Guard: one 'guard_walk' when a guard is sent walking, with its id
+PASS SN2  Stand Guard: one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Stand Guard: one 'home' as each is counted home, with its id
+PASS SN2  Stand Guard: 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Stand Guard: one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Stand Guard: 'land' no more than three times a second
+PASS SN2  Stand Guard: one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Stand Guard: one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Stand Guard: one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN7  Turn Back: every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Turn Back: 'at' never goes down
+PASS SN2  Turn Back: only the names SN2 gives are in G.sounds
+PASS SN2  Turn Back: one 'job_slant' for each slant given, with the id of the lemming
+PASS SN2  Turn Back: at least one 'slant' from each lemming while it works
+PASS SN2  Turn Back: no 'slant' from a lemming that is not at that work
+PASS SN2  Turn Back: one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Turn Back: one 'home' as each is counted home, with its id
+PASS SN2  Turn Back: 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Turn Back: one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Turn Back: 'land' no more than three times a second
+PASS SN2  Turn Back: one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Turn Back: one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Turn Back: one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN7  Up and Over: every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Up and Over: 'at' never goes down
+PASS SN2  Up and Over: only the names SN2 gives are in G.sounds
+PASS SN2  Up and Over: one 'job_build' for each build given, with the id of the lemming
+PASS SN2  Up and Over: one 'build' for each stair piece laid, with the builder's id
+PASS SN2  Up and Over: along each stair n is the piece's number: it starts at 0 or 1 and goes up by one a piece
+PASS SN2  Up and Over: one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Up and Over: one 'home' as each is counted home, with its id
+PASS SN2  Up and Over: 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Up and Over: one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Up and Over: 'land' no more than three times a second
+PASS SN2  Up and Over: one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Up and Over: one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Up and Over: one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN7  Soft Landing left alone (all fall): every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Soft Landing left alone (all fall): 'at' never goes down
+PASS SN2  Soft Landing left alone (all fall): only the names SN2 gives are in G.sounds
+PASS SN2  Soft Landing left alone (all fall): one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Soft Landing left alone (all fall): one 'home' as each is counted home, with its id
+PASS SN2  Soft Landing left alone (all fall): 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Soft Landing left alone (all fall): one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Soft Landing left alone (all fall): 'land' no more than three times a second
+PASS SN2  Soft Landing left alone (all fall): one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Soft Landing left alone (all fall): one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Soft Landing left alone (all fall): one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN2  Soft Landing left alone (all fall): 'toomany' once, with the too-many-lost card
+PASS SN2  Soft Landing left alone (all fall): lost: no 'win10'
+PASS SN2  Soft Landing left alone (all fall): lost: no 'win8'
+PASS SN2  Soft Landing left alone (all fall): lost: no 'pass'
+PASS SN1  on a lost level's end card the tune is not on
+PASS SN7  Stand Guard left alone (three drown): every entry of G.sounds is {at, event, id, n} with a number for at and a name for event
+PASS SN7  Stand Guard left alone (three drown): 'at' never goes down
+PASS SN2  Stand Guard left alone (three drown): only the names SN2 gives are in G.sounds
+PASS SN2  Stand Guard left alone (three drown): set up: three drowned
+PASS SN2  Stand Guard left alone (three drown): one 'out' for each lemming as it comes out of the burrow, with its id
+PASS SN2  Stand Guard left alone (three drown): one 'home' as each is counted home, with its id
+PASS SN2  Stand Guard left alone (three drown): 'home' has n = how many are home now (1, 2, 3 …)
+PASS SN2  Stand Guard left alone (three drown): one 'land' at the end of each survived fall of more than 30 units (one may go unheard only after three in the second before, SN3), none for a shorter one
+PASS SN3  Stand Guard left alone (three drown): 'land' no more than three times a second
+PASS SN2  Stand Guard left alone (three drown): one 'fall' when a fall has gone far enough to hurt (no glider, past 175 units), none otherwise
+PASS SN2  Stand Guard left alone (three drown): one 'land_hard' with the puff of each fall that is not survived
+PASS SN2  Stand Guard left alone (three drown): one 'lost' for each lemming lost any other way (water), none for a fall
+PASS SN2  Dig Down left alone: 'stuck' once, with the stuck card
+PASS SN2  Play adds one 'play' and no 'button'
+PASS SN2  the pause button adds one 'pause'
+PASS SN2  "Resume" adds one 'pause' or 'button'
+PASS SN2  the speed button adds one 'speed'
+PASS SN2  the speed button again adds one 'speed'
+PASS SN2  the speed button back to 1× adds one 'speed'
+PASS SN2  the zoom button (another button) adds one 'button'
+PASS SN2  a job refused with a reason (Dig on ice, R1) adds one 'refused', and no 'job_dig'
+PASS SN2  a tap refused with a reason (a second glider, L2) adds one 'refused' with that lemming's id
+PASS SN2  the opening close-up waves with one 'out' (before anybody has come out)
+PASS SN2  and after it one 'out' for each lemming that comes out
+PASS SN2  the short second opening (no close-up) has no 'out'
+PASS SN1  before the first tap of a visit G.sounds is empty and the tune is not on
+PASS SN1  the first tap, on no button, turns the tune on, on the start card already
+PASS SN1  its layer is 'calm'
+PASS SN1  and the tune plays on through the level
+PASS SN1  set up: the run has somebody at work for over 4 s on end, and nobody for over 4 s on end
+PASS SN1  somebody digging for more than 4 s on end: the layer is 'busy'
+PASS SN1  nobody at work for more than 4 s on end: the layer is 'calm'
+PASS SN1  the layer changes no more often than once in 4 seconds
+PASS SN1  the tune is on all through play
+NOTE SN3a at 2x: most entries of one name in a watch second {"play":1,"speed":1,"out":2,"button":1,"job_dig":3,"dig":6,"land":3,"stuck":1}, most digging at once 3
+PASS SN3  set up: 2×, a busy game (three digs given, at least two digging at once, things heard)
+NOTE SN3a at 2x: three were digging together for [2.6] watch seconds
+PASS SN3  at 2×, while three dig 'dig' is still added in every watch second (at least one): thinned is not silenced
+PASS SN3  at 2×, in any one watch second no one name is added to G.sounds more than eight times
+PASS SN3  at 2×, 'land' no more than three times a second, and one lemming's strokes no more than twice a second
+NOTE SN3a at 4x: most entries of one name in a watch second {"play":1,"speed":2,"out":3,"button":1,"job_dig":3,"dig":6,"land":3,"stuck":1}, most digging at once 3
+PASS SN3  set up: 4×, a busy game (three digs given, at least two digging at once, things heard)
+NOTE SN3a at 4x: three were digging together for [1.3] watch seconds
+PASS SN3  at 4×, while three dig 'dig' is still added in every watch second (at least one): thinned is not silenced
+PASS SN3  at 4×, in any one watch second no one name is added to G.sounds more than eight times
+PASS SN3  at 4×, 'land' no more than three times a second, and one lemming's strokes no more than twice a second
+PASS SN4  start card: #soundCard is at least 44 pixels each way
+PASS SN4  start card: #soundCard is round
+PASS SN4  #soundCard is in the start card's top right corner (within 24 pixels of its top and right edges)
+PASS SN4  aria-pressed is "true" while sound is on (G.soundOn true at the start)
+PASS SN4  pause bar: #sound is at least 44 pixels each way
+PASS SN4  pause bar: #sound is round
+PASS SN4  on the pause bar #sound stands between "Resume" and "All games"
+PASS SN4  #sound says aria-pressed "true" while sound is on
+PASS SN4  pause bar, to off: #sound shows a pressed flash (P1)
+PASS SN4  pause bar, to off: a tap on it gives one answer {kind: 'button', id} (T2)
+PASS SN4  a tap turns all sound off: G.soundOn false, the tune not on, aria-pressed "false"
+PASS SN4  and it stays off after Resume
+PASS SN4  pause bar, to on: #sound shows a pressed flash (P1)
+PASS SN4  pause bar, to on: a tap on it gives one answer {kind: 'button', id} (T2)
+PASS SN4  the next tap turns it on again
+PASS SN4  and after Resume the tune is on
+PASS SN4  start card, to off (the first tap of the visit): #soundCard shows a pressed flash (P1)
+PASS SN4  start card, to off (the first tap of the visit): a tap on it gives one answer {kind: 'button', id} (T2)
+PASS SN4  on the start card the tap turns all sound off
+PASS SN4  start card, to on: #soundCard shows a pressed flash (P1)
+PASS SN4  start card, to on: a tap on it gives one answer {kind: 'button', id} (T2)
+PASS SN4  and the next tap on again, the tune with it
+PASS SN4  set up: sound turned off
+PASS SN4  turned off, it is kept for the visit: the same on another level
+PASS SN4  turned off, it is remembered for next time (the page opened again in the same browser)
+PASS SN4  set up: sound turned on
+PASS SN4  turned on, it is kept for the visit: the same on another level
+PASS SN4  turned on, it is remembered for next time (the page opened again in the same browser)
+PASS SN4  360 wide: #sound is at least 44 pixels each way
+PASS SN4  360 wide: #sound is round
+PASS SN4  at 360 wide the pause bar with #sound is still on one line, all of it on screen
+PASS SN5  set up: the tune is on in play
+PASS SN5  paused: within 0.3 s the tune is not on
+PASS SN5  on Resume it is on again
+PASS SN5  set up: the leave card is up
+PASS SN5  with a leave card up: within 0.3 s the tune is not on
+PASS SN5  on "Keep playing" it is on again
+PASS SN5  page hidden: the tune is not on at once (the page is told so by overriding document.hidden and visibilityState and sending visibilitychange)
+PASS SN5  it stays off while hidden
+PASS SN5  shown again: the tune is on again
+PASS SN5  hidden and shown while paused: the tune stays off until Resume
+PASS SN5  and on Resume it is on
+PASS SN6  where the browser has navigator.audioSession the game sets its type to 'playback' (looked at after the first tap, without ?qa=1)
+NOTE SN6a: with ?qa=1 navigator.audioSession.type after the first tap is 'auto' (TAPS does not say; not checked)
+PASS SN7  set up: a whole level played to its end card
+PASS SN7  with ?qa=1 no audio context is ever made, through a whole played level
+PASS SN7  film mode (?film=1) is silent: no audio context is made through the demo
+PASS SN7  without ?qa=1 no audio context is running before the first tap
+PASS SN1  the first tap unlocks sound: without ?qa=1 an audio context is running after it
+PASS SN7  set up: more than 500 sounds were made
+PASS SN7  G.sounds never holds more than 500
+PASS SN7  and keeps the newest: it holds 500, the last one made among them, the first ('play') gone
+PASS C2   all nine coat sheets are drawn from, each 2048 by 1600
+PASS C2   the cells of before are in their places: a draw from a sheet takes one cell of 256 by 320 (assumed grid)
+PASS C2   a walker is still drawn from the cells 0 to 30 (cells counted row by row: an assumption)
+PASS C2   a full-size walker's cell is drawn at the size it was before (55 x 68.75 units times its own factor)
+PASS C2   and its feet point is where it was (half way across, 0.86 down, on the lemming's x, y)
+PASS C3   all ten levels: G.drawn.coats gives little (true or false) for each of the ten lemmings
+PASS C3   the little ones are exactly the lemmings of their coats: two of one coat are both little or both not
+PASS C3   in every level they are the lemmings in three of the nine coats
+PASS C3   the same three coats in every level
+PASS C3   so 3 or 4 of the ten are little in each level
+NOTE C3: the little coats are 5,8,9
+NOTE C3b: no full-size one was seen in these poses: dig, build, tunnel
+PASS C3   walking: a little one's cell is 0.8 as wide and as high as a full-size one's
+PASS C3   walking: and its feet point is at the same share of the cell, on its x, y (drawn small about its feet)
+PASS C3   falling: a little one's cell is 0.8 as wide and as high as a full-size one's
+PASS C3   falling: and its feet point is at the same share of the cell, on its x, y (drawn small about its feet)
+PASS C3   at work (seen: dig, build, slant, tunnel, guard): a little one's cell is 0.8 as wide and as high as a full-size one's
+PASS C3   at work (seen: dig, build, slant, tunnel, guard): and its feet point is at the same share of the cell, on its x, y (drawn small about its feet)
+PASS C3   going in at the door (the wave): a little one is 0.8 as wide as a full-size one
+PASS C3   going in at the door (the wave): its feet are at the height a full-size one's are
+PASS C3   a tap as far from a little one's body middle as still chooses a full-size one chooses it too
+PASS C3   a little one's chosen ring has the size and place, from its feet, that a full-size one's has
+PASS C3   a little guard's mark has the size and place, from its feet, that a full-size guard's has
+PASS Z2   G.intro is 'close', then 'out', then null
+PASS Z2   'close' lasts about 1.4 s (1.0 to 1.9)
+PASS Z2   'out' lasts about 1.2 s (0.9 to 1.6)
+PASS Z2   the clock waits: time 0, nobody out, nothing lost, no job count changed until it is over
+PASS Z2   Dig Down: one critter is drawn all through the close-up
+PASS Z2   Dig Down: it is drawn from the close-up sheet hero_N.webp of the first lemming's coat
+PASS Z2   Dig Down: the cell is drawn about 360 CSS px wide, for every critter (middle look 320 to 389, every look 288 to 414)
+PASS Z2   Dig Down: at the start of the close-up it stands by the burrow (its drawn rectangle no further than its own width from G.drawn.burrow)
+PASS Z2   it blinks once, and after that waves (cells of the close-up sheet assumed in TAPS' order)
+PASS Z2   the two wave pictures in turn
+PASS Z2   while the picture pulls back ('out') the critter shrinks to about its real size
+PASS Z2   during the close-up the level behind is at the pinch's greatest zoom (G.view.z against a pinch as far as it goes)
+PASS Z2   set up: the close-up sheets were asked for and refused
+PASS Z2   with every hero_*.webp refused it does not wait: 'close' straight after Play, then 'out', then null
+PASS Z2   and lasts as long (close 1.0 to 1.9, out 0.9 to 1.6)
+PASS Z2   sheets refused: one critter is drawn all through the close-up
+PASS Z2   sheets refused: it is drawn from the ordinary sheet of the first lemming's coat
+PASS Z2   sheets refused: the cell is drawn about 360 CSS px wide, for every critter (middle look 320 to 389, every look 288 to 414)
+PASS Z2   sheets refused: at the start of the close-up it stands by the burrow (its drawn rectangle no further than its own width from G.drawn.burrow)
+PASS C2   there its blink is cell 33, front_blink (cells counted row by row: an assumption)
+PASS C2   and its wave is the old wave cell (15) and cell 32, wave_1, in turn
+PASS Z2   a second play of the level: 'out' only, about 0.4 s (0.25 to 0.65), and no close-up
+PASS Z2   a tap on the level during 'close' skips it at once, and the clock runs
+PASS Z2   a tap on a job button during 'close' skips it at once, and the clock runs
+PASS Z2   a tap on the level during 'out' skips it at once, and the clock runs
+PASS Z2   never in film mode (?film=1)
+PASS Z2   never in film mode (?film=1&intro=1)
+PASS Z2   skipped with ?qa=1 alone: G.intro null and the clock runs at once
+PASS E2   every id listed has a stage, and only 'jump', 'wave' or 'in'
+PASS E2   each goes 'jump', then 'wave', then 'in', and never back
+PASS E2   about 1.4 s a lemming (1.1 to 1.9; only the one that makes the pass mark, number 8 to be listed, may wave longer, up to 2.8)
+PASS C2   in 'jump' it is drawn from the joy cell, 31 (cells counted row by row: an assumption)
+PASS E2   the jump is a real one: about 14 units off the ground (highest point 8 to 20 above where it stood)
+PASS C2   in 'wave' it is drawn from the wave cell (15) and wave_1 (32) in turn (at least 7 in 10 of the looks)
+PASS E2   as the home count ticks its counter bumps to about 1.15 of its size (greatest 1.08 to 1.22)
+PASS E2   and it has its old size again half a second later
+PASS H1   set up: all ten got home and the end card is up
+PASS H1   all ten, 360 by 640: G.drawn.endRow is exactly the ids that got home
+PASS H1   all ten, 360 by 640: that many lemmings are drawn on the card
+PASS H1   all ten, 360 by 640: each in its own coat (the sheets drawn from are their coats')
+PASS C3   all ten, 360 by 640: the little ones are little in the row (0.8 as wide as the others, within a lane's difference)
+PASS H1   all ten, 360 by 640: the row is above the card's title
+PASS H1   all ten, 360 by 640: in one row (all at one height)
+PASS H1   all ten, 360 by 640: with the row the card fits without scrolling (the row, title, text and every button wholly on the screen, none under the job bar or the top bar, none cut off)
+PASS H1   all ten, 360 by 640: the row is between the left and right edges of the card's own content
+PASS H1   all ten, 360 by 640: waving out of step (at one moment not all drawn from the same cell)
+PASS C2   all ten, 360 by 640: waving with the old wave cell (15) and wave_1 (32) in turn
+PASS H1   set up: nine got home and one was lost
+PASS H1   nine home: G.drawn.endRow is exactly the ids that got home
+PASS H1   nine home: that many lemmings are drawn on the card
+PASS H1   nine home: each in its own coat (the sheets drawn from are their coats')
+PASS C3   nine home: the little ones are little in the row (0.8 as wide as the others, within a lane's difference)
+PASS H1   nine home: the row is above the card's title
+PASS H1   nine home: in one row (all at one height)
+PASS H1   nine home: with the row the card fits without scrolling (the row, title, text and every button wholly on the screen, none under the job bar or the top bar, none cut off)
+PASS H1   nine home: the row is between the left and right edges of the card's own content
+PASS H1   nine home: waving out of step (at one moment not all drawn from the same cell)
+PASS C2   nine home: waving with the old wave cell (15) and wave_1 (32) in turn
+PASS H1   set up: a lost level's end card
+PASS H1   a lost level's card has no row: endRow empty or absent
+PASS H1   and no lemming is drawn on it
+
+390x844  /home/claude/work/out/messy/full26/pack  with home=1
+1210 checks, 1210 pass, 0 fail; rules touched: A1 A2 A3 A4 A5 A6 A7 B1 C1 C2 C3 D1 E1 E2 G1 G2 G3 G4 G5 H1 J1 J2 J3 J4 J5 J6 L1 L2 L3 L4 L5 L6 L7 L8 LD1 LD2 LD3 LD4 LD5 LD6 P1 P2 P3 P4 P5 R1 R2 R3 R4 R5 REPa REPb REPc REPd S1 S2 S3 S4 S5 SN1 SN2 SN3 SN4 SN5 SN6 SN7 T1 T6 T7 W1 W2 WIN X1 Z1 Z2
+failing rules: none; took 1926 s
