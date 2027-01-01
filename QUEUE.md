@@ -1,4 +1,4 @@
-OPEN
+CLOSED
 
 # Peregrine: job queue
 
@@ -16,5 +16,7 @@ Briefs are on the branch `studio`. Each is complete in itself. `WORKERS.md` on `
 | battles | lead | built by a helper in the lead chat | peregrine-td | nothing | done READY 2026-12-31 20:00 UTC (head 1d9b303) |
 | full-check | queue | peregrine/briefs/full-check.md | work/peregrine-full-check | battles | done READY |
 | skull | queue | peregrine/briefs/skull.md | work/peregrine-skull | battles | done READY |
-| messy-tests-flight | lead | peregrine/briefs/messy-tests-flight.md | work/peregrine-messy-tests | nothing | taken 2026-12-31 17:51 UTC |
+| messy-tests-flight | lead | peregrine/briefs/messy-tests-flight.md | work/peregrine-messy-tests | nothing | done (lead, 2027-01-01 07:00 UTC: its files are in studio, fitted to the joined game; its two page faults are mended) |
 | webkit-pass | queue | peregrine/briefs/webkit-pass.md | work/peregrine-webkit-pass | battles | done NOT READY |
+
+Closed by the lead on 2027-01-01 at 07:00 UTC (31 Dec, 23:00 Pacific): the top-down level with the skull is on the private page. The hourly task turns itself off when it next reads this file.
