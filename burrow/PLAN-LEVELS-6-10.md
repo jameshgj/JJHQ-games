@@ -708,3 +708,25 @@ worker owns.
   for the four test chats (the wave mended; what is known and open; a flat picture is not a fault).
   The pack waits only for 2f's last steps; the pictures of Levels 8, 9 and 10 are in their last checks and are joined
   as they come, before the pack if they are there, after it if not.
+- 19:54, THE LAST THREE PICTURES JOINED: ALL TEN LEVELS NOW HAVE THEIR PATH-TRACED PICTURES (rows P89 and P10 done).
+  Levels 8 and 9 (chat on Opus, 12:28 to 19:42, three full renders each, two Opus checkers): `start.jpg` 388 and 393 KB,
+  door tiles, three fields in each `level.json`; misalignment 1.58 and 2.50 units at worst (limit 3; over it only at
+  crumbs of the ground map one or two cells thin, which no picture can show and which change no play in 1,134 games).
+  Level 10 (chat on Opus, 16:35 to 19:37, five full renders): `start.jpg` 388 KB, door tiles; 2.12 units at worst.
+  All three use Level 6's standard and Level 7's two additions (the deadly drop fades to black; water in ice reads as
+  water); 8 and 9 add `--fine` and `--door-wall` (caves in earth keep their sun; Level 9's low roof no longer cuts the
+  door's top), Level 10 adds `--pit` (no false bank of sunlit snow on the back wall of a pit open to the sky). Each
+  level folder differs from the working one only in `start.jpg`, `door.webp` and the three fields; `sim`: ten home at
+  83.909, 79.829 and 103.204 s, as before. The coordinator looked at `pictures-8-9-compare.jpg` and
+  `home-before-dark.jpg` (Levels 6, 7 and 10 side by side): one world; the plain-standard twins the chats kept beside
+  them are not wanted. Left as they are, from the chats' own lists: the flat black foot of Level 9's drop; a plain white
+  square of snow to tunnel through on Level 9 (true to the ground); small sunlit chips; two straws in Level 8's drop.
+  THE RENDER TOOL: the 8-and-9 chat's patch, which holds Level 7's whole, is now in `tools/render_level.py` (`--deep`,
+  `--water`, `--tile-from`, `--murk`, `--fine`, `--door-wall`; with none of them given it draws as before). Level 10's
+  `--pit` patch was made on Level 7's alone and does not go on top without a small merge by hand: it is kept in
+  `handoff/critter-escape-picture-10-render.diff` for after this build.
+- 19:54, THE RULES CHAT IS READY TOO (row R8b done; on Opus, 13:02 to 19:34): all four of its changes built, proved
+  and checked by its own Opus helper, with three small ones more. Its first three are in this build since 17:05. The
+  decision of 19:16 stands (it came 18 minutes after it, and a merge would mean one more round of sweeps and a second
+  check before the pack): its last four are the first job of the next version, already proved on its branch
+  `work/critter-escape-rules-8b`; its note is in `handoff/`.
