@@ -11,12 +11,18 @@ const f1=v=>Math.round(v*10)/10,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
 const view=async(w,h)=>p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});
 // Every section but the battles' own flies in peace (__peace): no craft, so that rock, the picture and the instruments are measured alone.
-const load=async(hash,war)=>{await p.goto('about:blank');await p.goto(URL0+(hash==null?SMALL:hash));await p.waitForFunction('window.__ready===true',{timeout:300000});if(!war)await p.evaluate(()=>window.__peace&&__peace(true));};
+const load=async(hash,war)=>{await jumps();await p.goto('about:blank');await p.goto(URL0+(hash==null?SMALL:hash));await p.waitForFunction('window.__ready===true',{timeout:300000});if(!war)await p.evaluate(()=>window.__peace&&__peace(true));await p.evaluate(watchJumps);};
+// A test that jumps along the level (sets __game.scroll) can put the ship into rock, where it is lost some frames before the card shows: every jump is checked at the first step or frame after
+// it, and a lost ship after any jump fails the run
+const lostJumps=[];
+const watchJumps=()=>{const G=__game;let v=G.scroll,from=null;Object.defineProperty(G,'scroll',{configurable:true,enumerable:true,get:()=>v,set:x=>{if(Math.abs(x-v)>100)from=[Math.round(v-G.s0),Math.round(x-G.s0)];v=x;}});
+  window.__lostAfterJump=[];const check=()=>{if(from&&!G.hero.alive)window.__lostAfterJump.push(from);from=null;};const sim=window.__simSkip;window.__simSkip=(...a)=>{const r=sim(...a);check();return r;};window.__jumpCheck=check;};
+const jumps=async()=>lostJumps.push(...await p.evaluate(()=>{if(window.__jumpCheck)__jumpCheck();return (window.__lostAfterJump||[]).splice(0);}).catch(()=>[]));
 const frames=(n=2)=>p.evaluate(n=>new Promise(r=>{const f=()=>n--?requestAnimationFrame(f):r();f();}),n);
 const top=()=>p.evaluate(()=>__top());
 // a new flight by a real tap on START, then the run is put at s metres.  still: the level stands (spd 0), so that a place can be measured
 const flight=async(s,still)=>{await view(390,844);await load();await p.tap('#start');await p.waitForFunction('__game.mode==="play"');
-  await p.evaluate((s,still)=>{const G=__game;if(s!=null)G.scroll=G.s0+s;G.tc.on=0;if(still)G.spd=0;},s,still);await frames(3);};
+  await p.evaluate((s,still)=>{const G=__game;if(s!=null)G.scroll=G.s0+s;G.tc.on=0;if(still)G.spd=0;},s,still);await frames(3);await jumps();};
 const overlaps=`window.__over=()=>{const T=__terrain,s=T.TS(),h=__game.hero,k=[h.roll,h.pitch];h.roll=h.pitch=0;let n=0;for(const q of __ship.points())if(T.floorH(q[1],s+q[2])>q[3])n++;h.roll=k[0];h.pitch=k[1];__ship.pose();return n;}`;      // the chase game's own judgement: every point of the true outline against the true shapes
 const touch=async(x,y)=>p.touchscreen.touchStart(x,y);
 // move a finger to (x,y) in steps of at most `step` px, a frame or two apart, noting how far the ship is behind it and overlaps
@@ -180,7 +186,7 @@ async TO3(){ await view(390,844);await load();await p.evaluate(overlaps);await p
       for(;i<480&&h.alive;i++){h.pxX+=sd*3;__simSkip(1/60-1e-9);if(G.hull<was){times.push(+G.t.toFixed(3));was=G.hull;}}const gaps=times.slice(1).map((t,k)=>+(t-times[k]).toFixed(2));out.push({sd,gaps,lost:!h.alive,why:G.why||'',hullAtStart:G.hullMax});G.spd=1;}return out;});
   say('TO3 a thumb that keeps pushing: one hull point a second at most; with the hull gone the ship is lost and the card will say why',many.every(r=>r.gaps.length===3&&r.gaps.every(g=>g>=.99&&g<1.2)&&r.lost&&/^Hull gone: you pushed it into .+\./.test(r.why)),many);
   // b: a still thumb beside a wall, carried through bends: pushed by the least, never damaged (nose-first into a face is another matter)
-  const w=await p.evaluate(()=>{const G=__game,h=G.hero,runs=[];for(const from of [700,1500,2150,2950,3750,4500,5750,6500])for(const u of [.2,.8]){ __flyTop(0,'still');G.scroll=G.s0+from;G.hero.fire=1e9;__terrain.ROCKS.stand.clear();G.tp.u=u;__simSkip(1/60-1e-9);let moved=0,worst=0,inRock=0,was=G.tp.u;
+  const w=await p.evaluate(()=>{const G=__game,h=G.hero,runs=[];for(const from of [700,1500,2150,2950,3750,4500,5750,6500])for(const u of [.2,.8]){ __flyTop(0,'still');G.scroll=G.s0+from;G.hero.fire=1e9;for(const k of __terrain.STACKS)if(k[11])k[5]=1;G.tp.u=u;__simSkip(1/60-1e-9);let moved=0,worst=0,inRock=0,was=G.tp.u;
         for(let i=0;i<180&&h.alive;i++){__simSkip(1/60-1e-9);if(!h.alive)break;const d=Math.abs(G.tp.u-was)*390;moved+=d;worst=Math.max(worst,d);was=G.tp.u;if(__over())inRock++;}
         runs.push({from,u,movedPx:+moved.toFixed(1),mostInAFrame:+worst.toFixed(1),hits:G.nHits,inRock,lost:!h.alive,why:h.alive?'':G.why}); }return runs;});
   const pushed=w.filter(r=>r.movedPx>3&&!r.lost);
@@ -311,8 +317,8 @@ async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({con
     const runs=[];for(let s=1;s<=12;s++)runs.push(['casual',s]);for(const v of [.45,.6,.77])runs.push(['still',1,v]);
     for(const [who,seed,v] of runs){ __flyTop(0,'still',seed);const step=__thumb(who,seed);if(v)G.tp.v=v;G.hullMax=G.hull=999;const o={who,seed,v:v||null,strikes:0,behind:0,near:[],over:0};const seen=new Set();
       for(let i=0;i<60*70&&G.mode==='play';i++){ G.hull=999;G.shield=G.shieldMax;step(1/60);
-        // a still ship is still but for a standing rock, which it steps round and comes back
-        if(v){const q=__topSee(),k=q.rock,to=k&&k.y-q.ship.y<320&&k.y-q.ship.y>-40?k.u+(k.u>q.mid?-1:1)*(k.half+13):0;G.hero.pxX+=Math.max(-10,Math.min(10,(to-q.ship.u)*q.ppm.x));}
+        // a still ship is quite still: the standing rock, which is not under test here and takes a still ship when craft are eating its bolts, is taken out of its way
+        if(v)__terrain.ROCKS.stand.clear();
         // who is close, and has not flipped, as this step begins
         const h=G.hero,up=G.tf.filter(e=>!e.away&&e.move==='overtake'&&e.phase<2&&Math.abs(e.x-h.x)<24&&Math.abs(e.y-h.y)<24),was=G.nHits,flying=G.tf.length;
         __simSkip(1/60-1e-9);for(const e of up){seen.add(e);if(Math.abs(e.h)>=12)o.over++;}
@@ -377,7 +383,8 @@ async TBwatch(){ await view(390,844);await load(SMALL,true);await p.addScriptTag
       for(const e of G.tf){ if(e.away){const q=seen.get(e);if(q)q.gone=true;continue;}let q=seen.get(e);if(!q||q.gone){q={was:null,hist:[],run:0,first:true};seen.set(e,q);out.craft++;}
         const y=e.s-s,[X,Y]=__cam(e.x,y,e.h),on=X>0&&X<W&&Y>0&&Y<H&&e.h<118,n=nose(e);
         if(on&&q.was){ const v=[(e.x-q.was[0])/dt,(e.s-q.was[1])/dt,(e.h-q.was[2])/dt];
-          if(Math.hypot(...v)>3)out.noseErr=Math.max(out.noseErr,ang(v,n));
+          /* TB1 is over the ground: the heavy's short loop is nearly flat and its nose goes round at an even rate so that the flip is seen, so there only the ground headings are compared */
+          const flat=e.role==='heavy'&&e.phase===1,g=a=>flat?[a[0],a[1],0]:a;if(Math.hypot(...v)>3&&(!flat||Math.hypot(n[0],n[1])>.2))out.noseErr=Math.max(out.noseErr,ang(g(v),g(n)));
           q.hist.push(n);if(q.hist.length>12)out.turn02=Math.max(out.turn02,ang(q.hist.shift(),n));
           if(v[1]>3&&!(e.move==='overtake'&&e.phase<2)&&!e.brk&&out.backward.length<4)out.backward.push([e.role,e.move,e.phase,Math.round(v[1]),+t.toFixed(1)]); }
         if(on&&q.first){ q.first=false;const edge=Y<60?'top':Y>H-60?'bottom':X<40||X>W-40?'side':'middle';
@@ -437,6 +444,7 @@ async speed(){ const q=await b.newPage();q.on('pageerror',e=>errs.push(e.message
   await q.close();say('TK/TV the title times the scene of the version that will be flown',r.plain.first[0]===true&&r.plain.first[1]===true&&r.chase.first[0]===false&&r.chase.first[1]===true,r); }
 };
 try{ for(const [name,run] of Object.entries(sections)){ if(ONLY&&!ONLY.includes(name))continue;try{await run();}catch(e){say(name+' did not run',false,String(e&&e.message||e));} }
+  await jumps();say('no jump along the level left a lost ship',lostJumps.length===0,lostJumps.slice(0,8));
   say('no page errors',errs.length===0,errs.slice(0,5)); }
 finally{ await b.close(); }
 process.exit(ok?0:1);
