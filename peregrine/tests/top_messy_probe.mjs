@@ -1,5 +1,5 @@
 // Small named probes that print the numbers behind a failing line of top_messy_test.mjs.   PROBE=<name> node peregrine/tests/top_messy_probe.mjs
-// Takes PAGE, CHROME, FULL, SIZES (default 393x852) like the test.
+// Takes PAGE, CHROME, FULL, SIZES (default 393x852) like the test.  OUT=<folder> keeps pictures (bare, plume, turnside).
 import {launch,open,wait} from './top_messy_lib.mjs';
 const SIZES=(process.env.SIZES||'393x852').split(',').map(s=>s.split('x').map(Number));
 const b=await launch();const P={
@@ -56,6 +56,40 @@ P.turn=async(g,[W,H])=>{ const read=()=>g.p.evaluate(()=>{const s=__tm_ship(),r=
     await g.view(W,H);await g.frames(4);console.log(' turned upright again',JSON.stringify(await read()));
     if((await g.S()).panel){await g.tap('#resume',78);await g.frames(4);console.log(' and resumed',JSON.stringify(await read()));}
     await g.hand.all(); } };
+// TF3 in the first drawn frame after a stretch stepped with __simSkip (random play, seed 3002, action 168: the centre 7 px below its box for one frame).
+// The picture on its side, the ship parked in the bottom right corner of its box, the level stepped to about 880 m as the session did.  Printed for the last stepped
+// frames and then for the drawn frames that follow: the ship's place as the page reports it (__top), as the true outline projects on the picture (__tm_ship),
+// the bottom of the box by the spec and as the page reports it, the ship's share of the height, and the camera's yaw.
+P.step=async(g,[W,H])=>{ await g.view(H,W);await g.start();const r=await g.p.evaluate(()=>__tm_rect());console.log('picture',JSON.stringify(r));
+  await g.hand.down(1,r.l+r.w*.3,r.t+r.h*.3);await g.hand.move(1,r.l+r.w*.3+400,r.t+r.h*.3+400);await g.hand.up(1);
+  const stepped=(sec,fps)=>g.p.evaluate((sec,dt)=>{const G=__game,out=[];G.paused=true;for(let i=0,n=Math.round(sec/dt);i<n&&G.mode==='play'&&G.hero.alive;i++){__simSkip(dt-1e-9,dt);const q=__top(),rr=__tm_rect();
+      out.push([Math.round(__terrain.TS()),+q.y.toFixed(1),+q.box.y1.toFixed(1),+(rr.h-112*rr.w/390).toFixed(1),+G.tp.v.toFixed(4),+q.x.toFixed(1),+q.cam.yaw.toFixed(2)]);}G.paused=false;return out;},sec,1/fps);
+  await stepped(.97,60);await g.frames(2);await stepped(3.94,60);await g.frames(2);
+  await g.p.evaluate(()=>__tm_record(o=>{const q=__top(),rr=__tm_rect();o.row=[Math.round(__terrain.TS()),+q.y.toFixed(1),+(o.y-rr.t).toFixed(1),+q.box.y1.toFixed(1),+(rr.h-112*rr.w/390).toFixed(1),+__game.tp.v.toFixed(4),+q.x.toFixed(1),+(o.x-rr.l).toFixed(1),+q.cam.yaw.toFixed(2)];}));
+  await g.frames(2);const rows=await stepped(+(process.env.STEP||.74),20);await g.frames(6);const rec=await g.p.evaluate(()=>__tm_stop());
+  console.log('stepped at 20 a second [metre, y by __top, box bottom by the page, by the spec, share of the height, x, camera yaw]');for(const q of rows)console.log(' ',JSON.stringify(q));
+  console.log('drawn frames, two before the step and those after [metre, y by __top, y of the projected outline, box bottom by the page, by the spec, share, x by __top, x projected, yaw]');for(const q of rec)console.log(' ',JSON.stringify(q.row)); };
+// TF3 and "everything stays on the screen" at the sides when the phone is turned (random play, seed 3003, action 217: 24 px of the ship off the picture while paused).
+// The ship is put against a side with the picture on its side, the phone is turned upright, and RESUME is tapped: the place before, after the turn, frame by frame after
+// RESUME, and flying.  Then the other way round: against a side upright, turned on its side.
+P.turnside=async(g,[W,H])=>{ const read=()=>g.p.evaluate(()=>{const s=__tm_ship(),r=__tm_rect(),q=__top();return {paused:!!__game.paused,panel:__tm_shown('#paused'),alive:__game.hero.alive,picture:[Math.round(r.w),Math.round(r.h)],x:+(s.x-r.l).toFixed(1),y:+(s.y-r.t).toFixed(1),
+      shipLeftRight:[+(s.l-r.l).toFixed(1),+(s.r-r.l).toFixed(1)],sidePct:+(Math.min(s.l-r.l,r.l+r.w-s.r)/r.w*100).toFixed(2),whollyOnThePicture:s.l>=r.l-.5&&s.r<=r.l+r.w+.5,boxThePageReportsX:[+q.box.x0.toFixed(1),+q.box.x1.toFixed(1)],shareOfWidth:+__game.tp.u.toFixed(4)};});
+  for(const [from,to,name] of [[[H,W],[W,H],'on its side, then turned upright'],[[W,H],[H,W],'upright, then turned on its side']])for(const dir of [1,-1]){ await g.view(...from);await g.start();await g.at(220,true);const r=await g.p.evaluate(()=>__tm_rect());
+    await g.hand.down(1,r.l+r.w*.5,r.t+r.h*.6);await g.hand.move(1,r.l+r.w*.5+dir*600,r.t+r.h*.6);await g.hand.up(1);await g.frames(3);
+    console.log((dir>0?'right':'left')+' side, '+name+': before',JSON.stringify(await read()));
+    await g.view(...to);await g.frames(4);console.log(' turned',JSON.stringify(await read()));
+    if(process.env.OUT){const fs=await import('fs');fs.mkdirSync(process.env.OUT,{recursive:true});await g.p.screenshot({path:`${process.env.OUT}/turnside_${dir>0?'right':'left'}_to_${to.join('x')}.png`});}
+    if((await g.S()).panel){ await g.p.evaluate(()=>__tm_record(o=>{const rr=__tm_rect();o.row=[o.paused?1:0,+(o.x-rr.l).toFixed(1),+(Math.min(o.l-rr.l,rr.l+rr.w-o.r)/rr.w*100).toFixed(2)];}));await g.tap('#resume',77);await g.frames(14);const rec=await g.p.evaluate(()=>__tm_stop());
+      console.log(' after RESUME, frame by frame [paused, x of the centre, least side %]',JSON.stringify(rec.map(q=>q.row))); }
+    console.log(' flying',JSON.stringify(await read()));await g.hand.all(); } };
+// What a hit does to the ship's place on the picture (random play, seed 3002, action 168: the centre 7 px below its box for one drawn frame, not after a turn).
+// The thumb drives the ship into the left wall where the canyon is narrow.  For the frames around the first hit: hits so far, the game's shake value, and the ship's place
+// as the page reports it (__top) and as the true outline projects on the picture.
+P.shake=async(g,[W,H])=>{ await g.start();await g.at(1545,true);await g.hand.down(1,W*.6,H*.6);
+  await g.p.evaluate(()=>__tm_record(o=>{const q=__top(),rr=__tm_rect();o.row=[o.hits,+(__game.shake||0).toFixed(3),+q.x.toFixed(1),+(o.x-rr.l).toFixed(1),+q.y.toFixed(1),+(o.y-rr.t).toFixed(1)];}));
+  await g.hand.drag(1,W*.6-500,H*.6,25,1);await g.frames(14);const rec=await g.p.evaluate(()=>__tm_stop());await g.hand.up(1);
+  const i=rec.findIndex(q=>q.row[0]>0);console.log('frames from two before the first hit [hits, shake, x by __top, x projected, y by __top, y projected]');for(const q of rec.slice(Math.max(0,i-2),i<0?3:i+16))console.log(' ',JSON.stringify(q.row));
+  if(i<0)console.log(' no hit in',rec.length,'frames; the last:',JSON.stringify(rec.length?rec[rec.length-1].row:null)); };
 const name=process.env.PROBE;
 if(!P[name]){console.log('PROBE= one of: '+Object.keys(P).join(' '));}
 else for(const size of SIZES){const g=await open(b,{size});console.log('# '+name+' '+size.join('x'));await P[name](g,size);if(g.errs.length)console.log('errors',g.errs.slice(0,5));await g.ctx.close();}
