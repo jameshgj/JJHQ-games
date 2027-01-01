@@ -1,0 +1,6 @@
+first at 94 | on the floor left of it: 0 win, 0 refused, 0 fail | on its slope, upper half: 8 win, 0 refused, 0 fail | lower half: 10 win, 2 refused, 0 fail
+first at 105 | on the floor left of it: 2 win, 2 refused, 0 fail | on its slope, upper half: 6 win, 0 refused, 0 fail | lower half: 4 win, 3 refused, 1 fail
+first at 115 | on the floor left of it: 5 win, 2 refused, 0 fail | on its slope, upper half: 8 win, 0 refused, 0 fail | lower half: 4 win, 3 refused, 4 fail
+first at 125 | on the floor left of it: 8 win, 2 refused, 0 fail | on its slope, upper half: 9 win, 0 refused, 0 fail | lower half: 1 win, 4 refused, 6 fail
+first at 135 | on the floor left of it: 12 win, 2 refused, 0 fail | on its slope, upper half: 5 win, 0 refused, 1 fail | lower half: 0 win, 3 refused, 5 fail
+first at 145 | on the floor left of it: 15 win, 2 refused, 0 fail | on its slope, upper half: 4 win, 0 refused, 2 fail | lower half: 0 win, 0 refused, 5 fail

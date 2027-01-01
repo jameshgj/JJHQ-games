@@ -1,0 +1,6 @@
+slope from 102 (foot at 118,440): left spare 8 (y 521..529); left hard 29 (y 440..529); right noWall 30 (y 440..450); right first go 23 (y 503..529); left noWall 79 (y 440..519); left edge 2 (y 529..529); right spare 34 (y 452..502); right hard 31 (y 440..440)
+slope from 110 (foot at 114,440): left spare 8 (y 522..531); left hard 107 (y 440..531); right noWall 26 (y 440..450); right first go 24 (y 503..531); right spare 34 (y 452..502); right hard 31 (y 440..440)
+slope from 120 (foot at 76,484): left hard 106 (y 440..534); right hard 31 (y 440..440); right first go 26 (y 503..534); right spare 34 (y 452..502); left spare 6 (y 525..533); right noWall 21 (y 440..450)
+slope from 130 (foot at 38,533): left spare 8 (y 527..536); left hard 100 (y 440..536); right hard 31 (y 440..440); right first go 27 (y 503..536); right spare 34 (y 452..502); right noWall 16 (y 440..450)
+slope from 140 (foot at 59,522): left hard 100 (y 440..539); right hard 31 (y 440..440); right spare 34 (y 452..502); right first go 29 (y 503..539); left spare 5 (y 531..537); right noWall 11 (y 440..450)
+slope from 152 (foot at 125,468): left hard 93 (y 440..542); right hard 28 (y 440..440); right spare 34 (y 452..502); right first go 31 (y 503..542); left spare 7 (y 533..541); right noWall 7 (y 442..450)

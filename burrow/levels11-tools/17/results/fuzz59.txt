@@ -1,0 +1,3 @@
+under-the-pond: 1000 games, won 190, lost 673, stuck at 400 s 137 (passed 192, finish() 18); 27304 actions (2386 jobs taken, 660 releases); stuck flag withdrawn without help in 0 games; guards that fell 6; failed games 0
+  refusals: none 9053, nobody 366, noRoom 2130, job 85, hard 3439, noWall 209, gone 1159, over 891, guard 292, climb 355, digging 243, headingTunnel 25, falling 17, building 39, leaving 15, nothing 18, edge 4
+exit 0

@@ -1,0 +1,73 @@
+under-the-pond: need 8 of 10, jobs guard 1, tunnel 2, slant 1, build 2; the demo: all (10 home)
+
+guard (guard): 119 tries
+  right  x 59-60    y 400       pass 9 home (1 water)  first: 1 water at 244,450
+  right  x 65-65    y 400       stuck 0 home [no spare]
+  right  x 71-71    y 400       pass 9 home (1 water)  first: 1 water at 244,450
+  right  x 75-95    y 400       all
+  right  x 100-435  y 440..508  all
+  left   x 104-198  y 440..512  all
+  left   x 200-210  y 522..533  stuck 0 home [no spare]
+  left   x 215-224  y 537..538  all
+  total: all 111, stuck 5, pass 3
+
+slant (slant): 69 tries
+  right  x 14-50    y 400       refused: Ice and stone cannot be dug.
+  right  x 59-70    y 400       refused: Ice and stone cannot be dug.
+  right  x 65-95    y 400       early refused: Ice and stone cannot be dug.
+  right  x 75-96    y 400       not reached
+  right  x 100-145  y 440       all
+  right  x 151-241  y 440       refused: Ice and stone cannot be dug.
+  left   x 14-74    y 400       refused: Ice and stone cannot be dug.
+  left   x 80-82    y 400       not reached
+  total: refused 52, not reached 7, all 10
+
+tunnel (tunnel): 108 tries
+  right  x 14-50    y 400       refused: No wall ahead to tunnel.
+  right  x 59-71    y 400       refused: No wall ahead to tunnel.
+  right  x 60-65    y 400       early refused: No wall ahead to tunnel.
+  right  x 75-95    y 400       early refused: No wall ahead to tunnel.
+  right  x 76-96    y 400       not reached
+  right  x 100-220  y 440..538  all
+  right  x 100-116  y 440       early refused: No wall ahead to tunnel.
+  left   x 14-74    y 400       refused: Ice and stone cannot be dug.
+  left   x 80-82    y 400       not reached
+  left   x 105-114  y 440       refused: Ice and stone cannot be dug.
+  left   x 119-119  y 442       stuck 0 home [spare demo]
+  left   x 125-127  y 447..449  refused: Ice and stone cannot be dug.
+  left   x 130-200  y 452..522  stuck 0 home [spare demo]
+  left   x 204-224  y 527..538  stuck 0 home [spare ok]
+  total: refused 42, not reached 7, stuck 27, all 32
+
+build (build): 154 tries
+  right  x 14-14    y 400       lost 0 home (4 water) [spare demo]  first: 4 water at 368,571
+  right  x 15-20    y 400       lost 0 home (3 water) [spare demo]  first: 3 water at 368,571
+  right  x 16-16    y 400       early lost 0 home (3 water) [spare demo]  first: 3 water at 368,571
+  right  x 25-70    y 400       stuck 0 home (2 water) [spare demo]  first: 2 water at 368,571
+  right  x 26-30    y 400       early stuck 0 home (2 water) [spare demo]  first: 2 water at 368,571
+  right  x 40-40    y 400       early stuck 0 home (2 water) [spare demo]  first: 2 water at 368,571
+  right  x 50-50    y 400       early stuck 0 home (2 water) [spare demo]  first: 2 water at 368,571
+  right  x 59-65    y 400       early lost 0 home (3 water) [spare demo]  first: 3 water at 368,571
+  right  x 71-95    y 400       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  right  x 75-96    y 400       not reached
+  right  x 100-255  y 440..538  not reached
+  right  x 100-116  y 440       early refused: No room to build here.
+  right  x 121-130  y 443..453  early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  right  x 125-125  y 448       early stuck 0 home (1 water) [spare 0]  first: 1 water at 244,450
+  right  x 217-220  y 537..538  early refused: No room to build here.
+  right  x 260-260  y 538       stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  right  x 265-295  y 538       refused: No room to build here.
+  right  x 300-366  y 538       all
+  left   x 14-14    y 400       early refused: No room to build here.
+  left   x 15-30    y 400       refused: No room to build here.
+  left   x 31-31    y 400       stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 35-35    y 400       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 40-74    y 400       stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 45-45    y 400       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 55-55    y 400       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 80-82    y 400       not reached
+  left   x 105-114  y 440       early refused: No room to build here.
+  left   x 119-119  y 442       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  left   x 125-220  y 447..538  early refused: No room to build here.
+  left   x 224-224  y 538       early stuck 0 home (1 water) [spare demo]  first: 1 water at 368,571
+  total: refused 48, stuck 39, not reached 46, lost 7, all 14

@@ -1,0 +1,94 @@
+under-the-pond: need 8 of 10, jobs guard 1, tunnel 2, slant 2, build 2; the demo: all (10 home)
+
+guard (guard): 38 tries
+  right  x 147-331  y 440       all
+  total: all 38
+
+slant (slant): 81 tries
+  right  x 93-140   y 440       stuck 0 home [spare demo]
+  right  x 147-205  y 440       refused: Ice and stone cannot be dug.
+  right  x 156-160  y 440       early refused: Ice and stone cannot be dug.
+  right  x 180-180  y 440       early refused: Ice and stone cannot be dug.
+  right  x 191-195  y 440       early refused: Ice and stone cannot be dug.
+  right  x 206-211  y 440       early refused: Ice and stone cannot be dug.
+  right  x 210-331  y 440       not reached
+  left   x 94-99    y 440       refused: Ice and stone cannot be dug.
+  left   x 105-150  y 440       all
+  left   x 155-206  y 440       refused: Ice and stone cannot be dug.
+  left   x 214-214  y 440       not reached
+  total: refused 34, all 10, not reached 26, stuck 11
+
+tunnel (tunnel): 127 tries
+  right  x 147-206  y 440       refused: Ice and stone cannot be dug.
+  right  x 150-156  y 440       early refused: Ice and stone cannot be dug.
+  right  x 165-171  y 440       early refused: Ice and stone cannot be dug.
+  right  x 180-180  y 440       early refused: Ice and stone cannot be dug.
+  right  x 211-330  y 440       not reached
+  right  x 211-211  y 440       early refused: Ice and stone cannot be dug.
+  right  x 135-141  y 449..444  refused: No wall ahead to tunnel.
+  right  x 78-131   y 499..454  stuck 0 home [spare demo]
+  right  x 37-71    y 540..514  all
+  left   x 145-150  y 440       early refused: Ice and stone cannot be dug.
+  left   x 155-206  y 440       refused: Ice and stone cannot be dug.
+  left   x 164-170  y 440       early refused: Ice and stone cannot be dug.
+  left   x 180-190  y 440       early refused: Ice and stone cannot be dug.
+  left   x 205-205  y 440       early refused: Ice and stone cannot be dug.
+  left   x 214-214  y 440       not reached
+  left   x 40-40    y 540       refused: Ice and stone cannot be dug.
+  left   x 44-149   y 540..440  stuck 0 home [spare demo]
+  total: refused 42, stuck 48, not reached 26, all 11
+
+build (build): 222 tries
+  right  x 147-156  y 440       early refused: No room to build here.
+  right  x 151-185  y 440       refused: No room to build here.
+  right  x 165-171  y 440       early refused: No room to build here.
+  right  x 180-180  y 440       early refused: No room to build here.
+  right  x 191-191  y 440       early refused: No room to build here.
+  right  x 194-206  y 440       refused: No room to build here.
+  right  x 211-211  y 440       early refused: No room to build here.
+  right  x 145-145  y 441       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  right  x 141-141  y 444       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 121-131  y 464..454  early refused: No room to build here.
+  right  x 110-110  y 467       early lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  right  x 101-101  y 476       early lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 78-78    y 499       early lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 84-135   y 500..449  refused: No room to build here.
+  right  x 81-106   y 501..479  early refused: No room to build here.
+  right  x 53-53    y 524       early lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  right  x 56-71    y 526..514  early refused: No room to build here.
+  right  x 48-48    y 529       early lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 37-37    y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 41-101   y 540       refused: No room to build here.
+  right  x 105-105  y 540       lost 0 home (6 water) [spare demo]  first: 6 water at 373,581
+  right  x 110-110  y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  right  x 116-121  y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 125-130  y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  right  x 135-185  y 540       refused: No room to build here.
+  right  x 190-200  y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  right  x 204-285  y 548       refused: No room to build here.
+  right  x 290-370  y 548       all
+  left   x 145-206  y 440       refused: No room to build here.
+  left   x 155-164  y 440       early refused: No room to build here.
+  left   x 175-175  y 440       early refused: No room to build here.
+  left   x 190-190  y 440       early refused: No room to build here.
+  left   x 199-199  y 440       early refused: No room to build here.
+  left   x 139-139  y 445       lost 0 home (3 water) [spare 0]  first: 3 water at 373,581
+  left   x 139-139  y 445       early stuck 0 home (1 water) [spare 0]  first: 1 water at 373,581
+  left   x 129-135  y 455..450  early lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 130-134  y 455..450  lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 109-125  y 475..460  refused: No room to build here.
+  left   x 99-119   y 485..464  early refused: No room to build here.
+  left   x 79-90    y 498..494  early refused: No room to build here.
+  left   x 39-100   y 540..484  refused: No room to build here.
+  left   x 40-69    y 540..515  early refused: No room to build here.
+  left   x 60-65    y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 75-80    y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 85-85    y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  left   x 90-102   y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 110-110  y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  left   x 115-115  y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 119-135  y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  left   x 140-166  y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  left   x 175-175  y 540       lost 0 home (4 water) [spare demo]  first: 4 water at 373,581
+  left   x 180-188  y 540       lost 0 home (3 water) [spare demo]  first: 3 water at 373,581
+  total: refused 155, lost 49, stuck 1, all 17

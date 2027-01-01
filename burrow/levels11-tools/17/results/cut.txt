@@ -1,0 +1,4 @@
+as it is               {'balcony': True, 'door': True, 'crack': True}
+without the pond gap   {'balcony': True, 'door': True, 'crack': True}
+and without x < 130 at the height of the stone bed {'balcony': False, 'door': False, 'crack': False}
+at y 477 the stone runs without a break from x 131 to x 389

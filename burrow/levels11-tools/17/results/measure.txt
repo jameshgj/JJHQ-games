@@ -1,0 +1,19 @@
+a  pond: from the slot at x 332 ground at 440 | x 336 water at 446 | lake: balcony x 371 ground at 548 | x 375 water at 578
+b  no taps: first out 0.60 s; deaths 8.47 s after, 8.97 s after, 10.63 s after, 11.13 s after ; home 0
+c  Guard on lemming 1 : x 147..333 (0.0..8.4 s after the first is out): 10 home
+c  Guard on lemming 2 : x 147..331 (1.2..8.7 s after the first is out): 9 home
+c  Guard on lemming 3 : x 147..330 (2.4..10.4 s after the first is out): 8 home
+c  Guard on lemming 4 : x 147..331 (3.6..10.9 s after the first is out): 7 home
+c  first tap 8 s after the first is out: lemming 1 at x 326 taken -> home 10 lost 0 t 88.2
+d  the tunnel opens at 35.2 s; the first walker reaches the balcony 4.1 s later; from there 3.5 s to the brink
+d  Build 0 s after the first walker steps out on the balcony: home 10 lost 0
+d  Build 1 s after the first walker steps out on the balcony: home 10 lost 0
+d  Build 2 s after the first walker steps out on the balcony: home 10 lost 0
+d  Build 3 s after the first walker steps out on the balcony: home 10 lost 0
+d  Build 4 s after the first walker steps out on the balcony: home 8 lost 2
+d  Build 5 s after the first walker steps out on the balcony: home 8 lost 2
+d  Build 6 s after the first walker steps out on the balcony: home 7 lost 3
+d  Build 8 s after the first walker steps out on the balcony: home 7 lost 3
+d  Build 10 s after the first walker steps out on the balcony: home 2 lost 8
+d  Build 12 s after the first walker steps out on the balcony: home 1 lost 9
+d  Build 15 s after the first walker steps out on the balcony: home 1 lost 9

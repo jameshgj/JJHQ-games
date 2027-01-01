@@ -1,0 +1,10 @@
+guard on #1 10 home: 63 places (147..333)
+guard on #2 9 home: 63 places (147..333)
+guard on #3 8 home: 63 places (147..333)
+guard on #4 0 home: 63 places (147..333)
+slant {"refused":188,"taken":0} still alive a minute later: none
+tunnel {"refused":188,"taken":0} still alive a minute later: none
+build {"refused":188,"taken":0} still alive a minute later: none
+no guard at all, slant right at 170 -> best 0 {"sx":140,"sw":14,"tx":190,"tw":400,"bx":302}
+no guard at all, slant right at 200 -> best 0 {"sx":140,"sw":14,"tx":190,"tw":400,"bx":302}
+no guard at all, slant right at 230 -> best 0 {"sx":140,"sw":14,"tx":190,"tw":400,"bx":302}

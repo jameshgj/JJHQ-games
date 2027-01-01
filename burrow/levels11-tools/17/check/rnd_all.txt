@@ -1,0 +1,3 @@
+all seed 202 {"games":2500,"round":2163,"homeMax":10,"wins":38,"crossed":0,"builds":0,"taken":{"guard":344,"slant":4708,"tunnel":4922,"build":4608},"refused":{"tunnel":29710,"build":35080,"slant":17463}} 75s
+losses: pond x335:2810  lake x370:1700  pond x345:2
+odd: []

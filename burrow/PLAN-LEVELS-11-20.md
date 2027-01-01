@@ -217,3 +217,18 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   way on from here. Or tap a guard twice to send it walking." while a job in the tray still wins, and following it
   loses the band. Decided: the card comes only when nothing in the tray can be given, and it names the guard only
   where a what-if shows nobody is lost (brief "Step H", to run after Step G in the lead's chat).
+- 1 Jan, 14:11: LEVEL 17 (Under the Pond) joined, the first from a worker chat: handed back READY at 13:47, two hours
+  after it started. As built: the pond's stone bed reaches back under the burrow, so a slope towards the pond ends on
+  stone; the way is down the other way, past the end of the stone, a tunnel back under it, and a stair at once over a
+  second lake. Tray Guard 1, Slant 2, Tunnel 2, Build 2 (a spare of each worker job: with the table's numbers 61 sweep
+  rows had no way back). No row without a way back; first loss with no taps at 8.5 s; the solver's 722 wins all use
+  Guard, Slant, Tunnel and Build; its own Opus check ran twice and two misses were mended. Fuzz: 1 of 4,000 failed, by
+  the open rules fault "a Slant at the end of a stair can cut stair pieces for nothing" (not the level's). The lead
+  read the note, looked at the sketch and ran the solution (ten home, 81.1 s). Its picture chat (X17) started.
+  Noted from its note: the rules' own line at the pass mark is `text.allHome` ("All ten are home.") though eight are
+  home (`rules.js` line 1041; the page says its own words, S2): for the open list. Other levels with a low ice roof
+  may want its two one-cell dips (a strip where a Slant is taken and stopped at once).
+  At 14:09 otherwise: L13 was mended after its first independent check and is in its second; L14, L15 have shape and
+  solution and are in their proofs; L16 has a settled design and is building its ground; L18, L19, L20 are building
+  shapes; X11 is rendering. In the lead's chat: L12's last proofs are running; the page helper has the scenario suite
+  green at both sizes (1361 and 1225 checks) and is running the new `tests/retest.sh`.

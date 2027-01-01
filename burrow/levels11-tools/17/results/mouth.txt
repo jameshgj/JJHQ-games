@@ -1,0 +1,2 @@
+slope dug: {"taps":118,"won by going on":99,"won with the spare Slant":19,"lost":0}
+tunnel begun: {"taps":97,"won by going on":81,"won with the spare Slant":16,"lost":0}

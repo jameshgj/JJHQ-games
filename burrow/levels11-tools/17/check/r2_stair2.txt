@@ -1,0 +1,12 @@
+first stair at 291 | being built 10:156 ref:8 | standing 10:209 ref:15
+first stair at 297 | being built 10:163 ref:1 | standing 10:215 ref:1
+first stair at 304 | being built 10:165 | standing 10:210
+first stair at 310 | being built 10:163 | standing 10:203
+first stair at 318 | being built 10:154 | standing 10:196
+first stair at 327 | being built 10:154 | standing 10:186
+first stair at 335 | being built 10:149 ref:1 | standing 10:89 ref:1
+first stair at 345 | being built 10:48 | standing 10:70 ref:10
+first stair at 355 | being built 10:28 | standing 10:57 ref:13
+first stair at 363 | being built 10:6 | standing 10:47 ref:15
+first stair at 371 | being built  | standing 10:37 ref:17
+all second Builds (home + already lost): {"10":2705,"ref":82}
