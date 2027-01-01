@@ -1,0 +1,5 @@
+random play, 3000 games, a job every 5 s on average: passed 32 (1.1%), all ten 25, lost 0, longest fall 106
+winning job sets: [["build+build+guard+tunnel+tunnel",23],["build+build+guard+tunnel",6],["build+build+guard+tunnel+tunnel+tunnel",2],["build+guard+tunnel",1]]
+random wins without a Tunnel over the ice from a stair: 0 []
+solver wins replayed: 7 of 7; without a Tunnel over the ice from a stair (or not winning on replay): 0 []
+where the Tunnel over the ice began in those wins: on the stair's own wood 10, on the ice step the stair leads to 29
