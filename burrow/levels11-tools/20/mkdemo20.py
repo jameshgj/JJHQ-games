@@ -1,0 +1,30 @@
+# writes demo.js from gen20's numbers (geo.json). usage: python3 mkdemo20.py <level folder>
+import json, os, sys
+g = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geo.json')))
+G = type('G', (), g)
+head = '''// The scout goes first and far; the hollow holds the band, not a guard; both guards are for the two drops on the way home.
+// Each entry is used once, on the first living lemming that matches `when`.
+
+'''
+way = ('// the band sets off to the left: `at` and `way` count from the burrow\'s side\nconst at = (b) => 480 - b.x, way = (b) => -b.dir;\n' if g['mirror'] else
+       '// `at` and `way` count from the burrow\'s side\nconst at = (b) => b.x, way = (b) => b.dir;\n')
+body = f'''const walks = (b, y0, y1) => b.state === 'walk' && !b.aim && b.y > y0 && b.y <= y1;
+const last = (state) => state.spawned >= state.level.total;
+// both stairs stand and the first guard is at its place
+const ready = (state) => state.counts.build === 0 && state.counts.guard < 2 && state.lems.every((l) => l.state !== 'build');
+
+export default [
+  {{key: 'glide', job: 'glide', when: (b) => b.id === 0 && walks(b, {G.S - 4}, {G.S}) && at(b) >= {G.p1}}},
+  {{key: 'dig', job: 'dig', when: (b) => walks(b, {G.S - 4}, {G.S}) && b.id > 0 && way(b) > 0 && at(b) >= {G.p0 + 18} && at(b) < {G.p1 - 7}}},
+  {{key: 'build', job: 'build', when: (b) => walks(b, {G.S + 60}, {G.F1}) && at(b) > {G.E1 + 14} && at(b) < {G.X1 - 8} && way(b) < 0}},
+  {{key: 'tunnel', job: 'tunnel', when: (b) => walks(b, {G.yb - 1}, {G.yb}) && at(b) > {G.X2} && at(b) < {G.B1} && way(b) < 0}},
+  {{key: 'build2', job: 'build', when: (b) => walks(b, {G.yb}, {G.F2}) && at(b) > {G.E2 + 14} && at(b) < {G.X2 - 8} && way(b) < 0}},
+  {{key: 'guard', job: 'guard', when: (b) => walks(b, {G.C - 2}, {G.C}) && way(b) < 0 && at(b) < {G.a1 + 50}}},
+  {{key: 'tunnel2', job: 'tunnel', when: (b, state) => last(state) && walks(b, {G.H - 1}, {G.H}) && way(b) > 0 && ready(state)}},
+  {{key: 'slant', job: 'slant', when: (b) => walks(b, {G.C - G.bh - 1}, {G.C}) && way(b) > 0 && at(b) > {G.E2 - G.k - G.bank + 8}}},
+  {{key: 'guard2', job: 'guard', when: (b) => walks(b, {G.D - 2}, {G.D}) && way(b) > 0 && at(b) > {G.b0 - 50}}},
+  {{key: 'release', release: true, when: (b, state) => last(state) && b.y < {G.D - 20} && state.lems.every((l) => !l.alive || l === b || l.y > {G.D - 20})}},
+  {{key: 'release2', release: true, when: (b, state) => last(state) && state.lems.every((l) => !l.alive || l === b || l.state === 'exit')}}
+];
+'''
+open(os.path.join(sys.argv[1], 'demo.js'), 'w').write(head + way + body)
