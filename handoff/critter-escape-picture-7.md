@@ -1,14 +1,22 @@
 # Critter Escape: the path-traced picture of Level 7 (`hold-the-line`)
 NOT READY: the final render (deep shaft, blue water) is measured and on this branch; the last independent check is running.
 
-## For any other picture chat (Levels 8, 9 and 10 have the same things)
-Updated 17:00. `handoff/critter-escape-picture-7-render.diff` fits the render tool on `studio` (with `--shade` and `--lining`) and adds, each behind its
-own option: `--deep` (a drop longer than 200 units fades to near black as it goes down), `--water R,G,B,DENSITY`, `--murk M` with `--murk-blue` (the
-Levels 8 and 9 chat's own idea, in blue), `--tile-from X` (keeps the open door's tile off the steps), and a small cure inside `--shade`.
-WHAT FRESH EYES SAID ABOUT WATER IN ICE: two viewers who knew nothing were shown each picture. A light GREEN pool in an ice basin: both said "slime"
-first and gave "water" 22 and 15 points of 100. The standard's nearly black pool: 40 and 55. A deep BLUE pool with a surface line, darker below:
-both said "water" first, 76 and 72. The level's approved mock-up paints it deep blue too. The options for it:
-`--water 0.143,0.529,0.586,0.035 --murk 0.35 --murk-blue` (previews: `hold-the-line-previews-water.jpg`, K4).
+## For the chat that renders Level 10 (and any other picture chat): the FINAL options, 31 Dec, 17:10
+Level 7's final picture was made with
+
+    --width 1075 --tiles --tile-from 423 --shade 32 --lining 2 --deep --water 0.143,0.529,0.586,0.035 --murk 0.35 --murk-blue
+
+(`--tile-from 423` is this level's own: its bridge ends just before its door. Leave it out where no bridge does.)
+**The patch changed with the numbers.** `handoff/critter-escape-picture-7-render.diff` now also carries `--murk` and `--murk-blue`. If you applied an
+earlier one, take a clean `tools/render_level.py` from `studio` first, then `git apply -p3` the new one (tried on the tool as it is on
+`studio`: it applies). What each option does:
+- `--deep`: a drop longer than 200 units (175 kills) fades to near black as it goes down; no sun and no loose stones on its floor.
+- `--water R,G,B,DENSITY`: the colour and clearness of every pool. `--murk M` with `--murk-blue`: for pools walled in ice, light at the surface,
+  darker below, faint ripples and a pale waterline (the Levels 8 and 9 chat's own idea, here in blue).
+- inside `--shade`: a lit patch under 8 units wide is a bump in a wall and gets no sun (it showed as a white chip).
+Why blue, when this note said green until 17:00: viewers who knew nothing were shown each water. The light GREEN one: "slime" was the
+first word of both, "water" got 22 and 15 points of 100. The plain standard's nearly black one: 40 and 55. This BLUE one: "water" was the first
+word of both, 76 and 72. The approved mock-up paints Level 7's water deep blue too. Previews: `hold-the-line-previews-water.jpg` (K4).
 
 ## Done
 - Row P7 of `burrow/QUEUE.md` marked taken and pushed to `studio` (that one line only).
