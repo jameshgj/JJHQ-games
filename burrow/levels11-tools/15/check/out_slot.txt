@@ -1,0 +1,1 @@
+138 starts x 54 to 110; 106 kill; the slot at the far wall, in units: how many {"1":10,"2":11,"3":14,"4":11,"5":16,"6":14,"7":15,"8":7,"9":6,"10":2}

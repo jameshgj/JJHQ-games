@@ -1,0 +1,73 @@
+T1 first stair on the first unit of the shore (318): home 10/10/10, dead 0/0/0
+      5.967 build>0 318.16> | 15.633 dig>1 115.87< | 24.85 build>0 309.7< | 38.983 tunnel>3 113.2>
+T2 first stair at the last unit before the water (382.1): home 10/10/10, dead 0/0/0
+      8.833 build>0 382.14> | 20.9 dig>1 115.87< | 22.65 build>3 309.67< | 36.467 tunnel>1 114.65>
+T3 first stair at 381: home 10/10/10, dead 0/0/0
+      8.783 build>0 381.02> | 20.8 dig>1 115.87< | 23.5 build>0 309.92< | 37.65 tunnel>1 111.8>
+T4 Build half a second early, on the chute (refused), then again at 322: home 10/10/10, dead 0/0/0
+      5.433 build>0 306.25> NO:noRoom | 6.15 build>0 322.25> | 15.967 dig>1 115.87< | 24.833 build>0 309.7< | 38.967 tunnel>2 120.19>
+T5 Dig a second early at 140 (ice, refused), then at 134: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 16.883 dig>1 139.86< NO:hard | 17.133 dig>1 133.76< | 24.833 build>0 309.79< | 39.15 tunnel>2 122.11>
+T6 Dig at the last unit of the patch (96 to 97): home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 18.65 dig>1 96.75< | 24.833 build>0 309.79< | 38.967 tunnel>1 101.94>
+T7 Dig at 99: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 18.567 dig>1 98.79< | 24.833 build>0 309.79< | 38.967 tunnel>1 106.04>
+T8 Dig too late at 94 (bare stone, refused), then the second back at 116: home 9/9/9, dead 1/1/1
+      7.183 build>0 345.31> | 18.767 dig>1 93.91< NO:hard | 23.667 dig>2 115.95< | 24.833 build>0 309.79< | 39.2 tunnel>3 109.42>
+      end: 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+T9 second stair on the chute at 352 (refused), then at 341: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 22.95 build>0 351.82< NO:noRoom | 23.45 build>0 340.66< | 39 tunnel>1 113.83>
+T10 second stair in the last units before the gap (271 to 272.5): home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 26.517 build>0 272.22< | 38.967 tunnel>1 113.02>
+T11 second stair given to the one just behind the leader: home 9/9/9, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 25.283 build>4 304.78< | 39.033 tunnel>1 114.65>
+      end: 0:walk@232,603> 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+T12 second stair one second late, the leader has just dropped into the gap; next one gets it: home 8/8/8, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 27.05 build>6 318.61< | 41.267 tunnel>2 112.48>
+      end: 0:walk@232,603> 1:- 2:- 3:- 4:walk@254,603< 5:- 6:- 7:- 8:- 9:-
+T13 Tunnel to one in mid-turn in the pit: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 24.833 build>0 309.79< | 39.467 tunnel>3 109.42>
+T14 Tunnel to one that has just landed in the pit, facing the shaft (refused), then again: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 23.65 tunnel>2 122.88< NO:hard | 24.833 build>0 309.79< | 38.967 tunnel>1 113.02>
+P1 both stairs in one place: lemming 1 begins a second where the first began: home 0/0/0, dead 0/0/0
+      7.183 build>0 345.31> | 8 build>1 343.16> | 21.733 dig>2 115.95<
+      end: 0:walk@232,603> 1:walk@247,603> 2:walk@111,372> 3:walk@112,372> 4:walk@111,372< 5:walk@240,603< 6:walk@250,603< 7:walk@239,603< 8:walk@248,603< 9:walk@239,603<
+P2 the second stair begun at the top of the first by the builder: home 0/0/0, dead 0/0/0
+      7.183 build>0 345.31> | 16.033 build>0 446.31> NO:noRoom | 17.867 dig>1 115.87<
+      end: 0:walk@232,603> 1:walk@111,372< 2:walk@109,372> 3:walk@122,372< 4:walk@254,603< 5:walk@240,603< 6:walk@250,603< 7:walk@239,603< 8:walk@248,603< 9:walk@239,603<
+P3 pit dug by the third back: home 8/8/8, dead 2/2/2
+      7.183 build>0 345.31> | 24.833 build>0 309.79< | 25.033 dig>3 115.71< | 38.967 tunnel>3 115.29>
+      end: 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+P4 pit dug by the second back, Tunnel to the third while it digs: home 7/7/7, dead 1/1/1
+      7.183 build>0 345.31> | 23.667 dig>2 115.95< | 24.833 build>0 309.79< | 25.4 tunnel>3 109.42>
+      end: 0:- 1:- 2:walk@113,372< 3:walk@121,372> 4:- 5:- 6:- 7:- 8:- 9:-
+P5 Tunnel to the digger in the very step its dig stops: home 7/7/7, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 21.6 tunnel>1 115.87< | 24.833 build>0 309.79<
+      end: 0:- 1:walk@108,370> 2:walk@114,372> 3:walk@112,372< 4:- 5:- 6:- 7:- 8:- 9:-
+P6 Tunnel to the digger one step later, then tapped again when it faces right: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 21.667 tunnel>1 114.24< NO:hard | 21.883 tunnel>1 109.36> | 24.833 build>0 309.79<
+P7 Tunnel and second Build in one frame: home 10/10/10, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 25.283 build>0 299.74< | 25.283 tunnel>1 120.74>
+P8 lemming 0 drowns, lemming 1 begins the first stair: home 9/9/9, dead 1/1/1
+      8.083 build>1 345.19> | 21.9 dig>2 115.95< | 25.067 build>1 309.98< | 38.967 tunnel>4 114.33>
+      end: 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+P9 two drown, lemming 2 begins the first stair: home 8/8/8, dead 2/2/2
+      9.867 build>2 345.15> | 20.267 dig>3 115.71< | 27.267 build>2 309.79< | 41.3 tunnel>3 122.01>
+      end: 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+P10 no second stair until the whole band is out of the pit (it waits in the gap): home 6/6/6, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 21.883 tunnel>1 109.36> | 30.017 build>8 303.79<
+      end: 0:walk@232,603> 1:- 2:- 3:- 4:walk@254,603< 5:walk@240,603< 6:walk@250,603< 7:- 8:- 9:-
+P11 second stair over the shaft from 95, then Dig and Tunnel: home 0/0/0, dead 3/3/3
+      7.183 build>0 345.31> | 18.733 build>1 94.72<
+      end: 0:walk@232,603> 1:- 2:- 3:- 4:walk@254,603< 5:walk@240,603< 6:walk@250,603< 7:walk@239,603< 8:walk@248,603< 9:walk@239,603<
+P12 a Build to the one that fell into the gap: home 0/0/0, dead 0/0/0
+      7.183 build>0 345.31> | 17.867 dig>1 115.87< | 28.533 build>0 232.04>
+      end: 0:walk@247,597< 1:walk@111,372< 2:walk@109,372> 3:walk@122,372< 4:walk@233,603< 5:walk@258,594> 6:walk@236,600> 7:walk@237,600< 8:walk@246,597< 9:walk@238,600<
+P13 the one turned back first gets a Build on the shore, facing the chute: home 0/0/0, dead 1/1/1
+      7.183 build>0 345.31> | 8.567 build>1 342.75< | 17.967 dig>3 115.71<
+      end: 0:walk@232,603> 1:walk@113,372> 2:- 3:walk@121,372> 4:walk@254,603< 5:walk@240,603< 6:walk@250,603< 7:walk@239,603< 8:walk@248,603< 9:walk@239,603<
+P14 first stair and, half a second later, the next one builds on it (stairs overlap): home 0/0/0, dead 0/0/0
+      7.183 build>0 345.31> | 8.2 build>1 348.04> | 22.167 dig>2 115.95<
+      end: 0:walk@232,603> 1:walk@247,603> 2:walk@113,372< 3:walk@112,372< 4:walk@121,372< 5:walk@240,603< 6:walk@251,603< 7:walk@239,603< 8:walk@248,603< 9:walk@240,603<
+P15 everything as late as it will go: stair 381, Dig 97, second stair 272, Tunnel last: home 10/10/10, dead 0/0/0
+      8.783 build>0 381.02> | 21.567 dig>1 97.16< | 25.2 build>0 271.98< | 37.65 tunnel>1 100.72>

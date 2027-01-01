@@ -8,7 +8,7 @@ const hist = {}, top = []; let over8 = 0;
 for (let g = 0; g < games; g++) {
   const dt = pick([1 / 60, 1 / 60, 1 / 60, 1 / 30, 1 / 20]), kind = rnd() < 0.5 ? 'A' : rnd() < 0.5 ? 'B' : 'C';
   const s = fresh(); const plan = []; let w = null, x1 = null, xb = null, hold = null;
-  if (kind !== 'C') { w = rnd() < 0.75 ? 0 : rnd() < 0.7 ? 1 : 2; x1 = rnd() < 0.4 ? U(370, 382) : U(318, 382); }
+  if (kind !== 'C') { w = rnd() < 0.75 ? 0 : rnd() < 0.7 ? 1 : 2; x1 = rnd() < 0.4 ? U(370, 380.8) : U(318, 380.8); }      // the last unit (382 to 383) is known to pass: left out
   if (kind === 'A') xb = U(274, 342);
   const k = kind === 'C' ? 4 + Math.floor(rnd() * 8) : Math.floor(rnd() * 5);
   for (let i = 0; i < k; i++) plan.push({t: U(kind === 'C' ? 1 : 6, 45), job: kind === 'A' ? pick(['dig', 'tunnel', 'dig']) : pick(['build', 'build', 'build', 'dig', 'tunnel'])});

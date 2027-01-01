@@ -1,0 +1,21 @@
+build, every 1 frames, dt 0.0167: 9405 taps
+  cellar floor < (second)                    x 318-330   taps 58    ten 32, pass 26, not 0
+  first chute < (second)                     x 224-318   taps 700   ten 0, pass 0, not 60 (x 224.0-231.9, worst 0 home); refused 640 "No room to build here."
+  first chute > (first)                      x 224-318   taps 712   ten 0, pass 0, not 0; refused 712 "No room to build here."
+  first chute > (second)                     x 224-318   taps 1650  ten 0, pass 0, not 0; refused 1650 "No room to build here."
+  hill, burrow to chute < (second)           x 198-224   taps 194   ten 0, pass 0, not 148 (x 198.0-223.8, worst 0 home); refused 46 "No room to build here."
+  hill, burrow to chute > (first)            x 198-224   taps 307   ten 0, pass 0, not 0; refused 307 "No room to build here."
+  hill, burrow to chute > (second)           x 198-224   taps 340   ten 0, pass 0, not 0; refused 340 "No room to build here."
+  hill, ice left of the burrow < (second)    x 136-198   taps 459   ten 0, pass 0, not 459 (x 136.2-197.6, worst 0 home)
+  hill, snow patch < (second)                x 112-136   taps 131   ten 0, pass 0, not 131 (x 111.8-136.0, worst 0 home)
+  landing < (second)                         x 441-462   taps 369   ten 0, pass 0, not 0; refused 369 "No room to build here."
+  landing > (second)                         x 453-462   taps 215   ten 0, pass 0, not 0; refused 215 "No room to build here."
+  on the first stair < (second)              x 348-408   taps 273   ten 0, pass 0, not 273 (x 348.0-407.9, worst 0 home)
+  on the first stair > (second)              x 348-453   taps 1842  ten 0, pass 0, not 1627 (x 348.0-440.0, worst 0 home); refused 215 "No room to build here."
+  pit < (second)                             x 105-119   taps 150   ten 0, pass 0, not 0; refused 150 "No room to build here."
+  pit > (second)                             x 105-119   taps 88    ten 0, pass 0, not 0; refused 88 "No room to build here."
+  second chute < (second)                    x 330-441   taps 936   ten 35, pass 32, not 0; refused 869 "No room to build here."
+  shore < (second)                           x 318-348   taps 223   ten 0, pass 0, not 134 (x 330.1-347.9, worst 0 home); refused 89 "No room to build here."
+  shore > (first)                            x 318-345   taps 87    ten 74, pass 13, not 0
+  shore > (second)                           x 318-348   taps 659   ten 0, pass 0, not 659 (x 318.1-348.0, worst 0 home)
+  tunnel or hollow < (second)                x 314-318   taps 12    ten 12, pass 0, not 0

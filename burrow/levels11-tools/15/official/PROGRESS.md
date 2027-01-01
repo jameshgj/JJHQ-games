@@ -1,4 +1,4 @@
 # progress
-done: sweep, a, b, c
-in hand: d, e (every.mjs queue, official/runde.sh)
+done: sweep, a, b, c, e (every.mjs)
+in hand: d (wrongidea, nopit)
 next: solver, fuzz, sims, RESULTS

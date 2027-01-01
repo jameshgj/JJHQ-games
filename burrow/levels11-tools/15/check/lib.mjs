@@ -7,9 +7,14 @@ export const cells = new Uint8Array(fs.readFileSync(D + 'mask.bin'));
 export const W = level.size.w, H = level.size.h;
 export {R};
 const Y0 = 200 * W, Y1 = 700 * W;                       // only these rows can change (the scan below checks nothing else does)
-const proto = R.createGame(level, cells);
-const pristine = {solid: proto.grid.solid.slice(), wood: proto.grid.wood.slice(), dug: proto.grid.dug.slice(), stair: proto.grid.stair.slice()};
+let proto = R.createGame(level, cells);
+let pristine = {solid: proto.grid.solid.slice(), wood: proto.grid.wood.slice(), dug: proto.grid.dug.slice(), stair: proto.grid.stair.slice()};
 const pool = [];
+// Try another ground (a changed copy of the cells), in memory only.
+export function setGround(c) {
+  proto = R.createGame(level, c); pool.length = 0;
+  pristine = {solid: proto.grid.solid.slice(), wood: proto.grid.wood.slice(), dug: proto.grid.dug.slice(), stair: proto.grid.stair.slice()};
+}
 function grids() {
   const g = pool.pop() ?? {solid: new Uint8Array(W * H), wood: new Uint8Array(W * H), dug: new Uint8Array(W * H), stair: new Uint8Array(W * H),
     hard: proto.grid.hard, water: proto.grid.water, earth: proto.grid.earth};

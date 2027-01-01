@@ -22,3 +22,12 @@ Own harness: `lib.mjs` (clone, tap, run on engine/rules.js). Ground in letters: 
 - First stair, finely spaced starts (`stair1_fine.mjs`, `out_stair1_fine.txt`): 1,748 at 1/60 s and 582 at 1/20 s, all ten get down the hole and out of the hollow on to it. PASS.
 - One wrong tap put into the sensible play at every 0.1 s (`onewrong.mjs X1`, `out_onewrong*.txt`): a Build wasted anywhere (hill, chute-1 top, shore, on the stair) ends with 0 home, all alive.
   A Dig on the bridge (x 383 to 390, 455 to 459) is taken, walks a few units, is given back in 0.3 s (`digstair3.mjs`): harmless.
+- Random search without a dig on the patch (`skip_random.mjs`, `out_skip_random.txt`): 36,000 plays with the last unit left out: none with 8. With it in (24,000 plays): 137 passes, all the last-unit one
+  as far as listed.
+- Hollow (`hollow.mjs X1 5`, `out_hollow.txt`, 3,969 second Builds from 5 starts of the first stair): nobody gets into the hollow without the tunnel, no second stair shuts the hole.
+- Fuzz with invariants (`inv.mjs 2500 11`, `out_inv.txt`): nobody hangs, walks in ground or is boxed in; those left behind are in the gap or in the pit only.
+- Odd taps and plays (`odd.mjs [T1..P15]`, `out_odd.txt`), each at 1/60, 1/30, 1/20 s: same result at all three. Losing ones: T11 (Build to the one behind: 9), T12 (a second late: 8),
+  P4 (Tunnel while the second back digs: 7), P5 (Tunnel in the step the dig stops: 7), P10 (6), wasted second Builds P1 P2 P11 P12 P13 P14 (0, nobody dead but in P11 three, P13 one).
+- FOUND (shaft): `shaftbridge.mjs`, `out_shaftbridge.txt`: a second stair over the shaft holds everybody from 32 of 138 starts at x 54 to 110; from the others it stops a sliver short of the
+  far wall and three die in the slot.
+- Next: cures tried in memory (`cure.mjs`), then REPORT.md.

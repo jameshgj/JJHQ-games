@@ -1,0 +1,17 @@
+tunnel, every 1 frames, dt 0.0333: 4648 taps
+  cellar floor <                             x 319-330   taps 21    ten 0, pass 0, not 0; refused 21 "No wall ahead to tunnel."
+  first chute <                              x 224-318   taps 350   ten 0, pass 0, not 0; refused 350 "Ice and stone cannot be dug."
+  first chute >                              x 224-318   taps 1181  ten 0, pass 0, not 0; refused 1077 "No wall ahead to tunnel."; refused 104 "That is the edge of the level."
+  hill, burrow to chute <                    x 198-224   taps 97    ten 0, pass 0, not 0; refused 7 "Ice and stone cannot be dug."; refused 90 "No wall ahead to tunnel."
+  hill, burrow to chute >                    x 199-224   taps 320   ten 0, pass 0, not 0; refused 320 "No wall ahead to tunnel."
+  hill, ice left of the burrow <             x 136-198   taps 230   ten 0, pass 0, not 0; refused 230 "No wall ahead to tunnel."
+  hill, snow patch <                         x 111-136   taps 61    ten 0, pass 0, not 0; refused 61 "No wall ahead to tunnel."
+  landing <                                  x 441-462   taps 178   ten 0, pass 0, not 0; refused 178 "No wall ahead to tunnel."
+  landing >                                  x 453-462   taps 108   ten 0, pass 0, not 0; refused 108 "Ice and stone cannot be dug."
+  on the first stair <                       x 348-408   taps 136   ten 0, pass 0, not 0; refused 136 "No wall ahead to tunnel."
+  on the first stair >                       x 348-453   taps 922   ten 0, pass 0, not 0; refused 291 "No wall ahead to tunnel."; refused 631 "That is the edge of the level."
+  pit <                                      x 104-118   taps 69    ten 0, pass 0, not 0; refused 69 "Ice and stone cannot be dug."
+  pit >                                      x 104-118   taps 45    ten 45, pass 0, not 0
+  second chute <                             x 330-441   taps 445   ten 0, pass 0, not 0; refused 445 "No wall ahead to tunnel."
+  shore <                                    x 318-348   taps 111   ten 0, pass 0, not 0; refused 19 "No wall ahead to tunnel."; refused 92 "Ice and stone cannot be dug."
+  shore >                                    x 318-348   taps 374   ten 0, pass 0, not 0; refused 147 "No wall ahead to tunnel."; refused 121 "There is nothing there to dig."; refused 106 "That is the edge of the level."
