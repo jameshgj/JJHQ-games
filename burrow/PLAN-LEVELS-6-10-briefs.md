@@ -1059,3 +1059,101 @@ RULES
 REPORT (short, plain): for each of the runs: checks passed and failed before your mends and after; every mend (check,
 cause, change) in a table; every PAGE fault still red, with rule, evidence, steps; every question for the lead; what you
 did not run. Budget: aim under 250,000 tokens; at 300,000 stop, write where you are, and report.
+
+## Step 5d: the scenarios at the small phone size, before the full test (helper in the lead chat, Sonnet, high; added 31 Dec, 16:37)
+
+WHY. The scenario suite has run in full on the finished page only at 390x844 with the "All games" button. The small
+size, 360x640 without that button, is where a one-line bar or a card stops fitting, and the page has gained a sound
+button on the start card and on the pause bar since that size was last run. The full test (four separate chats, list B
+of `tests/FULL_RUN.md`) will run it; your job is to run it first, so that they meet a page and tests already in order.
+
+YOU CHANGE TESTS ONLY, by the same rules as Step 5c above: read Step 5c's paragraphs "RULES" and "KNOWN BEFORE YOU
+START" in this file (they are your rules too), `tests/FULL_RUN.md` (section 6 and "Traps already met"), and the last
+section of `TAPS.md` (2.7, extended today: `land` and `glide` from 30 units, the close-up's size, `next` never empty,
+the "Loading..." button not disabled). The earlier helper's report, for what was already mended and why:
+`/home/claude/work/out/t26/report.md`.
+
+WHAT TO DO, in `/home/claude/work/out/t360/` (`PROGRESS.md` kept current, `DONE`, `report.md`, logs)
+1. Pack your own copy: `cd /home/claude/work && node critter/tools/pack.mjs out/t360/pack` (the page and all ten
+   levels as they are now; Level 10 is new today).
+2. `cd critter && node tests/scenarios.mjs --build /home/claude/work/out/t360/pack --size 360x640 --with26 --json
+   /home/claude/work/out/t360/sc360.json > /home/claude/work/out/t360/sc360.out 2>&1`, started detached (`setsid nohup
+   ... &`); it takes 35 to 45 minutes: look no more often than every five minutes.
+3. Judge every FAIL from its trace. The test's own fault: mend it and run that tag again alone. The page's fault: leave
+   it red and report the rule's sentence, what the page did, the steps, and a picture if the fault is one of layout
+   (save a screenshot at 360x640 of the moment). A thing TAPS does not settle: a question, with what the page does.
+4. If the budget allows, also the clips: `node tests/lib/messy_clips.mjs --build <pack> --out
+   /home/claude/work/out/t360/clips` (three minutes), and LOOK at every sheet it makes: say what looks wrong at this
+   size (something cut off, overlapping, unreadable, a button under another).
+Known red, not yours: the wave at the door (E1, E2). One browser run at a time. If another job starts heavy work on
+this machine while you run (you will see load), real-time checks may wobble: rerun those alone before believing them.
+
+REPORT (short): checks passed and failed, before and after your mends; each mend (check, cause, change); each page
+fault with rule, evidence, steps and picture path; questions; what you did not run. Budget: aim under 150,000 tokens;
+stop and report at 200,000.
+
+## Step 2f: the last rules pass of this build, and the ten levels proved on the final rules (helper in the lead chat, Sonnet, high; an Opus helper checks after). Folder `/home/claude/work/out/rules2f/`
+
+WHEN. After the lead has joined job R8b's changes into `/home/claude/work/critter/engine/rules.js` (the lead says so
+in your prompt, with what R8b changed). You work on the files as they then stand. Nobody else changes them meanwhile.
+Read "## Step 1" in this file for how a rules pass is done here (a check that fails before and passes after, in
+`tests/rules_fair.mjs`; the smallest change that does it; nothing that alters what a level's own solution does).
+
+THREE CHANGES, each made and proved on its own before the next (keep a copy of `rules.js` after each: `after_A.js`...):
+A. THE WAVE AT THE DOOR (TAPS 2.7, "E1, E2"). One lemming stays 0.85 s longer at the door: it must be the one whose
+   arrival makes the pass mark (the eighth to reach the door on a level that needs eight). Today it is the one before
+   (`engine/rules.js`, about line 731: `b.state = 'exit'` is set first and the lemmings in `exit` are then counted,
+   itself included, against `need - 1`). Checks: on two levels' own solutions the `wave` of 0.85 is on the eighth to
+   enter `exit` and on no other; on a play where only seven reach the door, on nobody.
+B. ICE UNDER A STAIR STAYS ICE (TAPS R1: "Stair pieces in the bite do not change this: if ice or stone would stop the
+   whole bite, it is refused"). Today `addStep()` marks every cell of a piece as wood, also ice and stone cells that
+   the piece overlaps (the first piece of every stair overlaps the top rows of the floor it starts from), and `bite()`,
+   `carve()` and the look at line 414 take a hard cell with wood on it as not hard. So a Dig tapped on a lemming on a
+   stair's foot is TAKEN, cuts the stair, and the band walks into the water: on Level 10 668 such taps lost somebody.
+   The grid already knows which wood was laid on open air (`stair`). Mend it so that ice and stone are never made
+   diggable and never removed, whatever lies on them, and such a Dig, Tunnel or Slant is refused and not spent with
+   R1's line; wood laid on open air is still cut away by a job that is rightly taken (R2). The reproductions are the
+   Level 10 checker's: `/home/claude/work/out/levels6/L10/check2/stairdig.mjs`, `sd2.mjs`, `why.mjs` (read
+   `check2/REPORT.md`, "New fault: a Dig on the stair can drown the band", and `lib.mjs` for the harness). Checks: a
+   Dig on the first piece of a stair begun on ice is refused, nothing spent, the stair whole; the same on stone; a Dig
+   on a stair begun on snow still digs as before; `stairdig.mjs` for Build places 208 to 216 and 226 to 237 on Level
+   10: no tap loses anybody. Then the same kind of search on Levels 7 and 9 (their stairs also start from ice over
+   water): point the scripts at them (`check2/lib.mjs` reads the level folder; `reg/lib.mjs` takes `LEVEL_DIR`).
+C. TWO TUNNELS SIDE BY SIDE (try it; stop after an honest hour of your work if it does not yield, and say exactly what
+   you found). Two lemmings tunnelling a few units apart: the one behind sees open air ahead through the other's cut
+   (the look-ahead in `tunnel()` samples 8, 12 and 16 units ahead and steps over a remnant two cells thick) and stops;
+   and the tidying `carve` after a break-through takes nothing from a box that holds any ice. Where ice lies at the
+   far foot, one column of wall stays and both Tunnels are spent. Reproduction: `L10/manager/tt_trace.mjs` on the first
+   round's level (its files are in `L10/round1/`; read `L10/manager/` and the note
+   `/home/claude/studio/handoff/critter-escape-level-10.md`, "For the lead", point 4). A mend must not change any
+   level's own solution. If you leave it: write the two sentences for TAPS's "open" list.
+
+THE PROOFS, on the rules with everything in (R8b's, A, B, and C if made). Before-figures come from a copy of the rules
+as you found them (`before.js`), so every table has before and after:
+1. `node tests/rules_fair.mjs`: all pass (480 before R8b; more with R8b's and yours).
+2. The ten levels' own solutions (`node tests/sim.mjs <name>` for dig-down, stand-guard, soft-landing, turn-back,
+   level1, up-and-over, hold-the-line, two-ways-down, long-way-round, home-before-dark): ten home each. Times before
+   and after: only the wave may move a time, by 0.85 s at most; say which levels and why. The stair cells each
+   solution lays: the same cells before and after (B may change which cells are MARKED wood under a stair; say so
+   plainly if it does, and show that what a lemming can stand on, and what the page is told to draw, is unchanged:
+   the page draws stairs from the rules' events and grids, see `engine/view.js`, search `wood` and `stair`).
+3. `node tests/sweep.mjs --level <name> --all --spare` for all ten levels, before and after: rows by outcome, side by
+   side; no new lost or stuck row; name every row that changed and why (B should turn lost rows on Levels 7, 9 and 10
+   into refused ones). Run sweeps one at a time; if a browser test is running on this machine (another helper's; you
+   will see `node tests/scenarios.mjs` in `pgrep -af node`), wait until it has finished before starting sweeps.
+4. `node tests/fuzz_rules.mjs`: 1000 games each level on seeds 23 and 67: 0 failed; every failure replayed and judged.
+5. `node tests/solve.mjs <name>` for each level, so that `tests/reports/<name>.json` is from the final rules and levels.
+6. The browser, last (needs the machine quiet): `cd /home/claude/work && node critter/tools/pack.mjs out/rules2f/pack`,
+   then in `critter`: `node tests/scenarios.mjs --build /home/claude/work/out/rules2f/pack --size 390x844 --home
+   --with26 --only E1,E2,R1,R2,R3` : all green (E1 and E2 were red only for the wave), and
+   `node tests/check_packed.mjs /home/claude/work/out/rules2f/pack`: 62 ok.
+
+YOU MAY CHANGE: `engine/rules.js`, `tests/rules_fair.mjs`, and `tests/fuzz_rules.mjs` only if a check of its own is
+wrong (say why). Nothing else: no level, no page, no other test. If a level's own solution stops working, stop and
+report: do not touch the level.
+
+REPORT (short): for A, B, C: what you changed (lines), the checks that failed before and pass after; the six proofs
+as tables; every sweep row that changed; the sentences TAPS needs (changed rules, and the "open" list if C is left);
+what you did not run. Keep `PROGRESS.md` current after every step (this server has restarted several times today: a
+resumed helper must be able to see where it was), and `DONE` at the end. Budget: aim under 250,000 tokens; at 300,000
+stop, write where you are, and report.
