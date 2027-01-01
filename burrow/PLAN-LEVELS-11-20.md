@@ -63,3 +63,15 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
 ## Log
 - 31 Dec, 20:25: plan written; job M1 added to the queue (the hourly task takes it at 21:02). Nothing else of this
   stretch starts before the ten-level build is delivered.
+- 31 Dec, 21:33: M1 came back NOT READY after 19 minutes (taken 21:02, handed back 21:21): it ran three helpers side by
+  side (research, the ground and sheet scripts, the bar) and reached the brief's 300,000-token line before the poses,
+  the heart of the job, were begun. What exists is good: the research note (honest: no record was found of lemmings
+  thumping or of how well they climb; thumping is recorded for kangaroo rats, great gerbils and rabbits, climbing for
+  some voles; so both jobs are the game's own make-believe and the fact cards speak of voles, rabbits and snow),
+  picture 56 (the bar three ways; the coordinator looked: it reads well; its Thump tile is a stand-in), and scripts
+  that lay out 54 and 55 once the frames exist. FIRST MISS, so one retry at the same level with notes (James's rule):
+  STEP M1b, a Sonnet helper (high) in the lead's chat, on the lead's idle machine: poses FIRST, each looked at before
+  the next; then 35 frames at 480 by 600, one at a time at nice 19, pausing while `out/QUIET` exists (the lead's
+  browser tests come first); then the three pictures. Climb C may become "Scramble" (as a vole climbs) if a twig in
+  each paw does not come out right at the second try. Then an Opus check of the pictures and of the research note's
+  links, then the coordinator's eye, then James. Lesson for briefs: say the ORDER, and name the heart of the job.
