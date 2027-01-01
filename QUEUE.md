@@ -12,7 +12,7 @@ Briefs are on the branch `studio`. Each is complete in itself. `WORKERS.md` on `
 
 | job | by | brief (on the branch studio) | work branch | waits for | state |
 |---|---|---|---|---|---|
-| chase-regression | queue | peregrine/briefs/chase-regression.md | work/peregrine-chase-regression | nothing | taken 2026-12-31 18:01 UTC |
+| chase-regression | queue | peregrine/briefs/chase-regression.md | work/peregrine-chase-regression | nothing | done READY |
 | battles | lead | built by a helper in the lead chat | peregrine-td | nothing | done READY 2026-12-31 20:00 UTC (head 1d9b303) |
 | full-check | queue | peregrine/briefs/full-check.md | work/peregrine-full-check | battles | done READY |
 | skull | queue | peregrine/briefs/skull.md | work/peregrine-skull | battles | done READY |
