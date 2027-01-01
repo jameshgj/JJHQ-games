@@ -14,14 +14,24 @@ What James said on 1 Jan (the ten-level build had been on his private page since
 - 10:38, on the weasel: "that sounds like it's going to be complicated, although I like the idea, but it's not in
   keeping with the traditional lemmings, so maybe we want to not do it."
 
+- 11:07: "sorry, to be clear, so like the 3D photorealistic stuff we parked, right? So we're just focused on the main
+  kind of critter thing that you had the demo for. I think we can park the weasel for now for sure as well. I think that
+  overcomplicates things. Lemming's original game doesn't include stuff like that. Maybe we can add it later. I think
+  the levels hopefully are hard enough as you progress that this isn't really needed anyway. So with that in mind, what
+  is your ETA to get all this released and build out all of the levels that we've agreed?" Answered: yes, the 3D game is
+  parked and the weasel is parked (a maybe-later); all twenty levels, tested, on his private page by Saturday 2 Jan at
+  night, Sunday only if a level or a picture needs a second go; live on the games site within the hour of his yes.
+- 11:13: "Are you consulting with Fable to make sure that this is getting done efficiently as possible and running as
+  many chats as possible with as many agents as possible? Make sure that you're having the CEO make these decisions to
+  go as fast as you can, but maintaining high quality." (The coordinating chat runs on Fable: these are its decisions.)
+
 What the coordinator decided and told him (he was right about the levels: the week was the three new things):
 1. Levels 11 to 20 are built on the six jobs the game has: Guard, Dig, Tunnel, Slant, Glide, Build. Told to him: about
    two days, on his private page by Sunday 3 Jan, likely Saturday night.
 2. Climb and Thump are the next update, after the twenty. His "all sounds good" is taken as Climb A, Thump A and job
    bar B of mock-ups 54 to 56.
-3. The weasel chase is left out of this release (a second creature with its own rules and testing; it turns a puzzle
-   played at your own pace into a race the fairness tools cannot check). A den, a fixed trap like water, stays on the
-   list for a later update and needs a proper picture before anything is built.
+3. The weasel is PARKED, by James at 11:07 ("park the weasel for now for sure [...] Maybe we can add it later"): out of
+   this release, the den with it. It is not raised with him again until he raises it. The 3D chase game is parked too.
 4. The job bar shows only the jobs a level gives (bar B), so the greyed Climb button goes. `game/TAPS.md`, T1 to T4.
 5. The joined rules (job N1: 788 checks, independently checked) are the base of the twenty levels. In `burrow/game`
    since 1 Jan, 11:00: on the ten levels every solution brings ten home at the same times, and the pack passes 62 of 62.
@@ -43,11 +53,14 @@ Who does what (the table his sheet asks for):
 | F | the full test on that exact pack (`game/tests/FULL_RUN.md`) | four worker chats, started together | each list has its own independent checker; the lead judges, mends and retests |
 | D | his private page updated; one message to James | the lead | `list_files` and the page's hash |
 
-Waiting on James (asked on 1 Jan at 10:37 and 10:38, and again at the 10:45 check):
-1. Levels 1 to 10 on the live site: yes or no.
-2. The hourly task "Critter Escape: queue" switched back on, its level chats started together: yes or no.
-Until his word on 2, `QUEUE.md` stays CLOSED with the twenty rows waiting in it, and the lead's chat builds the page
-and one level at a time with its own helpers (a row it takes is marked `taken (the lead's helper)`).
+The queue (1 Jan): `QUEUE.md` is OPEN since 11:10 and the hourly task is on again since 11:12, under James's standing
+approval of 31 Dec: it starts one chat an hour, at two minutes past, on the first ready row. Levels 19 and 20 wait for
+13 to 16, whose ideas they reuse. In the lead's chat, on Sonnet helpers: the page (Step G), Level 11 and Level 12.
+Starting several chats at once means running the task now, once per job. At 11:13 the app's auto mode refused that
+("Run Routine Now"): it needs James's own yes in the chat, whatever he approved before. He was asked at 11:16, once, for
+all the groups of this plan together: the level chats, then the ten picture chats, then the four full-test chats.
+Not asked any more: an early release of levels 1 to 10 (he answered with the whole release in mind). The live site gets
+all twenty, on his yes, when they are tested and on his private page.
 
 ## Plan of 31 Dec (superseded where it differs)
 
@@ -176,3 +189,7 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   Ice" instead); briefs "Step L", "Step X" and "Step G" written; twenty rows added to `QUEUE.md`, which stays CLOSED;
   `TAPS.md` now carries the rules of 2.8 and T1 to T4 for the page. The machine restarted once more at about 10:39
   (nothing was running).
+- 1 Jan, 11:07 to 11:16: James confirmed the 3D game parked and parked the weasel; asked for the ETA (told: Saturday
+  night on his private page). The queue was opened and the hourly task switched on; running it seven times at once was
+  refused by the app's auto mode, so he was asked for his yes for all the groups together. A third helper started in
+  the lead's chat (Level 12). The page helper had T1 to T4 in the code and a first pack within ten minutes.
