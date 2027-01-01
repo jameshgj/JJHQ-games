@@ -1,0 +1,10 @@
+dig-down          pieces 0 / 0 stair cells 0 / 0 wood-marked 0 / 0 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+stand-guard       pieces 0 / 0 stair cells 0 / 0 wood-marked 0 / 0 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+soft-landing      pieces 0 / 0 stair cells 0 / 0 wood-marked 0 / 0 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+turn-back         pieces 0 / 0 stair cells 0 / 0 wood-marked 0 / 0 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+level1            pieces 12 / 12 stair cells 999 / 999 wood-marked 999 / 999 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+up-and-over       pieces 12 / 12 stair cells 760 / 760 wood-marked 790 / 790 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+hold-the-line     pieces 9 / 9 stair cells 532 / 532 wood-marked 595 / 595 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+two-ways-down     pieces 0 / 0 stair cells 0 / 0 wood-marked 0 / 0 ice-or-stone under wood 0 / 0 | before->after differs in: nothing
+long-way-round    pieces 12 / 12 stair cells 759 / 759 wood-marked 790 / 790 ice-or-stone under wood 31 / 31 | before->after differs in: nothing
+home-before-dark  pieces 12 / 12 stair cells 760 / 760 wood-marked 790 / 790 ice-or-stone under wood 30 / 30 | before->after differs in: nothing
