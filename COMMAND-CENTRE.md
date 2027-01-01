@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 15 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 17 · 2026-12-31 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -68,7 +68,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 |---|---|---|---|---|
 | Critter Escape | `burrow/` | Critter Escape chat | LIVE since 01:10 on 31 Dec: the five-level preview is on the games site (`main` 6981118, `critter-escape/`, a tile on the home page); the same build is on James's private page. It is TAPS 2.4 (from his third round of feedback) with two rare faults mended that night. Tested on the exact build: 517 scripted checks, 325 random-tap games, all five levels won by real taps. Rules, solver, fuzz, an every-starting-point sweep and an independent real-tap test are in `burrow/game/tests/`. Levels 6 to 10 are designed and he said yes to their mock-ups, but the sweep shows several need making fair before they ship | A small rules pass (list in `burrow/BRIEF.md`, paragraph `0-live24`), then levels 6 to 10 made fair and built, nine coats, levels 11 to 20. Waiting on James: his view of the fix build; slow time On or Off at the start |
 | Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo. Kept: James calls it "the 3D version that we're building" (2026-12-29) | A look test at the rendering standard (rule 10 applies in full), built on Peregrine's post-processing once that is in `toolkit/`. James: a run between seasons, or a game of its own? |
-| Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon, round 5 on James's private page since 30 Dec, 17:21. After his verdict on round 4 (hard to aim, too slow, ship too big) the chat studied nine flight shooters (`peregrine/reference/flight-shooter-study.md`) and rebuilt the framing and the play: a ship a third as wide in a level, wide view (a higher view to choose), 125 m/s, an aim ring the thumb moves with the ship following, scouts in formations that hold ahead of the ship (about 53 a flight), slow bolts that are seen coming. Kept from before: the 3D ship flown with height and roll, true-shape collisions and wing damage, the deep canyon, the lock and gun-mode switch, the mirror, the rendering standard, music. Tested before he was told: the flight guards, the messy-player suite against the touch spec (extended for the aim ring and the view switch by an independent tester), random play, four phone sizes with real taps, and the flight scan and frame cost on an Apple M2 | James branched the work on 30 Dec: the chase-view game is parked at round 5 (he flew it: "Looking good", then asked what makes it dull, saw four mock-ups, and found the programme "too much effort for now"). First a more traditional top-down version with no flying up and down and the battles first; its mock-ups were shown to him on 30 Dec at 19:25 (the same game from above at three steepnesses; the skull fight in the flatter 28 Dec view, which still runs in today's game). He picked the view that looks down 35 degrees (19:37). One battle level in it is being built (spec `peregrine/game/TOPDOWN.md`, plan `peregrine/MODEL-PLAN.md`); he hears next when the tested page is up. Queue: `peregrine/BRIEF.md` |
+| Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon, round 5 on James's private page since 30 Dec, 17:21. After his verdict on round 4 (hard to aim, too slow, ship too big) the chat studied nine flight shooters (`peregrine/reference/flight-shooter-study.md`) and rebuilt the framing and the play: a ship a third as wide in a level, wide view (a higher view to choose), 125 m/s, an aim ring the thumb moves with the ship following, scouts in formations that hold ahead of the ship (about 53 a flight), slow bolts that are seen coming. Kept from before: the 3D ship flown with height and roll, true-shape collisions and wing damage, the deep canyon, the lock and gun-mode switch, the mirror, the rendering standard, music. Tested before he was told: the flight guards, the messy-player suite against the touch spec (extended for the aim ring and the view switch by an independent tester), random play, four phone sizes with real taps, and the flight scan and frame cost on an Apple M2 | James branched the work on 30 Dec: the chase-view game is parked at round 5 (he flew it: "Looking good", then asked what makes it dull, saw four mock-ups, and found the programme "too much effort for now"). First a more traditional top-down version with no flying up and down and the battles first; its mock-ups were shown to him on 30 Dec at 19:25 (the same game from above at three steepnesses; the skull fight in the flatter 28 Dec view, which still runs in today's game). He picked the view that looks down 35 degrees (19:37). The view, the flight and the first battle level are built (31 Dec, 12:00; spec `peregrine/game/TOPDOWN.md`, plan `peregrine/MODEL-PLAN.md`); James called the first stills of the flight "Looks perfect". Being checked by chats that did not build it, through Peregrine's own hourly queue (`QUEUE.md` on the branch `peregrine-queue`); then fixes, final tests and his private page. Queue: `peregrine/BRIEF.md` |
 | Nerf | `nerf/` | Nerf chat | Feasibility: prototype on `main` (coming soon); its hit detection is weak in simulation, a better method found; bottle mock-up made | James films about 20 real shots; both methods run on the clip. `nerf/BRIEF.md` |
 | Games already on the live site | `main` | Not owned by these chats | A check found faults in Lemmingfall and Critter Rescue: `burrow/reference/site-gameplay-check.md` | James: fix the Critter Rescue faults? |
 
@@ -148,12 +148,104 @@ How the studio applies it:
 - A job over about 300,000 tokens is split before it starts. A helper's token count comes back with its report; the coordinator adds it to the plan file.
 - What a chat's main seat is set to is James's to set. A chat says once, plainly, if its seat is on a setting his sheet makes wasteful, and then does not raise it again.
 
+## HOW TO RUN BIG JOBS (James's sheet, sent to the Critter Escape chat on 31 Dec 2026, 09:24 Pacific; "applies to this chat")
+
+His sheet, word for word:
+
+> HOW TO RUN BIG JOBS (applies to this chat)
+>
+> WHO DOES WHAT
+> - This chat is the lead. It plans, hands out work, joins it together, checks it and talks to me.
+> - Fable is the CEO. Before a big job, ask it for a short table: each job, which model, what can run at the same time, what waits for what, who checks. Follow it.
+>
+> RUN IN PARALLEL, IN SEPARATE CHATS
+> - Each chat has its own small cloud machine. Lots of helpers inside one chat share that machine and slow each other down.
+> - For heavy or independent jobs, start separate chats yourself, for example as one-time scheduled tasks. Don't ask me to open them.
+> - Small jobs stay as helpers in this chat.
+> - One job per chat, named "Project: job".
+> - Give each chat a full brief. It starts with no memory of this one.
+> - Use my subscription properly: don't queue work that could run side by side.
+>
+> SHARE WORK THROUGH THE PROJECT'S PRIVATE GITHUB
+> - Each chat works on its own branch and leaves a short handoff note: what's done, what's not, what was checked, READY or NOT READY.
+> - Only the lead joins work into the main version and publishes it.
+> - Only one chat changes a shared file at a time.
+> - Worker chats don't message me. Anything that needs me goes in their note, and the lead asks me once.
+>
+> CLOUD OR MY MACBOOK
+> - Cloud by default: building, drawing, testing, research.
+> - MacBook only when a job truly needs it: my files, my apps, my home network, or a real Mac or graphics chip. Say why in one line.
+> - Check it's awake and online first, and leave nothing running on it.
+>
+> NEVER LOSE TOOLS OR CONTEXT
+> - Cloud machines don't last (about 30 days at most). Treat them as throwaway. Anything that matters goes to GitHub the same day.
+> - Keep a TOOLS.md in the project: every tool installed, its version, what it's for and how to get it back. Update it whenever you install something.
+> - Keep one setup script that gets a new machine ready in a single step.
+> - On long projects, keep a copy of the project, including TOOLS.md and the setup script, on my MacBook in ~/claude-tools.
+> - Never put passwords, keys or private links in any of these files.
+>
+> QUALITY
+> - Someone who didn't build it checks it, with real data, before I see it.
+> - Tell me what was checked and what wasn't. Only message me when I have something to look at, decide or approve.
+
+How the studio applies it (the coordinator, 31 Dec):
+
+- The games' shared place is the `studio` branch of `jameshgj/JJHQ-games`. That repository is PUBLIC (agreed on 29 Dec): nothing personal goes in, and no keys, passwords or private links, ever.
+- A worker chat is started by the lead as a one-time scheduled task named "<Game>: <job>". Its brief is complete in itself and is also saved in the game's folder. It works on its own branch `work/<game>-<job>`, cut from `studio`, and leaves `handoff/<game>-<job>.md` on that branch: done, not done, what was checked, READY or NOT READY, and anything James must decide. It never pushes to `studio` or `main` and never messages James.
+- Only the lead merges a worker's branch into `studio`, and only the lead publishes (a private page, or `main` on James's word).
+- One chat edits a shared file at a time: the plan table names the owner of each file for the job (the rules file, the page files, each level's folder, the tests).
+- `toolkit/TOOLS.md` lists every tool with its version, its use and how to get it back; `toolkit/setup.sh` makes a new machine ready in one step. Both are updated the day anything is installed.
+- Work is pushed the same day, and before any heavy job starts: a cloud machine is throwaway.
+- A copy of the studio branch is kept on James's MacBook in `~/claude-tools` once he has let a chat into that folder.
+- Small jobs stay as helpers in the lead chat; heavy or independent ones (renders, the full test run, long mock-up renders) go to their own chats.
+
+## FEWER APPROVAL CLICKS (James's sheet, sent to the Critter Escape chat on 31 Dec 2026, 09:56 Pacific)
+
+Word for word:
+
+> FEWER APPROVAL CLICKS (replaces any earlier version)
+> I approve ONE standing hourly scheduled task for this project, and I approve running it once straight away as a test. Set it up now, without asking me again.
+>
+> How it works
+> - Keep a file called QUEUE.md in this project's private GitHub repo. One line per job: what it is, where its brief is, what it must wait for, and its state (waiting / taken / done).
+> - Each hour the task starts a new chat on its own cloud machine. It marks the first ready job as taken, does only that job, and hands it back on its own GitHub branch.
+> - If no job is ready, it stops straight away.
+> - If the first line of QUEUE.md says CLOSED, it turns itself off. The lead chat writes CLOSED when the work is finished.
+> - Leave the task's approval setting on automatic, if that's allowed.
+>
+> What the task's instructions must say
+> - Each run starts with no memory of this chat, so write everything it needs.
+> - Name the exact GitHub repo, and say to attach it with push access, clone it, then read QUEUE.md.
+> - Say to finish the job without asking me anything.
+>
+> What you do
+> - Put at least one real job in QUEUE.md, then run the test. It passes when the job is marked taken and work appears on its branch.
+> - Add new jobs to QUEUE.md. Don't schedule more chats one by one.
+> - If several jobs need to start at once, plan them all first and ask me to approve them together.
+> - Make every brief complete, so the chat doing it never has to stop and ask me.
+> - If something is blocked, carry on with the other jobs and put all your questions to me in one message.
+>
+> Limits
+> - The task never publishes, deletes, spends money or messages anyone. The lead chat checks all its work first, and still asks me before doing any of those.
+
+How the studio applies it:
+
+- One standing hourly task per game, named "<Game>: queue" (Critter Escape's was made at once and run once as his test). No more one-time chats: a new job is a new row in the queue.
+- Each game has its own queue, so two games sharing this repository never take each other's jobs. Critter Escape: `burrow/QUEUE.md` on the `studio` branch (a worker pushes only its own row there). Peregrine: `QUEUE.md` alone on its own small branch `peregrine-queue` (its worker reads that branch first without push access, so an hour with nothing to do costs two steps, and never pushes to `studio` at all): the cheaper way, and the one to copy for a new game. The repository is public, as it has always been: nothing personal goes into a queue or a brief.
+- A row: id, job, brief (file and section), waits for (ids that must be `done`, or `nothing`), branch, handoff note, state. A worker takes the first ready `waiting` row and writes `taken`; that one line is the only thing a worker pushes to `studio`. Only the lead writes `done`, after checking and joining the work. Rows beginning `lead` are the lead's own steps that others wait for.
+- Several jobs that should start at the same moment (the nine coats in three chats; the full test in four) are planned as a batch and put to James for one approval together; until he has given it, the queue hands out one job an hour.
+- The lead writes CLOSED on the first line when the work is finished, and the task turns itself off. An hour with nothing ready costs a chat's start for nothing, so the queue is kept stocked or closed.
+- A worker never publishes, deletes, spends money or messages anyone; the lead checks everything and still asks James before any of those.
+- James, 31 Dec 10:17, to the Critter Escape chat: "Yes, I just want you to get this done and stop asking me questions unless it's absolutely necessary." For Critter Escape that approved its three batches (coats, pictures, full test) and Opus for its queue task. For every chat it means: decide what can be decided, say what was chosen at delivery, and ask only where the work cannot go on without his word.
+
 ## 10. Changes to this file
 
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 17, 2026-12-31, Critter Escape chat, from James: his sheet "FEWER APPROVAL CLICKS" added word for word: one standing hourly task per game works through `<game folder>/QUEUE.md`; no more one-time chats; batches that must start together are put to him for one approval.
+- Version 16, 2026-12-31, Critter Escape chat, from James: his sheet "HOW TO RUN BIG JOBS" added word for word: heavy or independent jobs run in separate chats on their own branches with a handoff note; TOOLS.md and one setup script; same-day pushes; a copy on his MacBook.
 - Version 15, 2026-12-30, Critter Escape chat, from James: "Yes stop asking for build cost". No more asking him for a yes on a build's token cost; costs are still kept down and written in the plan log.
 - Version 14, 2026-12-30, Critter Escape chat, from James: helpers may run in parallel where their jobs do not depend on each other.
 - Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.

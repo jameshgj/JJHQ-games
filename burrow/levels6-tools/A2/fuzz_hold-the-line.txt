@@ -1,0 +1,12 @@
+hold-the-line: 1000 games, won 201, lost 727, stuck at 400 s 72 (passed 203, finish() 12); 19122 actions (2483 jobs taken, 1111 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 8695, climb 259, over 958, guard 267, building 391, gone 485, job 51, nobody 271, falling 27, leaving 5, noRoom 5
+exit 0 seed 13
+hold-the-line: 1000 games, won 209, lost 706, stuck at 400 s 85 (passed 218, finish() 11); 19868 actions (2518 jobs taken, 1132 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 9142, nobody 320, building 377, guard 321, climb 251, over 939, job 62, gone 597, falling 23, leaving 7, noRoom 1
+exit 0 seed 59
+hold-the-line: 1000 games, won 203, lost 737, stuck at 400 s 60 (passed 209, finish() 12); 19008 actions (2401 jobs taken, 1095 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: nobody 344, none 8541, climb 291, over 981, guard 253, building 421, gone 498, job 59, leaving 10, falling 25, noRoom 3
+exit 0 seed 17
+hold-the-line: 1000 games, won 209, lost 708, stuck at 400 s 83 (passed 217, finish() 12); 18813 actions (2466 jobs taken, 1091 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: gone 404, none 8581, over 947, leaving 4, guard 292, climb 272, job 61, building 348, nobody 270, falling 18, noRoom 7
+exit 0 seed 71

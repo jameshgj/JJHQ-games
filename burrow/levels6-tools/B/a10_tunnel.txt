@@ -1,0 +1,60 @@
+home-before-dark: need 8 of 10, jobs guard 2, dig 4, tunnel 2, build 2; the demo: all (10 home)
+
+tunnel (tunnel): 219 tries
+  right  x 300-300  y 264       early refused: No wall ahead to tunnel.
+  right  x 301-311  y 264       refused: No wall ahead to tunnel.
+  right  x 287-287  y 267       refused: No wall ahead to tunnel.
+  right  x 288-288  y 267       early refused: No wall ahead to tunnel.
+  right  x 291-291  y 267       early stuck 0 home [spare demo]
+  right  x 270-295  y 273..267  stuck 0 home [spare demo]
+  right  x 260-276  y 276..273  early stuck 0 home [spare demo]
+  right  x 261-261  y 276       stuck 0 home [spare demo]
+  right  x 266-266  y 276       lost 0 home (3 water) [spare 0]  first: 3 water at 282,309
+  right  x 247-247  y 279       refused: No wall ahead to tunnel.
+  right  x 248-248  y 279       early refused: No wall ahead to tunnel.
+  right  x 250-250  y 279       stuck 0 home [spare demo]
+  right  x 255-255  y 279       early lost 0 home (3 water) [spare 0]  first: 3 water at 272,309
+  right  x 256-256  y 279       lost 0 home (3 water) [spare 0]  first: 3 water at 272,309
+  right  x 312-312  y 280       refused: No wall ahead to tunnel.
+  right  x 240-240  y 282       early stuck 0 home [spare demo]
+  right  x 241-241  y 282       stuck 0 home [spare demo]
+  right  x 245-245  y 282       lost 0 home (3 water) [spare 0]  first: 3 water at 262,310
+  right  x 230-230  y 285       stuck 0 home [spare demo]
+  right  x 235-235  y 285       stuck 0 home (2 water) [spare 0]  first: 2 water at 252,310
+  right  x 220-220  y 288       stuck 0 home [spare demo]
+  right  x 225-225  y 288       stuck 0 home (2 water) [spare 0]  first: 2 water at 242,308
+  right  x 225-225  y 288       early lost 0 home (3 water) [spare 0]  first: 3 water at 242,308
+  right  x 314-321  y 290..297  stuck 0 home [spare demo]
+  right  x 315-316  y 290..294  early stuck 0 home [spare demo]
+  right  x 207-211  y 291       stuck 0 home (2 water) [spare 0]  first: 2 water at 232,309
+  right  x 215-215  y 291       stuck 0 home (1 water) [spare demo]  first: 1 water at 232,309
+  right  x 203-206  y 294       stuck 0 home (1 water) [spare demo]  first: 1 water at 232,309
+  right  x 325-370  y 298..300  early stuck 0 home [spare demo]
+  right  x 326-326  y 298       refused: No wall ahead to tunnel.
+  right  x 331-346  y 299..300  stuck 0 home [spare demo]
+  right  x 151-195  y 300..297  not reached
+  right  x 158-160  y 300       early refused: No wall ahead to tunnel.
+  right  x 169-181  y 300       early refused: No wall ahead to tunnel.
+  right  x 185-216  y 300..291  early lost 0 home (3 water) [spare 0]  first: 3 water at 232,310
+  right  x 350-370  y 300       refused: No wall ahead to tunnel.
+  right  x 395-400  y 301       early stuck 0 home [spare demo]
+  right  x 376-405  y 302..318  stuck 0 home [spare demo]
+  right  x 393-406  y 336..344  stuck 0 home [spare demo]
+  right  x 393-406  y 342..361  stuck 0 home [spare demo]
+  right  x 420-461  y 438..437  stuck 0 home [spare demo]
+  right  x 316-393  y 440       stuck 0 home [spare demo]
+  right  x 395-415  y 440..439  refused: Ice and stone cannot be dug.
+  left   x 205-267  y 294..273  early refused: No wall ahead to tunnel.
+  left   x 150-159  y 300       early refused: Ice and stone cannot be dug.
+  left   x 164-197  y 300..294  early stuck 0 home [spare demo]
+  left   x 395-407  y 325..318  stuck 0 home [spare demo]
+  left   x 404-407  y 337..334  stuck 0 home [spare demo]
+  left   x 393-407  y 342..345  stuck 0 home [spare demo]
+  left   x 395-399  y 357..355  stuck 0 home [spare demo]
+  left   x 400-401  y 366       refused: No wall ahead to tunnel.
+  left   x 415-420  y 439..438  all
+  left   x 425-445  y 439..440  refused: Ice and stone cannot be dug.
+  left   x 320-406  y 440       all
+  left   x 450-462  y 440..432  all
+  total: refused 52, stuck 119, all 25, not reached 10, lost 13
+229.3 s

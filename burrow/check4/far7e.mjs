@@ -1,0 +1,5 @@
+// L7: good first Build (316) + guard; spare Build on the far bank at every 0.25 unit, both ways; also on the stair
+import {R,load,make,clone,DT} from './lib.mjs';import {rest} from './rest.mjs';const L=load('hold-the-line');
+for(const X0 of [290,316,350]){const s=make(L);while(!(s.lems[0]&&s.lems[0].x>=X0))R.step(s,DT);R.give(s,s.lems[0],'build');let g=0;while(!(s.lems[0].x>411&&s.lems[0].state==='walk')){R.step(s,DT);if(!g){const q=s.lems.find(b=>b.dir<0&&b.x<190&&b.state==='walk');if(q)g=R.give(s,q,'guard');}}
+ while(!(s.lems[0].y>=430||s.lems[0].x>425))R.step(s,DT);while(s.lems[0].state==='fall')R.step(s,DT);
+ for(const dir of [1,-1]){let prev=null,n=0,bad=0,o=[];for(let X=411;X<=465;X+=0.25){if(Math.abs(X-443)<4)continue;const c=clone(s),q=c.lems[0];q.state='walk';q.x=X;q.dir=dir;q.turn=q.land=0;let y=440;while(!R.isSolid(c,X,y+0.5))y++;while(R.isSolid(c,X,y-0.5))y--;q.y=y;let k;if(!R.give(c,q,'build'))k='ref';else{const e=rest(c,L);k=e.home+'';n++;if(e.home<8)bad++;}if(k!==prev){o.push(X+':'+k);prev=k;}}console.log('first',X0,'dir',dir,'bad',bad+'/'+n,o.join(' '));}}

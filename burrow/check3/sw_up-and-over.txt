@@ -1,0 +1,15 @@
+up-and-over: need 8 of 10, jobs build 3; the demo: all (10 home)
+
+build (build): 51 tries
+  right  x 95-151   y 560       stuck 0 home [spare ok]
+  right  x 155-155  y 560       stuck 0 home [spare demo]
+  right  x 160-251  y 560..572  all
+  right  x 255-255  y 572       stuck 0 home [spare demo]
+  right  x 260-260  y 572       all
+  right  x 265-265  y 572       stuck 0 home [spare demo]
+  right  x 271-271  y 572       all
+  right  x 275-286  y 572       refused: No room to build here.
+  left   x 240-244  y 572       refused: No room to build here.
+  left   x 249-287  y 572       stuck 0 home [spare demo]
+  total: refused 5, stuck 25, all 21
+62.9 s

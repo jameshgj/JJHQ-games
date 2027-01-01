@@ -1,0 +1,31 @@
+long-way-round: need 8 of 10, jobs guard 2, tunnel 2, slant 2, build 2; the demo: all (10 home)
+
+tunnel (tunnel): 99 tries
+  right  x 269-275  y 324       refused: No wall ahead to tunnel.
+  right  x 251-251  y 327       refused: No wall ahead to tunnel.
+  right  x 226-261  y 336..327  stuck 0 home
+  right  x 211-211  y 339       refused: No wall ahead to tunnel.
+  right  x 215-215  y 339       stuck 0 home
+  right  x 220-220  y 339       lost 0 home (3 water) [other ok]  first: 3 water at 236,369
+  right  x 210-210  y 342       lost 0 home (3 water) [other ok]  first: 3 water at 226,370
+  right  x 277-277  y 343       refused: No wall ahead to tunnel.
+  right  x 196-205  y 345..342  stuck 0 home
+  right  x 190-190  y 348       lost 0 home (3 water) [other ok]  first: 3 water at 206,368
+  right  x 172-176  y 351       lost 0 home (3 water) [other ok]  first: 3 water at 201,370
+  right  x 180-186  y 351..348  stuck 0 home
+  right  x 166-166  y 354       early lost 0 home (3 water) [other none]  first: 3 water at 201,370
+  right  x 169-170  y 354       lost 0 home (3 water) [other none]  first: 3 water at 201,370
+  right  x 117-121  y 360       not reached
+  right  x 126-126  y 360       refused: No wall ahead to tunnel.
+  right  x 135-135  y 360       refused: No wall ahead to tunnel.
+  right  x 135-145  y 360       early refused: No wall ahead to tunnel.
+  right  x 136-146  y 360       stuck 0 home
+  right  x 150-155  y 360..357  early lost 0 home (3 water) [other none]  first: 3 water at 201,370
+  right  x 151-160  y 360..357  lost 0 home (3 water) [other none]  first: 3 water at 201,370
+  right  x 278-325  y 360       all
+  left   x 210-231  y 342..336  refused: No wall ahead to tunnel.
+  left   x 120-161  y 360..357  early stuck 0 home
+  left   x 130-201  y 360..342  refused: No wall ahead to tunnel.
+  left   x 280-330  y 360       refused: Ice and stone cannot be dug.
+  total: stuck 27, refused 46, not reached 2, lost 13, all 11
+71.0 s

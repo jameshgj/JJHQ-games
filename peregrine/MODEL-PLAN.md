@@ -110,3 +110,67 @@ His ask of 19:01: a more traditional approach first, seen from above, no flying 
 About 1.06 million in all, said to James as 1 to 1.5 million because the last estimates ran about half over. TD1 and TD2 change the same files, so they run one after the other; TD3's spec work can run beside TD2. The final tests run alone. The step-up ladder and the 300,000 line for one job hold as above.
 
 30 Dec, 19:37: James picked T1. TD1 runs in two stages with a hand-back between them, so that no one job passes the 300,000 line and the early work is checked before more is built on it: A, the modes, the camera, the flight, the guns, stills and a clip sheet (about 200,000); B, rock for a ship at one height, damage, the picture, the bank, the version's own test and all the guards (about 150,000). He has said not to ask him for a build's token cost; the estimate above stands as the budget to re-plan against.
+
+Spent on the top-down version by 31 Dec, 08:10: TD0 the mock-up 167,266; TD1 stage A 152,513; TD1 stage B not reported (the count was lost when the session restarted; it ran about 80 minutes). TD2 is briefed as one job with a measure after its first two moves; the skull is taken out of it and is a job of its own. The tester runs once, on the finished battles, not in two stages.
+
+31 Dec, 08:35: the Opus check of TD1 cost 241,074 (planned: about 150,000 for both checks). It found seven real faults by running the game's code in node, so it is counted as well spent; the second Opus check is kept to the battles' new code only.
+
+
+## The rest of the top-down level, planned on his sheet HOW TO RUN BIG JOBS (31 Dec, 09:50)
+
+His sheet is in `COMMAND-CENTRE.md` word for word. The table it asks for: each job, where it runs, which model, what runs beside it, what it waits for, who checks.
+
+| Job | Where | Model | Runs beside | Waits for | Who checks |
+|---|---|---|---|---|---|
+| The battles, steps 3 to 6 | helper in the lead chat (already half done) | Sonnet, high | the messy tests | nothing | Opus reads the new code; the lead looks at stills, clip sheets and the thumb table |
+| Messy tests of the flight | its own chat, "Peregrine: messy tests (flight)", branch `work/peregrine-messy-tests` | Sonnet, medium, inside it | the battles | the builder's branch on GitHub (done) | the lead reads each failing line's probe |
+| Opus check of the battles' code | helper in the lead chat (small, reads only) | Opus, medium | the full test | the battles | the lead |
+| Full test of the finished level (the TB rules, the messy cases and random play again) | its own chat, "Peregrine: full test" | Sonnet, medium, inside it | the Opus check | the battles and the messy tests | the lead |
+| Fixes from both | helper in the lead chat (the battles' builder, which knows the code) | Sonnet, high | nothing: it changes the game's files | the two checks | the tester's failing lines run again |
+| Checks on a real graphics chip | the lead, on James's MacBook (needs a real chip; checked awake first; nothing left running) | none | nothing: final tests run alone | the fixes | the lead |
+| His private page | the lead | none | nothing | all of the above | James |
+| The skull | its own chat, later | Sonnet, high, inside it | nothing: it changes the game's files | the page being out | Opus and the tester |
+| The level in the Safari engine (added 31 Dec, 15:14) | its own chat through the queue, job `webkit-pass`, branch `work/peregrine-webkit-pass` | the queue's model leads; Sonnet builds the script inside it | everything: it changes no game file | the battles | the lead reads its findings and runs its script again on the final build |
+
+Owners of shared files while this runs: `peregrine/game/*` the battles' builder; `peregrine/tests/top_test.mjs` and `top_table.mjs` the builder; `peregrine/tests/top_messy*.mjs` the tester's chat; every note in `peregrine/` the lead.
+
+
+## FEWER APPROVAL CLICKS (James to this chat, 31 Dec 2026, 09:56; "replaces any earlier version")
+
+His sheet, word for word:
+
+> FEWER APPROVAL CLICKS (replaces any earlier version)
+> I approve ONE standing hourly scheduled task for this project, and I approve running it once straight away as a test. Set it up now, without asking me again.
+>
+> How it works
+> - Keep a file called QUEUE.md in this project's private GitHub repo. One line per job: what it is, where its brief is, what it must wait for, and its state (waiting / taken / done).
+> - Each hour the task starts a new chat on its own cloud machine. It marks the first ready job as taken, does only that job, and hands it back on its own GitHub branch.
+> - If no job is ready, it stops straight away.
+> - If the first line of QUEUE.md says CLOSED, it turns itself off. The lead chat writes CLOSED when the work is finished.
+> - Leave the task's approval setting on automatic, if that's allowed.
+>
+> What the task's instructions must say
+> - Each run starts with no memory of this chat, so write everything it needs.
+> - Name the exact GitHub repo, and say to attach it with push access, clone it, then read QUEUE.md.
+> - Say to finish the job without asking me anything.
+>
+> What you do
+> - Put at least one real job in QUEUE.md, then run the test. It passes when the job is marked taken and work appears on its branch.
+> - Add new jobs to QUEUE.md. Don't schedule more chats one by one.
+> - If several jobs need to start at once, plan them all first and ask me to approve them together.
+> - Make every brief complete, so the chat doing it never has to stop and ask me.
+> - If something is blocked, carry on with the other jobs and put all your questions to me in one message.
+>
+> Limits
+> - The task never publishes, deletes, spends money or messages anyone. The lead chat checks all its work first, and still asks me before doing any of those.
+
+How it is done here (set up 31 Dec, 09:59 to 10:03):
+
+- The queue is `QUEUE.md`, alone on the branch `peregrine-queue` of `jameshgj/JJHQ-games`. It is on a branch of its own because the worker has to change it (taken, done) and a worker never pushes to `studio`. First line OPEN or CLOSED; then one table line per job: the job, who does it (`queue` or `lead`), its brief on `studio`, its work branch, what it waits for, its state. Jobs marked `lead` are done in this chat or in a chat it started by hand, and are there so that queue jobs can wait for them: the lead marks them done.
+- The task: "Peregrine: queue" (id `trig_01SMeCmJnD2GJLowbtaqsBe9`), every hour at 59 minutes past, approval automatic, no notifications. Its instructions are complete in themselves: the repository by name, read the queue (first by a small read-only clone of that one branch, so that a run with nothing to do costs two steps), stop at once if nothing is ready, turn itself off on CLOSED, attach with push access, mark the job taken, follow `WORKERS.md` and the job's brief, hand back on the job's branch, mark it done, and the limits word for word in sense (never publish, delete, spend or message; never push to `studio` or `main`; one job only; never ask James).
+- The test: fired once at 10:00. By 10:03 the job `chase-regression` was marked `taken 2026-12-31 18:01 UTC` on the queue branch and `work/peregrine-chase-regression` was on GitHub with its first note. Passed.
+- Each run is a chat on the top model, so a job's brief tells the worker to keep its own steps few and put the work in Sonnet and Opus helpers.
+- New jobs are added to the queue, not scheduled one by one. A job that changes the game's files waits for whoever owns them (the `waits for` column).
+- The lead's reading of the last limit: nothing goes to the live site (`main`), nothing is deleted on GitHub or his MacBook, no money is spent and nobody is messaged without asking James first. His private page is not the live site: it gets a build once that build is fully tested, as he asked on 30 Dec, and he is told.
+
+31 Dec, 12:40: the battles' builder (TD2, Sonnet, high) reported 334,690 tokens for the whole job, the seven flight faults included; planned 300,000 for the battles alone. Spent on the top-down version so far, as reported: mock-up 167,266; flight stage A 152,513 (stage B not reported); Opus check of the flight 241,074; battles 334,690.

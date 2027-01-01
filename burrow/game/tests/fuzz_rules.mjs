@@ -5,8 +5,9 @@
 // Usage: node tests/fuzz_rules.mjs [--games 3000] [--level name] [--seed 1]
 //        node tests/fuzz_rules.mjs --level name --replay SEED      (one game, printing its actions and first failure)
 // Each game depends only on its level and seed, so any failure can be played again. Exit code 1 if anything failed.
-// Among what is checked (R2, R1): no walker is turned round by a stair, or on one by a low roof; and a Dig, Tunnel or
-// Slant that was spent removed something.
+// Among what is checked (R2, R1, R3): no walker is turned round by a stair, or on one by a low roof; a Dig, Tunnel or
+// Slant that was spent removed ground, and none takes stair pieces without ground (R1); a Build that was spent laid at least one piece; and a pending job is not given
+// back while the way from its lemming to its place is plainly open (see plainlyOpen).
 import fs from 'node:fs';
 import {createGame, step, give, release, finish, isSolid, isStair, isGround, isWater, createRandom, JOB_KEYS, REFUSAL} from '../engine/rules.js';
 
@@ -32,6 +33,30 @@ function badTurn(state, x, y, nx) {
   return wallAt(state, nx, low) ? null : 'turned on a stair, though the way beneath it is open';
 }
 
+// R3. Is the way from `b` (walking, or dropping) to its place `aim` plainly open: flat ground all the way at about the
+// height it set out for, room for its body, no stair piece low enough to be climbed, no water and not past the door?
+// Deliberately narrow: where this says yes, a walker cannot fail to get there unless somebody stops it. So a job given
+// back then was given back wrongly. (It says nothing of the ways that are not this simple.)
+function plainlyOpen(state, b, aim) {
+  let y = b.y;
+  if (b.state === 'fall') {
+    while (!isGround(state, b.x, y + 0.5)) { if (!b.through && isStair(state, b.x, y + 0.5)) return false; y++; }
+    if (y - b.y > 100) return false;
+    y = Math.floor(y + 0.5);
+  } else if (b.state !== 'walk') return false;
+  // within 3 of its spot it may have got there in this very step (a step carries it less) and walked on
+  if (Math.abs(aim.x - b.x) <= 3 || Math.abs(y - aim.y) > 9) return false;
+  const dir = Math.sign(aim.x - b.x), far = Math.abs(aim.x - b.x), {door} = state.level;
+  for (let d = 0; d < far + 0.5; d += 0.5) {
+    const x = b.x + dir * Math.min(d, far);      // up to its spot and not a hair past: the wall may begin there
+    if (!isGround(state, x, y + 0.5) || isWater(state, x, y - 2)) return false;
+    for (let k = 1; k <= 17; k++) if (isGround(state, x, y - k + 0.5)) return false;
+    for (let k = 1; k <= 10; k++) if (isStair(state, x, y - k + 0.5)) return false;
+    if (Math.abs(x - door.x) < 4 && Math.abs(y - door.y) < 12) return false;
+  }
+  return true;
+}
+
 async function load(name) {
   const dir = new URL('../levels/' + name + '/', import.meta.url);
   return {name, level: JSON.parse(fs.readFileSync(new URL('level.json', dir), 'utf8')),
@@ -43,21 +68,50 @@ function play({level, cells, script}, seed) {
   const rnd2 = createRandom(seed ^ 0x5a5a), rnd = createRandom(seed), int = (n) => Math.floor(rnd() * n), pick = (a) => a[int(a.length)];
   const events = {stuck: 0, passed: 0, guardsOnly: 0, hopeless: 0, digStopped: 0, over: 0};
   const cutting = new Map();                     // each Dig, Tunnel or Slant spent: has it taken anything yet?
+  const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
+  const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
+  let had = {};
   const state = createGame(level, cells, (type, data) => {
     if (type in events) events[type]++;
-    if (type === 'dug') {                        // ground went: count it for whoever is cutting right there
+    if (type === 'say' && /given back/.test(state.say))     // under way but with nothing taken yet, then handed back (R1)
+      for (const [b, c] of cutting) if (!c.took && b.state !== c.job && state.say.includes('the ' + c.job + ' is')) c.back = true;
+    if (type === 'step') note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12);
+    if (type === 'dug') {                        // what went: ground, stair pieces or both (shadow holds what was there)
+      let ground = 0, twigs = 0;
+      for (let j = data.j0; j <= data.j1; j++) for (let i = data.i0; i <= data.i1; i++) {
+        const c = j * level.size.w + i;
+        if (!shadow[c] || state.grid.solid[c]) continue;
+        if (shadow[c] === 2) twigs++; else ground++;
+        shadow[c] = 0;
+      }
+      let whose = 0;                             // count it for whoever is cutting right there
       for (const [b, c] of cutting)
-        if (b.state === c.job && b.x >= data.i0 - 22 && b.x <= data.i1 + 22 && b.y >= data.j0 - 14 && b.y <= data.j1 + 6) c.took = true;
+        if (b.state === c.job && b.x >= data.i0 - 22 && b.x <= data.i1 + 22 && b.y >= data.j0 - 14 && b.y <= data.j1 + 6) {
+          whose++;
+          if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time;
+        }
+      // (the first bite of a job begun and ended in one step is made before the job is in the list)
+      if (twigs && !ground && !whose && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
     }
     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
+    if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }
     if (type === 'digStopped' && !(data.lem.state === 'walk' && (data.why === 'hard' || data.why === 'edge')))
       fail('digStopped is wrong', data.why + ' ' + data.lem.state);
     if (type === 'released' && data.fell) { out.fell++; if (data.lem.state !== 'fall') fail('a fallen guard is not falling', data.lem.state); }
   });
+  const shadow = new Uint8Array(level.size.w * level.size.h);        // 1: ground, 2: stair piece
+  const note = (i0, j0, i1, j1) => {
+    for (let j = Math.max(0, j0); j <= Math.min(level.size.h - 1, j1); j++)
+      for (let i = Math.max(0, i0); i <= Math.min(level.size.w - 1, i1); i++) {
+        const c = j * level.size.w + i;
+        shadow[c] = !state.grid.solid[c] ? 0 : state.grid.stair[c] ? 2 : 1;
+      }
+  };
   const sent = new Map(), dirs = new Map();       // the way each guard should walk when released; walkers' last directions
   const stood = new Map();                        // each guard and builder as the step began: {x, y}
   const aired = new Map();                        // since when a guard has had nothing under it
   const met = new Set();                        // lemmings seen at least once: a new one may be turned in its first step
+  note(0, 0, level.size.w - 1, level.size.h - 1);
   const {w, h} = level.size, has = JOB_KEYS.filter((j) => (level.jobs[j] ?? 0) > 0);
   const out = {actions: [], fails: [], done: '', refused: {}, released: 0, taken: 0, fell: 0, finished: false, stuckEver: false, falsePrompt: false};
   const fail = (kind, detail) => { if (!out.fails.some((f) => f.kind === kind)) out.fails.push({kind, detail, at: +state.time.toFixed(2)}); };
@@ -85,6 +139,7 @@ function play({level, cells, script}, seed) {
       const armed = state.job;
       const ok = give(state, b, job);
       if (state.job !== (ok && armed && state.counts[job] === 0 ? null : armed)) fail('the armed job was not kept or put away', job);
+      if (ok && job === 'build') builds.push({b, laid: false, ended: false});
       if (ok && CUTS.includes(job)) cutting.set(b, {job, took: false, began: b.state === job, at: b.x.toFixed(0) + ',' + b.y.toFixed(0)});
       if (ok) { out.taken++; prompted = false; if (state.refusal !== null) fail('refusal not cleared', job); return; }
       const r = state.refusal;
@@ -142,7 +197,9 @@ function play({level, cells, script}, seed) {
     // who turned whom: a walker that reversed with a guard just ahead was sent that way by the first such blocker
     const now = new Map();                        // this step's turns, per guard; 0: both ways at once, order unknown
     for (const b of state.lems) {
-      const was = met.has(b) ? dirs.get(b) : level.spawn.dir;
+      // one whose pending job ended in this very step (something turned it: given back, then turned round) faced as its
+      // aim says when the walker's turn was made
+      const was = met.has(b) ? dirs.get(b) ?? (b.aim ? undefined : pending.get(b)?.dir) : level.spawn.dir;
       met.add(b);
       // (the left limit turns a walker before any guard does: walk() looks at it first)
       const limit = was < 0 && b.x + was * b.v * sub < level.backLimit;
@@ -186,10 +243,29 @@ function play({level, cells, script}, seed) {
     for (const o of state.lems) last.set(o, {state: o.alive ? o.state : 'gone', x: o.x, y: o.y});
     // R1: a Dig, Tunnel or Slant that is over (not merely walking to its spot, and not handed back unstarted) took something
     for (const [b, c] of cutting) {
-      if (b.state === c.job) { c.began = true; continue; }
+      if (b.state === c.job) {
+        c.began = true;
+        // stair rows lying on ground go a moment before it does; longer than that with none is cutting pieces alone
+        if (c.owes != null && state.time - c.owes > 1.5) fail('stair pieces went with no ground for over a second', c.job + ' given at ' + c.at + ', lemming ' + b.id);
+        continue;
+      }
       if (b.aim?.job === c.job) continue;
-      if (c.began && !c.took) fail('a spent Dig, Tunnel or Slant removed nothing', c.job + ' given at ' + c.at + ', lemming ' + b.id);
+      if (c.began && !c.took && !c.back) fail('a spent Dig, Tunnel or Slant removed no ground', c.job + ' given at ' + c.at + ', lemming ' + b.id);
+      if (c.owes !== undefined && c.owes !== null) fail('stair pieces went and no ground with them or after', c.job + ' given at ' + c.at + ', lemming ' + b.id);
       cutting.delete(b);
+    }
+    // R1: a Build that is spent has laid a piece, or may yet; one that ended without any has been given back
+    for (const r of builds) if (!r.laid && !r.ended) r.ended = !(r.b.alive && (r.b.state === 'build' || r.b.aim?.job === 'build'));
+    const held = builds.filter((r) => r.laid || !r.ended).length, gone = (level.jobs.build ?? 0) - state.counts.build;
+    if (gone !== held) fail('a spent Build laid no piece', gone + ' spent, ' + held + ' laid or waiting to');
+    // R3: nobody lost a pending job while the way to its place was plainly open
+    for (const [b, aim] of pending) {
+      if (b.aim || !b.alive || !(state.counts[aim.job] > had[aim.job]) || !plainlyOpen(state, b, aim)) continue;
+      // somebody in the way, then or now, or ground being cut close by, accounts for it
+      const near = (q) => !!q && Math.abs(q.y - b.y) < 40 && q.x > Math.min(b.x, aim.x) - 16 && q.x < Math.max(b.x, aim.x) + 16;
+      if (state.lems.some((o) => o !== b && (near(stood.get(o)) || (o.alive && (o.state === 'guard' || o.state === 'build') && near(o)) ||
+          (CUTS.includes(o.state) && near(o))))) continue;
+      fail('a pending job was given back with the way to its place open', aim.job + ' at ' + b.x.toFixed(1) + ',' + b.y.toFixed(1) + ' for ' + aim.x.toFixed(1) + ',' + aim.y);
     }
     const onlyGuards = state.spawned >= level.total && alive > 0 && state.lems.every((b) => !b.alive || b.state === 'dead' || b.state === 'guard');
     if (state.guardsOnly !== (onlyGuards && !state.over)) fail('guardsOnly is wrong', state.guardsOnly + ' when ' + onlyGuards);
@@ -203,7 +279,8 @@ function play({level, cells, script}, seed) {
       if (!(state.spawned >= level.total && !state.lems.some((b) => b.alive)))
         fail('ended with lemmings out or still to come', state.home + ' home, ' + state.spawned + ' released');
       if (!state.endReason) fail('ended without a reason', '');
-      else if (!state.passed && state.endReason !== state.hopelessReason) fail('lost without the reason', state.endReason);
+      else if (!state.passed && state.endReason !== 'Too many lost. ' + level.need + ' needed, only ' + state.home + ' home.')
+        fail('lost without the reason and the count as it ended', state.endReason);
     }
     if (state.home + state.lost + alive !== state.spawned)
       fail('home + lost + out is not the number released', state.home + '+' + state.lost + '+' + alive + ' != ' + state.spawned);
@@ -240,6 +317,9 @@ function play({level, cells, script}, seed) {
       }
       stood.clear();
       for (const o of state.lems) if (o.alive && (o.state === 'guard' || o.state === 'build')) stood.set(o, {x: o.x, y: o.y});
+      pending.clear();
+      for (const o of state.lems) if (o.alive && o.aim) pending.set(o, o.aim);
+      had = {...state.counts};
       step(state, dt);
       steps++;
       check(dt / Math.max(1, Math.ceil(dt / 0.02)));

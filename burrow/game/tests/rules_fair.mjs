@@ -154,7 +154,7 @@ const firstAt = (s, x) => until(s, () => s.lems.find((b) => b.state === 'walk' &
   check(!t.over && t.hopeless && t.home === 0 && t.hopelessReason === 'Too many lost. 2 needed, only 1 left.',
     'R5 one alive of two needed: hopeless and not over, ' + t.hopelessReason);
   t.lems[2].state = 'fall'; t.lems[2].fall = 999; t.lems[2].y = 99; run(t, 0.5);
-  check(t.over && t.endReason === 'Too many lost. 2 needed, only 1 left.', 'R5 the last one lost: over, with that reason, ' + t.endReason);
+  check(t.over && t.endReason === 'Too many lost. 2 needed, only 0 home.', 'R5 the last one lost: over, with the count as it ended, ' + t.endReason);
 }
 
 // ---- pass mark, finishing, everyone home, guards only, and the way a released guard walks
@@ -516,15 +516,16 @@ for (const dir of [1, -1]) {
   until(s, () => w.x < 70, 15);
   check(w.x < 70 && w.y === 100 && w.alive, 'R2 and walks back down');
 }
-{   // Dig, Tunnel and Slant still remove stair pieces
+{   // since 2.5 (R1) stair pieces alone are nothing to dig: on a stair with air under it, all three are refused
   for (const job of ['dig', 'tunnel', 'slant']) {
     const s = empty();
     laid(s, 100, 1);
-    const w = put(s, 70), before = stairCells(s);
+    const w = put(s, 70), before = stairCells(s), n = s.counts[job];
     until(s, () => w.x >= 150, 10);
-    check(w.y < 92 && give(s, w, job) === true, 'R2 ' + job + ' is taken on a stair, y ' + w.y);
+    check(w.y < 92 && give(s, w, job) === false && s.refusal.code === 'nothing' && s.counts[job] === n,
+      'R2 ' + job + ' is refused high on a stair, y ' + w.y);
     run(s, 3);
-    check(stairCells(s) < before && s.grid.stair.every((v, c) => !v || s.grid.solid[c]), 'R2 ' + job + ' cuts stair pieces (' + before + ' -> ' + stairCells(s) + ')');
+    check(stairCells(s) === before, 'R2 ' + job + ' leaves the stair whole (' + before + ' -> ' + stairCells(s) + ')');
   }
 }
 {   // a second builder on top of the first stair
@@ -679,14 +680,15 @@ const names = (got) => got.map((e) => e[0]).join();
   until(s, () => s.home === 1, 40);
   check(s.home === 1 && !s.over, 'R5 one gets home and the level goes on for the other');
   until(s, () => s.over, 20);
-  check(s.over && s.home === 2 && s.endReason === reason && !s.passed, 'R5 the last one home: over, lost, ' + s.endReason);
+  check(s.over && s.home === 2 && s.endReason === 'Too many lost. 3 needed, only 2 home.' && s.hopelessReason === reason && !s.passed,
+    'R5 the last one home: over, lost, ' + s.endReason);
   check(names(got) === 'hopeless,over' && got[1][1].won === false, 'R5 hopeless announced once, then over, not won: ' + names(got));
 }
 {   // the last one lost ends it; so does finish
   const s = made([], {}, {total: 2, need: 2}), got = listen(s);
   until(s, () => s.spawned === 2);
   lose(s, s.lems[0]); lose(s, s.lems[1]);
-  check(s.over && s.endReason === 'Too many lost. 2 needed, only 1 left.' && names(got) === 'hopeless,over', 'R5 nobody left: over and lost, ' + s.endReason);
+  check(s.over && s.endReason === 'Too many lost. 2 needed, only 0 home.' && names(got) === 'hopeless,over', 'R5 nobody left: over and lost, ' + s.endReason);
   const t = made([], {}, {total: 2, need: 2});
   until(t, () => t.spawned === 2);
   lose(t, t.lems[0]);
@@ -868,12 +870,14 @@ for (const dir of [1, -1]) {
       'R1 ' + job + ' heading ' + dir + ', stair pieces and ice in the first bite: refused, not spent (' + (ok ? 'taken' : s.refusal.code) + ')');
   }
   for (const job of ['tunnel', 'slant']) {
-    // the ice a little further on: an earlier box has had the stair pieces, so it is spent and they are gone
+    // the ice a little further on: until 2.5 the pieces before it were cut and the job spent
     const s = empty(), x = 160;
     ahead(twigs, s, x, dir, 2, 5, 80, 83); ahead(box, s, x, dir, 12, 20, 84, 87, 3);
     const w = put(s, x, dir), n = s.counts[job], was = stairCells(s), ok = give(s, w, job);
     run(s, 1.5);
-    check(ok && s.counts[job] === n - 1 && stairCells(s) < was, 'R1 ' + job + ' heading ' + dir + ', stair pieces first and ice later: taken, and the pieces are cut');
+    // (a slant takes the floor under it in its first bite, so it is still taken; a tunnel holds only the pieces)
+    check(job === 'slant' ? ok && s.counts[job] === n - 1 && stairCells(s) < was : !ok && s.refusal.code === 'hard' && s.counts[job] === n && stairCells(s) === was,
+      'R1 ' + job + ' heading ' + dir + ', stair pieces first and ice later');
   }
   {   // plain snow next to ice still digs
     const s = empty(), x = 160;
@@ -944,13 +948,13 @@ for (const dir of [1, -1]) {
 
 {   // R2: ground stops a builder however thin it is. It is moved about 11 units at a time, and once looked only at the far end
   const sides = [1, -1];
-  let through = 0, inside = 0, tried = 0;
+  let through = 0, inside = 0, tried = 0, refused = 0;
   for (const dir of sides) for (const wide of [1, 2, 4, 6]) for (let gap = 2; gap <= 60; gap++) {
     const s = empty(), x = dir > 0 ? 100 : 220;
     const near = Math.floor(x) + dir * gap, far = near + dir * (wide - 1);
     box(s, Math.min(near, far), 20, Math.max(near, far) + 1, 100, 1);
     const b = put(s, x, dir);
-    if (!give(s, b, 'build')) continue;
+    if (!give(s, b, 'build')) { refused += s.refusal.code === 'noRoom' && b.state === 'walk'; continue; }
     tried++;
     let past = false, held = false;
     for (let i = 0; i < 400; i++) {
@@ -960,17 +964,18 @@ for (const dir of [1, -1]) {
     }
     through += past; inside += held;
   }
-  check(tried === 472 && through === 0, 'R2 a builder never goes through a thin wall: ' + through + ' of ' + tried + ' did');
+  check(tried === 344 && refused === 128 && through === 0,
+    'R2 a builder never goes through a thin wall: ' + through + ' of ' + tried + ' did (' + refused + ' refused as having no room)');
   check(inside === 0, 'R2 nor comes to stand inside one: ' + inside + ' of ' + tried + ' did');
   let over = 0, low = 0;                    // walls no higher than its head, close enough to stand in the way of the very first piece
   for (const dir of sides) for (const wide of [1, 2, 4]) for (let high = 10; high <= 20; high++) for (let gap = 1; gap <= 11; gap++) {
     const s = empty(), x = dir > 0 ? 100 : 220, near = x + dir * gap, far = near + dir * (wide - 1);
     box(s, Math.min(near, far), 100 - high, Math.max(near, far) + 1, 100, 1);
     const b = put(s, x, dir);
-    give(s, b, 'build');
+    const had = s.counts.build, ok = give(s, b, 'build');
     low++;
     run(s, 0.5);
-    if (b.q !== 0 || b.state !== 'walk') over++;
+    if (ok || s.refusal.code !== 'noRoom' || s.counts.build !== had || b.state !== 'walk' || stairCells(s)) over++;
   }
   check(low === 726 && over === 0, 'R2 nor through one only as high as itself: ' + over + ' of ' + low + ' did');
   for (const dir of sides) {
@@ -998,10 +1003,332 @@ for (const dir of [1, -1]) {
   s.nextSpawn = 1e9;
   carve(s, 24.42 - 6.5, 240, 24.42 + 6.5, 299, false);
   Object.assign(b, {x: 42.72, y: 293, dir: -1});
-  check(give(s, b, 'build') === true, 'R2 First Snow: the builder on the slope takes the job');
+  check(give(s, b, 'build') === false && s.refusal.code === 'noRoom', 'R2 First Snow: the builder on the slope is refused, it has no room');
   let bad = 0;
   for (let i = 0; i < 300; i++) { step(s, DT); if (b.alive && isGround(s, b.x, b.y - 2) && isGround(s, b.x, b.y - 11)) bad++; }
   check(bad === 0, 'R2 First Snow: a builder is not put inside the sliver of slope beside a shaft, steps inside ' + bad);
+}
+
+// ------------------------------------------------------------------ 2.5, R1: a Build that could lay nothing is not spent
+{
+  const refused = (s, b, what) => {
+    const n = s.counts.build, was = solidSum(s), before = JSON.stringify(b);
+    s.job = 'build';
+    const ok = give(s, b, 'build');
+    check(!ok && s.refusal.code === 'noRoom' && s.refusal.text === 'No room to build here.' && s.counts.build === n && s.job === 'build' &&
+      JSON.stringify(b) === before, 'R1 build ' + what + ': refused and not spent, got ' + (ok ? 'taken' : s.refusal.code));
+    run(s, 2);
+    check(solidSum(s) === was, 'R1 build ' + what + ': nothing laid');
+  };
+  for (const dir of [1, -1]) {
+    let s = empty();
+    box(s, 100, 40, 220, 80, 1);
+    refused(s, put(s, 160, dir), 'heading ' + dir + ' under a low roof');
+    s = empty();
+    box(s, 160 + dir * 9, 40, 160 + dir * 9 + 1, 100, 1);
+    refused(s, put(s, 160, dir), 'heading ' + dir + ' at a thin wall');
+    s = empty();
+    box(s, 0, 0, 4, 100, 0); box(s, 316, 0, 320, 100, 0);
+    refused(s, put(s, dir > 0 ? 312 : 8, dir), 'heading ' + dir + ' at the side of the level');
+  }
+  const {level, cells} = read('level1');
+  for (const x of [231, 233.5, 236]) {
+    const s = createGame(level, cells);
+    const b = until(s, () => s.lems.find((o) => o.state === 'walk' && o.dir > 0 && o.y > 280 && o.y < 330 && Math.abs(o.x - x) <= 0.5));
+    refused(s, b, 'First Snow, right-walker at ' + x + ' on the top gallery');
+  }
+  // the same, when the Build first walks to its spot: the way is there, the room is not
+  const f = level.stair.from;
+  const walker = (x) => {
+    const s = createGame(level, cells);
+    s.spawned = level.total; s.home = level.need;
+    let y = 830; while (!isSolid(s, x, y + 0.5)) y++;
+    return {s, b: put(s, x, 1, y)};
+  };
+  const BACK = 'It never reached the spot, so the build is given back.';
+  {
+    const {s, b} = walker(f.x0 - 20), n = s.counts.build;
+    check(give(s, b, 'build') === true && b.aim?.job === 'build' && s.counts.build === n - 1, 'R1 build: it sets off for its spot');
+    box(s, level.stair.x + 9, 830, level.stair.x + 12, 846, 1);          // something in the way of the first piece
+    const laid0 = stairCells(s);
+    until(s, () => !b.aim, 5);
+    check(s.counts.build === n && b.state === 'walk' && s.say === BACK && stairCells(s) === laid0,
+      'R1 build: no room at the spot: given back, got count ' + s.counts.build + '/' + n + ', ' + b.state + ', ' + s.say);
+  }
+  {   // turned by a guard on the way, where no piece fits either: given back
+    const {s, b} = walker(f.x0 - 20), n = s.counts.build;
+    give(s, b, 'build');
+    const g = put(s, b.x + 12, 1, b.y);
+    g.state = 'guard'; g.sent = null;
+    box(s, Math.floor(b.x) + 14, b.y - 30, Math.floor(b.x) + 22, b.y - 19, 1);      // over head height: no room for a piece there
+    until(s, () => !b.aim, 5);
+    check(s.counts.build === n && b.state === 'walk' && s.say === BACK && stairCells(s) === 0,
+      'R1 build stopped short where nothing fits: given back, got count ' + s.counts.build + '/' + n + ', ' + b.state);
+  }
+}
+
+// ------------------------------------------------------------------ 2.5, R3: a stair across the way does not take a pending job
+// Lay a stair from (x, 100) heading dir in a room of its own, and put it into s all at once.
+function stamp(s, x, dir) {
+  const t = empty();
+  laid(t, x, dir);
+  t.grid.stair.forEach((v, c) => { if (v && !s.grid.solid[c]) s.grid.stair[c] = s.grid.solid[c] = s.grid.wood[c] = 1; });
+}
+const BACK = (job) => 'It never reached the spot, so the ' + job + ' is given back.';
+for (const dir of [1, -1]) {
+  const way = ' heading ' + dir;
+  // a room with a snow wall `at` units along, a walker 30 units before the stair's low end, on its way to tunnel
+  const setUp = (at = 220, top = 40) => {
+    const s = empty();
+    box(s, Math.min(fx(dir, at), fx(dir, at + 20)), top, Math.max(fx(dir, at), fx(dir, at + 20)), 100, 1);
+    const b = put(s, fx(dir, -30), dir), n = s.counts.tunnel;
+    give(s, b, 'tunnel');
+    return {s, b, n};
+  };
+  const keeps = ({s, b, n}, what) => {
+    let inside = false;
+    const got = until(s, () => { inside ||= isGround(s, b.x, b.y - 2) && isGround(s, b.x, b.y - 11); return b.state === 'tunnel' || !b.aim; }, 25);
+    check(got && b.state === 'tunnel' && s.counts.tunnel === n - 1 && b.y === 100 && (b.x - fx(dir, 200)) * dir > 0 && !inside,
+      'R3' + way + ', ' + what + ': keeps the tunnel and starts at its wall (' + b.state + ' x ' + b.x.toFixed(0) + ' y ' + b.y + ', ' + s.say + ')');
+  };
+  const gives = ({s, b, n}, what, job = 'tunnel') => {
+    until(s, () => !b.aim, 25);
+    check(!b.aim && b.state !== job && s.counts[job] === n, 'R3' + way + ', ' + what + ': given back (' + b.state + ', ' + s.counts[job] + '/' + n + ')');
+  };
+  {
+    const c = setUp();
+    stamp(c.s, fx(dir, 0), dir);
+    let off = false;
+    until(c.s, () => (off ||= c.b.state === 'fall' && c.b.y < 80), 10);
+    check(off && c.b.aim?.job === 'tunnel', 'R3' + way + ': it climbs the stair, walks off the top, and still has the job on the way down');
+    keeps(c, 'off the high end of a stair');
+  }
+  {
+    const c = setUp();
+    stamp(c.s, fx(dir, 0), dir);
+    span(c.s, dir, 85, 105, 20, 60, 1);
+    let through = false;
+    until(c.s, () => (through ||= c.b.through), 10);
+    check(through && c.b.aim?.job === 'tunnel', 'R3' + way + ': it drops through the stair under a low roof and still has the job');
+    check(c.b.state === 'fall' && !give(c.s, c.b, 'glide') && c.s.refusal.code === 'headingTunnel' && !c.b.glide,
+      'R3' + way + ': still on its way while it drops: a glider is refused too, ' + c.b.state + ' ' + c.s.refusal?.code);
+    keeps(c, 'through a stair');
+  }
+  {
+    const c = setUp();
+    stamp(c.s, fx(dir, 130), -dir);
+    keeps(c, 'a stair met from its high end, walked under');
+  }
+  {   // the stair leads up to the very wall it was going to tunnel: it tunnels there
+    const c = setUp(100);
+    stamp(c.s, fx(dir, 0), dir);
+    until(c.s, () => c.b.state === 'tunnel' || !c.b.aim, 20);
+    check(c.b.state === 'tunnel' && c.b.y < 91 && c.s.counts.tunnel === c.n - 1, 'R3' + way + ': up the stair to the wall itself: it tunnels there, y ' + c.b.y);
+  }
+  {   // the stair carries it up and over its place: given back, and no twigs are cut
+    const c = setUp(100, 82);
+    stamp(c.s, fx(dir, 0), dir);
+    const twig = stairCells(c.s);
+    gives(c, 'carried up and over a low wall');
+    check(stairCells(c.s) === twig && c.s.say === BACK('tunnel'), 'R3' + way + ': nothing cut, and the line says so: ' + c.s.say);
+  }
+  {   // a guard beyond the stair turns it: met when it is met
+    const c = setUp();
+    stamp(c.s, fx(dir, 0), dir);
+    const g = put(c.s, fx(dir, 160), dir);
+    give(c.s, g, 'guard');
+    gives(c, 'turned by a guard past the stair');
+  }
+  {   // off the end of a stair into a pit it cannot climb out of: it can no longer get there
+    const c = setUp();
+    stamp(c.s, fx(dir, 0), dir);
+    span(c.s, dir, 100, 150, 100, 130, 0);
+    gives(c, 'off a stair into a pit');
+  }
+  // the same for a dig on its way to the shaft the picture knows
+  const dig = (at) => {
+    const s = empty({}, {shaft: {x: fx(dir, at), snap: 300, fromY: 0, toY: 200, halfWidth: 11}});
+    const b = put(s, fx(dir, -30), dir), n = s.counts.dig;
+    give(s, b, 'dig');
+    stamp(s, fx(dir, 0), dir);
+    return {s, b, n};
+  };
+  {
+    const c = dig(190);
+    until(c.s, () => c.b.state === 'dig' || !c.b.aim, 20);
+    check(c.b.state === 'dig' && c.b.x === fx(dir, 190) && c.b.y === 100 && c.s.counts.dig === c.n - 1,
+      'R3' + way + ': a pending dig goes over a stair and digs at its shaft (' + c.b.state + ' y ' + c.b.y + ')');
+  }
+  {
+    const c = dig(80), twig = stairCells(c.s);
+    gives(c, 'a pending dig carried up over its shaft', 'dig');
+    check(stairCells(c.s) === twig, 'R3' + way + ': and no twigs are dug');
+  }
+  {   // a builder blocks like a guard: started a hair ahead of a pending lemming, it turns it (seed 40039 on First Snow)
+    const s = empty();
+    box(s, Math.min(fx(dir, -50), fx(dir, -40)), 40, Math.max(fx(dir, -50), fx(dir, -40)), 100, 1);
+    const b = put(s, 160, -dir), n = s.counts.tunnel;
+    give(s, b, 'tunnel');
+    const g = put(s, b.x - dir * 1.3, dir);
+    check(give(s, g, 'build') === true, 'R3' + way + ': a build beside a pending tunneller');
+    step(s, DT);
+    check(!b.aim && s.counts.tunnel === n && stairCells(s) === 0, 'R3' + way + ': the builder itself turns it, before any piece is laid');
+  }
+}
+{   // drowned on the way: the job goes back
+  const s = empty();
+  box(s, 200, 40, 220, 100, 1);
+  const b = put(s, 40), n = s.counts.tunnel;
+  give(s, b, 'tunnel');
+  for (let j = 98; j < 100; j++) for (let i = 80; i < 90; i++) s.grid.water[j * s.level.size.w + i] = 1;
+  until(s, () => !b.alive || b.state === 'dead', 10);
+  check(s.lost === 1 && s.counts.tunnel === n && !b.aim && /Splash/.test(s.say), 'R3 drowned on the way: the tunnel is given back, ' + s.counts.tunnel + '/' + n);
+}
+
+// ------------------------------------------------------------------ 2.5, R5: a lost level's reason gives the count as it ended
+{
+  const s = made([], {}, {total: 10, need: 8, door: {x: 280, y: 100}});
+  until(s, () => s.spawned === 10);
+  for (const i of [0, 1, 2]) lose(s, s.lems[i]);
+  const card = 'Too many lost. 8 needed, only 7 left.';
+  check(s.hopelessReason === card, 'R5 the card during play: ' + s.hopelessReason);
+  lose(s, s.lems[3]);
+  until(s, () => s.over, 60);
+  check(s.over && s.home === 6 && s.endReason === 'Too many lost. 8 needed, only 6 home.' && s.hopelessReason === card,
+    'R5 at the end: ' + s.endReason + ' (card: ' + s.hopelessReason + ')');
+}
+
+// ------------------------------------------------------------------ 2.5, R1: stair pieces alone are nothing to dig
+{
+  const ground = (s) => s.grid.solid.reduce((a, v, c) => a + (v && !s.grid.stair[c] ? 1 : 0), 0);
+  // a stair over a gap, with water in it or with only air
+  const bridge = (water) => {
+    const s = empty();
+    box(s, 130, 100, 230, 240, 0);
+    if (water) for (let j = 150; j < 240; j++) for (let i = 130; i < 230; i++) s.grid.water[j * s.level.size.w + i] = 1;
+    stamp(s, 125, 1);
+    return s;
+  };
+  for (const water of [true, false]) for (const job of ['dig', 'tunnel', 'slant']) for (const dir of [1, -1]) {
+    const s = bridge(water), what = job + ' heading ' + dir + ' mid-stair over ' + (water ? 'water' : 'air');
+    const w = put(s, 100, 1), f = put(s, 40, 1);
+    until(s, () => w.x >= 175, 10);
+    w.dir = dir;
+    const n = s.counts[job], was = stairCells(s), before = JSON.stringify(w);
+    s.job = job;
+    const ok = give(s, w, job);
+    // heading down and back, a tunnel has only air in front of it: there the older line is the true one
+    const code = job === 'tunnel' && dir < 0 ? 'noWall' : 'nothing';
+    check(!ok && s.refusal.code === code && s.refusal.text === REFUSAL[code] && s.counts[job] === n && s.job === job &&
+      JSON.stringify(w) === before, what + ': refused and kept, got ' + (ok ? 'taken' : s.refusal.code));
+    until(s, () => f.x > 260 && f.state === 'walk', 30);
+    check(stairCells(s) === was && f.alive && f.x > 260 && s.lost === 0, what + ': the stair is whole and the band crosses');
+  }
+  // the foot of a stair lying on ground: taken, ground and the pieces in the bite go, as before
+  for (const job of ['dig', 'slant', 'tunnel']) {
+    const s = empty();
+    stamp(s, 100, 1);
+    if (job === 'tunnel') box(s, 130, 40, 150, 100, 1);
+    const w = put(s, 96);
+    until(s, () => w.x >= (job === 'tunnel' ? 122 : 108), 10);
+    const n = s.counts[job], g = ground(s), t = stairCells(s), y = w.y;
+    check(y < 100 && give(s, w, job) === true && s.counts[job] === n - 1, job + " on a stair's foot over ground: taken, y " + y);
+    run(s, 2);
+    check(ground(s) < g && stairCells(s) < t, job + " on a stair's foot: ground and pieces go (" + (g - ground(s)) + ', ' + (t - stairCells(s)) + ')');
+  }
+  // a dig from above that breaks through on to a stair below, close under or well under
+  for (const gap of [1, 4, 10]) {
+    const s = empty();
+    box(s, 4, 112, 316, 220, 0);
+    twigs(s, 120, 112 + gap, 200, 117 + gap);
+    const w = put(s, 160), t = stairCells(s);
+    check(give(s, w, 'dig') === true, 'dig through a slab with a stair ' + gap + ' below: taken');
+    until(s, () => w.state === 'walk', 10);
+    const landed = w.y === 112 + gap && isStair(s, w.x, w.y + 0.5), x0 = w.x;
+    run(s, 0.3);
+    check(stairCells(s) === t && w.alive && w.state !== 'dig' && landed && w.x !== x0,
+      'dig on to a stair ' + gap + ' below: the stair stays, the digger lands on it and walks on (' + w.state + ' y ' + w.y + ', ' + (t - stairCells(s)) + ' cells cut)');
+  }
+  for (const dir of [1, -1]) {   // a tunnel with stair pieces lying against the far side of its wall
+    const s = empty(), x = dir > 0 ? 120 : 200;
+    ahead(box, s, x, dir, 20, 40, 40, 100, 1);
+    ahead(twigs, s, x, dir, 40, 80, 82, 100);
+    const w = put(s, x, dir), t = stairCells(s), g = ground(s);
+    check(give(s, w, 'tunnel') === true, 'tunnel heading ' + dir + ' with a stair behind the wall: taken');
+    until(s, () => w.state === 'tunnel', 5);
+    until(s, () => w.state !== 'tunnel', 15);
+    const far = (i) => (i + 0.5 - x) * dir > 49;
+    let cut = 0;
+    for (let j = 82; j < 100; j++) for (let i = 4; i < 316; i++) if (far(i) && (i + 0.5 - x) * dir < 80 && !s.grid.stair[j * 320 + i]) cut++;
+    check(ground(s) < g && cut === 0 && w.alive, 'tunnel heading ' + dir + ': through the wall, the pieces beyond its last bite stay (' + cut + ' cells cut)');
+  }
+  {   // a slant that comes out with a stair lying under and ahead of it
+    const s = empty();
+    box(s, 4, 130, 316, 220, 0);
+    twigs(s, 115, 150, 200, 154);
+    const w = put(s, 60), t = stairCells(s);
+    check(give(s, w, 'slant') === true, 'slant out under a stair: taken');
+    until(s, () => w.state !== 'slant', 15);
+    run(s, 2);
+    check(stairCells(s) === t && w.alive, 'slant out under a stair: it ends in the open and the stair stays (' + (t - stairCells(s)) + ' cells cut)');
+  }
+  // taken with ground ahead, then pieces laid across its face before the first bite: given back, the pieces stay
+  for (const job of ['dig', 'tunnel']) {       // (a slant on a floor is into ground with its first bite)
+    const s = empty();
+    box(s, 140, 40, 160, 100, 1);
+    const w = put(s, 134), n = s.counts[job];
+    check(give(s, w, job) === true, job + ' with ground ahead: taken');
+    if (job === 'dig') { box(s, 100, 100, 200, 240, 0); twigs(s, 120, 100, 150, 104); }
+    else { box(s, 140, 40, 160, 100, 0); twigs(s, 137, 70, 141, 99); }
+    const t = stairCells(s);
+    run(s, 1);
+    check(s.counts[job] === n && w.state !== job && stairCells(s) === t && /given back/.test(s.say),
+      job + ': pieces laid across it before it took ground: given back, ' + s.counts[job] + '/' + n + ' ' + w.state);
+  }
+  // on its way, and the place turns out to hold only stair pieces: given back
+  {
+    const s = empty({}, {shaft: {x: 140, snap: 300, fromY: 0, toY: 200, halfWidth: 11}});
+    const w = put(s, 60), n = s.counts.dig;
+    give(s, w, 'dig');
+    box(s, 130, 100, 230, 240, 0);
+    stamp(s, 125, 1);
+    const t = stairCells(s);
+    until(s, () => !w.aim, 10);
+    run(s, 0.5);
+    check(s.counts.dig === n && w.state !== 'dig' && stairCells(s) === t, 'a pending dig whose place is stair only: given back (' + w.state + ', ' + s.counts.dig + '/' + n + ')');
+    const b = put(s, 140, 1, 100);
+    while (!isSolid(s, b.x, b.y - 0.5 + 1) && b.y > 60) b.y--;
+    b.y = 94;
+    check(!give(s, b, 'dig') && s.refusal.code === 'nothing' && s.counts.dig === n, 'a dig given on the shaft spot over stair only: refused, ' + s.refusal?.code);
+  }
+  {
+    const s = empty();
+    box(s, 200, 40, 220, 100, 1);
+    const w = put(s, 40), n = s.counts.tunnel;
+    give(s, w, 'tunnel');
+    box(s, 200, 40, 220, 100, 0);
+    twigs(s, 202, 82, 215, 86);
+    const t = stairCells(s);
+    until(s, () => !w.aim, 15);
+    run(s, 0.5);
+    check(s.counts.tunnel === n && w.state === 'walk' && stairCells(s) === t, 'a pending tunnel whose place is stair only: given back (' + w.state + ', ' + s.counts.tunnel + '/' + n + ')');
+  }
+}
+
+{   // 2.5: pieces lying on a floor at the very edge of a level. Wherever a slant starts, no piece goes unless ground does.
+    // (The fuzz, level1 seed 1700344: the dry run saw ground a hair short of the edge and the slant itself did not.)
+  const bad = [];
+  for (const dir of [1, -1]) for (let r = 102; r <= 108; r++) for (let d = 9; d <= 20; d += 0.05) {
+    const s = empty();
+    box(s, 0, 0, 4, 100, 0); box(s, 316, 0, 320, 100, 0);
+    box(s, 0, 100, 320, r, 0); twigs(s, 0, 100, 320, r);
+    const w = put(s, dir > 0 ? 320 - d : d, dir), t = stairCells(s);
+    const solid = () => s.grid.solid.reduce((a, v) => a + v, 0), g = solid() - t;
+    if (!give(s, w, 'slant')) continue;
+    for (let i = 0; i < 90; i++) step(s, i % 2 ? 0.05 : 1 / 30);
+    if (stairCells(s) < t && solid() - stairCells(s) === g) bad.push(dir + ':' + r + ':' + d.toFixed(2));
+  }
+  check(!bad.length, 'no stair piece goes without ground at the edge of the level: ' + bad.length + ' starts, ' + bad.slice(0, 4).join(' '));
 }
 
 console.log(passed + ' checks passed, ' + failed + ' failed');

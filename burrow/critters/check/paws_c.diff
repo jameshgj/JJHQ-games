@@ -1,0 +1,13 @@
+--- a/burrow/critters/kit/lemkin2.py
++++ b/burrow/critters/kit/lemkin2.py
+@@ -276,7 +276,9 @@
+         for s, key in ((1, "L"), (-1, "R")):
+             S = tw(0.6, ((0.80 if WZ else 0.86) - 0.05 * c) * tl, shx * s); t = P["arm" + key]; pl = P["pole" + key]
+             rc_ = 1.0 + P.get("reach" + key, P.get("reach", 0.0)) * max(c - 1.0, 0.0)          # poses where the rounder head would hide the hands reach further past 1.0
+-            E, W = ik2(S, S + (F * t[0] + U * t[1] + L * (t[2] * s)) * rc_, self.al[0] * rc_, self.al[1] * rc_, F * pl[0] + U * pl[1] + L * s * pl[2])
++            T_ = S + (F * t[0] + U * t[1] + L * (t[2] * s)) * rc_
++            if c > 1.0: T_ = T_ + up * max(0.0, float(origin[1]) + 2.4 - T_[1])                       # past 1.0 the shoulders sit lower: keep the paws where they were, on the ground and not in it
++            E, W = ik2(S, T_, self.al[0] * rc_, self.al[1] * rc_, F * pl[0] + U * pl[1] + L * s * pl[2])
+             self.arm[key] = (S, E, W, s); g = 3 if s > 0 else 4; ar = self.ar
+             parts.append((g, lambda p, S=S, E=E: cap(p, S, E, ar[0], ar[1]), 1.1)); parts.append((g, lambda p, E=E, W=W: cap(p, E, W, ar[1], ar[2]), 0.6))
+             H = tw(0.3, 0.3, hipx * s); t = P["leg" + key]; gp = np.asarray(origin, float) + fwd * P["root"][0] + left * s * hipx

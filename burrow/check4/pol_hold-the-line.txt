@@ -1,0 +1,165 @@
+clean policy 10/10/10
+4.0 build#0 x287 ; 8.7 guard#1 x197
+build#1 x221 y440 R t2 0/8/9 water@358 | 4.1 guard#2 x204 ; 11.9 build#1 x347
+build#2 x221 y440 R t3.03 0/0/8 water@358 | 5.2 guard#3 x201 ; 12.9 build#2 x346
+guard#2 x244 y439 R t4.03 10/10/0  | 4.9 build#0 x306 ; 6.2 guard#3 x200 ; 13.1 release#2 x244
+build#2 x244 y439 R t4.03 0/8/8 water@358 water@371 | 7.0 guard#3 x200 ; 13.9 build#2 x370
+build#3 x221 y440 R t4.03 0/0/0 water@358 | 6.2 guard#4 x203
+build#2 x255 y437 R t4.53 0/8/8 water@358 water@383 | 8.0 guard#3 x200 ; 14.4 build#2 x381
+guard#3 x234 y440 R t4.53 10/9/0  | 5.4 build#0 x317 ; 6.2 guard#4 x205 ; 12.7 release#3 x234
+build#3 x234 y440 R t4.53 0/0/0 water@358 | 7.5 guard#4 x196
+build#2 x267 y438 R t5.03 0/0/0 water@358 water@395 | 8.9 guard#3 x200 ; 15.4 build#8 x383
+guard#3 x246 y440 R t5.03 10/9/0  | 5.9 build#0 x328 ; 7.6 guard#4 x198 ; 12.4 release#3 x246
+build#3 x246 y440 R t5.03 0/0/0 water@358 | 9.3 guard#4 x198
+guard#4 x220 y440 R t5.03 10/8/0  | 5.9 build#0 x328 ; 6.3 guard#5 x202 ; 12.4 release#4 x220
+build#4 x220 y440 R t5.03 0/0/0 water@358 | 7.2 guard#5 x204
+build#2 x279 y439 R t5.53 0/0/0 water@358 water@406 | 9.8 guard#3 x200
+guard#3 x259 y438 R t5.53 10/8/0  | 6.4 build#0 x339 ; 8.5 guard#4 x202 ; 12.0 release#3 x259
+build#3 x259 y438 R t5.53 0/0/0 water@358 | 
+guard#4 x232 y440 R t5.53 10/8/0  | 6.4 build#0 x339 ; 7.2 guard#5 x204 ; 12.0 release#4 x232
+build#4 x232 y440 R t5.53 0/0/0 water@358 | 9.4 guard#5 x198
+guard#3 x271 y438 R t6.03 10/8/0  | 6.9 build#0 x351 ; 9.4 guard#4 x204 ; 11.6 release#3 x271
+build#3 x271 y438 R t6.03 0/0/0 water@358 | 
+guard#4 x244 y439 R t6.03 10/8/0  | 6.9 build#0 x351 ; 8.6 guard#5 x198 ; 11.6 release#4 x244
+build#4 x244 y439 R t6.03 0/0/0 water@358 | 
+guard#5 x220 y440 R t6.03 10/8/0  | 6.9 build#0 x351 ; 7.3 guard#6 x200 ; 11.6 release#5 x220
+build#5 x220 y440 R t6.03 0/0/0 water@358 | 8.1 guard#6 x201
+guard#3 x284 y440 R t6.53 9/8/0 water@358 | 7.4 build#1 x351 ; 10.8 guard#4 x197 ; 12.1 release#3 x284
+build#3 x284 y440 R t6.53 0/0/0 water@358 | 
+guard#4 x256 y437 R t6.53 9/8/0 water@358 | 7.4 build#1 x351 ; 9.5 guard#5 x201 ; 12.1 release#4 x256
+build#4 x256 y437 R t6.53 0/0/0 water@358 | 
+guard#5 x231 y440 R t6.53 9/0/0 water@358 | 7.4 build#1 x351 ; 8.2 guard#6 x200 ; 12.1 release#5 x231
+build#5 x231 y440 R t6.53 0/0/0 water@358 | 9.1 guard#6 x201
+guard#3 x296 y443 R t7.03 8/0/0 water@358 | 7.9 build#2 x332 ; 11.7 guard#4 x199 ; 13.5 release#3 x296
+build#3 x296 y443 R t7.03 0/0/0 water@358 | 
+guard#4 x268 y438 R t7.03 8/0/0 water@358 | 7.9 build#2 x332 ; 10.4 guard#5 x204 ; 13.5 release#4 x268
+build#4 x268 y438 R t7.03 0/0/0 water@358 | 
+guard#5 x242 y439 R t7.03 8/0/0 water@358 | 7.9 build#2 x332 ; 9.1 guard#6 x200 ; 13.5 release#5 x242
+build#5 x242 y439 R t7.03 0/0/0 water@358 | 
+guard#6 x221 y440 R t7.03 8/0/0 water@358 | 7.9 build#2 x332 ; 8.3 guard#7 x203 ; 13.5 release#6 x221
+build#6 x221 y440 R t7.03 0/0/0 water@358 | 9.1 guard#7 x205
+guard#3 x309 y444 R t7.53 (lost 1) 8/0/0 water@358 | 8.4 build#2 x344 ; 12.7 guard#4 x202 ; 13.1 release#3 x309
+build#3 x309 y444 R t7.53 (lost 1) 0/0/0 water@358 | 
+guard#4 x280 y439 R t7.53 (lost 1) 8/0/0 water@358 | 8.4 build#2 x344 ; 11.8 guard#5 x196 ; 13.1 release#4 x280
+build#4 x280 y439 R t7.53 (lost 1) 0/0/0 water@358 | 
+guard#5 x254 y438 R t7.53 (lost 1) 8/0/0 water@358 | 8.4 build#2 x344 ; 10.1 guard#6 x198 ; 13.1 release#5 x254
+build#5 x254 y438 R t7.53 (lost 1) 0/0/0 water@358 | 
+guard#6 x233 y440 R t7.53 (lost 1) 8/0/0 water@358 | 8.4 build#2 x344 ; 9.2 guard#7 x205 ; 13.1 release#6 x233
+build#6 x233 y440 R t7.53 (lost 1) 0/0/0 water@358 | 
+guard#3 x322 y441 R t8.03 (lost 2) 0/0/0 water@358 | 8.9 build#4 x312
+build#3 x322 y441 R t8.03 (lost 2) 0/0/0 water@358 | 
+guard#4 x292 y443 R t8.03 (lost 2) 0/0/0 water@358 | 8.9 build#3 x343
+build#4 x292 y443 R t8.03 (lost 2) 0/0/0 water@358 | 
+guard#5 x265 y438 R t8.03 (lost 2) 0/0/0 water@358 | 8.9 build#3 x343
+build#5 x265 y438 R t8.03 (lost 2) 0/0/0 water@358 | 
+guard#6 x245 y440 R t8.03 (lost 2) 0/0/0 water@358 | 8.9 build#3 x343
+build#6 x245 y440 R t8.03 (lost 2) 0/0/0 water@358 | 
+guard#7 x220 y440 R t8.03 (lost 2) 0/0/0 water@358 | 8.9 build#3 x343 ; 9.3 guard#8 x200
+build#7 x220 y440 R t8.03 (lost 2) 0/0/0 water@358 | 
+guard#3 x334 y439 R t8.53 (lost 2) 0/0/0 water@358 | 9.4 build#4 x324
+build#3 x334 y439 R t8.53 (lost 2) 0/0/0 water@358 | 
+guard#4 x304 y443 R t8.53 (lost 2) 0/0/0 water@358 | 9.4 build#5 x295
+build#4 x304 y443 R t8.53 (lost 2) 0/0/0 water@358 | 
+guard#5 x276 y438 R t8.53 (lost 2) 0/0/0 water@358 | 9.4 build#4 x324
+build#5 x276 y438 R t8.53 (lost 2) 0/0/0 water@358 | 
+guard#6 x258 y437 R t8.53 (lost 2) 0/0/0 water@358 | 9.4 build#4 x324
+build#6 x258 y437 R t8.53 (lost 2) 0/0/0 water@358 | 
+guard#7 x232 y440 R t8.53 (lost 2) 0/0/0 water@358 | 9.4 build#4 x324
+build#7 x232 y440 R t8.53 (lost 2) 0/0/0 water@358 | 
+guard#3 x347 y440 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#3 x347 y440 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#4 x316 y443 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#4 x316 y443 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#5 x288 y442 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#5 x288 y442 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#6 x270 y438 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#6 x270 y438 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#7 x244 y439 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#7 x244 y439 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#8 x221 y440 R t9.03 (lost 3) 0/0/0 water@358 | 
+build#8 x221 y440 R t9.03 (lost 3) 0/0/0 water@358 | 
+guard#4 x328 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+build#4 x328 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+guard#5 x299 y442 R t9.53 (lost 4) 0/0/0 water@358 | 
+build#5 x299 y442 R t9.53 (lost 4) 0/0/0 water@358 | 
+guard#6 x282 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+build#6 x282 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+guard#7 x255 y437 R t9.53 (lost 4) 0/0/0 water@358 | 
+build#7 x255 y437 R t9.53 (lost 4) 0/0/0 water@358 | 
+guard#8 x234 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+build#8 x234 y440 R t9.53 (lost 4) 0/0/0 water@358 | 
+guard#4 x340 y439 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#4 x340 y439 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#5 x310 y444 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#5 x310 y444 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#6 x295 y443 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#6 x295 y443 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#7 x267 y438 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#7 x267 y438 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#8 x247 y440 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#8 x247 y440 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#9 x220 y440 R t10.03 (lost 4) 0/0/0 water@358 | 
+build#9 x220 y440 R t10.03 (lost 4) 0/0/0 water@358 | 
+guard#4 x352 y439 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#4 x352 y439 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#5 x322 y441 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#5 x322 y441 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#6 x307 y444 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#6 x307 y444 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#7 x279 y439 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#7 x279 y439 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#8 x259 y438 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#8 x259 y438 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#9 x233 y440 R t10.53 (lost 4) 0/0/0 water@358 | 
+build#9 x233 y440 R t10.53 (lost 4) 0/0/0 water@358 | 
+guard#5 x333 y439 R t11.03 (lost 5) 0/0/0 water@358 | 
+build#5 x333 y439 R t11.03 (lost 5) 0/0/0 water@358 | 
+guard#6 x319 y442 R t11.03 (lost 5) 0/0/0 water@358 | 
+build#6 x319 y442 R t11.03 (lost 5) 0/0/0 water@358 | 
+guard#7 x290 y443 R t11.03 (lost 5) 0/0/0 water@358 | 
+build#7 x290 y443 R t11.03 (lost 5) 0/0/0 water@358 | 
+guard#8 x272 y438 R t11.03 (lost 5) 0/0/0 water@358 | 
+build#8 x272 y438 R t11.03 (lost 5) 0/0/0 water@358 | 
+guard#9 x245 y439 R t11.03 (lost 5) 0/0/0 water@358 | 
+build#9 x245 y439 R t11.03 (lost 5) 0/0/0 water@358 | 
+guard#5 x344 y439 R t11.53 (lost 5) 0/0/0 water@358 | 
+build#5 x344 y439 R t11.53 (lost 5) 0/0/0 water@358 | 
+guard#7 x302 y443 R t11.53 (lost 5) 0/0/0 water@358 | 
+build#7 x302 y443 R t11.53 (lost 5) 0/0/0 water@358 | 
+guard#8 x285 y441 R t11.53 (lost 5) 0/0/0 water@358 | 
+build#8 x285 y441 R t11.53 (lost 5) 0/0/0 water@358 | 
+guard#9 x257 y437 R t11.53 (lost 5) 0/0/0 water@358 | 
+build#9 x257 y437 R t11.53 (lost 5) 0/0/0 water@358 | 
+guard#5 x356 y440 R t12.03 (lost 5) 0/0/0 water@358 | 
+build#5 x356 y440 R t12.03 (lost 5) 0/0/0 water@358 | 
+guard#9 x269 y438 R t12.03 (lost 5) 0/0/0 water@358 | 
+build#9 x269 y438 R t12.03 (lost 5) 0/0/0 water@358 | 
+guard#6 x357 y441 R t12.53 (lost 6) 0/0/0 water@358 | 
+build#6 x357 y441 R t12.53 (lost 6) 0/0/0 water@358 | 
+guard#7 x326 y440 R t12.53 (lost 6) 0/0/0 water@358 | 
+build#7 x326 y440 R t12.53 (lost 6) 0/0/0 water@358 | 
+guard#8 x310 y444 R t12.53 (lost 6) 0/0/0 water@358 | 
+build#8 x310 y444 R t12.53 (lost 6) 0/0/0 water@358 | 
+guard#9 x281 y440 R t12.53 (lost 6) 0/0/0 water@358 | 
+build#9 x281 y440 R t12.53 (lost 6) 0/0/0 water@358 | 
+guard#7 x337 y438 R t13.03 (lost 7) 0/0/0 water@358 | 
+build#7 x337 y438 R t13.03 (lost 7) 0/0/0 water@358 | 
+guard#8 x323 y440 R t13.03 (lost 7) 0/0/0 water@358 | 
+build#8 x323 y440 R t13.03 (lost 7) 0/0/0 water@358 | 
+guard#9 x293 y443 R t13.03 (lost 7) 0/0/0 water@358 | 
+build#9 x293 y443 R t13.03 (lost 7) 0/0/0 water@358 | 
+guard#7 x349 y440 R t13.53 (lost 7) 0/0/0 water@358 | 
+build#7 x349 y440 R t13.53 (lost 7) 0/0/0 water@358 | 
+guard#9 x305 y444 R t13.53 (lost 7) 0/0/0 water@358 | 
+build#9 x305 y444 R t13.53 (lost 7) 0/0/0 water@358 | 
+guard#8 x349 y440 R t14.03 (lost 8) 0/0/0 water@358 | 
+build#8 x349 y440 R t14.03 (lost 8) 0/0/0 water@358 | 
+guard#9 x317 y442 R t14.03 (lost 8) 0/0/0 water@358 | 
+build#9 x317 y442 R t14.03 (lost 8) 0/0/0 water@358 | 
+guard#9 x329 y440 R t14.53 (lost 9) 0/0/0 water@358 | 
+build#9 x329 y440 R t14.53 (lost 9) 0/0/0 water@358 | 
+guard#9 x342 y439 R t15.03 (lost 9) 0/0/0 water@358 | 
+build#9 x342 y439 R t15.03 (lost 9) 0/0/0 water@358 | 
+guard#9 x354 y439 R t15.53 (lost 9) 0/0/0 water@358 | 
+build#9 x354 y439 R t15.53 (lost 9) 0/0/0 water@358 | 
+{"guard R":{"WWW":37,"WWx":11,"Wxx":9,"xxx":58},"build R":{"WWW":31,"xWW":3,"xxW":1,"xxx":80}}
