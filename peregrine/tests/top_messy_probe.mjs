@@ -90,6 +90,42 @@ P.shake=async(g,[W,H])=>{ await g.start();await g.at(1545,true);await g.hand.dow
   await g.hand.drag(1,W*.6-500,H*.6,25,1);await g.frames(14);const rec=await g.p.evaluate(()=>__tm_stop());await g.hand.up(1);
   const i=rec.findIndex(q=>q.row[0]>0);console.log('frames from two before the first hit [hits, shake, x by __top, x projected, y by __top, y projected]');for(const q of rec.slice(Math.max(0,i-2),i<0?3:i+16))console.log(' ',JSON.stringify(q.row));
   if(i<0)console.log(' no hit in',rec.length,'frames; the last:',JSON.stringify(rec.length?rec[rec.length-1].row:null)); };
+// TF9 "in pairs" (the worker chat's whole run, 375x667: the line "no finger down" failed with 7.81 pairs a second, inside 7 to 9, so some frame showed an odd number of
+// new bolts).  The same flight as the test's: from 700 m, no finger down, hull filled.  Every bolt is counted where the page makes it (the push onto its list of bolts)
+// and again when a look a frame first sees it.  Printed: the frames in which the two counts differ or the number first seen is odd, and the bolts no look ever saw.
+P.pairs=async(g,[W,H])=>{ await g.start();await g.at(700,false);
+  await g.p.evaluate(()=>{const G=__game,T=__terrain;G.hullMax=G.hull=999;const made=[],rows=[];window.__tm_pairs={made,rows};const push=G.sh.push;
+    G.sh.push=function(...a){for(const q of a){let rock=-1;for(let d=0;d<=12;d++)if(T.floorH(q.x+q.ux*d,T.TS()+q.y+q.uy*d)>q.z-1){rock=d;break;}made.push({q,t:+G.t.toFixed(3),m:Math.round(T.TS()),side:+(q.x-G.hero.x).toFixed(2),rock,seen:false});}return push.apply(this,a);};
+    let last=0;__tm_record(()=>{let first=0;for(const b of made)if(!b.seen&&G.sh.includes(b.q)){b.seen=true;first++;}const mk=made.length-last;last=made.length;if(first%2||mk!==first)rows.push([+G.t.toFixed(2),Math.round(T.TS()),mk,first]);});});
+  await g.play(+(process.env.STEP||3.6));
+  const r=await g.p.evaluate(()=>{__tm_stop();const {made,rows}=__tm_pairs;return {made:made.length,neverSeen:made.filter(b=>!b.seen).map(b=>[b.t,b.m,b.side,b.rock]),rows,alive:__game.hero.alive,m:Math.round(__terrain.TS()),hits:__game.nHits,broken:__terrain.STACKS.filter(k=>k[11]&&k[5]).map(k=>Math.round(k[0]))};});
+  console.log('bolts made, counted where the page adds them:',r.made,'(an even number:',r.made%2===0,') | the flight is at metre',r.m,'alive',r.alive,'hits',r.hits,'rocks shot apart at',JSON.stringify(r.broken));
+  console.log('frames in which the number first seen is odd or differs from the number made [clock, metre, made since the look before, first seen]:',JSON.stringify(r.rows));
+  console.log('bolts no look ever saw [clock, metre, side of the ship in m, metres to rock straight ahead when made (-1: none within 12 m)]:',JSON.stringify(r.neverSeen)); };
+// TF1 "never more than 12 px behind" with the level flying and the page held to 20 frames a second (the worker chat's whole run: 19.2 px behind in one frame of the drag
+// down, every other TF1 line 0).  The test's own drag down (153 px in steps of 20) from where the test begins it, six times, each begun a little later so that it falls on
+// another stretch of the level.  For every frame more than 2 px behind: the metre, how far ship and finger have moved, the ship's place and its limits as the page reports
+// them (rock included), and hits so far: was it a limit or rock that held or pushed the ship, or did the ship lag in free air?
+P.tf1fly=async(g,[W,H])=>{ const fps=+(process.env.FPS||20);
+  for(const delay of [0,300,600,900,1200,1500]){ await g.start(fps);await g.at(220,false);
+    const s=await g.S();await g.hand.down(1,W*.5,H*.5);await g.hand.drag(1,W*.5+(W*.5-s.x),H*.5+(H*.6-s.y),60,1);await g.hand.up(1);await wait(delay);
+    const x0=W*.5,y0=H*.65;await g.hand.down(1,x0,y0);const a=await g.S();
+    await g.p.evaluate(()=>__tm_record(o=>{const q=__top();o.m=Math.round(__terrain.TS());o.box=[q.box.x0,q.box.x1,q.box.y0,q.box.y1].map(v=>+v.toFixed(1));o.top=[+q.x.toFixed(1),+q.y.toFixed(1)];}));
+    await g.hand.drag(1,x0,y0+.18*H,20,1);await g.frames(1);const rec=await g.p.evaluate(()=>__tm_stop());await g.hand.up(1);const z=await g.S();
+    const rows=rec.filter(r=>r.stepped&&r.fx!=null).map(r=>({m:r.m,behind:+Math.hypot((r.x-a.x)-(r.fx-x0),(r.y-a.y)-(r.fy-y0)).toFixed(1),shipMoved:[+(r.x-a.x).toFixed(1),+(r.y-a.y).toFixed(1)],fingerMoved:[+(r.fx-x0).toFixed(1),+(r.fy-y0).toFixed(1)],ship:r.top,limits:r.box,hits:r.hits}));
+    console.log(`drag down begun at ${a.m} m (waited ${delay} ms), ended at ${z.m} m, ${rows.length} frames, most behind ${Math.max(0,...rows.map(r=>r.behind))} px`,JSON.stringify(rows.filter(r=>r.behind>2)));} };
+// TF9 "each one visible until it hits something": a bolt that vanishes on the picture with no rock on its own line (the test's line failed about one run in seven, with
+// the thumb wagging, 375x667).  The test's wagging flight from 700 m, RUNS times (default 6).  For every bolt that goes while lower than 4% down the picture and has no
+// rock on its line within 150 m: where it was last seen, how near rock comes beside its line (looked for up to 6 m to either side), the flashes and the shot rocks near.
+P.boltgone=async(g,[W,H])=>{ for(let run=0;run<+(process.env.RUNS||6);run++){ await g.start();await g.at(700,false);
+    await g.p.evaluate(()=>{const G=__game,T=__terrain,E=__engine,seen=new Map(),out=[];window.__tm_bg=out;let n=0;window.__tm_bgn=()=>n;
+      const line=(x,s,z,ux,uy,off)=>{for(let d=0;d<=150;d+=2)if(T.floorH(x+off+ux*d,s+uy*d)>z-1)return d;return -1;};
+      __tm_record(()=>{const live=new Set(G.sh);for(const q of G.sh){const s=T.TS()+q.y;seen.set(q,{x:q.x,s,z:q.z,ux:q.ux,uy:q.uy,on:line(q.x,s,q.z,q.ux,q.uy,0)});}
+        for(const [b,k] of seen)if(!live.has(b)){seen.delete(b);n++;const v=E.project(k.x,k.s-T.TS(),k.z),down=v[1]/E.cam.H*100;if(down<=4||k.on>=0||line(k.x,k.s,k.z,k.ux,k.uy,0)>=0)continue;
+          let beside=null;for(let o=1;o<=6&&beside===null;o++)for(const sg of [-1,1]){const d=line(k.x,k.s,k.z,k.ux,k.uy,sg*o);if(d>=0){beside=[sg*o,d];break;}}
+          out.push({clock:+G.t.toFixed(2),metre:Math.round(T.TS()),downPct:+down.toFixed(1),lastSeen:[+k.x.toFixed(1),Math.round(k.s)],shipX:+G.hero.x.toFixed(1),rockBesideItsLine_side_ahead_m:beside,flashes_side_ahead_m:G.fl.map(f=>[+(f.x-k.x).toFixed(1),Math.round(f.y-(k.s-T.TS()))]).slice(0,6),shotRocksNear:T.STACKS.filter(q=>q[11]&&Math.abs(q[0]-k.s)<200).map(q=>[Math.round(q[0]),q[5]?'broken':'standing'])});}});});
+    await g.play(.3);const t0=await g.p.evaluate(()=>__game.t);await g.hand.down(1,W*.5,H*.7);let i=0;while(await g.p.evaluate(()=>__game.t)<t0+3.2)await g.hand.move(1,W*(.5+.12*Math.sin(i++/3)),H*.7,1);await g.hand.up(1);
+    const r=await g.p.evaluate(()=>{__tm_stop();return {gone:__tm_bgn(),odd:__tm_bg};});console.log('run',run+1,'bolts gone:',r.gone,'| gone on the picture with no rock on their line:',r.odd.length,JSON.stringify(r.odd)); } };
 const name=process.env.PROBE;
 if(!P[name]){console.log('PROBE= one of: '+Object.keys(P).join(' '));}
 else for(const size of SIZES){const g=await open(b,{size});console.log('# '+name+' '+size.join('x'));await P[name](g,size);if(g.errs.length)console.log('errors',g.errs.slice(0,5));await g.ctx.close();}
