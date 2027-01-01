@@ -12,7 +12,7 @@
     "label": "Under the Pond: a cutaway of snow over soil with small lemmings",
     "start": "The door is across the pond, and the ice hangs too low for steps. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
-    "lostHint": "The stone under the pond reaches back below the burrow. Go round its end.",
+    "lostHint": "Look where the ice ends, and where the stone ends.",
     "fact": ""
   },
   "total": 10,
@@ -35,7 +35,7 @@
   },
   "door": {
     "x": 442,
-    "y": 514
+    "y": 518
   },
   "camera": {
     "overview": {
@@ -43,7 +43,7 @@
       "y": 520.0
     },
     "noLemmingY": 300,
-    "lowY": 472,
+    "lowY": 476,
     "lowLead": 0
   },
   "burrow": {

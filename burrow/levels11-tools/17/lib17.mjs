@@ -7,7 +7,7 @@ export const level = JSON.parse(fs.readFileSync(DIR + '/level.json'));
 export const cells = new Uint8Array(fs.readFileSync(DIR + '/mask.bin'));
 export const F = 1 / 30;
 // the shape's own numbers, as gen17.py has them
-export const Y0 = 440, S = 544, XL = 93, XI = 153, XS = 146, W = 334, XT = 130, LOW = 511, XC = 204, XO = 297, XW = 372, XE = 416;
+export const Y0 = 440, S = 548, XL = 93, XI = 153, XS = 146, W = 334, XT = 130, LOW = 503, XC = 204, XO = 293, XW = 373, XE = 416;
 export const fresh = () => { const s = R.createGame(level, cells); s.deaths = []; s.log = []; s.emit = (t, d) => { if (t === 'lost') s.deaths.push({t: +s.time.toFixed(2), how: d.how, x: Math.round(d.x), y: Math.round(d.y)}); if (t === 'digStopped') s.log.push('stop ' + d.why + ' @' + s.time.toFixed(1) + ' ' + Math.round(d.lem.x) + ',' + Math.round(d.lem.y)); }; return s; };
 export const clone = (s) => { const c = structuredClone({...s, emit: null, random: null, level: null}); c.level = s.level; c.random = R.createRandom(1); const q = c; c.emit = (t, d) => { if (t === 'lost') q.deaths.push({t: +q.time.toFixed(2), how: d.how, x: Math.round(d.x), y: Math.round(d.y)}); }; return c; };
 // A careful player who carries on from wherever the game is: a guard before the water if there is none, a slant in the cave if

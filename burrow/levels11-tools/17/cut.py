@@ -12,7 +12,9 @@ def reach(f):
 print('as it is              ', reach(free))
 f = free.copy(); f[:446, 334:394] = False
 print('without the pond gap  ', reach(f))
-g = f.copy(); g[484:487, :130] = False
+bed_y = int([y for y in range(460, 500) if m[y, 200] & 2][0]) + 3            # a row inside the stone bed
+g = f.copy(); g[bed_y - 1:bed_y + 2, :130] = False
 print('and without x < 130 at the height of the stone bed', reach(g))
-bed = [int(np.flatnonzero((m[485, :] & 2) > 0)[0]), int(np.flatnonzero((m[485, :] & 2) == 0)[np.flatnonzero((m[485, :] & 2) == 0) > 200][0])]
-print('at y 485 the stone runs without a break from x', bed[0], 'to x', bed[1] - 1)
+row = (m[bed_y, :] & 2) > 0; x0 = int(np.flatnonzero(row[:200])[0]); x1 = x0
+while row[x1 + 1]: x1 += 1
+print('at y', bed_y, 'the stone runs without a break from x', x0, 'to x', x1)

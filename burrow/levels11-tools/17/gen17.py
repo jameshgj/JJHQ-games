@@ -6,11 +6,12 @@ Every shape that matters to play is "crisp" (left as drawn by the organic pass).
   always lands on it; a slope to the left passes its tip
   S the top of the stone shelf: floor of the tunnel, the crack and the balcony; at the left it rises gently (the bank)
   xc..xp the crack's tall end (walls of soil, as high as the soil between bed and shelf), xp..xo its low part, 20 high,
-  xo..xw the balcony, xw..xe the open lake, xe the far bank's face, xd the door
+  xo..xw the balcony, xw..xe the open lake, xe the far bank's face, xd the door, xq..xr a low nook behind it
+  xf from here to the water the slot's floor is ice too
 """
 import json, os, sys
 
-P = dict(y0=440, D=104, xs=146, xl=93, xi=153, xt=130, t1=40, t2=50, W=334, W2=394, rim=406, xc=204, xp=218, xh=279, xo=297, xw=372, xe=416, xd=442, xr=474,
+P = dict(y0=440, D=108, xs=146, xl=93, xi=153, xt=130, t1=34, t2=42, xf=178, W=334, W2=394, rim=406, xc=204, xp=218, xh=279, xo=293, xw=373, xe=416, xd=442, xr=474, xq=460, nook=30,
          H=30, h1=12, run=14, every=1.2, first=0.6, builds=2, tunnels=2, slants=2, guards=1, slot=20, cave=70, sy=285, seed=17)
 for a in sys.argv[2:]:
     k, v = a.split('=')
@@ -40,7 +41,7 @@ shapes = [
     {"mat": "stone", "band": [0, 480], "top": 975, "bottom": 1040, "wobble": [8, 0]},
     # the ice: one slab from the cave to the right side, down to the slot's roof; over the far cave it is a low vault
     rect("snow", xl, r - 40, xi, y0 - 1),
-    shape("ice", [(xi, c0 - 2), (xi + 40, c0 - 20), (230, c0 - 14), (330, c0 - 22), (480, c0 - 15), (480, r + 6), (xr - 4, r + 2), (xr - 22, r - 8),
+    shape("ice", [(xi, c0 - 2), (xi + 40, c0 - 20), (230, c0 - 14), (330, c0 - 22), (480, c0 - 15), (480, r + 6), (xq, r + 4), (xq - 8, r - 8),
                   (rim + 30, r - 11), (rim + 14, r - 5), (rim + 6, r), (xi, r)]),
     # the run's left end: ice down to 20 above the floor, so that a Tunnel into it is refused; a slope passes under it
     shape("ice", [(xl - 24, r - 34), (xl - 6, r - 30), (xl, r - 22), (xl, r), (xl - 30, r), (xl - 33, r - 20)]),
@@ -51,6 +52,9 @@ shapes = [
     rect("air", xi, r, rim + 6, y0),
     rect("snow", 0, y0 - 2 + 2, W - 10, y0 + 7),              # the floor, flat
     rect("soil", 0, y0 + t1 - 8, xh + 6, S + 2),              # the soil round the bed's tongue and down to the shelf
+    # from xf on the slot's floor is ice as well: it says what the low roof does, that nothing can be dug here. (It begins far
+    # enough on for every slope to the right to pass under it)
+    rect("ice", xf, y0, W - 11, y0 + 9),
     # two dips of one cell. The rules take a Slant unless ice is within 7.36 units, and the dig itself meets it up to 7.9 away
     # while its first row lasts: a strip half a unit wide where a Slant was taken and stopped at once. One unit lower it passes
     rect("air", xi - 8, y0 - 1, xi - 7, y0 + 1),
@@ -64,9 +68,11 @@ shapes = [
                     (W2, y0 - 3), (W2, y0 + 10), (W, y0 + 10), (W, y0)]),
     shape("air", [(W, y0 - 4), (W2, y0 - 4), (W2, y0 + 6), (W, y0 + 6)]),
     shape("water", [(W, y0 + 6), (W2, y0 + 6), (W2, y0 + 19), (W2 - 6, y0 + 29), (W2 - 20, y0 + 34), (W + 18, y0 + 34), (W + 5, y0 + 27), (W, y0 + 17)]),
-    # the far cave: under the bowl and right of it, up to the same ice
-    shape("air", [(rim + 6, r), (rim + 14, r - 5), (rim + 30, r - 11), (xr - 22, r - 8), (xr, r + 3), (xr, lake), (xo, lake), (xo, S - 20), (xo + 2, S - 32),
+    # the far cave: under the bowl and right of it, up to the same ice. Its right wall hangs down to `nook` above the ledge: no
+    # stair piece fits under it, so a second stair begun on the first cannot run over the door and end flush against a wall
+    shape("air", [(rim + 6, r), (rim + 14, r - 5), (rim + 30, r - 11), (xq - 8, r - 8), (xq, r - 2), (xq, S - H - nook), (xr, S - H - nook), (xr, lake), (xo, lake), (xo, S - 20), (xo + 2, S - 32),
                   (xo + 14, S - 48), (W + 2, S - 58), (W2 - 14, S - 60), (W2 + 2, y0 + 32), (rim + 2, y0 + 12), (rim, y0 - 3), (rim, r)]),
+    shape("stone", [(xq, S - H - nook - 44), (480, S - H - nook - 48), (480, S - H - nook), (xq, S - H - nook)]),
     # the crack: a tall end with walls of soil, which every good tunnel opens into, then low to the balcony
     shape("air", [(xc, top + 6), (xc + 4, top + 2), (xp - 4, top + 2), (xp, top + 7), (xp, S - 20), (xo, S - 20), (xo, S), (xc, S)]),
     # the lower lake, reaching back under the shelf
@@ -83,7 +89,7 @@ bp = {
     "name": "Under the Pond", "kicker": "Level 17",
     "start": "The door is across the pond, and the ice hangs too low for steps. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
-    "lostHint": "The stone under the pond reaches back below the burrow. Go round its end.",
+    "lostHint": "Look where the ice ends, and where the stone ends.",
     "total": 10, "need": 8,
     "jobs": {"guard": guards, "slant": slants, "tunnel": tunnels, "build": builds},
     "spawn": {"x": xs, "y": y0, "dir": 1, "first": first, "every": every},
