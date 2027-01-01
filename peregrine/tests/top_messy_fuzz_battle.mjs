@@ -1,6 +1,7 @@
 // Random play against ../game/TOPDOWN.md: a careless thumb that taps, drags, holds, presses what is showing, loses touches, hides the page and turns the phone, with the enemies on and off.
 // usage: node peregrine/tests/top_messy_fuzz.mjs
 //   PAGE=<index.html>  CHROME=<chrome>  SIZES=393x852,375x667  SESSIONS=<per size and per condition, default 6>  ACTIONS=400  SEED=<first seed, default 101>
+//   AT=<seconds> starts every flight there (#at=), to play the handover to the skull
 //   ONLY=on or ONLY=off (the enemies)  ONE=<seed> replays one session (with ONLY and SIZES)  IMPOSSIBLE=1 swaps every limit for an impossible one: every line must FAIL
 // Every frame the page's own loop draws is judged in the page; every action is followed by a read.  A failure prints the seed and the last ten actions.
 import {launch,open,wait} from './top_messy_lib.mjs';
@@ -20,7 +21,7 @@ function judge(){
   // what kind each frame outside the box was: over a side, below or above it; whether a new size had come since the ship last flew; the longest run
   const K=J.kinds={side:0,below:0,above:0,afterNewSize:0,longestRun:0,worstSideNoNewSize:99};let sized=false,flew=0,run=0,W0=innerWidth;addEventListener('resize',()=>{sized=true;flew=0;});
   const step=()=>{__tm_raf(step);const M=J.most;M.craft=Math.max(M.craft,G.tf?G.tf.length:0);M.bolts=Math.max(M.bolts,G.tb?G.tb.length:0);M.own=Math.max(M.own,G.sh.length);M.marks=Math.max(M.marks,G.tm?G.tm.length:0);M.caps=Math.max(M.caps,G.pk.length);M.waiting=Math.max(M.waiting,G.tw?G.tw.length:0);
-    const h=G.hero;if(G.mode!=='play'){prev=null;return;}J.frames++;
+    const h=G.hero;if(G.mode!=='play'||!G.top){if(G.mode==='play')J.skullFrames=(J.skullFrames||0)+1;prev=null;return;}          // !G.top: the skull fight, not this version's boxJ.frames++;
     if(![h.x,h.y,h.z,G.tp.u,G.tp.v,G.scroll,G.t].every(Number.isFinite)){note('nan',{x:String(h.x),y:String(h.y),z:String(h.z),u:String(G.tp.u),v:String(G.tp.v)});prev=null;return;}
     if(!h.alive){prev=null;return;}
     const s=__tm_ship(),r=__tm_rect(),x=s.x-r.l,y=s.y-r.t,W=r.w,H=r.h,side=Math.min(s.l-r.l,r.l+W-s.r)/W*100;
@@ -43,7 +44,7 @@ function judge(){
 async function session(g,[W,H],war,seed){
   let s=seed*48271%2147483647;const rnd=()=>(s=(s*48271)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
   const size=W+'x'+H,log=[],trouble=[],count={};let stuck=0,recovered=0,checks=0,w=W,h=H;const errs0=g.errs.length;
-  await g.view(W,H);await g.load(undefined,false);await g.tap('#start');await g.p.waitForFunction('__game.mode==="play"',{timeout:120000,polling:50});
+  await g.view(W,H);await g.load(process.env.AT?'#q=low&mp=.01&at='+process.env.AT:undefined,false);await g.tap('#start');await g.p.waitForFunction('__game.mode==="play"',{timeout:120000,polling:50});
   if(!war)await g.p.evaluate(()=>__peace(true));await g.p.evaluate(judge);
   const where=()=>[Math.round(rnd()*w*1.2-w*.1),Math.round(rnd()*h*1.2-h*.1)],inglass=()=>[Math.round(8+rnd()*(w-16)),Math.round(h*(.2+rnd()*.78))];
   // a touch is lost only if there is one: Chrome refuses a cancel with no finger down
@@ -82,7 +83,7 @@ async function session(g,[W,H],war,seed){
   const J=await g.p.evaluate(()=>window.__j).catch(()=>null)||{frames:0,most:{},worst:{},nan:-1,box:-1,off:-1,rock:-1,jump:-1};
   const tag=`enemies ${war?'on':'off'}, seed ${seed}`,t=k=>trouble.find(q=>q.kind===k),show=k=>{const q=t(k);return q?{seed,action:q.at,first:q.first,lastTen:q.last}:undefined;};
   say('TF7',size,`${tag}: ${done} of ${ACTIONS} actions, no page error`,[le(g.errs.length-errs0,0),done===ACTIONS],{actions:done,errors:g.errs.slice(errs0,errs0+3),trouble:show('error')||show('run')});
-  say('TF1',size,`${tag}: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame`,[le(J.nan,0),le(J.jump,0),J.frames>200],{frames:J.frames,nanFrames:J.nan,jumpFrames:J.jump,worstStillPx:+(J.worst.jump||0).toFixed(1),nan:show('nan'),jump:show('jump')});
+  say('TF1',size,`${tag}: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame`,[le(J.nan,0),le(J.jump,0),J.frames>200],{frames:J.frames,skullFightFrames:J.skullFrames||0,nanFrames:J.nan,jumpFrames:J.jump,worstStillPx:+(J.worst.jump||0).toFixed(1),nan:show('nan'),jump:show('jump')});
   say('TF3',size,`${tag}: the ship stays in its box and on the picture`,[le(J.box,0),le(J.off,0)],{outOfBox:J.box,kinds:J.kinds,offPicture:J.off,leastSidePct:J.worst.side&&+J.worst.side.toFixed(2),box:show('box'),off:show('off')});
   say('TF3',size,`${tag}: also behind the pause panel (a new size pauses the game) the ship is in its box`,[le(J.pbox,0)],{pausedFramesOutside:J.pbox,first:show('pbox')});
   say('TF5',size,`${tag}: never overlapping rock`,[le(J.rock,0)],{framesInRock:J.rock,rock:show('rock')});

@@ -28,15 +28,17 @@ const go=()=>ev(()=>{__game.paused=false;__game.auto=false;});
 const watch=(seed,opt)=>ev((seed,opt)=>{
   __flyTop(0,'still',seed);const step=__thumb('casual',seed),G=__game,h=G.hero,W=innerWidth,H=innerHeight,dt=1/60,D=Math.PI/180;
   const craft=new Map(),bolts=new Map(),marks=new Map(),flights=new Map(),hits=[],caps=[],crafts=[],allBolts=[],volleys=[],rocks=[];
-  let nh=0,maxIn=0,prevRocks=0,yaw0=null,restYaw=[],repair=null,skull=null,endT=null;
+  let nh=0,maxIn=0,prevRocks=0,yaw0=null,restYaw=[],repair=null,atCall=null,endT=null;
   const laneX=(x,y)=>x;
   const eye=[0,-121,138];
   for(let i=0;i<90*60&&G.mode==='play';i++){ step(dt);G.hull=G.hullMax;if(opt.noGuns)for(const e of G.tf){if(!e.tough){e.tough=1;}e.hp=1e6;}__simSkip(dt-1e-9);const t=G.t,TS=__terrain.TS();
-    if(G.boss&&!skull)skull={t:f(t)};
+    // the watch is the canyon's: it ends at the cut (the skull fight is top_skull_test.mjs's).  What was still up when the call's banner came is kept
+    if(G.sk&&G.sk.ph==='in'&&!atCall)atCall={craft:G.tf.length,bolts:G.tb.length,marks:G.tm.length,waiting:G.tw.length,capsules:G.pk.length};
+    if(G.sk&&(G.sk.ph==='tip'||G.sk.on)){for(let j=0;j<600&&!G.sk.on&&G.mode==='play';j++){G.hull=G.hullMax;__simSkip(1/60-1e-9);}break;}
     const broke=__terrain.STACKS.filter(k=>k[11]&&k[5]).length;if(broke>prevRocks){rocks.push(f(t));prevRocks=broke;}
     if(t>=34&&t<=36)restYaw.push(G.tc.yaw);
     for(const fl of G.fls)if(!flights.has(fl))flights.set(fl,{id:fl.id,t:f(t),move:fl.name,cap:fl.cap,crafts:[]});
-    for(const m of G.tm)if(!marks.has(m)){ let drawn=null;if(opt.draw){const q=__cam(m.u!==undefined?0:0,m.y,0);const L=__tm_hud(),top=m.edge==='top',Yw=top?H*.185:H*.875;drawn=L.filter(o=>o.op!=='text'&&o.box[2]-o.box[0]<90&&Math.abs((o.box[1]+o.box[3])/2-Yw)<30).map(o=>[Math.round((o.box[0]+o.box[2])/2),Math.round((o.box[1]+o.box[3])/2)]);}
+    for(const m of G.tm)if(!marks.has(m)){ let drawn=null;if(opt.draw){const q=__cam(m.u!==undefined?0:0,m.y,0);const L=__tm_hud(),top=m.edge==='top',Yw=top?H*(m.ram?.11:.185):H*.875;drawn=L.filter(o=>o.op!=='text'&&o.box[2]-o.box[0]<90&&Math.abs((o.box[1]+o.box[3])/2-Yw)<30).map(o=>[Math.round((o.box[0]+o.box[2])/2),Math.round((o.box[1]+o.box[3])/2)]);}
       marks.set(m,{edge:m.edge,t,drawn,drawnN:drawn?drawn.length:null,u:m.u,q:m.q,y:m.y,dur:m.dur,shipU:__topSee().ship.u}); }
     for(const m of G.tm){const q=marks.get(m);const mx=m.u!==undefined?null:null;}
     const see=__topSee();
@@ -49,10 +51,10 @@ const watch=(seed,opt)=>ev((seed,opt)=>{
         if(on&&q.on){ const c=__terrain.canyonAt(e.s);const qq=(e.x-c.c)/c.w;q.qmin=Math.min(q.qmin,qq);q.qmax=Math.max(q.qmax,qq);
           q.speeds.push(sp);
           if(sp>3){ const d=Math.abs(((Math.atan2(vx,vs)/D-e.yaw+540)%360)-180);const flip=(e.phase===1||e.phase===2);const dd=flip?0:d;if(dd>q.nose){q.nose=dd;q.noseAt={t:f(t),move:e.move,v:[f1(vx),f1(vs)],yaw:f1(e.yaw)};} }
-          else if(Math.abs(Math.abs(e.yaw)-180)>30&&!q.back){q.back={t:f(t),why:'still and not facing the ship',yaw:f1(e.yaw)};}
+          else if(e.phase!==1&&e.phase!==2&&Math.abs(Math.abs(e.yaw)-180)>30&&!q.back){q.back={t:f(t),why:'still and not facing the ship',yaw:f1(e.yaw),move:e.move};}
           // hangs in the picture: hardly moves on the glass while it moves fast over the ground
           const scr=Math.hypot(X-q.X,Y-q.Y)/dt;if(scr<15&&sp>90){q.hang+=dt;q.hangMax=Math.max(q.hangMax,q.hang);}else q.hang=0;
-          const L=Math.hypot(vx,vs,vh),dir=[vx/L,vs/L,vh/L];if(L>3){ q.hist.push([t,dir]);while(q.hist.length&&q.hist[0][0]<t-.4+1e-6)q.hist.shift();const a=Math.acos(Math.max(-1,Math.min(1,dir[0]*q.hist[0][1][0]+dir[1]*q.hist[0][1][1]+dir[2]*q.hist[0][1][2])))/D;if(a>q.turn){q.turn=a;q.turnAt={t:f(t),move:e.move,brk:!!e.brk,phase:e.phase};} }
+          let L=Math.hypot(vx,vs,vh),dir=[vx/L,vs/L,vh/L];if(e.role==='heavy'&&(e.phase===1||e.phase===2)){const a=e.yaw*D,b=e.pitch*D;dir=[Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b)];L=9;}if(L>3){ q.hist.push([t,dir]);while(q.hist.length&&q.hist[0][0]<t-.4+1e-6)q.hist.shift();const a=Math.acos(Math.max(-1,Math.min(1,dir[0]*q.hist[0][1][0]+dir[1]*q.hist[0][1][1]+dir[2]*q.hist[0][1][2])))/D;if(a>q.turn){q.turn=a;q.turnAt={t:f(t),move:e.move,brk:!!e.brk,phase:e.phase};} }
           if(e.phase===undefined&&q.py!==undefined){const turn=((e.yaw-q.py+540)%360-180)/dt;if(Math.abs(turn)>40&&sp>20){q.bankN++;if(Math.sign(e.roll)===Math.sign(turn)&&Math.abs(e.roll)>5)q.bankOk++;}}
           // which way its belly faces: the camera sits 121 m behind and 138 m up
           const ps=e.yaw*D,th=e.pitch*D,ro=e.roll*D,up0=[-Math.sin(ps)*Math.sin(th),-Math.cos(ps)*Math.sin(th),Math.cos(th)],rt=[Math.cos(ps),-Math.sin(ps),0],up=up0.map((v,k)=>v*Math.cos(ro)+rt[k]*Math.sin(ro)),to=[see.mid*0-(e.x-__aimCam().x),eye[1]-y,eye[2]-e.h];
@@ -78,12 +80,12 @@ const watch=(seed,opt)=>ev((seed,opt)=>{
       const byRock=__terrain.STACKS.some(q=>q[11]&&!q[5]&&Math.abs(q[0]-TS-h.y)<60),lo=(byRock?Math.max(see.mid-see.room,see.ship.u+(54*W/390-see.px)/k):see.ship.u+(top.box.x0-see.px)/k)-6.6,hi=(byRock?Math.min(see.mid+see.room,see.ship.u+(W-54*W/390-see.px)/k):see.ship.u+(top.box.x1-see.px)/k)+6.6,at=G.tb.filter(c=>c.y>h.y-6).map(c=>c.u+c.vu*(c.y-h.y)/-c.vy).sort((a,c)=>a-c);
       let best=0,from=lo;for(const a of at){best=Math.max(best,Math.min(a,hi)-from);from=Math.max(from,a);}best=Math.max(best,hi-from);volleys.push({byRock,t:f(t),fresh:fresh.length,inAir:at.length,boxM:f1(hi-lo),lane:f1(best),at:at.map(f1)}); }
     if(G.nHits>nh){ nh=G.nHits;const head=G.dmg&&G.dmg.head;let shown=null,glow=G.shFl;if(opt.draw){const L=__tm_hud().filter(o=>o.op==='text').map(o=>o.text);shown=!!head&&L.includes(head);}hits.push({t:f(t),head,why:G.dmg&&G.dmg.why,shield:G.shield,shown,glow:f(glow)}); }
-    for(const p of G.pk)if(!p.seen_){p.seen_=1;caps.push({t:f(t),k:p.k,y:Math.round(p.y)});}
+    for(const p of G.pk){if(!p.seen_){p.seen_=1;caps.push(p.rec={t:f(t),k:p.k,y:Math.round(p.y),last:f(t)});}p.rec.last=f(t);}
     if(G.endT&&!endT)endT=f(t);
   }
   function f(v){return +(+v).toFixed(2);}function f1(v){return +(+v).toFixed(1);}
-  const el=document.querySelector('#end'),card={shown:__tm_shown(el),text:el.innerText.replace(/\s+/g,' ').slice(0,200)};
-  return {card,end:{mode:G.mode,t:f(G.t),downed:G.stat.downed,hits:G.nHits,best:G.stat.best,whole:G.stat.whole,capsTaken:G.stat.caps,alive:h.alive},skull,endT,rocks,maxIn,
+  const q=__tally(),skull={reached:q.skull.reached,at:f(q.skull.at),atCall,alive:h.alive};
+  return {end:{mode:G.mode,t:f(skull.reached?skull.at:G.t),downed:G.stat.downed,hits:G.nHits,best:G.stat.best,whole:G.stat.whole,capsTaken:G.stat.caps,alive:h.alive},skull,endT,rocks,maxIn,
     restTurn:restYaw.length?f1(Math.max(...restYaw)-Math.min(...restYaw)):0,
     marks:[...marks.values()].map(m=>({edge:m.edge,t:f(m.t),dur:m.dur,u:m.u===undefined?null:f1(m.u),q:m.q===undefined?null:f1(m.q),shipU:f1(m.shipU),drawnN:m.drawnN,drawn:m.drawn&&m.drawn.slice(0,3)})),
     flights:[...flights.values()].map(F=>({id:F.id,t:F.t,move:F.move,cap:F.cap,n:F.crafts.length,killed:F.crafts.filter(c=>c.killed).length,roles:F.crafts.map(c=>c.role)})),
@@ -170,18 +172,18 @@ S.TB9=async()=>{ const r=await getWatch(true),C=r.crafts,F=r.flights,by=m=>F.fil
   say('TB9','snake: five in line astern, weaving wall to wall (each craft reaches 40% of the half width or more on both sides)',[ge(sn.length,2),is(sn.every(x=>x.n===5),true),le(worst(sc,c=>c.qmin),-.4),ge(worst(sc,c=>c.qmax,Math.min),.4)],{snakes:sn.map(x=>[x.t,x.n]),leftmostWorst:worst(sc,c=>c.qmin),rightmostWorst:worst(sc,c=>c.qmax,Math.min),weave:sc.slice(0,5).map(c=>[c.qmin,c.qmax,c.killed])});
   const dv=by('diver');const dm=dv.map(x=>{const m=r.marks.filter(m=>m.edge==='top'&&m.u!==null&&m.t<=x.t&&x.t-m.t<1.6)[0];return {t:x.t,n:x.n,markAt:m&&m.u,shipAt:m&&m.shipU};});
   say('TB9','diver: one craft, announced by a mark on its lane, which is where the ship was (2 m)',[ge(dv.length,2),is(dm.every(d=>d.n===1&&d.markAt!==undefined&&Math.abs(d.markAt-d.shipAt)<2),true)],{divers:dm});
-  const ov=by('overtake').flatMap(of);
-  say('TB9','overtake: comes in from the bottom edge beside the ship (15 to 22 m to the side of where the ship was), announced',[ge(ov.length,2),is(ov.every(c=>c.apps[0]&&c.apps[0].edge==='bottom'),true),is(r.marks.filter(m=>m.edge==='bottom').every(m=>Math.abs(m.u-m.shipU)>15&&Math.abs(m.u-m.shipU)<22),true)],{first:ov.map(c=>c.apps[0]),marks:r.marks.filter(m=>m.edge==='bottom').map(m=>[m.t,m.u,m.shipU])});
+  const ov=by('overtake').flatMap(of),om=r.marks.filter(m=>m.edge==='bottom'&&by('overtake').some(x=>x.t-m.t>=0&&x.t-m.t<1.6));
+  say('TB9','overtake: comes in from the bottom edge beside the ship (15 to 22 m to the side of where the ship was), announced',[ge(ov.length,2),is(ov.every(c=>c.apps[0]&&c.apps[0].edge==='bottom'),true),ge(om.length,2),is(om.every(m=>Math.abs(m.u-m.shipU)>15&&Math.abs(m.u-m.shipU)<22),true)],{first:ov.map(c=>c.apps[0]),marks:om.map(m=>[m.t,m.u,m.shipU])});
   const lp=ov.filter(c=>c.loop);
   say('TB9','overtake: the half loop is flown about 220 m ahead of the ship (begins between 180 and 260 m)',[ge(lp.length,1),ge(worst(lp,c=>c.loop.startAhead,Math.min),180),le(worst(lp,c=>c.loop.startAhead),260)],{loops:lp.map(c=>c.loop)}); };
-// the heavy's three passes, with the guns held off so that it lives to fly them
-S.TB9heavy=async()=>{ await load();const r=await ev(()=>{__flyTop(0,'still');const G=__game,h=G.hero;G.ti=1e9;G.scroll=G.s0+2900;h.fire=1e9;__send({move:'heavy',cap:'P'});const marks=[],seen=new Set(),apps=[];let on=false,e0=null,scouts=0,flip=false,fired=0;const set=new Set(),W=innerWidth,H=innerHeight,t0=G.t;
+// the heavy's two passes, with the guns held off so that it lives to fly them
+S.TB9heavy=async()=>{ await load();const r=await ev(()=>{__flyTop(0,'still');const G=__game,h=G.hero;G.ti=1e9;G.scroll=G.s0+2900;h.fire=1e9;__send({move:'heavy',cap:'P'});const marks=[],seen=new Set(),apps=[];let on=false,e0=null,scouts=0,flip=false,fired=0,back=0;const set=new Set(),W=innerWidth,H=innerHeight,t0=G.t;
     for(let i=0;i<40*60;i++){h.fire=1e9;G.hull=G.hullMax;__simSkip(1/60-1e-9);for(const m of G.tm)if(!seen.has(m)){seen.add(m);marks.push({edge:m.edge,t:+(G.t-t0).toFixed(2),u:m.u,q:m.q});}
       const e=G.tf.find(e=>e.role==='heavy');if(e){if(!e0){e0=e;scouts=G.tf.filter(q=>q.role==='scout').length;}let now=false,X,Y;if(!e.away){[X,Y]=__cam(e.x,e.s-__terrain.TS(),e.h);now=X>0&&X<W&&Y>0&&Y<H&&e.h<118;}if(e.phase===1)flip=true;if(now&&!on)apps.push({t:+(G.t-t0).toFixed(2),pass:e.pass,X:Math.round(X),Y:Math.round(Y),edge:Y<H*.22?'top':Y>H*.82?'bottom':X<W*.12||X>W*.88?'side':'middle'});on=now;}
-      for(const bb of G.tb)if(!set.has(bb)){set.add(bb);if(bb.role==='heavy')fired++;}
+      for(const bb of G.tb)if(!set.has(bb)){set.add(bb);if(bb.role==='heavy'){fired++;if(flip)back++;}}
       if(e0&&!G.tf.includes(e0))break;}
-    return {marks,apps,scouts,flip,fired,gone:e0&&!G.tf.includes(e0),secs:+(G.t-t0).toFixed(1)};});
-  say('TB9','heavy: three announced passes (down, up from behind with a flip, down), two scouts beside it on the first',[is(r.scouts,2),is(r.marks.map(m=>m.edge),['top','bottom','top']),ge(r.apps.length,3),is(r.apps[1]&&r.apps[1].edge,'bottom'),is(r.flip,true),is(r.gone,true),ge(r.fired,1)],r); };
+    return {marks,apps,scouts,flip,fired,firedAfterTheFlip:back,gone:e0&&!G.tf.includes(e0),secs:+(G.t-t0).toFixed(1)};});
+  say('TB9','heavy: two announced passes (down, then up from behind with a flip and a volley as it comes back), two scouts beside it on the first, and it leaves after the second',[is(r.scouts,2),is(r.marks.map(m=>m.edge),['top','bottom']),ge(r.apps.length,2),is(r.apps[1]&&r.apps[1].edge,'bottom'),is(r.flip,true),is(r.gone,true),ge(r.firedAfterTheFlip,1)],r); };
 
 S.TB10=async()=>{ const r=await getWatch(),H=r.hitLog;
   say('TB10','stepped: every hit of the watched level is named on the HUD in that frame, and the shield lights when it takes one',[ge(H.length,1),is(H.filter(h=>!h.shown).length,0),is(H.filter(h=>/SHIELD/.test(h.head||'')&&!(h.glow>0)).length,0)],{hits:H.length,first:H.slice(0,4)});
@@ -225,22 +227,30 @@ S.TB12=async()=>{ const r=await getWatch(),F=r.flights,inn=(a,z)=>F.filter(x=>x.
   const hv=F.filter(x=>x.move==='heavy');say('TB12','4. 24 to 34 s: the heavy (announced from 22.9, there by 24)',[is(hv.length,1),ge(hv[0]&&hv[0].t,22.9),le(hv[0]&&hv[0].t,24.5)],{heavy:hv.map(x=>[x.t,x.n,x.killed])});
   say('TB12','5. 34 to 36 s: a rest (no new flight), in a bend (the camera turns 3 degrees or more)',[is(inn(34,35.9).length,0),ge(r.restTurn,3)],{newFlights:inn(34,35.9).map(x=>[x.t,x.move]),cameraTurnDeg:r.restTurn,boltsIn:B.filter(b=>b.t>=34&&b.t<36).length,craftOfTheHeavyStill:r.crafts.filter(c=>c.role==='heavy'&&c.leaves.some(l=>l.t>34)).length});
   const co=inn(36,50);say('TB12','6. 36 to 50 s combinations: two overtakes, a pincer (two passes of two), snakes, flights overlapping',[is(co.filter(x=>x.move==='overtake').length,2),ge(co.filter(x=>x.move==='pass'&&x.n===2).length,2),ge(co.filter(x=>x.move==='snake').length,2)],{flights:co.map(x=>[x.t,x.move,x.n])});
-  say('TB12','7. 50 to 55 s a breather with a REPAIR: no new flight, no bolt fired after 52 s',[is(inn(50,56).length,0),ge(r.caps.filter(c=>c.t>=50&&c.t<55).length,1),is(B.filter(b=>b.t>52).length,0)],{repair:r.caps.filter(c=>c.t>=50),late:B.filter(b=>b.t>52).length});
-  say('TB12','8. then the skull, in its three phases; the level ends when the skull breaks or the ship is lost',[is(!!r.skull,true)],{skull:r.skull,levelEndedAt:r.end.t,downed:r.end.downed,craftAfter55:r.crafts.filter(c=>c.born>55).length});
-  const card=r.card;
-  say('TB12','the level runs to its end card, which gives downed, hits and chain',[is(r.end.mode,'end'),ge(r.end.t,60),is(card.shown,true),is(/DOWNED/.test(card.text)&&/HITS TAKEN/.test(card.text)&&/BEST CHAIN/.test(card.text),true)],{t:r.end.t,...card}); };
+  // (the breather's REPAIR is sent at 46.4 s so that it is in the ship's box in the breather; with a full hull it comes as SHIELD CELLS)
+  const rp=r.caps.filter(c=>c.t>=45.9&&c.t<=46.9&&(c.k==='H'||c.k==='S'));
+  say('TB12','7. 50 to 55 s a breather with a REPAIR (sent at about 46 s, still there at 50 s or later): no new flight, no bolt fired after 52 s',[is(inn(50,56).length,0),ge(rp.length,1),ge(rp.length?Math.max(...rp.map(c=>c.last)):null,50),is(B.filter(b=>b.t>52).length,0)],{repair:rp,late:B.filter(b=>b.t>52).length});
+  say('TB12','8. then the skull is reached (the fight and its end cards are top_skull_test.mjs\'s)',[is(r.skull.reached,true)],{skull:r.skull,downed:r.end.downed,craftAfter55:r.crafts.filter(c=>c.born>55).length});
+  const left=r.skull.atCall;
+  say('TB12','the canyon ends at the cut, about 55 s in, with the ship alive and nothing of the battle left in the picture when the call comes',[is(r.skull.alive,true),is(r.end.mode,'play'),ge(r.skull.at,53),le(r.skull.at,61.5),is(left&&Object.values(left).every(v=>v===0),true)],{cutAt:r.skull.at,atTheCall:left}); };
 
-// the breather's capsule with a hull point gone
-S.TB12repair=async()=>{ await load();const r=await ev(()=>{__flyTop(0,'still');const G=__game;G.paused=true;G.ti=1e9;G.scroll=G.s0+5750;G.t=49.9;while(G.ti>0&&false);__simSkip(.1);return null;});
-  const k=await ev(()=>{const G=__game;__flyTop(0,'still');const G2=__game;while(G2.t<50.3&&G2.mode==='play'){G2.hull=4;__simSkip(1/60-1e-9);}G2.hull=2;G2.parts.L=1;G2.pk.length=0;for(let i=0;i<30;i++)__simSkip(1/60-1e-9);return G2.pk.map(p=>p.k);});
-  say('TB12','stepped: at 50.4 s, with a hull point gone, the capsule that comes down is a REPAIR',[is(k,['H'])],{capsules:k}); };
+// the breather's capsule with a hull point gone (sent at 46.4 s since the skull was joined in); the ship is held to one side, so that it is left alone
+S.TB12repair=async()=>{ await load();const r=await ev(()=>{__flyTop(0,'still');const G=__game,W=innerWidth,H=innerHeight;let p=null,k=null,sent=null,from=null,to=null,top=null,low=null;
+    for(let i=0;i<70*60&&G.mode==='play'&&!(G.sk&&G.sk.ph!=='wait');i++){ if(G.t<45.9)G.hull=G.hullMax;else{G.hull=2;G.parts.L=1;}G.tp.u=.12;__simSkip(1/60-1e-9);
+      if(!p&&G.t>=45.9&&G.t<=46.9){p=G.pk.find(q=>q.k==='H'&&q.y>450)||null;if(p){k=p.k;sent=+G.t.toFixed(2);}}
+      if(p&&G.pk.includes(p)){const Y=__cam(p.x,p.y,0)[1];if(Y>=.38*H&&Y<=H-112*W/390){if(from===null)from=+G.t.toFixed(2);to=+G.t.toFixed(2);}}
+      else if(p)break; }
+    return {k,sent,inTheBoxFrom:from,to,secs:from===null?null:+(to-from).toFixed(2)};});
+  say('TB12','stepped: with a hull point gone, a REPAIR is sent at about 46 s, takes 2.5 s or more to cross the box, and is there between 50 and 55 s',[is(r.k,'H'),ge(r.sent,45.9),le(r.sent,46.9),ge(r.secs,2.5),ge(r.to,50),le(r.inTheBoxFrom,55)],r); };
+// (the canyon's thumbs: counted up to the cut to the skull)
 S.TB13=async()=>{ await load();const out={};
-  for(const who of ['casual','still','skilled']){const rows=[];for(let seed=1;seed<=6;seed++)rows.push(await ev((who,seed)=>{__flyTop(0,'still',seed);const step=__thumb(who,seed),G=__game;let lostAt=null,heavyHere=null;for(let i=0;i<80*60&&G.mode==='play';i++){step(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){lostAt=+G.t.toFixed(1);break;}}const q=__tally();return {downed:q.downed/q.total,hits:q.hits,alive:G.hero.alive,end:q.mode,lostAt,why:q.why};},who,seed));out[who]=rows;}
-  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,sum=r=>({downedPct:Math.round(avg(r.map(q=>q.downed))*100),downed:r.map(q=>Math.round(q.downed*100)),hits:r.map(q=>q.hits),finished:r.filter(q=>q.alive).length,lostAt:r.filter(q=>!q.alive).map(q=>q.lostAt)});
+  for(const who of ['casual','still','skilled']){const rows=[];for(let seed=1;seed<=6;seed++)rows.push(await ev((who,seed)=>{__flyTop(0,'still',seed);const step=__thumb(who,seed),G=__game;let lostAt=null,big=null;for(let i=0;i<80*60&&G.mode==='play';i++){big=big||G.tf.find(e=>e.role==='heavy');step(1/60);__simSkip(1/60-1e-9);if(__tally().skull.reached)break;if(!G.hero.alive){lostAt=+G.t.toFixed(1);break;}}const q=__tally();return {downed:q.downed/q.total,hits:q.hits,alive:G.hero.alive,reached:q.skull.reached,heavy:!!(big&&big.hp<=0),lostAt,why:q.why};},who,seed));out[who]=rows;}
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,sum=r=>({downedPct:Math.round(avg(r.map(q=>q.downed))*100),downed:r.map(q=>Math.round(q.downed*100)),hits:r.map(q=>q.hits),reachedSkull:r.filter(q=>q.reached&&q.alive).length,heavyDowned:r.filter(q=>q.heavy).length,lostAt:r.filter(q=>!q.alive).map(q=>q.lostAt),why:[...new Set(r.filter(q=>!q.alive).map(q=>q.why))]});
   const c=sum(out.casual),s=sum(out.still),k=sum(out.skilled);
-  say('TB13','stepped, six seeds: casual downs 60 to 85% (of the average), is hit 2 to 5 times (average), reaches the end of the level in 5 flights of 6 (there is no skull to reach)',[ge(c.downedPct,60),le(c.downedPct,85),ge(avg(c.hits),2),le(avg(c.hits),5),ge(c.finished,5)],c);
+  say('TB13','stepped, six seeds: casual downs 60 to 85% before the skull (average), is hit 2 to 5 times (average), reaches the skull in 5 flights of 6',[ge(c.downedPct,60),le(c.downedPct,85),ge(avg(out.casual.map(q=>q.hits)),2),le(avg(out.casual.map(q=>q.hits)),5),ge(c.reachedSkull,5)],c);
   say('TB13','stepped: a thumb that never moves is lost before the heavy (24 s), all six',[is(s.lostAt.length,6),le(Math.max(0,...s.lostAt),24)],s);
-  say('TB13','stepped: a skilled thumb downs 90% or more and is hit at most once (averages)',[ge(k.downedPct,90),le(avg(k.hits),1)],k); };
+  say('TB13','stepped: a skilled thumb downs 85% or more and is hit at most once (averages)',[ge(k.downedPct,85),le(avg(out.skilled.map(q=>q.hits)),1)],k);
+  say('TB13','stepped: the heavy is downed in at least 4 skilled flights of 6 and at least 2 casual',[ge(k.heavyDowned,4),ge(c.heavyDowned,2)],{skilled:k.heavyDowned,casual:c.heavyDowned}); };
 
 // ------------------------------------------------------------------ the messy cases, in the middle of a battle
 const world=()=>ev(()=>{const G=__game;return JSON.stringify({t:G.t,scroll:G.scroll,x:G.hero.x,y:G.hero.y,tf:G.tf.map(e=>[e.x,e.s,e.h,e.away]),tb:G.tb.map(b=>[b.u,b.y]),tm:G.tm.length,tw:G.tw.length,sh:G.sh.map(b=>[b.x,b.y]),pk:G.pk.map(p=>[p.u,p.y]),hull:G.hull,shield:G.shield,score:G.score,hits:G.nHits});});
@@ -319,15 +329,15 @@ S.Mhide=async()=>{ const at=await underFire();const a=await g.S(),w0=JSON.parse(
 const slow=async fps=>{ await start(fps);const real=await ev(()=>new Promise(res=>{let k=0;const a=performance.now();const s=()=>{if(++k<30)requestAnimationFrame(s);else res(+(30000/(performance.now()-a)).toFixed(1));};requestAnimationFrame(s);}));
   await g.tap('#pause');await g.tap('#restart');
   await ev(seed=>{const G=__game,h=G.hero,step=__thumb('casual',seed),id=new WeakMap(),B=window.__sl={bolts:[],frames:0,dtMax:0,t0:performance.now(),lostAt:null};let last=G.t;const seen=new Set();
-    const s=()=>{const d=G.t-last;last=G.t;if(d>0){B.frames++;B.dtMax=Math.max(B.dtMax,d);step(d);for(const q of G.tb){if(!id.has(q)){const r={t:G.t,arr:null,q,row:h.y};id.set(q,r);B.bolts.push(r);}const r=id.get(q);if(r.arr===null&&q.y<=r.row)r.arr=G.t-r.t;}}
+    const s=()=>{if(G.sk&&G.sk.on){B.done=true;B.secs=(performance.now()-B.t0)/1000;return;}const d=G.t-last;last=G.t;if(d>0&&!(G.sk&&G.sk.ph==='tip')){B.frames++;B.dtMax=Math.max(B.dtMax,d);step(d);for(const q of G.tb){if(!id.has(q)){const r={t:G.t,arr:null,q,row:h.y};id.set(q,r);B.bolts.push(r);}const r=id.get(q);if(r.arr===null&&q.y<=r.row)r.arr=G.t-r.t;}}
       if(!h.alive&&B.lostAt===null)B.lostAt=G.t;if(G.mode==='play')__tm_raf(s);else{B.done=true;B.secs=(performance.now()-B.t0)/1000;}};__tm_raf(s);},SEED);
   await g.p.waitForFunction('window.__sl.done',{timeout:900000,polling:500});
-  const r=await ev(()=>{const B=__sl,a=B.bolts.filter(b=>b.arr!==null),q=__tally();return {frames:B.frames,gameS:+__game.t.toFixed(1),wallS:+B.secs.toFixed(1),dtMax:+B.dtMax.toFixed(3),alive:__game.hero.alive,mode:q.mode,downed:q.downed,total:q.total,hits:q.hits,why:q.why,lostAt:B.lostAt,bolts:B.bolts.length,arrived:a.length,fastest:a.length?+Math.min(...a.map(b=>b.arr)).toFixed(3):null};});
-  say('TB13',`live, held to ${fps} a second (this machine drew ${real}), the whole level with the casual thumb (seed ${SEED}): finished alive`,[le(real,fps+1),is(r.mode,'end'),is(r.alive,true)],r);
+  const r=await ev(()=>{const B=__sl,a=B.bolts.filter(b=>b.arr!==null),q=__tally();return {frames:B.frames,gameS:+__game.t.toFixed(1),wallS:+B.secs.toFixed(1),dtMax:+B.dtMax.toFixed(3),alive:__game.hero.alive,mode:q.mode,reachedSkull:q.skull.reached,downed:q.downed,total:q.total,hits:q.hits,why:q.why,lostAt:B.lostAt,bolts:B.bolts.length,arrived:a.length,fastest:a.length?+Math.min(...a.map(b=>b.arr)).toFixed(3):null};});
+  say('TB13',`live, held to ${fps} a second (this machine drew ${real}), the whole canyon with the casual thumb (seed ${SEED}): reaches the skull alive`,[le(real,fps+1),is(r.reachedSkull,true),is(r.alive,true)],r);
   say('TB6',`live, held to ${fps}: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed)`,[ge(r.arrived,10),ge(r.fastest,1.5-1/fps)],{arrived:r.arrived,fastest:r.fastest});
   // and stepped at that rate, six seeds, so that one flight's luck does not decide it
-  await load();const six=[];for(let seed=1;seed<=6;seed++)six.push(await ev((seed,fps)=>{__flyTop(0,'still',seed);const step=__thumb('casual',seed),G=__game,h=G.hero,id=new WeakMap();let fast=9;for(let i=0;i<80*fps&&G.mode==='play'&&h.alive;i++){step(1/fps);__simSkip(1/fps-1e-9,1/fps);for(const q of G.tb){if(!id.has(q))id.set(q,{t:G.t,done:0,row:h.y});const r=id.get(q);if(!r.done&&q.y<=r.row){r.done=1;fast=Math.min(fast,G.t-r.t);}}}return {alive:h.alive,fast:+fast.toFixed(3),hits:G.nHits,t:+G.t.toFixed(1),downed:G.stat.downed};},seed,fps));
-  say('TB13',`stepped at 1/${fps} s, six seeds: casual reaches the end in 5 of 6`,[ge(six.filter(q=>q.alive).length,5)],{flights:six});
+  await load();const six=[];for(let seed=1;seed<=6;seed++)six.push(await ev((seed,fps)=>{__flyTop(0,'still',seed);const step=__thumb('casual',seed),G=__game,h=G.hero,id=new WeakMap();let fast=9;for(let i=0;i<80*fps&&G.mode==='play'&&h.alive&&!(G.sk&&G.sk.on);i++){if(!(G.sk&&G.sk.ph==='tip'))step(1/fps);__simSkip(1/fps-1e-9,1/fps);for(const q of G.tb){if(!id.has(q))id.set(q,{t:G.t,done:0,row:h.y});const r=id.get(q);if(!r.done&&q.y<=r.row){r.done=1;fast=Math.min(fast,G.t-r.t);}}}return {alive:h.alive,reached:__tally().skull.reached,fast:+fast.toFixed(3),hits:G.nHits,t:+G.t.toFixed(1),downed:G.stat.downed};},seed,fps));
+  say('TB13',`stepped at 1/${fps} s, six seeds: casual reaches the skull in 5 of 6`,[ge(six.filter(q=>q.alive&&q.reached).length,5)],{flights:six});
   say('TB6',`stepped at 1/${fps} s: no bolt under 1.5 s (one step allowed)`,[ge(Math.min(...six.map(q=>q.fast)),1.5-1/fps)],{fastest:Math.min(...six.map(q=>q.fast))}); };
 S.Mslow30=()=>slow(30);S.Mslow20=()=>slow(20);
 

@@ -19,6 +19,7 @@
 //
 // usage: node peregrine/tests/top_messy_fuzz.mjs
 //   SESSIONS=12  ACTIONS=400  BASE=3000 (the first seed)      SEED=3004 or SEED=3004,3007 plays those seeds      ENEMIES=off, on or off,on (default: each seed both ways)
+//   AT=<seconds> starts every flight there (#at=), to play the handover to the skull: the ship's place and rock are judged in the canyon only
 //   PAGE=<index.html>  CHROME=<chrome>  (ANGLE, NOSANDBOX, FULL as in messy_lib)      OUT=<folder> keeps every session's list of actions, and a picture at its first failure
 //   IMPOSSIBLE=1 swaps every limit for an impossible one: every kind of check must then fail (SESSIONS=1 ACTIONS=200 is enough)
 //   TRACE=<n> (with SEED and ENEMIES) prints every frame drawn during action n: clock, metre, paused, the ship's place as the page reports it and as its outline
@@ -72,18 +73,18 @@ function inPage(L,K){
     p2=p1;p1=o;};
   const tick=()=>{__tm_raf(tick);setTimeout(look,0);};__tm_raf(tick);
   // game time stepped without drawing, the fingers held as they are: the ship's place is the page's own (__top), rock is judged with the true shapes
-  window.__tf_skip=(sec,dt)=>{const h=G.hero,out={frames:0,per60:0,bad:[]},say=(kind,x)=>{if(out.bad.length<6)out.bad.push([kind+' (stepped frame)',x]);};if(G.mode!=='play'||G.paused||!h.alive)return out;
+  window.__tf_skip=(sec,dt)=>{const h=G.hero,out={frames:0,per60:0,bad:[]},say=(kind,x)=>{if(out.bad.length<6)out.bad.push([kind+' (stepped frame)',x]);};if(G.mode!=='play'||G.paused||!h.alive||!G.top)return out;          // !G.top: past the cut, in the skull fight, which has no box of this version's
     G.paused=true;let a=__top();const k=Math.max(1,dt*60);
-    for(let i=0,n=Math.round(sec/dt);i<n;i++){__simSkip(dt-1e-9,dt);if(G.mode!=='play'||!h.alive)break;const q=__top(),d=Math.hypot(q.x-a.x,q.y-a.y),at={t:+G.t.toFixed(2),m:Math.round(__terrain.TS()),framesASecond:Math.round(1/dt)};out.frames++;
+    for(let i=0,n=Math.round(sec/dt);i<n;i++){__simSkip(dt-1e-9,dt);if(G.mode!=='play'||!h.alive||!G.top)break;const q=__top(),d=Math.hypot(q.x-a.x,q.y-a.y),at={t:+G.t.toFixed(2),m:Math.round(__terrain.TS()),framesASecond:Math.round(1/dt)};out.frames++;
       if(d/k>out.per60)out.per60=+(d/k).toFixed(2);
       if((isFinite(q.x+q.y))!==L.yes)say(K.nan,at);
       if(!(d<=L.px12*k))say(K.still,{...at,px:r1(d),allowedPx:r1(12*k),from:[r1(a.x),r1(a.y)],to:[r1(q.x),r1(q.y)]});
       if(!(q.x>=q.box.x0-L.tolBox&&q.x<=q.box.x1+L.tolBox&&q.y>=q.box.y0-L.tolBox&&q.y<=q.box.y1+L.tolBox))say(K.own,{...at,x:r1(q.x),y:r1(q.y),box:Object.values(q.box).map(r1)});
       const ov=__tm_over();if(!(ov<=L.over))say(K.rock,{...at,points:ov,x:r1(q.x),y:r1(q.y)});a=q;}
     G.paused=false;skipLooks=2;return out;};
-  window.__tf_state=()=>{reshaped();const h=G.hero,r=__tm_rect(),o={mode:G.mode,paused:!!G.paused,alive:!!h.alive,t:G.t,m:Math.round(__terrain.TS()),peace:!!G.peace,hull:G.hull,hits:G.nHits,script:G.ti|0,downed:(G.stat&&G.stat.downed)|0,W:innerWidth,H:innerHeight,pic:r,
+  window.__tf_state=()=>{reshaped();const h=G.hero,r=__tm_rect(),o={mode:G.mode,skull:!G.top,paused:!!G.paused,alive:!!h.alive,t:G.t,m:Math.round(__terrain.TS()),peace:!!G.peace,hull:G.hull,hits:G.nHits,script:G.ti|0,downed:(G.stat&&G.stat.downed)|0,W:innerWidth,H:innerHeight,pic:r,
       panel:__tm_shown('#paused'),card:__tm_shown('#end'),title:__tm_shown('#title'),sound:(document.getElementById('sound')||{}).textContent||'',btn:{},bad:[]};
-    if(G.mode==='play'&&h.alive){const q=__top(),s=__tm_ship(),at={t:+G.t.toFixed(2),m:o.m,size:o.W+'x'+o.H,paused:o.paused},say=(kind,x)=>o.bad.push([kind,x]);o.x=s.x;o.y=s.y;
+    if(G.mode==='play'&&h.alive&&G.top){const q=__top(),s=__tm_ship(),at={t:+G.t.toFixed(2),m:o.m,size:o.W+'x'+o.H,paused:o.paused},say=(kind,x)=>o.bad.push([kind,x]);o.x=s.x;o.y=s.y;
       if(([q.x,q.y,h.x,h.y,h.z,G.tp.u,G.tp.v,q.box.x0,q.box.x1,q.box.y0,q.box.y1,s.x,s.y,s.l,s.r,s.t,s.b].every(v=>typeof v==='number'&&isFinite(v)))!==L.yes)say(K.nan,at);
       place(s,r,at,say);
       if(!(q.x>=q.box.x0-L.tolBox&&q.x<=q.box.x1+L.tolBox&&q.y>=q.box.y0-L.tolBox&&q.y<=q.box.y1+L.tolBox))say(K.own,{...at,x:r1(q.x),y:r1(q.y),box:Object.values(q.box).map(r1)});
@@ -97,14 +98,14 @@ function inPage(L,K){
 let b=await launch(),failed=0,done=0,total=0;const kinds={},fired=new Set();
 for(const seed of seeds)for(const mode of MODES){
   let a=seed|0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;},ri=n=>rnd()*n|0,pick=v=>v[ri(v.length)];
-  const t0=Date.now(),log=[],bad={},tally={},most={realPx:0,real60:0,stepped60:0,frames:0,judged:0,script:0,downed:0,hits:0,lost:0,ended:0};let q,n=0,shot=null,peaceAgain=0,[W,H]=seed%2?[375,667]:[393,852];const size0=W+'x'+H;
+  const t0=Date.now(),log=[],bad={},tally={},most={skull:0,realPx:0,real60:0,stepped60:0,frames:0,judged:0,script:0,downed:0,hits:0,lost:0,ended:0};let q,n=0,shot=null,peaceAgain=0,[W,H]=seed%2?[375,667]:[393,852];const size0=W+'x'+H;
   const note=(kind,x)=>{fired.add(kind.replace(/ \((in a frame|stepped frame)\)$/,''));if(!bad[kind]){bad[kind]={n:0,first:{action:n,x},last10:log.slice(-10)};if(!shot)shot='at';}bad[kind].n++;};
   try{
     if(!b.connected)b=await launch();
-    q=await open(b,{size:[W,H]});const {p,hand}=q;await q.load(SMALL,mode==='off');await p.evaluate(inPage,LIM,K);
+    q=await open(b,{size:[W,H]});const {p,hand}=q;await q.load(SMALL+(E.AT?'&at='+E.AT:''),mode==='off');await p.evaluate(inPage,LIM,K);
     // every read of the state hands on what the frames since the last read, and the state itself, found
     const st=async()=>{const s=await p.evaluate(()=>__tf_state());for(const [kind,x] of s.fr.bad)note(kind,x);for(const [kind,x] of s.bad)note(kind,x);
-      most.realPx=Math.max(most.realPx,s.fr.w.px);most.real60=Math.max(most.real60,s.fr.w.per60);most.frames=s.fr.w.frames;most.judged=s.fr.w.judged;most.script=Math.max(most.script,s.script);most.downed=Math.max(most.downed,s.downed);most.hits=Math.max(most.hits,s.hits);return s;};
+      most.realPx=Math.max(most.realPx,s.fr.w.px);most.real60=Math.max(most.real60,s.fr.w.per60);most.frames=s.fr.w.frames;most.judged=s.fr.w.judged;most.script=Math.max(most.script,s.script);most.downed=Math.max(most.downed,s.downed);most.hits=Math.max(most.hits,s.hits);if(s.skull&&s.mode==='play')most.skull=1;return s;};
     await q.tap('#start');await p.waitForFunction('__game.mode==="play"',{timeout:120000,polling:50});await q.frames(2);
     let next=1,errN=0,prev=null,out=0;
     const xy=()=>[rnd()<.1?pick([0,1,W-2,W-1]):ri(W),rnd()<.1?pick([0,1,H-2,H-1]):ri(H)];
@@ -140,7 +141,7 @@ for(const seed of seeds)for(const mode of MODES){
       // ---- what must hold after every action
       const s=await st(),size=s.W+'x'+s.H,inPlay=s.mode==='play'&&!s.paused&&s.alive,brief=v=>({mode:v.mode,paused:v.paused,alive:v.alive,panel:v.panel,card:v.card,title:v.title,t:+v.t.toFixed(2)});
       if(!(q.errs.length-errN<=LIM.errs))note(K.err,q.errs.slice(errN).map(e=>e.slice(0,160)));errN=q.errs.length;
-      if(prev&&act[0]!=='size'&&prev.mode==='play'&&s.mode==='play'&&prev.paused&&s.paused&&prev.alive&&s.alive&&prev.W===s.W&&prev.H===s.H){const d=Math.hypot(s.x-prev.x,s.y-prev.y);
+      if(prev&&act[0]!=='size'&&prev.mode==='play'&&s.mode==='play'&&prev.paused&&s.paused&&prev.alive&&s.alive&&prev.W===s.W&&prev.H===s.H&&prev.x!==undefined&&s.x!==undefined){const d=Math.hypot(s.x-prev.x,s.y-prev.y);
         if(!(s.t===prev.t&&d<=LIM.pausedPx))note(K.paused,{after:act.join(' '),clock:[prev.t,s.t],px:+d.toFixed(2),size});}
       if(s.mode==='play'?s.alive&&(s.paused===s.panel)!==LIM.yes:(!s.panel)!==LIM.yes)note(K.panel,{...brief(s),size});
       if(slid){const [id,v]=slid,same=v.paused===s.paused&&v.panel===s.panel&&v.title===s.title&&v.sound===s.sound&&(v.mode!=='play'?v.mode===s.mode&&v.card===s.card:s.t>=v.t-.01);
@@ -161,7 +162,7 @@ for(const seed of seeds)for(const mode of MODES){
     await hand.all();
   }catch(e){note('the session broke off: '+String(e&&e.message||e).split('\n')[0].slice(0,200),null);}
   done++;const names=Object.keys(bad);if(names.length)failed++;
-  console.log(`${names.length?'FAIL':'PASS'} fuzz enemies ${mode} seed ${seed} ${JSON.stringify({actions:n,seconds:Math.round((Date.now()-t0)/1000),startSize:size0,did:tally,frames:{looked:most.frames,judgedWithStillFingers:most.judged,mostPxInOneRealFrame:most.realPx,mostPxPer60thReal:most.real60,mostPxPer60thStepped:most.stepped60},enemies:{scriptStepsRun:most.script,downed:most.downed,hitsTaken:most.hits},flightsEnded:most.ended,peaceSetAgain:peaceAgain,failures:Object.fromEntries(names.map(k=>[k,bad[k].n]))})}`);
+  console.log(`${names.length?'FAIL':'PASS'} fuzz enemies ${mode} seed ${seed} ${JSON.stringify({actions:n,seconds:Math.round((Date.now()-t0)/1000),startSize:size0,did:tally,frames:{looked:most.frames,judgedWithStillFingers:most.judged,mostPxInOneRealFrame:most.realPx,mostPxPer60thReal:most.real60,mostPxPer60thStepped:most.stepped60},enemies:{scriptStepsRun:most.script,downed:most.downed,hitsTaken:most.hits},flightsEnded:most.ended,reachedTheSkullFight:!!most.skull,peaceSetAgain:peaceAgain,failures:Object.fromEntries(names.map(k=>[k,bad[k].n]))})}`);
   for(const k of names){(kinds[k]=kinds[k]||[]).push(mode+':'+seed);console.log(`#   ${k} (${bad[k].n} times; first at action ${bad[k].first.action} ${JSON.stringify(bad[k].first.x)})\n#   play it again: SEED=${seed} ENEMIES=${mode} node peregrine/tests/top_messy_fuzz.mjs\n#   last ten actions: ${bad[k].last10.join(' | ')}`);}
   if(OUT)fs.writeFileSync(`${OUT}/fuzz_${mode}_${seed}.txt`,log.join('\n')+'\n');
   try{await q.ctx.close();}catch(e){}
