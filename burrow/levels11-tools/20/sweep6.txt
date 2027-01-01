@@ -1,0 +1,277 @@
+last-light: need 8 of 10, jobs guard 2, dig 1, tunnel 2, slant 1, glide 1, build 2; the demo: all (10 home)
+
+glide (glide): 101 tries
+  right  x 239-325  y 336       stuck 0 home (1 fall)  first: 1 fall at 102,479
+  left   x 105-409  y 300..289  all
+  left   x 239-286  y 336       stuck 0 home (1 fall)  first: 1 fall at 102,479
+  left   x 295-329  y 336       stuck 0 home (1 fall)  first: 1 fall at 102,479
+  total: all 63, stuck 38
+
+dig (dig): 94 tries
+  left   x 105-247  y 300       refused: Ice and stone cannot be dug.
+  left   x 250-250  y 300       early stuck 0 home (1 fall)  first: 1 fall at 102,479
+  left   x 254-268  y 300       all
+  left   x 255-294  y 300       early stuck 0 home
+  left   x 275-295  y 300       pass 9 home (1 fall)  first: 1 fall at 102,479
+  left   x 299-311  y 300       refused: Ice and stone cannot be dug.
+  left   x 300-300  y 300       early refused: Ice and stone cannot be dug.
+  left   x 310-314  y 300       early refused: Ice and stone cannot be dug.
+  left   x 320-409  y 300..289  refused: Ice and stone cannot be dug.
+  left   x 329-334  y 300       early refused: Ice and stone cannot be dug.
+  left   x 345-349  y 300       early refused: Ice and stone cannot be dug.
+  left   x 360-360  y 300       early refused: Ice and stone cannot be dug.
+  left   x 369-369  y 300       early refused: Ice and stone cannot be dug.
+  left   x 380-400  y 300..289  early refused: Ice and stone cannot be dug.
+  left   x 90-102   y 459..479  refused: Ice and stone cannot be dug.
+  total: refused 75, stuck 10, all 4, pass 5
+
+build (build): 157 tries
+  right  x 239-325  y 336       refused: No room to build here.
+  right  x 106-111  y 423       refused: No room to build here.
+  right  x 47-55    y 433..438  all
+  right  x 113-115  y 451       refused: No room to build here.
+  right  x 151-176  y 461..482  all
+  left   x 105-247  y 300       refused: No room to build here.
+  left   x 250-300  y 300       early refused: No room to build here.
+  left   x 289-311  y 300       refused: No room to build here.
+  left   x 310-314  y 300       early refused: No room to build here.
+  left   x 320-409  y 300..289  refused: No room to build here.
+  left   x 329-334  y 300       early refused: No room to build here.
+  left   x 345-349  y 300       early refused: No room to build here.
+  left   x 360-360  y 300       early refused: No room to build here.
+  left   x 369-369  y 300       early refused: No room to build here.
+  left   x 380-400  y 300..289  early refused: No room to build here.
+  left   x 239-286  y 336       refused: No room to build here.
+  left   x 295-329  y 336       refused: No room to build here.
+  left   x 50-102   y 435..479  refused: No room to build here.
+  left   x 160-180  y 472..484  refused: No room to build here.
+  total: refused 145, all 12
+
+tunnel (tunnel): 150 tries
+  right  x 239-281  y 336       refused: Ice and stone cannot be dug.
+  right  x 240-240  y 336       early refused: Ice and stone cannot be dug.
+  right  x 280-296  y 336       early refused: Ice and stone cannot be dug.
+  right  x 290-325  y 336       refused: Ice and stone cannot be dug.
+  right  x 306-310  y 336       early refused: Ice and stone cannot be dug.
+  right  x 106-111  y 423       refused: Ice and stone cannot be dug.
+  right  x 47-55    y 433..438  early refused: Ice and stone cannot be dug.
+  right  x 113-115  y 451       refused: Ice and stone cannot be dug.
+  right  x 121-125  y 461       all
+  left   x 409-409  y 289       early refused: No wall ahead to tunnel.
+  left   x 105-405  y 300..289  early refused: Ice and stone cannot be dug.
+  left   x 239-294  y 336       stuck 0 home
+  left   x 255-264  y 336       early stuck 0 home
+  left   x 274-286  y 336       early stuck 0 home
+  left   x 295-295  y 336       early stuck 0 home
+  left   x 299-315  y 336       early refused: Ice and stone cannot be dug.
+  left   x 300-311  y 336       refused: Ice and stone cannot be dug.
+  left   x 320-329  y 336       refused: Ice and stone cannot be dug.
+  left   x 325-325  y 336       early refused: Ice and stone cannot be dug.
+  left   x 50-102   y 435..479  early refused: Ice and stone cannot be dug.
+  left   x 120-129  y 461       refused: Ice and stone cannot be dug.
+  total: refused 128, stuck 20, all 2
+
+build2 (build): 177 tries
+  right  x 239-325  y 336       refused: No room to build here.
+  right  x 240-240  y 336       early refused: No room to build here.
+  right  x 250-250  y 336       early refused: No room to build here.
+  right  x 261-261  y 336       early refused: No room to build here.
+  right  x 290-296  y 336       early refused: No room to build here.
+  right  x 306-306  y 336       early refused: No room to build here.
+  right  x 106-111  y 423       early refused: No room to build here.
+  right  x 47-55    y 433..438  early all
+  right  x 113-115  y 451       early refused: No room to build here.
+  right  x 151-199  y 461..499  all
+  right  x 200-208  y 504..524  refused: No room to build here.
+  left   x 105-409  y 300..289  early refused: No room to build here.
+  left   x 239-301  y 336       refused: No room to build here.
+  left   x 245-260  y 336       early refused: No room to build here.
+  left   x 269-286  y 336       early refused: No room to build here.
+  left   x 295-304  y 336       early refused: No room to build here.
+  left   x 310-329  y 336       refused: No room to build here.
+  left   x 315-315  y 336       early refused: No room to build here.
+  left   x 50-102   y 435..479  early refused: No room to build here.
+  left   x 160-209  y 472..524  refused: No room to build here.
+  total: refused 159, all 18
+
+guard (guard): 226 tries
+  right  x 239-240  y 336       stuck 1 home (1 fall)  first: 1 fall at 410,782
+  right  x 245-275  y 336       stuck 1 home (2 fall)  first: 2 fall at 410,782
+  right  x 261-261  y 336       early stuck 1 home (1 fall)  first: 1 fall at 410,782
+  right  x 266-266  y 336       early stuck 1 home (2 fall)  first: 2 fall at 410,782
+  right  x 280-280  y 336       early stuck 1 home (2 fall)  first: 2 fall at 410,782
+  right  x 284-291  y 336       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 285-290  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 295-295  y 336       lost 1 home (3 fall)  first: 3 fall at 410,782
+  right  x 296-296  y 336       early lost 0 home (4 fall)  first: 4 fall at 410,782
+  right  x 300-316  y 336       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 301-301  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 306-315  y 336       early lost 0 home (4 fall)  first: 4 fall at 410,782
+  right  x 320-320  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 324-324  y 336       lost 0 home (4 fall)  first: 4 fall at 410,782
+  right  x 325-325  y 336       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 106-111  y 423       early stuck 0 home
+  right  x 47-55    y 433..438  early stuck 0 home
+  right  x 113-115  y 451       early stuck 0 home
+  right  x 229-230  y 459       stuck 0 home
+  right  x 151-165  y 461..475  early stuck 0 home
+  right  x 235-235  y 489       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 240-266  y 489       stuck 0 home
+  right  x 270-270  y 602       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 275-406  y 602       all
+  right  x 411-411  y 782       lost 0 home (3 fall)  first: 3 fall at 410,782
+  right  x 415-455  y 782       lost 0 home (4 fall)  first: 4 fall at 410,782
+  right  x 461-465  y 782       refused: That is the edge of the level.
+  left   x 105-409  y 300..289  early stuck 0 home
+  left   x 239-239  y 336       early stuck 1 home (1 fall)  first: 1 fall at 410,782
+  left   x 240-250  y 336       stuck 1 home (1 fall)  first: 1 fall at 410,782
+  left   x 255-259  y 336       stuck 1 home
+  left   x 260-269  y 336       early stuck 1 home
+  left   x 265-268  y 336       stuck 1 home (1 fall)  first: 1 fall at 410,782
+  left   x 274-280  y 336       stuck 1 home (2 fall)  first: 2 fall at 410,782
+  left   x 279-279  y 336       early stuck 1 home
+  left   x 285-289  y 336       lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 285-285  y 336       early stuck 1 home (1 fall)  first: 1 fall at 410,782
+  left   x 286-286  y 336       early lost 0 home (6 fall)  first: 6 fall at 410,782
+  left   x 295-295  y 336       lost 1 home (3 fall)  first: 3 fall at 410,782
+  left   x 295-299  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 300-323  y 336       lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 310-310  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 315-315  y 336       early lost 0 home (4 fall)  first: 4 fall at 410,782
+  left   x 320-320  y 336       early lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 325-325  y 336       early lost 0 home (4 fall)  first: 4 fall at 410,782
+  left   x 329-329  y 336       lost 0 home (4 fall)  first: 4 fall at 410,782
+  left   x 50-102   y 435..479  early stuck 0 home
+  left   x 365-404  y 782       lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 410-415  y 782       lost 0 home (4 fall)  first: 4 fall at 410,782
+  left   x 419-430  y 782       lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 435-439  y 782       lost 0 home (4 fall)  first: 4 fall at 410,782
+  left   x 445-454  y 782       lost 0 home (3 fall)  first: 3 fall at 410,782
+  left   x 459-466  y 782       refused: That is the edge of the level.
+  total: stuck 128, lost 66, refused 5, all 27
+
+tunnel2 (tunnel): 225 tries
+  right  x 239-270  y 336       refused: Ice and stone cannot be dug.
+  right  x 250-250  y 336       early refused: Ice and stone cannot be dug.
+  right  x 271-280  y 336       early refused: Ice and stone cannot be dug.
+  right  x 279-325  y 336       refused: Ice and stone cannot be dug.
+  right  x 290-296  y 336       early refused: Ice and stone cannot be dug.
+  right  x 306-306  y 336       early refused: Ice and stone cannot be dug.
+  right  x 315-315  y 336       early refused: Ice and stone cannot be dug.
+  right  x 106-111  y 423       early refused: Ice and stone cannot be dug.
+  right  x 47-55    y 433..438  early refused: Ice and stone cannot be dug.
+  right  x 113-115  y 451       early refused: Ice and stone cannot be dug.
+  right  x 229-230  y 459       early refused: Ice and stone cannot be dug.
+  right  x 151-155  y 461       early refused: No wall ahead to tunnel.
+  right  x 159-165  y 472..475  early refused: Ice and stone cannot be dug.
+  right  x 235-266  y 489       early refused: Ice and stone cannot be dug.
+  right  x 270-360  y 602       early refused: No wall ahead to tunnel.
+  right  x 360-406  y 602       not reached
+  right  x 411-465  y 782       not reached
+  left   x 409-409  y 289       early refused: No wall ahead to tunnel.
+  left   x 105-405  y 300..289  early refused: Ice and stone cannot be dug.
+  left   x 239-286  y 336       early stuck 0 home
+  left   x 240-295  y 336       all
+  left   x 295-295  y 336       early stuck 0 home
+  left   x 299-329  y 336       refused: Ice and stone cannot be dug.
+  left   x 320-325  y 336       early refused: Ice and stone cannot be dug.
+  left   x 50-102   y 435..479  early refused: Ice and stone cannot be dug.
+  left   x 365-466  y 782       not reached
+  total: refused 157, all 12, stuck 12, not reached 44
+
+slant (slant): 267 tries
+  right  x 239-250  y 336       early refused: Ice and stone cannot be dug.
+  right  x 253-270  y 336       refused: Ice and stone cannot be dug.
+  right  x 271-280  y 336       early refused: Ice and stone cannot be dug.
+  right  x 279-325  y 336       refused: Ice and stone cannot be dug.
+  right  x 290-296  y 336       early refused: Ice and stone cannot be dug.
+  right  x 306-306  y 336       early refused: Ice and stone cannot be dug.
+  right  x 315-315  y 336       early refused: Ice and stone cannot be dug.
+  right  x 106-106  y 423       early refused: There is nothing there to dig.
+  right  x 111-111  y 423       early refused: Ice and stone cannot be dug.
+  right  x 47-55    y 433..438  early refused: Ice and stone cannot be dug.
+  right  x 113-115  y 451       early refused: Ice and stone cannot be dug.
+  right  x 229-229  y 459       early refused: There is nothing there to dig.
+  right  x 151-155  y 461       early refused: Ice and stone cannot be dug.
+  right  x 159-171  y 472..474  refused: Ice and stone cannot be dug.
+  right  x 164-164  y 474       early refused: Ice and stone cannot be dug.
+  right  x 175-230  y 474..459  refused: There is nothing there to dig.
+  right  x 235-265  y 489       refused: Ice and stone cannot be dug.
+  right  x 240-240  y 489       early refused: Ice and stone cannot be dug.
+  right  x 260-266  y 489       early refused: Ice and stone cannot be dug.
+  right  x 239-350  y 562..602  refused: Ice and stone cannot be dug.
+  right  x 281-281  y 602       early refused: Ice and stone cannot be dug.
+  right  x 290-290  y 602       early refused: Ice and stone cannot be dug.
+  right  x 301-325  y 602       early refused: Ice and stone cannot be dug.
+  right  x 336-345  y 602       early refused: Ice and stone cannot be dug.
+  right  x 355-405  y 602       not reached
+  right  x 356-360  y 602       early refused: Ice and stone cannot be dug.
+  left   x 105-409  y 300..289  early refused: Ice and stone cannot be dug.
+  left   x 230-329  y 336       refused: Ice and stone cannot be dug.
+  left   x 239-239  y 336       early refused: Ice and stone cannot be dug.
+  left   x 264-286  y 336       early refused: Ice and stone cannot be dug.
+  left   x 320-325  y 336       early refused: Ice and stone cannot be dug.
+  left   x 50-102   y 435..479  early refused: Ice and stone cannot be dug.
+  left   x 185-225  y 471..459  refused: There is nothing there to dig.
+  left   x 160-180  y 472..474  refused: Ice and stone cannot be dug.
+  left   x 240-269  y 562..600  all
+  left   x 274-352  y 602       refused: Ice and stone cannot be dug.
+  left   x 359-359  y 602       not reached
+  total: refused 246, all 9, not reached 12
+
+guard2 (guard): 314 tries
+  right  x 239-290  y 336       early stuck 0 home
+  right  x 296-301  y 336       early stuck 1 home
+  right  x 306-315  y 336       early stuck 0 home
+  right  x 320-320  y 336       early stuck 1 home
+  right  x 325-325  y 336       early stuck 0 home
+  right  x 106-111  y 423       early stuck 0 home
+  right  x 47-55    y 433..438  early stuck 0 home
+  right  x 113-115  y 451       early stuck 0 home
+  right  x 229-230  y 459       early stuck 0 home
+  right  x 151-220  y 461..459  early stuck 0 home
+  right  x 235-266  y 489       early stuck 0 home
+  right  x 275-275  y 602       early stuck 0 home
+  right  x 285-285  y 602       early stuck 1 home
+  right  x 290-290  y 602       early stuck 0 home
+  right  x 301-301  y 602       early stuck 2 home
+  right  x 310-316  y 602       early stuck 0 home
+  right  x 321-325  y 602       early stuck 1 home
+  right  x 324-351  y 602       stuck 0 home
+  right  x 336-340  y 602       early stuck 0 home
+  right  x 350-360  y 602       early stuck 0 home
+  right  x 236-315  y 621..602  stuck 0 home
+  right  x 231-231  y 626       stuck 1 home
+  right  x 218-227  y 631..629  stuck 0 home
+  right  x 213-213  y 636       stuck 1 home
+  right  x 14-21    y 874       refused: That is the edge of the level.
+  right  x 25-45    y 874       stuck 0 home
+  left   x 105-409  y 300..289  early stuck 0 home
+  left   x 230-286  y 336       early stuck 0 home
+  left   x 295-299  y 336       early stuck 0 home
+  left   x 304-304  y 336       early stuck 1 home
+  left   x 310-310  y 336       early stuck 2 home
+  left   x 315-315  y 336       early stuck 0 home
+  left   x 320-320  y 336       early stuck 1 home
+  left   x 325-329  y 336       early stuck 0 home
+  left   x 50-102   y 435..479  early stuck 0 home
+  left   x 215-225  y 462..459  early stuck 0 home
+  left   x 185-209  y 471..465  early stuck 1 home
+  left   x 160-180  y 472..474  early stuck 0 home
+  left   x 264-274  y 592..602  early stuck 0 home
+  left   x 285-289  y 602       early stuck 0 home
+  left   x 305-305  y 602       early stuck 0 home
+  left   x 315-315  y 602       early stuck 0 home
+  left   x 320-321  y 602       stuck 1 home
+  left   x 324-335  y 602       early stuck 0 home
+  left   x 330-330  y 602       stuck 0 home
+  left   x 334-334  y 602       stuck 1 home
+  left   x 339-359  y 602       stuck 0 home
+  left   x 340-344  y 602       early stuck 1 home
+  left   x 350-350  y 602       early stuck 0 home
+  left   x 215-314  y 635..602  stuck 0 home
+  left   x 54-216   y 782       all
+  left   x 15-19    y 874       refused: That is the edge of the level.
+  left   x 25-50    y 874       stuck 0 home
+  total: refused 5, stuck 275, all 34
+268.5 s
