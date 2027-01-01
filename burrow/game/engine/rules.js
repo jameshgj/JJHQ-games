@@ -215,13 +215,13 @@ function inBox(state, x0, y0, x1, y1) {
 // Take ground away in a box. Returns null if done, or why not ('hard' or 'edge'), removing nothing. With `keep`, stair
 // pieces stay: the tidying after a break through takes ground only.
 export function carve(state, x0, y0, x1, y1, baked, keep) {
-  const {w: LW, h: LH} = state.level.size, {solid, hard, wood, dug} = state.grid;
+  const {w: LW, h: LH} = state.level.size, {solid, hard, wood, stair, dug} = state.grid;
   if (x0 < 2 || x1 > LW - 2) return 'edge';
   const i0 = Math.max(0, Math.floor(x0)), i1 = Math.min(LW - 1, Math.floor(x1));
   const j0 = Math.max(0, Math.floor(y0)), j1 = Math.min(LH - 1, Math.floor(y1));
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++)
-      if (solid[j * LW + i] && hard[j * LW + i] && !wood[j * LW + i]) return 'hard';
+      if (solid[j * LW + i] && hard[j * LW + i] && !stair[j * LW + i]) return 'hard';      // R1: also under a stair piece
   let any = false;
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
@@ -406,12 +406,12 @@ function walkTo(state, b, tx, drops) {
 
 // Would a fresh dig at (x, y) meet ice or stone within its first KIND_DEPTH units, before breaking through?
 function digClips(state, x, y) {
-  const {w, h} = state.level.size, {solid, hard, wood} = state.grid;
+  const {w, h} = state.level.size, {solid, hard, stair} = state.grid;
   const i0 = Math.max(0, Math.floor(x - 6.5)), i1 = Math.min(w - 1, Math.floor(x + 6.5));
   for (let j = Math.max(0, Math.floor(y)); j <= Math.min(h - 1, Math.floor(y + KIND_DEPTH)); j++) {
     for (let i = i0; i <= i1; i++) {
       const c = j * w + i;
-      if (solid[c] && hard[c] && !wood[c]) return true;
+      if (solid[c] && hard[c] && !stair[c]) return true;
     }
     if (j > y && !isSolid(state, x, j + 2.5) && !isSolid(state, x, j + 5.5)) return false;
   }
@@ -453,7 +453,7 @@ function floored(state, job, x, y) {
 // the edge are looked for in a tunnel's or slant's box stretched by that much both ways: a shorter step than these still
 // has the column it is leaving.
 function bite(state, b, job, x = b.x, y = b.y) {
-  const {w, h} = state.level.size, {solid, hard, wood, stair} = state.grid;
+  const {w, h} = state.level.size, {solid, hard, stair} = state.grid;
   const dt = 0.02, run = 9 * dt, drop = (job === 'dig' ? DIG : job === 'slant' ? 9 : 0) * dt;
   let twigs = 0;                            // when the first stair piece was met
   for (let t = dt; t < 8 && !(twigs && t - twigs > 1); t += dt) {
@@ -474,7 +474,7 @@ function bite(state, b, job, x = b.x, y = b.y) {
       for (let i = Math.max(0, Math.floor(x0 - low)); i <= Math.min(w - 1, Math.floor(x1 + high)); i++) {
         const c = j * w + i;
         if (!solid[c]) continue;
-        if (hard[c] && !wood[c]) return 'hard';
+        if (hard[c] && !stair[c]) return 'hard';       // R1: ice and stone stay what they are under a stair piece
         // only what every such box holds counts as taken
         if (j < Math.floor(y0 + drop) || j > Math.floor(y1) || i < Math.floor(x0) || i > Math.floor(x1)) continue;
         if (job !== 'dig' && (b.dir > 0 ? i < Math.floor(x0 + run) : i > Math.floor(x1 - run))) continue;
@@ -737,7 +737,8 @@ function walk(state, b, dt) {
     if (b.aim) dropAim(state, b);
     b.state = 'exit'; b.t = 0;
     state.stuck = false;
-    b.wave = state.home + state.lems.filter((o) => o.alive && o.state === 'exit').length === need - 1 ? 0.85 : 0;
+    // E1: the longer wave is the one whose arrival makes the pass mark (it is counted here itself)
+    b.wave = state.home + state.lems.filter((o) => o.alive && o.state === 'exit').length === need ? 0.85 : 0;
   } else if (b.aim && b.state === 'walk' && b.x === b.aim.x) begin(state, b, true);
 }
 

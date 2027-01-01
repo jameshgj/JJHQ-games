@@ -3,6 +3,7 @@
 // Usage: node tests/rules_fair.mjs
 import fs from 'node:fs';
 import {createGame, step, give, release, finish, carve, isSolid, isStair, isGround, REFUSAL} from '../engine/rules.js';
+import {playScript} from './lib/run.mjs';
 
 const read = (name) => {
   const dir = new URL('../levels/' + name + '/', import.meta.url);
@@ -12,6 +13,8 @@ const read = (name) => {
 let failed = 0, passed = 0;
 const check = (ok, text) => { if (ok) passed++; else { failed++; console.log('FAIL: ' + text); } };
 const DT = 1 / 30;
+const scripts = {};                       // the levels' own solutions, for the E1 checks
+for (const name of ['level1', 'turn-back']) scripts[name] = (await import(new URL('../levels/' + name + '/demo.js', import.meta.url))).default;
 const run = (s, seconds) => { for (const end = s.time + seconds; !s.over && s.time < end - 1e-9;) step(s, DT); };
 // step until f() gives something, or `limit` seconds pass
 function until(s, f, limit = 200) {
@@ -1612,6 +1615,105 @@ for (const dir of [1, -1]) {
     check(ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, 100, 0, wide) === 0 && stairCells(s) === twig && at < wide + 12 &&
       b.alive && b.state === 'walk' && b.y === 100 && wallColumn(s, b.x, w0, dir) > at + 15,
       'R3' + way + ': out of a wall ' + wide + ' wide on to a stair it ends there and walks on (ended ' + at.toFixed(1) + ' in, ' + b.state + ' y ' + b.y + ')');
+  }
+}
+
+// ------------------------------------------------------------------ 2.7, E1: the wave at the door is the one that makes the pass mark
+// (The one who stays 0.85 s longer was the one before it: seventh on a level that needs eight.)
+{
+  // play `s` to its end, noting the lemmings in the order they step into the door
+  const arrivals = (name) => {
+    const order = [];
+    const watch = {key: 'watch', when: (b) => { if (b.state === 'exit' && !order.includes(b)) order.push(b); return false; }};
+    const {level, cells} = read(name);
+    const r = playScript(level, cells, [...scripts[name], watch]);
+    return {level, order, state: r.state};
+  };
+  for (const name of Object.keys(scripts)) {
+    const {level, order, state} = arrivals(name);
+    const waves = order.map((b) => b.wave);
+    check(state.home === level.total && order.length === level.total && waves.every((v, i) => v === (i === level.need - 1 ? 0.85 : 0)),
+      'E1 ' + name + ': the wave is on arrival ' + level.need + ' of ' + order.length + ' and on no other (got ' + waves.map((v, i) => (v ? i + 1 + ':' + v : '')).filter(Boolean).join(' ') + ')');
+  }
+  {   // only seven get to the door, of ten where eight are needed: nobody waves the longer wave
+    const s = made([], {guard: 3}, {total: 10, need: 8, door: {x: 200, y: 100}});
+    const order = [], held = new Set();
+    until(s, () => {
+      for (const b of s.lems) {
+        if (b.id >= 7 && b.state === 'walk' && !held.has(b) && give(s, b, 'guard')) held.add(b);
+        if (b.state === 'exit' && !order.includes(b)) order.push(b);
+      }
+      return false;
+    }, 40);
+    check(held.size === 3 && order.length === 7 && s.home === 7 && order.every((b) => b.wave === 0),
+      'E1: where only seven reach the door nobody gets the longer wave (' + order.length + ' arrived, ' + order.filter((b) => b.wave).length + ' with it)');
+  }
+}
+
+// ------------------------------------------------------------------ 2.7, R1: ice and stone under a stair stay ice and stone
+// (The Level 10 checker, 31 Dec 2026: the first piece of a stair overlaps the top rows of the ice it starts from. With
+// wood on them those rows counted as diggable, so a Dig on the stair's foot was taken, holed the stair and drowned the band.)
+{
+  const W = 320;
+  // cells of ice or stone that are no longer there, against `was`, a copy of the solid grid
+  const gone = (s, was) => s.grid.hard.reduce((a, h, c) => a + (h && was[c] && !s.grid.solid[c] ? 1 : 0), 0);
+  const under = (s) => s.grid.hard.reduce((a, h, c) => a + (h && s.grid.wood[c] ? 1 : 0), 0);
+  // a floor of snow (1), ice (3) or stone (3, and earth), and a whole stair begun on it at x = fx(dir, 0)
+  const begun = (dir, v, stone) => {
+    const s = empty();
+    box(s, 4, 100, 316, 220, v);
+    if (stone) for (let c = 100 * W; c < 220 * W; c++) s.grid.earth[c] = 1;
+    laid(s, fx(dir, 0), dir);
+    return s;
+  };
+  // a walker put on the first piece, going `way` along the stair's own direction
+  const onFoot = (s, dir, way, at = 7) => {
+    const w = put(s, fx(dir, at), dir * way);
+    let y = 90;
+    while (!isSolid(s, w.x, y + 0.5)) y++;
+    w.y = y;
+    return w;
+  };
+  for (const [what, stone] of [['ice', false], ['stone', true]]) for (const dir of [1, -1]) for (const job of ['dig', 'slant']) for (const way of [1, -1]) {
+    if (job === 'dig' && way < 0) continue;
+    const s = begun(dir, 3, stone), w = onFoot(s, dir, way, job === 'dig' ? 10 : way > 0 ? 3 : 12);      // a dig here holds no ice but what the wood lies on
+    const n = s.counts[job], was = s.grid.solid.slice(), twig = stairCells(s), y = w.y, marked = under(s);
+    s.job = job;
+    const ok = give(s, w, job);
+    check(y < 100 && marked > 0 && !ok && s.refusal.code === 'hard' && s.refusal.text === REFUSAL.hard && s.counts[job] === n && s.job === job && w.state === 'walk',
+      'R1 ' + job + ' on the first piece of a stair begun on ' + what + ', heading ' + dir + ', walker going ' + (dir * way) + ': refused, not spent (' + (ok ? 'taken' : s.refusal.code) + ', y ' + y + ')');
+    run(s, 2);
+    check(stairCells(s) === twig && gone(s, was) === 0, 'R1 and the stair is whole and no ' + what + ' is gone (' + (twig - stairCells(s)) + ' stair cells, ' + gone(s, was) + ' cells of ' + what + ')');
+  }
+  for (const dir of [1, -1]) {   // begun on snow it digs as before: ground and the pieces in the bite go
+    const s = begun(dir, 1, false), w = onFoot(s, dir, 1, 10), n = s.counts.dig, twig = stairCells(s), y = w.y;
+    const ok = give(s, w, 'dig');
+    run(s, 2);
+    check(y < 100 && ok && s.counts.dig === n - 1 && w.y > 110 && stairCells(s) < twig,
+      'R1 dig on the first piece of a stair begun on snow, heading ' + dir + ': taken, snow and pieces go (y ' + y + ' -> ' + w.y.toFixed(0) + ', ' + (twig - stairCells(s)) + ' cut)');
+  }
+  for (const dir of [1, -1]) {   // a tunnel into a low lump of ice that a stair lies over
+    const s = empty();
+    box(s, Math.min(fx(dir, 3), fx(dir, 17)), 99, Math.max(fx(dir, 3), fx(dir, 17)), 100, 3);
+    laid(s, fx(dir, 0), dir);
+    span(s, dir, 8, 20, 40, 92, 1);                    // and a snow wall just beyond, at chest height: ground for the tunnel
+    const w = put(s, fx(dir, -1), dir), n = s.counts.tunnel, was = s.grid.solid.slice(), twig = stairCells(s), marked = under(s);
+    const ok = give(s, w, 'tunnel');
+    run(s, 2);
+    check(marked > 0 && !ok && s.refusal.code === 'hard' && s.counts.tunnel === n && stairCells(s) === twig && gone(s, was) === 0,
+      'R1 tunnel at ice under a stair, heading ' + dir + ': refused, not spent, nothing gone (' + (ok ? 'taken' : s.refusal.code) + ', ' + gone(s, was) + ' cells of ice)');
+    check(carve(s, Math.min(fx(dir, 4), fx(dir, 10)), 97, Math.max(fx(dir, 4), fx(dir, 10)), 99, false) === 'hard' && gone(s, was) === 0 && stairCells(s) === twig,
+      'R1 heading ' + dir + ': the ground itself takes nothing from a box with ice under wood');
+  }
+  for (const dir of [1, -1]) {   // the kinder dig sees the ice under the wood too: it steps aside and leaves it
+    const s = empty();
+    box(s, Math.min(fx(dir, 10), fx(dir, 16)), 100, Math.max(fx(dir, 10), fx(dir, 16)), 102, 3);
+    laid(s, fx(dir, 0), dir);
+    const w = onFoot(s, dir, -1, 5), n = s.counts.dig, was = s.grid.solid.slice();
+    const ok = give(s, w, 'dig');
+    run(s, 3);
+    check(ok && s.counts.dig === n - 1 && w.y > 110 && gone(s, was) === 0,
+      'R1 dig beside ice under a stair, heading ' + dir + ': taken, moved clear of it, no ice gone (' + (ok ? 'y ' + w.y.toFixed(0) : s.refusal.code) + ', ' + gone(s, was) + ' cells of ice)');
   }
 }
 

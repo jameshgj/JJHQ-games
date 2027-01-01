@@ -49,8 +49,8 @@ them, so alone on a machine expect the same or less.
   Tunnel or Slant can be spent with nothing cut; a Dig on a stair near ice is taken, walks aside and is handed back
   ("It never reached the spot"); a Tunnel refused on a stair may say "There is nothing there to dig."; chips drawn
   ice-blue over stone on First Snow. If random play flags one of these, say which and how often, in one line.
-- Pictures: a level may still show a flat stand-in picture (plain colours, no detail) if its path-traced picture had
-  not arrived when you cloned: that is not a fault. Its ground, jobs and solution are final.
+- Pictures: all ten levels have their path-traced pictures (the last three joined at 19:54 on 31 Dec). A level that
+  shows a flat picture in plain colours for more than a moment after it opens IS a fault now: report it.
 - One scripted tap on Level 9 (`long-way-round`) in `phone_qa` was not taken once on a loaded machine; the level was then
   won twice alone. If a `phone_qa` win fails, run that level alone before you judge it.
 - Never set `V26_TRY` in the environment for a run that judges a page.

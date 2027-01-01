@@ -97,7 +97,7 @@
  ],
  "search": {
   "sims": 2000,
-  "winningRuns": 1248,
+  "winningRuns": 1263,
   "mostHome": 10,
   "fewerThanDesigner": false,
   "jobSets": [
@@ -135,18 +135,18 @@
    {
     "jobs": "build x2",
     "home": 10,
-    "time": 32.9,
+    "time": 28.033,
     "actions": [
      {
-      "t": 4.03,
-      "step": 121,
-      "id": 0,
+      "t": 9.47,
+      "step": 284,
+      "id": 1,
       "job": "build"
      },
      {
-      "t": 7.73,
-      "step": 232,
-      "id": 1,
+      "t": 17.1,
+      "step": 513,
+      "id": 3,
       "job": "build"
      }
     ]
@@ -154,24 +154,24 @@
    {
     "jobs": "build x3",
     "home": 10,
-    "time": 34.167,
+    "time": 40.9,
     "actions": [
      {
-      "t": 3.8,
-      "step": 114,
+      "t": 9.83,
+      "step": 295,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 9.93,
+      "step": 298,
       "id": 2,
       "job": "build"
      },
      {
-      "t": 5.67,
-      "step": 170,
-      "id": 0,
-      "job": "build"
-     },
-     {
-      "t": 7.73,
-      "step": 232,
-      "id": 1,
+      "t": 21.27,
+      "step": 638,
+      "id": 8,
       "job": "build"
      }
     ]

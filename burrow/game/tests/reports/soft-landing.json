@@ -32,7 +32,7 @@
   "won": false,
   "home": 0,
   "lost": 4,
-  "ended": true,
+  "ended": false,
   "time": 20.1
  },
  "lateTaps": {
@@ -315,7 +315,7 @@
   "cheapest": {
    "jobs": "glide x8",
    "home": 8,
-   "time": 47.4,
+   "time": 48.267,
    "actions": [
     {
      "t": 1.03,
@@ -371,7 +371,7 @@
    {
     "jobs": "glide x8",
     "home": 8,
-    "time": 47.4,
+    "time": 48.267,
     "actions": [
      {
       "t": 1.03,
@@ -426,7 +426,7 @@
    {
     "jobs": "glide x9",
     "home": 9,
-    "time": 48.233,
+    "time": 48.267,
     "actions": [
      {
       "t": 1.03,

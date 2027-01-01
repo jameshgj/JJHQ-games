@@ -124,3 +124,9 @@ New lost/stuck/timed-out rows (not lost, stuck or timed out before): 0
 
 Changed rows: 0
 New lost/stuck/timed-out rows (not lost, stuck or timed out before): 0
+
+## Rest of the proofs (final rules = after_B.js)
+- rules_fair 589 passed, 0 failed (554 as found; E1 3 red before the fix, ice-under-stair 22 red before the fix).
+- fuzz, 1000 games a level, seeds 23 and 67: counts in fuzzcount.py output; the five stair-piece seeds (logs/fuzz_other_seeds.txt) fail the same way on before.js.
+- solver reports for all ten levels are from the final rules; every designer solution passes, 10 home.
+- Browser step not run (the lead does it).
