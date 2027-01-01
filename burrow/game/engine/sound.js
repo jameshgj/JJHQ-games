@@ -235,7 +235,7 @@ var Sound = (function () {
   var TRIM = [null,
     {out:3.1,job_guard:0.1,job_dig:-2.0,job_tunnel:-0.7,job_slant:0.9,job_glide:-1.4,job_build:-1.7,dig:4.9,tunnel:4.5,slant:4.4,build:3.5,glide:-2.8,fall:-1.7,land:1.8,land_hard:2.8,turned:1.7,guard_walk:-1.6,refused:-1.5,home:-2.1,pass:-1.7,lost:0.0,toomany:-0.8,stuck:-2.6,win10:-2.3,win8:-1.4,button:6.3,play:1.6,pause:-0.1,speed:-1.0},
     {out:8.4,job_guard:4.9,job_dig:0.2,job_tunnel:3.0,job_slant:3.2,job_glide:2.3,job_build:1.4,dig:4.9,tunnel:6.4,slant:6.7,build:12.7,glide:4.9,fall:-0.2,land:4.9,land_hard:-2.4,turned:3.1,guard_walk:-1.8,refused:-2.0,home:5.9,pass:2.2,lost:-1.3,toomany:0.3,stuck:0.5,win10:1.5,win8:0.2,button:8.4,play:0.7,pause:-4.9,speed:5.3},
-    {out:-4.9,job_guard:-2.9,job_dig:-4.7,job_tunnel:-5.0,job_slant:-6.9,job_glide:-3.7,job_build:-3.6,dig:1.4,tunnel:1.3,slant:1.0,build:-2.5,glide:0.1,fall:-5.2,land:-0.3,land_hard:-2.3,turned:-4.6,guard_walk:-5.4,refused:-3.6,home:-2.6,pass:-4.8,lost:0.7,toomany:-3.7,stuck:-5.8,win10:-5.4,win8:-4.6,button:7.0,play:-4.6,pause:-6.7,speed:0.5}];
+    {out:-5.3,job_guard:-3.2,job_dig:-4.9,job_tunnel:-3.5,job_slant:-6.6,job_glide:-3.1,job_build:-3.6,dig:-1.5,tunnel:-1.1,slant:-1.8,build:-6.6,glide:-0.3,fall:-4.8,land:-2.0,land_hard:-4.3,turned:-5.0,guard_walk:-5.4,refused:-4.0,home:-4.1,pass:-4.6,lost:0.2,toomany:-3.7,stuck:-5.8,win10:-3.6,win8:-4.3,button:-0.9,play:-5.4,pause:-7.5,speed:-2.0}];
 
   var LONG = { pass: 1, toomany: 1, stuck: 1, win10: 1, win8: 1 };
   function cue(out, ev, t, jit, id, step) {

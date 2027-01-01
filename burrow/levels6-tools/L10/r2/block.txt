@@ -1,0 +1,12 @@
+top of ground, x from..to: y kind
+  x 270..275: 334 ice
+  x 276..279: 290 ice
+  x 280..289: 300 ice
+  x 290..299: 291 ice
+  x 300..307: 282 ice
+  x 308..371: 300 ice
+  x 372..374: 303 snow
+  x 375..377: 302 snow
+  x 378..380: 303 snow
+rightmost solid cell (x 290..371) per row 262..299: [(307, 282, 299), (None, 262, 281)] (value, first row, last row)
+face clean (rows 282..299 end at x 307, rows 262..281 empty): True

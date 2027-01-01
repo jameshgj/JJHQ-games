@@ -130,6 +130,7 @@ His sheet is in `COMMAND-CENTRE.md` word for word. The table it asks for: each j
 | Checks on a real graphics chip | the lead, on James's MacBook (needs a real chip; checked awake first; nothing left running) | none | nothing: final tests run alone | the fixes | the lead |
 | His private page | the lead | none | nothing | all of the above | James |
 | The skull | its own chat, later | Sonnet, high, inside it | nothing: it changes the game's files | the page being out | Opus and the tester |
+| The level in the Safari engine (added 31 Dec, 15:14) | its own chat through the queue, job `webkit-pass`, branch `work/peregrine-webkit-pass` | the queue's model leads; Sonnet builds the script inside it | everything: it changes no game file | the battles | the lead reads its findings and runs its script again on the final build |
 
 Owners of shared files while this runs: `peregrine/game/*` the battles' builder; `peregrine/tests/top_test.mjs` and `top_table.mjs` the builder; `peregrine/tests/top_messy*.mjs` the tester's chat; every note in `peregrine/` the lead.
 

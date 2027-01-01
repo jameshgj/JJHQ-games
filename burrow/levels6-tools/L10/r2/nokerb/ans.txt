@@ -1,0 +1,10 @@
+85 guard rows lost or stuck; answered with 10 home: 47, 9: 20, 8: 9, under 8: 9
+  not answered: turn right x 355 y 300 t 14.1 best 7
+  not answered: turn right x 361 y 300 t 14.3 best 7
+  not answered: turn right x 365 y 300 t 14.5 best 7
+  not answered: turn right x 370 y 300 t 14.7 best 7
+  not answered: turn right x 375 y 302 t 15 best 7
+  not answered: turn right x 381 y 303 t 15.2 best 7
+  not answered: turn right x 385 y 303 t 15.4 best 7
+  not answered: turn right x 390 y 301 t 15.6 best 7
+  not answered: turn right x 396 y 301 t 15.9 best 7

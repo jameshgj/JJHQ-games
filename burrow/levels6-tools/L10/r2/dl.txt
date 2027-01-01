@@ -1,0 +1,22 @@
+dig1 from 16 given 16.0 home 10 lost 0 
+dig1 from 18 given 18.0 home 10 lost 0 
+dig1 from 20 given 20.0 home 10 lost 0 
+dig1 from 22 given 22.0 home 10 lost 0 
+dig1 from 24 given 24.0 home 10 lost 0 
+dig1 from 26 given 26.0 home 10 lost 0 
+dig1 from 28 given 28.0 home 10 lost 0 
+dig1 from 30 given 30.0 home 10 lost 0 
+dig1 from 32 given 32.0 home 10 lost 0 
+dig1 from 34 given 34.0 home 10 lost 0 
+dig1 from 36 given 36.0 home 10 lost 0 
+dig1 from 38 given 38.0 home 10 lost 0 
+dig1 from 40 given 40.0 home 10 lost 0 
+x 262 stair top 279 ground 334
+x 270 stair top 276 ground 334
+x 276 stair top 276 ground 290
+x 280 stair top 273 ground 300
+x 290 stair top 270 ground 291
+x 300 stair top 267 ground 282
+x 310 stair top 264 ground 300
+x 313 stair top 264 ground 300
+x 316 stair top 264 ground 300

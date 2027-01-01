@@ -1,0 +1,68 @@
+ok    390x844 before the first tap: nothing in G.sounds, no music
+ok    390x844 the first tap is Play: "play" heard, tune B on
+ok    390x844 pause: G.music.on false; Resume: true
+ok    390x844 dig-down won by taps: 10 home 
+ok    390x844 one job_dig for each dig given: 2
+ok    390x844 one refused for each refused tap: 1 of 1
+ok    390x844 out ten times: 10
+ok    390x844 home with n in order: 1,2,3,4,5,6,7,8,9,10
+ok    390x844 pass once, win10 once
+ok    390x844 win10 after the tenth home; layer "end" on the end card
+ok    390x844 dig strokes: 20
+ok    390x844 layer to busy and back, never twice within 4 s: [{"t":8.9,"from":"calm","to":"busy","working":1},{"t":15.57,"from":"busy","to":"calm","working":0},{"t":20.5,"from":"calm","to":"busy","working":1},{"t":27.07,"from":"busy","to":"calm","working":0},{"t":80.13,"from":"calm","to":"end","working":0}]
+ok    390x844 ?qa=1: no audio context made
+      play 1, out 10, pause 1, button 2, refused 1, job_dig 2, dig 20, land 37, home 10, pass 1, win10 1
+ok    390x844 stand-guard: home 10, 2 job sounds for 2 gives; job_guard 1, turned 9, guard_walk 1, job_tunnel 1, tunnel 6
+ok    390x844 level1: home 10, 12 job sounds for 12 gives; job_glide 10, glide 33, job_dig 1, job_build 1, build 12, land 36
+ok    390x844 build climbs piece by piece: 0,1,2,3,4,5,6,7,8,9,10,11
+ok    390x844 glide as each seed opens over a drop: 33, landings 36
+ok    390x844 Level 6 at 4x (home 10): no name more than 8 in any second; most 5 (build) of 47
+      play 1, speed 2, out 10, button 1, job_build 1, build 12, land 8, home 10, pass 1, win10 1
+ok    390x844 nine home: fall 1, land_hard 1, win8 1 (home 9)
+ok    390x844 too-many-lost card: toomany 1
+ok    390x844 still once later
+ok    390x844 stuck card: stuck 1
+ok    390x844 start card: button 44x44 in the top right corner, over no words
+ok    390x844 pause bar on one line: resume, sound
+ok    390x844 button off: G.soundOn false, nothing more listed
+ok    390x844 stays off after a reload
+ok    390x844 stays off after "Next level"
+ok    390x844 and on again from the start card
+ok    390x844 with All games start card: button 44x44 in the top right corner, over no words
+ok    390x844 with All games pause bar on one line: resume, sound, homePause
+ok    390x844 with All games button off: G.soundOn false, nothing more listed
+ok    360x640 before the first tap: nothing in G.sounds, no music
+ok    360x640 the first tap is Play: "play" heard, tune B on
+ok    360x640 pause: G.music.on false; Resume: true
+ok    360x640 dig-down won by taps: 10 home 
+ok    360x640 one job_dig for each dig given: 2
+ok    360x640 one refused for each refused tap: 1 of 1
+ok    360x640 out ten times: 10
+ok    360x640 home with n in order: 1,2,3,4,5,6,7,8,9,10
+ok    360x640 pass once, win10 once
+ok    360x640 win10 after the tenth home; layer "end" on the end card
+ok    360x640 dig strokes: 20
+ok    360x640 layer to busy and back, never twice within 4 s: [{"t":8.9,"from":"calm","to":"busy","working":1},{"t":15.57,"from":"busy","to":"calm","working":0},{"t":20.5,"from":"calm","to":"busy","working":1},{"t":27.07,"from":"busy","to":"calm","working":0},{"t":80.13,"from":"calm","to":"end","working":0}]
+ok    360x640 ?qa=1: no audio context made
+      play 1, out 10, pause 1, button 2, refused 1, job_dig 2, dig 20, land 37, home 10, pass 1, win10 1
+ok    360x640 stand-guard: home 10, 2 job sounds for 2 gives; job_guard 1, turned 9, guard_walk 1, job_tunnel 1, tunnel 6
+ok    360x640 level1: home 10, 12 job sounds for 12 gives; job_glide 10, glide 33, job_dig 1, job_build 1, build 12, land 36
+ok    360x640 build climbs piece by piece: 0,1,2,3,4,5,6,7,8,9,10,11
+ok    360x640 glide as each seed opens over a drop: 33, landings 36
+ok    360x640 Level 6 at 4x (home 10): no name more than 8 in any second; most 5 (build) of 47
+      play 1, speed 2, out 10, button 1, job_build 1, build 12, land 8, home 10, pass 1, win10 1
+ok    360x640 nine home: fall 1, land_hard 1, win8 1 (home 9)
+ok    360x640 too-many-lost card: toomany 1
+ok    360x640 still once later
+ok    360x640 stuck card: stuck 1
+ok    360x640 start card: button 44x44 in the top right corner, over no words
+ok    360x640 pause bar on one line: resume, sound
+ok    360x640 button off: G.soundOn false, nothing more listed
+ok    360x640 stays off after a reload
+ok    360x640 stays off after "Next level"
+ok    360x640 and on again from the start card
+ok    360x640 with All games start card: button 44x44 in the top right corner, over no words
+ok    360x640 with All games pause bar on one line: resume, sound, homePause
+ok    360x640 with All games button off: G.soundOn false, nothing more listed
+ok    no page or console errors: none
+63 of 63 passed

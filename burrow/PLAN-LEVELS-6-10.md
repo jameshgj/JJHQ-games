@@ -423,3 +423,220 @@ worker owns.
   chat has all three coats rendered and packed (19 s a cell, about 100 s a close-up on two free cores); the coordinator
   looked at the asnow contact sheet at full quality: all 34 cells and the four close-ups are right. The other chats are
   in their independent checks.
+- 13:25, COATS C JOINED (row KC done; chat on Opus, 11:24 to 13:16): winter, brown and summer, 34 cells and four close-ups
+  each, 27 to 30 s a cell on two cores; passed by two Opus checkers who did not build them (every cell by eye on soil and
+  snow, the feet within 1 pixel of today's in 26 of 31 cells, fur no noisier than today's, close-ups clean at full size).
+  The coordinator looked at all three coats on one sheet: right. In `critter/assets/` and `burrow/critters/sheets/`.
+  From its note, decided by the coordinator: (1) the front paws reach 6 to 8 pixels of 320 lower in the five digging and
+  building cells, in all nine coats (the rounder shape's shoulders sit lower): left as it is, paws in the soil suit a
+  digger; (2) in the close-ups the fur shimmers between `front` and `front_blink` and between `wave` and `wave_1`,
+  because every hair is drawn anew: the page will keep the first picture and lay only the eyes, or the arm, of the
+  second over it with a soft edge (its numbers: eyes x 208 to 430, y 406 to 518; arm x 120 to 270, y 430 to 626 in the
+  640 by 800 frame); (3) the close-ups end in a strip of bare heel under the feet (rows 684 to 695): the page hides it
+  with the snow's edge. (2) and (3) go to the page builder as step 4g.
+- 13:25, THE PICTURES' LOOK IS SETTLED from the Level 6 chat's work (not yet READY: its last check is running; its files
+  are on its branch). It found that the tool as it stood lit a tall cave's back wall so that it read as a bank of snow in
+  the cave, and a hollow cut in ice as dark water; it added two options, `--shade 32` and `--lining 2`, tried four
+  renders with two outside looks, and kept the fourth. The coordinator looked at its comparison sheet: A (the tool as it
+  was) is wrong, C is right. Its change is now in `tools/render_level.py` and the pictures brief (Step 3w) names C as the
+  look for every new level. The chats for Levels 7, 8 and 9 started before this and cannot be told: their pictures will
+  be judged against Level 6's and rendered again with the two options if they differ.
+- 13:30, PAGE STEP 4g DONE (Sonnet, 222,868 tokens in all for the builder's last two steps): in the close-up the blink and
+  the second wave picture are now the first picture with only the eyes, or the arm, of the second laid in (soft over 18
+  px), so the fur holds still; the close-up is drawn down to row 684 only, with the ground shadow under the toes. Proofs:
+  its cuter proofs 59 of 59 at both sizes (six new), the page's own 273 of 273, `check_packed` 62. The coordinator looked
+  at `burrow/playtests/2026-12-31-cuter/opening3-real-coat.jpg` (Level 7, the winter coat, the first real render in the
+  opening): right. Not rerun by the builder: the sound, live-audio and load-failure proofs (they go into the full test).
+- 13:32, COATS A AND B INSTALLED AHEAD OF THEIR CHATS' OWN LAST CHECK (rows KA, KB stay `taken` until their notes say
+  READY). All six are rendered and packed on their branches; here: `sheet_check.py` "no cell is empty or cut off" for all
+  six, and the coordinator looked at every close-up and every cell of coats 2 to 6 on two reduced sheets
+  (`burrow/critters/proof/heroes_2_6.jpg`) and at the new job-button pictures: right. Installed in `burrow/game/assets/`
+  (coat 1 as `lem.webp`) and kept in `burrow/critters/sheets/`. If a chat's checker still changes a sheet, it is copied
+  in again. With all nine in: packed to `out/preview_ten_h` (index.html 265 KB, the pack 9.7 MB), `check_packed` 62 of
+  62 in 45 s, and the real viewer: ready, no errors, start card, the close-up opening with a real coat, critters in
+  woollies walking out.
+- 13:37, TWO MORE CHECKS STARTED HERE WHILE THE WORKER CHATS RUN (both Sonnet helpers, both change nothing in the game):
+  (1) Step 5w, the Safari-engine pass: every browser test so far ran in Chrome, and James plays on an iPhone. Playwright's
+  WebKit 26.6 (the Linux port of the Safari engine) downloads and starts on this machine; it is now in `toolkit/TOOLS.md`
+  and `setup.sh --webkit`. The helper writes `tests/webkit_pass.py` (the packed page over http with an iPhone profile:
+  every level's own solution, the opening, the end card, real audio after a real touch, frames a second, side-by-side
+  pictures against Chrome). It is not iOS Safari: nothing about memory, the speaker or the silent switch. (2) Step 5s,
+  the sound mix measured: single sounds were measured when the board was made; the mix in play never was, and no chat can
+  listen. The helper renders the first 40 s of Levels 1, 5 and 7 offline through the module's whole chain, measures
+  loudness, peaks, pumping, hiss and clicks, and draws spectrograms for the coordinator to judge by eye.
+- 13:49, THE PICTURE OF LEVEL 6 JOINED (row P6 done; its chat ran 09:54 to 13:43 on the lead's model). C, the look the
+  other levels are judged against, is in `levels/up-and-over/` (`start.jpg` 388 KB, `door.webp`, three new fields in
+  `level.json`; the ground files untouched, byte for byte): misalignment 1.80 units at worst (limit 3), the level's own
+  solution ten home in 34.609 s as before, `check_packed` 62, three helpers that made none of it looked or checked. Its
+  chat also made D (no sun at all in the gap) and left the choice to the lead. The coordinator looked at
+  `burrow/playtests/2026-12-31-pictures/up-and-over-compare-C-D.jpg` and at the page shots: C STAYS. Why: D's gap is the
+  darkest blue in the picture, a dark block in an ice tray, which is how deadly water looks on Levels 7, 9 and 10, and
+  this gap is not deadly (critters stand in it and cannot climb out); C's white floor is the truth of it, and in play 80
+  of 100 read both as an open gap. C's one flaw, a small shadow at the left end of the gap's floor, is left. D's files
+  and its small change to the tool are kept in `burrow/playtests/2026-12-31-pictures/up-and-over-picture-D/` and
+  `handoff/critter-escape-picture-6-picture-D.diff`, not applied.
+- 13:49, COATS B JOINED (row KB done; chat on Opus, 11:22 to 13:44): rusty, golden and palebib passed by its Opus
+  checker; the six sheets are byte for byte those installed at 13:32. From its note, decided: the hands lowest in the dig
+  cells stay (as for the other coats); the scarf's tail sinking into the belly fur once a stride (all nine coats, seen
+  only in the near view) stays; and, its third point, coats 2 and 6 never opened a level while 4 and 7 opened two: two
+  cells of the coat table in `engine/view.js` are swapped (Level 8's first and last, Level 9's first and sixth), so over
+  the ten levels every coat is seen once in the close-up opening. The table's rule holds (all nine in a row, one twice,
+  not side by side) and no little one changes place.
+- 13:49, THE SOUND MIX MEASURED (Step 5s, Sonnet, 184,822 tokens; `out/soundmix/report.md`, `mix_sheet.jpg`): 40 s of
+  Levels 1, 5 and 7 as the page plays them, rendered through the module's whole chain. Loudness -21.0, -21.2, -20.5 LUFS,
+  true peak -6.2 dBFS at most, no sample at the ceiling, no clicks, no hiss (0.4 % over 4 kHz at most), no pumping (the
+  compressor only adds its fixed gain), the pause fades as SN5 says. ONE REAL FAULT: the board measured every effect at
+  the first instant of a new audio context, where short sounds come out quieter than they do a second later, and trimmed
+  them up to match; in play the button's click is therefore 8 dB louder than the board meant, build 3.7, speed 2.8, dig
+  2.6, slant 2.5, tunnel 2.0. The helper is now setting the style 3 trims again from warm measurements (numbers only, in
+  `engine/sound.js`). Left as they are, by the coordinator's decision: `out` and `job_dig` share the tune's notes and are
+  partly covered by it at some moments (the style is meant to sit in the tune); the overall level (quiet for a phone,
+  about 3 dB spare; the phone's own volume buttons answer that). The coordinator looked at the three spectrograms: the
+  tune, the faint wind and the strokes are as described; three short rests of the tune show as dips.
+- 13:58, THE SOUND TRIMS SET AGAIN FROM WARM MEASUREMENTS (Step 5s-2, the same helper, 208,944 tokens in all). The only
+  change in the game: the style 3 row of `TRIM` in `engine/sound.js` (line 238; the file as it was is in
+  `out/soundmix/before/`). All 29 effects, played a second into the context and averaged over five runs, are now within
+  0.1 dB of the board's own figures (the button from -17.4 back to -25.0, build -17.9 to -22.0, dig -22.1 to -25.0, land
+  -20.1 to -21.8, home -17.5 to -19.0; win10, which had been low, -15.4 to -13.7). The warm figure does not depend on the
+  moment (1 s, 5 s, 20 s agree within 0.03 dB). Level 1's 40 s mix: -21.4 LUFS (was -21.0), true peak -7.3 dBFS (was
+  -6.4), the Resume click's peak -12.9 (was -5.0, the highest peak of any render). Fresh pack: `check_packed` 62, the
+  sound proofs 63 of 63. The scripts are in `burrow/sound/mix/` (`trim.mjs` repeats the fit). Not changed: the listening
+  board made on 30 Dec keeps the old trims (it is no longer the reference; the game is). Still true: nobody has HEARD any
+  of this; the measurements say it is level, clean and in balance, not that it is pleasant.
+- 14:02, THE SAFARI-ENGINE PASS (Step 5w, Sonnet, 192,825 tokens): `tests/webkit_pass.py` runs the packed page over http
+  in WebKit 26.6 with an iPhone profile: 82 ok, 0 failed on `out/preview_ten_h`, no page or console error. Every level's
+  own solution plays to its end card, the opening, the end card's row, the jump for joy, loading by level, quick level
+  switching, a real touch on Play starting real audio, the sound button. Side by side with Chrome at five moments
+  (`burrow/playtests/2026-12-31-webkit/webkit_vs_chrome.jpg`, `crops.jpg`): the same game state, nothing cut off or
+  wrapped differently, boxes within 1.3 px; the one difference an eye catches is slightly stepped edges in the softened
+  background behind the close-up (the port's resampling; left alone). The coordinator looked at the crops: the two are
+  the same picture to the eye. What it found that mattered: the page called `Object.hasOwn` once with no fall-back
+  (iPhones before iOS 15.4 lack it): replaced by the old form in `engine/view.js`. What it does NOT tell: the port has no
+  graphics chip and drew 6 to 9 frames a second where Chrome drew 44 (the page's own script takes 2.3 ms a frame), so
+  nothing about speed on the phone; nothing about memory, the speaker, the silent switch (`navigator.audioSession` is
+  absent in the port, so that line never ran), touch feel, or Safari's bars. The test takes about ten minutes. It goes
+  into the full test as its own list.
+- 14:02, with the day's small changes in (trims, the coat table's two cells, `Object.hasOwn`): packed to
+  `out/preview_ten_i`, `check_packed` 62 of 62, `rules_fair` 480 of 480.
+- 14:08, THE TESTS JOINED (row T1 done; its chat ran 09:58 to 13:57 on the lead's model): `tests/` is at TAPS 2.6 and
+  `tests/FULL_RUN.md` gives the four lists of the full test. On the 2.5 page it was cut from: 825 scenario checks, 824
+  pass (642 before, 100 of them failing); random play 30 games, 0 flags; every level won by real touches twice;
+  `check_packed` 62. The 49 scenarios written for 2.6 have never met a page with 2.6. Two Opus readers checked sixteen
+  of the new checks against TAPS; their MUST mends are in. Joined file by file (the working copies were the branch's
+  base for every file it changed; one report file the branch held in an older form was kept as on `studio`).
+  WHAT IT FOUND IN THE GAME: one fault of the rules, there since 28 Dec: the longer wave at the door (0.85 s) is meant
+  for the lemming that makes the pass mark and goes to the one before it (`engine/rules.js` line 731 counts itself in
+  against `need - 1`). Settled: it belongs to the one that makes the pass mark; the rules are mended after job R8b is
+  joined, in the same pass that proves the ten levels on the final rules (one chat on `rules.js` at a time).
+  TAPS IS NOW 2.7: a last section settles what the tests' authors listed as not said (the wave; P3's 8 seconds; taps on
+  buttons during the opening; the arrows going round; LD4's 20 seconds and its card; LD5 when the next level's pictures
+  failed; which taps sound `button`; `G.sounds` while sound is off; the sheets' layout; the little one's close-up; the
+  end row's order; what is "not judged"). 2.6 is kept as `out/TAPS.2.6.md`.
+  Its chat also saw that the Level 10 chat's commits carry a link to their chat in the commit message. This repository
+  is public and the rule is no private links: Level 10 is joined by copying files, never by taking its commits, and
+  `WORKERS.md` now says how to commit without the link.
+- 14:08, Step 5c started (Sonnet, high): the checks for 2.6 run against the page that has 2.6; the helper mends the
+  tests' own faults and lists the page's.
+- 14:16, COATS A JOINED (row KA done; chat on Opus, 11:21 to 13:58): asnow, smallcap and longcape passed by two Opus
+  checkers, one of them in the real page; the seven sheets are byte for byte those installed at 13:32. ALL NINE COATS
+  ARE NOW IN AND CHECKED. From its note, decided by the coordinator:
+  (1) the hop at the end of the opening: the taller critter's hat still stood over the burrow's rim in the last frame;
+  `PEEK_DOWN` 33 -> 41 in `engine/view.js` (its proof: `burrow/critters/check/page_a_hop.jpg`);
+  (2) a jerk in every opening, where the wave was cut off in mid-swing: `CLOSE_S` 1.4 -> 1.34, which is the wave's start
+  and four whole beats, so it ends upright (TAPS says "about 1.4 seconds");
+  (3) the scarf's front tail in three walk cells: its chat made a cure (a one-line change to the kit and new walk cells
+  for coats 1 to 3, in `burrow/critters/check/cure/`). The coordinator looked at `cure/walk_before_after.jpg` at twice
+  the near view's size: the difference is hard to find. NOT taken: all nine coats stay exactly as the kit makes them
+  (taking it would mean a second lossy save of every other cell of three coats, and a new bake of the other six for
+  something a player will not see). The cure stays there for later;
+  (4) the plain red door of Levels 7 to 10 cutting the bobble for a moment ends when those levels get their painted
+  doors; (5) the badge over 2 units of bobble, and the shadow across the hole during the hop: left.
+  Its chat wrote its branch again to take a link to its chat out of its commit messages; one commit on `studio` itself
+  (c3f68b5, the queue line it took) still carries one. Taking it out would mean writing the shared branch's history
+  again, which the coordinator does not do on its own: noted for James at delivery, as a thing he may leave.
+- 16:02, THE 2.6 CHECKS HAVE MET THE 2.6 PAGE (Step 5c, Sonnet, 307,719 tokens; the server restarted under it twice, at
+  14:42 and 15:08, and it was resumed by itself each time; `out/t26/report.md`). The 49 scenarios for 2.6: 379 checks,
+  351 pass before any mend; the whole suite at 390x844 with home: 1210 checks, 1182 pass; `check_packed` 62 from disk
+  and served; every level won by real touches (one scripted tap on Level 9 missed once, the level then won twice alone);
+  random play, 30 games: 4 flags, all the tests' own, 0 after mends. Eleven mends to the tests (each a check that read
+  more than TAPS says, or read at the wrong instant: its table is in the report).
+  WHAT IT FOUND IN THE PAGE, and what was done:
+  (1) `G.loading.next` was empty before the next level was asked for and on Level 10: now `'none'` (mended by the
+  coordinator, three lines of `engine/view.js`); (2) the "Loading..." button did not flash when tapped, being a disabled
+  button: now it takes the tap, flashes and does nothing else (one line, and one of CSS); (3) the flat stand-in's canvas
+  was never given back, one more left at full size at every change of level (LD2, which is there for the iPhone's
+  canvas limit): now set to 0 by 0 when the picture takes its place or another level is set up.
+  NOT faults, TAPS changed instead (2.7's last section): `land` sounds only for a survived fall of more than 30 units
+  and `glide` when a gliding fall has gone 30 (the builder's choice, and the right one: a band following a digger down
+  would otherwise patter without end); a little one's close-up is the same size as any other's, and it shrinks to its
+  own size in the pull back.
+  STILL RED, known: the wave at the door (the rules, to be mended with job R8b's join); Level 1 playable in 6.9 s on
+  the slow line against the aim of 6 (1.24 MB before Play, of which Level 1's picture is 751 KB: the pictures chat is
+  re-encoding the older five to about 400 KB, which should bring it to about 5.2 s). The helper is now bringing the
+  tests in line with the two TAPS changes and running the red checks again on a fresh pack.
+- 16:05, THE OLDER FIVE LEVELS' PICTURES MADE LIGHTER, taken ahead of the rest of job P89 (its chat has finished them;
+  its two new pictures are still in hand): `start.jpg` of Levels 1 to 5 and First Snow's `built.jpg`, saved again at
+  quality 75 to 84: 751, 756, 528, 611, 618 and 620 KB down to 400, 394, 377, 384, 364 and 366 KB (3.9 MB to 2.3 MB).
+  The coordinator looked at its sheet (`burrow/playtests/2026-12-31-pictures/reencoded.jpg`: snow gradients, ice and
+  water edges, soil, and the worst place of each, old beside new): no difference to be seen. In the game now; the
+  originals are kept in `out/levels_before_pictures/` on the lead's machine and in git history. This is what the
+  6-second aim was waiting for (Level 1's picture was 751 KB of the 1.24 MB fetched before Play). For the live site
+  later: its service worker keeps pictures, so its cache name must change with this release.
+  Seen in the two picture chats' notes: the chat for Level 7 and the chat for Levels 8 and 9 have each, on their own,
+  taught the render tool to draw water in ice that is not black and a deadly drop that darkens toward its foot. Their
+  looks will be laid side by side when both are in, one chosen as the standard (also for Level 10), and the other's
+  levels rendered again with it if they differ to the eye.
+- 16:25, THE TESTS AND THE PAGE AGREE (Step 5c's follow-up; 328,908 tokens in all for that helper, which is over the
+  300,000 mark: the follow-up was kept to three test edits and three short runs rather than start a fresh helper that
+  would have had to learn the suite again). On a fresh pack with the three page mends: the checks that had been red,
+  233 checks, 232 pass; the 49 scenarios for 2.6, 389 checks, 387 pass; `check_packed` 62 from disk and served. Nothing
+  broken by the mends. The two reds: the wave at the door (E2; the rules, still to come) and the 6-second aim, measured
+  on a pack that still held Level 1's heavy picture. With the lighter pictures in (pack `out/preview_ten_j`, 8.3 MB),
+  the coordinator ran that check alone: Level 1 playable 4.96 s after a first visit on the slow line (aim 6) and 0.35 s
+  on a second: PASS. The mended tests are in `burrow/game/tests/`. Not run again after the last test edit: random play
+  and the real-touch wins (they are lists C and D of the full test). A third server restart, at about 16:20, cut the
+  coordinator's turn; nothing was lost.
+- 16:34, LEVEL 10 JOINED (rows L10 and LV10 done; its chat ran 09:53 to 16:30 on the lead's model, two rounds, each
+  checked by an Opus helper that did not build it; its files were copied, never its commits, which carry a chat link).
+  The shape now: a long open shaft on the left (a fall of 260, under open sky, lined with ice), burrow at x 160, a
+  smaller pool walled in ice with a jagged ice block on its far bank, three chambers and the door in the soil below.
+  Jobs: Guard 2, Dig 4, Tunnel 2, and ONE Build (the mock-up James approved says two: with two, the level could be
+  passed with no Guard, and a wasted spare Build stranded or drowned the band). Its solution brings ten home in 103.2 s.
+  Its proofs: no taps, first death at 3.67 s; a Guard on the first, second or third one coming back saves ten, nine,
+  eight; a Build anywhere from the burrow to the water's edge crosses; a wrong first Guard can be answered with the
+  second; no Dig or Tunnel row loses anybody; fuzz 4000 games, 0 failed. Here: `sim` ten home in 103.204 s,
+  `rules_fair` 480, a fresh pack `out/preview_ten_k`, `check_packed` 62. The coordinator looked at its masks picture
+  and the page at phone size: accepted, with the one Build.
+  WHAT IT FOUND IN THE RULES (for the rules pass that follows job R8b; none of it is the level's to cure):
+  (1) MUST BE MENDED BEFORE THIS BUILD SHIPS. A stair piece marks the ice it overlaps as wood, and a Dig then takes
+  that ice as diggable: a Dig tapped on a lemming on the stair's foot is taken, cuts the stair, and the band walks into
+  the water (668 such taps lost somebody on Level 10). TAPS R1 already says it must be refused ("if ice or stone would
+  stop the whole bite, it is refused"). Levels 7 and 9 have stairs from ice over water too.
+  (2) Two lemmings tunnelling a few units apart can leave a wall one cell thick with both Tunnels spent, where ice lies
+  at the far foot (6 of 1,504 second taps on its first shape; Level 10's new shape keeps away from it; Level 9 has two
+  Tunnels). To be tried in the same pass; if it does not yield quickly, it waits for the next version and is written
+  in TAPS as open.
+  (3) Small: a Dig at a wall's foot where a sliver of snow lies on ice is taken and spent (12 of 31,392 double taps).
+  Left.
+  Also from its note: Levels 7 and 9 very likely can be passed with no Guard by using the spare Build as a wall (for
+  Level 7 the coordinator accepted that on 31 Dec: a second way through is not a fault). Left.
+  NEXT: row P10 (Level 10's picture) is ready and the queue task is run once for it; its brief now tells it to take
+  Level 7's chat's way of drawing water in ice and a deadly drop (the patch applies to the tool on `studio`: tried).
+- 17:05, THREE OF THE RULES CHAT'S CHANGES TAKEN AHEAD, AND THE LAST RULES PASS STARTED BESIDE IT. Job R8b (on Opus since
+  13:02) has three changes built, each its own commit with its own checks, and is still building two more (the Tunnel
+  at the wall a stair leads to; a job that ends having taken nothing is given back), with its proofs and its Opus check
+  to come after. Waiting for all of that would hold the whole build, so the coordinator took the three files as they
+  stood at its third commit (8fba87d; the working copies were that branch's base, so nothing was merged by hand):
+  (1) the fuzz check charges a cut to the lemming whose cut it was; (2) a stair, or a thin floor, is a floor to a
+  tunneller; (3) a stair begun at the brink joins the ground its builder stands on. Here: `rules_fair` 554 passed (480
+  before), the ten levels' own solutions ten home each at unchanged times. The files as they were are in
+  `out/rules_before_r8b/`.
+  Step 2f (Sonnet, high) works on top of them: A, the wave at the door goes to the lemming that makes the pass mark;
+  B, ice under a stair stays ice (the fault Level 10's checker found: a Dig on a stair's foot cut the bridge); then
+  the proofs on all ten levels (sims, every sweep before and after, fuzz, the solver's reports, E1, E2 and R1 to R3 in
+  the browser). It does not touch `tunnel()`. After it an Opus helper checks all five changes with probes of its own.
+  The two-tunnels fault (Level 10's note, point 4) is NOT in this build: it will be written in TAPS as open.
+  When the rules chat says READY, its last two changes are taken only if the build has not gone to the full test by
+  then (a merge and one more round of proofs); otherwise they wait for the next version.
+  Also running: Step 5d (Sonnet), the scenarios at 360x640, ahead of the full test; and the picture chats for Levels
+  7, 8 and 9, and 10 (started 16:35).

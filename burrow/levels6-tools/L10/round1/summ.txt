@@ -1,0 +1,23 @@
+before 1642 {'build': {'all': 13, 'lost': 1}, 'guard': {'all': 474, 'refused': 4, 'stuck': 4, 'lost': 4}, 'dig1': {'refused': 97, 'stuck': 2, 'all': 39, 'not reached': 1}, 'tunnel': {'refused': 86, 'stuck': 95, 'all': 25, 'not reached': 10}, 'dig2': {'all': 38, 'refused': 207, 'stuck': 47, 'not reached': 55}, 'dig3': {'refused': 217, 'stuck': 94, 'all': 43, 'not reached': 86}}
+    ('build', 'lost', 'spare demo') 1
+    ('dig1', 'stuck', 'spare demo') 2
+    ('dig2', 'stuck', 'spare demo') 47
+    ('dig3', 'stuck', 'spare demo') 94
+    ('guard', 'lost', 'spare 14') 1
+    ('guard', 'lost', 'spare 22') 3
+    ('guard', 'stuck', 'spare 0') 4
+    ('tunnel', 'stuck', 'spare demo') 95
+after 1305 {'build': {'all': 16, 'lost': 1}, 'guard': {'all': 23, 'lost': 85}, 'dig1': {'refused': 118, 'all': 39}, 'tunnel': {'refused': 117, 'all': 25, 'stuck': 82, 'not reached': 1}, 'dig2': {'all': 38, 'refused': 222, 'stuck': 44, 'not reached': 54}, 'dig3': {'stuck': 90, 'refused': 241, 'all': 37, 'not reached': 72}}
+    ('build', 'lost', 'spare demo') 1
+    ('dig2', 'stuck', 'spare demo') 44
+    ('dig3', 'stuck', 'spare demo') 90
+    ('guard', 'lost', 'spare 0') 58
+    ('guard', 'lost', 'spare 1') 9
+    ('guard', 'lost', 'spare 2') 4
+    ('guard', 'lost', 'spare 3') 2
+    ('guard', 'lost', 'spare 4') 1
+    ('guard', 'lost', 'spare 5') 2
+    ('guard', 'lost', 'spare 6') 1
+    ('guard', 'lost', 'spare 8') 1
+    ('guard', 'lost', 'spare demo') 7
+    ('tunnel', 'stuck', 'spare demo') 82

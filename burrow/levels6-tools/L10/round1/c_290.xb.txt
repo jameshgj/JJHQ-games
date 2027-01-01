@@ -1,0 +1,5 @@
+water from x 241
+  Build at x 160..226: no guard 4, returners 6, guard on 1st/2nd/3rd/4th: 10 | 9 | 8 | 7
+  Build at x 228..236: no guard 4, returners 5, guard on 1st/2nd/3rd/4th: 10 | 9 | 8 | 7
+  Build at x 238..238: no guard 4, returners 4, guard on 1st/2nd/3rd/4th: 10 | 9 | 8 | 7
+  Build at x 240..240: no guard 1, returners 1, guard on 1st/2nd/3rd/4th: 1 | - | - | -

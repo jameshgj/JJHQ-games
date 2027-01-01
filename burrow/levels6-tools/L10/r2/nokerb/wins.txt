@@ -1,0 +1,1 @@
+wins kept 8 ; with no guard 0 ; with no guard and ten home 0

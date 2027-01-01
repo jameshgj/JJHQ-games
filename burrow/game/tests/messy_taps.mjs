@@ -1,13 +1,18 @@
 // A messy player, by real taps, seeded. After every action the whole of TAPS.md that can be judged at a glance is checked.
 //   node tests/messy_taps.mjs [--build DIR] [--size 390x844|360x640|430x932] [--games N per level] [--seed S] [--level name]
-//                             [--actions 55] [--out DIR]
-//   node tests/messy_taps.mjs --replay SEED [--build DIR] [--size WxH]        plays that one game again, saving pictures
-// Game number SEED plays level SEED % 5 (order of A6); one game in three starts from the level's own solution.
+//                             [--actions 55] [--out DIR] [--home] [--with26] [--log FILE]
+//   node tests/messy_taps.mjs --replay SEED [--build DIR] [--size WxH] [--home] [--with26]   plays that one game again, saving pictures
+// Game number SEED plays level SEED % 10 (the ten levels in the order of A6); one game in three starts from the level's own solution.
+// --with26: the page has TAPS 2.6 (sound button, loading by level, little ones, the ones who got home). Without it the page
+// of 2.5 is expected, and a sound button on it is a failure (so that a forgotten switch is seen at once).
+// Nothing a player can tap starts the demo (A2), so now and then the tester starts it itself with window.__showMe(); that
+// is written in the action list like any tap, and the same seed does it again at the same place.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as C from './lib/messy_common.mjs';
 
 const opt = C.options({games: 4, actions: 55, out: '/home/claude/work/out/messy'});
+const V26 = !!opt.with26;
 const CHOSEN = 'Chosen. Pick a job for it.', GUARDLINE = 'Tap the guard again to send it walking.', ONLYGUARD = 'Only your guard is left. Tap it twice to send it home.';
 const R = C.REFUSAL;
 const RED = /#ff5a4e|rgba?\(255, ?90, ?78/i;        // the page's "no" ring
@@ -23,6 +28,33 @@ const oneVoice = (z) => z.guardsOnly && z.dom.card?.kind === 'stuck';           
 const env = await C.launch(opt.build, {home: opt.home});
 const found = new Map();                  // failure key -> {rule, text, seed, level, step, actions, games:Set}
 const totals = {};
+
+// ------------------------------------------------------------------ what this file reads besides the lib's snap
+const EXTRA = () => {
+  const G = window.__demo, q = (i) => document.getElementById(i);
+  const vis = (e) => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const label = (b) => (b.id === 'sound' || b.id === 'soundCard' ? b.id : b.textContent.replace(/\s+/g, ' ').trim());
+  const buttons = (root) => (vis(root) ? [...root.querySelectorAll('button,a,input,select,[role=button]')].filter(vis).map(label) : []);
+  let words = String(G.say ?? '');
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) if (!n.parentElement.closest('script,style,noscript,template')) words += ' ' + n.textContent;
+  for (const e of document.body.querySelectorAll('[aria-label],[title],[alt]')) words += ' ' + ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) ?? '').join(' ');
+  const sound = (i) => { const e = q(i); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return {pressed: e.getAttribute('aria-pressed'), x: r.left, y: r.top, w: r.width, h: r.height, ow: e.offsetWidth, oh: e.offsetHeight}; };       // ow, oh: the size as laid out, which the pressed flash does not shrink
+  const card = buttons(q('card'));
+  if (vis(q('soundCard')) && !card.includes('soundCard')) card.push('soundCard');
+  return {showMe: /show\s*me/i.test(words), slowNames: ['slowOn', 'slowed'].filter((k) => k in G), slowSwitch: !!q('slowSwitch'), intro: G.intro === undefined ? 'undefined' : G.intro,
+    cardButtons: card, endButtons: buttons(q('end')), barButtons: buttons(q('pauseBar')),
+    soundCard: sound('soundCard'), sound: sound('sound'), soundOn: G.soundOn, hasSounds: Array.isArray(G.sounds), loading: G.loading ? {level: G.loading.level, next: G.loading.next} : null,
+    leaving: Array.isArray(G.drawn?.leaving) ? G.drawn.leaving.map((z) => (typeof z === 'object' ? z.id : z)) : null, leaveStage: G.drawn?.leaveStage ? {...G.drawn.leaveStage} : null,
+    endRow: Array.isArray(G.drawn?.endRow) ? [...G.drawn.endRow] : null, coats: Array.isArray(G.drawn?.coats) ? G.drawn.coats.map((c) => ({id: c.id, coat: c.coat, little: c.little})) : null};
+};
+// The cards fade in by CSS animations, which run on the real clock even with ?qa=1: a card part way in (still see-through)
+// is waited for, or it would be read as not there.
+const cardsIn = (p) => p.evaluate(() => Promise.race([Promise.all(['end', 'card'].flatMap((i) => document.getElementById(i)?.getAnimations({subtree: true}) ?? [])
+  .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]));
+const look = async (p) => { await cardsIn(p); return Object.assign(await C.snap(p), await p.evaluate(EXTRA)); };
+const littleCoats = new Map();           // C3 (2.6): coat -> little or not, the same in every level of the run
+const SOUND = /^sound(Card)?$/;
 
 // ------------------------------------------------------------------ what TAPS.md says a tap should do
 
@@ -64,7 +96,7 @@ function expectLevel(S, x, y) {
     if (S.job) {
       const c = near.filter((e) => e.d <= near[0].d + tie && can(S, e.b, S.job));
       // whether a dig would meet only ice (R1) cannot be told from here: then the refusal, or the next one in reach, may be right
-      for (const e of DIGS.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);
+      for (const e of MAYREFUSE.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);       // nor whether a Build could lay anything
       if (c.length && MAYREFUSE.includes(S.job)) out.add('refuse:' + N.id);
       if (!c.length) out.add(N.state === 'guard' ? 'guardChosen:' + N.id : 'refuse:' + N.id);          // G1: that is the only answer for a guard
     } else if (N.id === chosen) out.add((N.state === 'guard' ? 'release:' : 'letGo:') + N.id);
@@ -92,7 +124,7 @@ async function game(seed, {replay = false} = {}) {
   const pick = (list) => list[Math.floor(rand() * list.length)], between = (a, b) => a + rand() * (b - a);
   const p = await C.openPage(env, opt.size, {level, dpr: 1, play: false});
   const actions = [], mine = new Set();
-  let lostSince = null, S, slowFrom = null, slowUnsure = false, slowCut = false, newGame = false, offTap = null, leaveFor = null, cardUnder = null, lineSince = 0, lineWas = '', passSaid = 0, told = new Set(), demoTold = new Set(), guardSince = new Map(), endedByFinish = false, markTaps = 0, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
+  let lostSince = null, S, hooked = false, soundTapped = false, newGame = false, leaveFor = null, cardUnder = null, lineSince = 0, lineWas = '', passSaid = 0, told = new Set(), demoTold = new Set(), guardSince = new Map(), endedByFinish = false, markTaps = 0, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
 
   async function fail(rule, text, detail = '') {
     const key = rule + ' ' + text.replace(/-?\d+(\.\d+)?/g, 'N');
@@ -109,27 +141,64 @@ async function game(seed, {replay = false} = {}) {
   }
   const say = (t) => { actions.push(t + (S ? '   (t=' + S.time.toFixed(1) + ')' : '')); if (replay) console.log(' ' + String(actions.length).padStart(3) + ' ' + actions.at(-1)); };
 
-  // ---------------- J6: when the last slowing tap was, in unpaused watch seconds
-  function slowAfter(before, answers, onId, onLevel, reset) {
-    if (reset) { slowFrom = null; slowUnsure = false; slowCut = false; return; }
-    for (const a of answers) {
-      if (a.kind === 'inHand') { offTap = S.slowOn ? null : S.watch; slowFrom = S.slowOn ? S.watch : null; slowUnsure = false; slowCut = false; }
-      else if (a.kind === 'give' && onLevel) { slowFrom = null; slowUnsure = false; }
-      else if (a.kind === 'give' && onId === before.job) slowUnsure = slowFrom !== null;      // L4 with the job that is in hand: TAPS.md does not say
+  // ---------------- at a glance after every action: A2, J6, T5, Z1, E1, the cards' and the bar's buttons, and the 2.6 sound and loading
+  async function glance(before) {
+    const A = S, kind = A.dom.card?.kind ?? null;
+    if (A.showMe) await fail('A2', 'the words "Show me" are on the page', 'card ' + kind);
+    if (before && !hooked && A.auto && !before.auto && !['watching', 'watched'].includes(before.dom.card?.kind)) await fail('A2', 'something a player did started the demo', 'card was ' + (before.dom.card?.kind ?? 'none') + ', now ' + kind);
+    if (A.slowSwitch) await fail('J6', 'there is a #slowSwitch', 'card ' + kind);
+    if (A.slowNames.length) await fail('J6', 'G still has a slow-time field', A.slowNames.join(' '));
+    if (A.intro !== null) await fail('Z1', 'G.intro is not null with ?qa=1 and no intro=1', String(A.intro));
+    if (A.drawn && !A.leaving) await fail('E1', 'there is no G.drawn.leaving list');
+    if (A.dom.end && A.leaving?.length) await fail('E1', 'the end card is up while a lemming is still being drawn leaving', 'leaving ' + A.leaving.join());
+    await cardButtons();
+    if (A.dom.bar && A.paused) {
+      const want = ['Resume', ...(V26 ? ['sound'] : []), ...(opt.home ? ['All games'] : [])];
+      if ([...A.barButtons].sort().join('|') !== [...want].sort().join('|')) await fail('P4', 'the pause bar does not have just its buttons', 'it has ' + A.barButtons.join(', ') + '; wanted ' + want.join(', '));
+      else if (A.dom.barText.toLowerCase().replace(/\s+/g, '') !== want.filter((w) => w !== 'sound').join('').toLowerCase().replace(/\s+/g, '')) await fail('P4', 'the pause bar has words besides its buttons', '"' + A.dom.barText + '"');
     }
-    if (before.slowOn && !S.slowOn) { slowCut = slowFrom !== null && before.watch - slowFrom < 2; slowFrom = null; slowUnsure = false; }
-    if (!before.slowOn && S.slowOn && slowCut) slowUnsure = true;                              // nor whether a cut slow comes back
-    if (!S.job) { slowFrom = null; slowUnsure = false; }
+    if (!V26) {
+      if (A.soundCard || A.sound) await fail('A1', 'there is a sound button: this page has TAPS 2.6, run the test with --with26');
+      return;
+    }
+    // ---- 2.6
+    if (typeof A.soundOn !== 'boolean' || !A.hasSounds) await fail('SN7', 'G.soundOn or the list G.sounds is missing', 'soundOn ' + A.soundOn);
+    if (before && !soundTapped && A.soundOn !== before.soundOn) await fail('SN4', 'sound was turned on or off by something other than the sound button', before.soundOn + ' -> ' + A.soundOn);
+    for (const [id, b] of [['#soundCard', A.soundCard], ['#sound', A.sound]]) {
+      if (!b) continue;
+      if (b.pressed !== String(A.soundOn)) await fail('SN4', 'aria-pressed of ' + id + ' does not say whether sound is on', 'aria-pressed ' + b.pressed + ', G.soundOn ' + A.soundOn);
+      if (b.ow < 43.5 || b.oh < 43.5) await fail('SN4', id + ' is smaller than 44 pixels', b.ow + 'x' + b.oh);
+    }
+    if (kind === 'start' && !A.soundCard) await fail('SN4', 'no sound button on the start card');
+    if (!A.loading) await fail('LD6', 'there is no G.loading');
+    else {
+      if (A.loading.level !== 'here' && (!kind || playable(kind)) && !A.over) await fail('LD3', 'a level is being played before its picture is here', 'G.loading.level ' + A.loading.level + ', card ' + kind);
+      if (kind === 'start' && /^Play/.test(A.dom.card.a) && A.loading.level !== 'here') await fail('LD3', 'the start card reads "Play" before the picture is here', 'G.loading.level ' + A.loading.level);
+    }
+    for (const c of A.coats ?? []) {
+      if (typeof c.little !== 'boolean') { await fail('C3', 'G.drawn.coats does not say whether a lemming is little', JSON.stringify(c)); continue; }
+      if (littleCoats.has(c.coat) && littleCoats.get(c.coat) !== c.little) await fail('C3', 'a coat is little in one place and not in another', 'coat ' + c.coat);
+      littleCoats.set(c.coat, c.little);
+    }
+    if ([...littleCoats.values()].filter(Boolean).length > 3) await fail('C3', 'more than three coats are little', [...littleCoats].filter((z) => z[1]).map((z) => z[0]).join());
+    for (const id of A.leaving ?? []) if (!['jump', 'wave', 'in'].includes(A.leaveStage?.[id])) await fail('E2', "G.drawn.leaveStage does not give 'jump', 'wave' or 'in' for one who is leaving", id + ': ' + A.leaveStage?.[id]);
   }
-  async function slowCheck() {
-    if (S.auto) { slowFrom = null; return; }
-    if (S.over || S.paused || slowUnsure || !playable(S.dom.card?.kind)) return;
-    const age = slowFrom === null ? null : S.watch - slowFrom;
-    if (age !== null && Math.abs(age - 2) < 0.06) return;
-    const want = !!(S.slowOn && S.job && age !== null && age < 2);
-    // TAPS.md does not say whether switching the setting On slows for a job button tapped while it was Off: either is taken
-    if (S.slowed && !want && S.slowOn && S.job && offTap !== null && S.watch - offTap < 2.06) return;
-    if (S.slowed !== want) { await fail('J6', 'G.slowed is ' + S.slowed + ' where it should be ' + want, 'job ' + S.job + ', slowOn ' + S.slowOn + ', ' + (age === null ? 'no slowing tap standing' : age.toFixed(2) + ' s since the job button')); slowUnsure = true; }
+  // S1, S4, S5, A1, A2: each card has only the buttons TAPS.md gives it
+  async function cardButtons() {
+    const A = S, kind = A.dom.card?.kind ?? null, home = opt.home, check = async (rule, what, got, want) => {
+      if ([...got].sort().join('|') !== [...want].sort().join('|')) await fail(rule, 'the ' + what + ' does not have just its own buttons', 'it has ' + (got.join(', ') || 'none') + '; wanted ' + want.join(', '));
+    };
+    if (A.dom.end) {
+      const last = C.LEVELS.map((n) => C.LEVEL[n].text.name).at(-1);
+      await check('S4', 'end card', A.endButtons, [...(A.home >= A.need && A.name !== last ? ['Next level'] : []), 'Play again', ...(home ? ['All games'] : [])]);
+    } else if (kind) {
+      const loading = V26 && kind === 'start' && /^Loading/.test(A.dom.card.a) && A.loading?.level !== 'here';
+      const want = {start: [loading ? A.dom.card.a : 'Play', ...(home ? ['All games'] : []), ...(V26 ? ['soundCard'] : [])],
+        stuck: ['Start again', ...(A.passed ? ['Finish here'] : [])], hopeless: ['Start again'], leave: ['Leave', 'Keep playing'], watching: ['Play'], watched: ['Play', 'Watch again']}[kind];
+      const got = A.cardButtons.filter((b) => !(SOUND.test(b) && !V26));          // without --with26 that is told once, in glance
+      if (want) await check({start: 'A1', stuck: 'S1', hopeless: 'S5', leave: 'A3', watching: 'A2', watched: 'A2'}[kind], kind + ' card', got, want);
+      else await fail('T1', 'a card of a kind TAPS.md does not name', kind);
+    }
   }
 
   // ---------------- A7: where "All games" shows, and what a press of it does
@@ -162,7 +231,7 @@ async function game(seed, {replay = false} = {}) {
       } else if (S.wentHome !== null || !S.paused || !S.dom.bar || (S.dom.card?.kind ?? null) !== cardUnder || S.time !== before.time) await fail('A7', '"Keep playing" did not return to the paused game with the bar showing', 'wentHome ' + S.wentHome + ', paused ' + S.paused + ', bar ' + !!S.dom.bar + ', card ' + S.dom.card?.kind);
     } else {
       if (S.wentHome !== null) { await fail('A7', 'G.wentHome was set by something other than "All games"', (on.id ?? on.what) + ' ' + S.wentHome); await p.evaluate(() => { delete window.__demo.wentHome; }); }
-      if (kind === 'leave' && id) leaveFor = null;
+      if (kind === 'leave' && id && S.dom.card?.kind !== 'leave') leaveFor = null;       // a job button only nudges the card: it stays, and so does what it asks
     }
   }
 
@@ -213,7 +282,7 @@ async function game(seed, {replay = false} = {}) {
   }
   async function invariants(before, ringList) {
     const A = S;
-    await slowCheck();
+    await glance(before);
     await line(before);
     marks();
     await a7Shows();
@@ -233,18 +302,16 @@ async function game(seed, {replay = false} = {}) {
       const usedUp = kinds.includes('give') && kinds.includes('inHand') && C.JOB_KEYS.some((k) => before.counts[k] > 0 && A.counts[k] === 0);
       if (!kinds.includes('noneLeft') && !usedUp) await fail('J5', 'a job in hand was put away by something else', before.job + ' was in hand, answers since: ' + (kinds.join() || 'none'));
     }
-    // T5, P2, P4, J6
+    // T5, P2, P4
     if (![1, 2, 4].includes(A.speed)) await fail('P2', 'G.speed is not 1, 2 or 4', String(A.speed));
     else if (A.dom.fast.text !== A.speed + '×' || A.dom.fast.lit !== A.speed > 1) await fail('P2', 'the speed button does not show G.speed', 'G.speed ' + A.speed + ', "' + A.dom.fast.text + '", lit ' + A.dom.fast.lit);
-    if (typeof A.slowOn !== 'boolean' || typeof A.slowed !== 'boolean') await fail('J6', 'G.slowOn or G.slowed is missing', A.slowOn + ' ' + A.slowed);
-    if (A.slowed && (!A.slowOn || !A.job)) await fail('J6', 'time is slowed with the setting Off or nothing in hand', 'slowOn ' + A.slowOn + ', job ' + A.job);
     if (A.paused && !A.dom.card && !A.over && !A.auto) {
       if (!A.dom.bar) await fail('P4', 'paused with no pause bar');
       else {
-        if (!new RegExp('^Slow time: ' + (A.slowOn ? 'On' : 'Off') + '$').test(A.dom.switchText)) await fail('P4', 'the switch does not show the setting', '"' + A.dom.switchText + '", slowOn ' + A.slowOn);
         if (A.dom.trayRect && A.dom.bar.b > A.dom.trayRect.y) await fail('P4', 'the pause bar covers the job bar');
         if (/Paused/i.test(A.dom.barText)) await fail('P4', 'the pause bar has the word "Paused"', A.dom.barText);
-        const mids = [A.dom.resume, A.dom.slowSwitch, A.dom.homes.homePause].filter(Boolean).map((r) => r.y + r.h / 2);
+        const row = [A.dom.resume, V26 && A.sound, A.dom.homes.homePause].filter(Boolean), mids = row.map((r) => r.y + r.h / 2);
+        if (row.some((r, i) => i && r.x < row[i - 1].x)) await fail('P4', 'the pause bar is not in the order "Resume", sound, "All games"', row.map((r) => Math.round(r.x)).join());
         if (Math.max(...mids) - Math.min(...mids) > 4 || A.dom.bar.h > 64) await fail('P4', 'the pause bar is not on one line', 'height ' + A.dom.bar.h + ', middles ' + mids.map(Math.round));
       }
     }
@@ -255,13 +322,15 @@ async function game(seed, {replay = false} = {}) {
       if (chosen && chosen.state !== 'dead' && chosen.state !== 'exit') {
         const near = C.ringsNear(ringList, chosen);
         if (!near.length) await fail('L3', 'no ring on the chosen lemming', 'id ' + chosen.id + ' ' + chosen.state);
-        near.filter((r) => !WATER.test(r.color) && !RED.test(r.color)).forEach((r) => ringColors.add(r.color));
+        // a ring's colour is learnt only from one centred at the chosen lemming's feet: the doorway has a painted arc of its
+        // own (20 units above the sill), which a lemming chosen at the door would otherwise teach the test as a ring colour
+        near.filter((r) => !WATER.test(r.color) && !RED.test(r.color) && Math.abs(r.x - chosen.x) < 4 && Math.abs(r.y - chosen.y) < 8).forEach((r) => ringColors.add(r.color));
       }
       // G5: the guard's mark (a tapping fingertip on a badge) has gold circles of its own inside its box: they are not rings on a lemming
       const inMark = (r) => { const s = C.scale(A), sx = A.view.left + (r.x - A.view.x0) * s, sy = A.view.top + (r.y - A.view.y0) * s; return (A.drawn?.guardMarks ?? []).some((m) => sx >= m.x && sx <= m.x + m.w && sy >= m.y && sy <= m.y + m.h); };
       for (const r of ringList.filter((x) => ringColors.has(x.color) && !inMark(x))) {
         const ok = A.lems.some((b) => C.ringsNear([r], b).length && (b.id === A.chosen?.id || (recent.get(b.id) ?? 0) > 0 || (A.guardsOnly && b.state === 'guard')));
-        if (!ok) await fail('L3', 'a ring is on a lemming that is not chosen (or on nobody)', 'ring at ' + Math.round(r.x) + ',' + Math.round(r.y) + ', chosen ' + (A.chosen?.id ?? '-') + '; ' + A.lems.filter((b) => C.ringsNear([r], b).length).map((b) => b.id + ' ' + b.state).join());
+        if (!ok) await fail('L3', 'a ring is on a lemming that is not chosen (or on nobody)', 'ring at ' + Math.round(r.x) + ',' + Math.round(r.y) + ' radius ' + r.r.toFixed(1) + ' ' + r.full + ' alpha ' + r.alpha.toFixed(2) + ' width ' + r.lw.toFixed(1) + ', chosen ' + (A.chosen?.id ?? '-') + '; ' + A.lems.filter((b) => C.ringsNear([r], b).length).map((b) => b.id + ' ' + b.state).join());
       }
     }
     const kind = A.dom.card?.kind ?? null;
@@ -290,7 +359,13 @@ async function game(seed, {replay = false} = {}) {
     if (A.over && !A.auto && kind !== 'watched') await endCard();
   }
   async function endCard() {
-    if (!S.dom.end) { await C.step(p, 2); S = await C.snap(p); }
+    if (!S.dom.end) { await C.step(p, 2); S = await look(p); }
+    if (S.dom.end && S.leaving?.length) await fail('E1', 'the end card is up while a lemming is still being drawn leaving', 'leaving ' + S.leaving.join());
+    await cardButtons();
+    if (V26) {           // H1: those who got home, in a row on the card of a passed level
+      if (S.home >= S.need && (S.endRow?.length !== S.home)) await fail('H1', 'the row on the end card is not the ones who got home', 'row ' + JSON.stringify(S.endRow) + ', home ' + S.home);
+      if (S.home < S.need && S.endRow?.length) await fail('H1', 'a lost level\'s card has a row', JSON.stringify(S.endRow));
+    }
     const e = S.dom.end;
     if (!e) return fail('S4', 'the level is over with no end card', 'home ' + S.home + ', lost ' + S.lost + ', card ' + S.card);
     const hint = (C.LEVELS.map((n) => C.LEVEL[n]).find((L) => L.text.name === S.name)?.text.lostHint ?? '').trim();
@@ -306,15 +381,24 @@ async function game(seed, {replay = false} = {}) {
   // ---------------- one finger down and up, and everything that must follow from it
   async function tap(x, y, label) {
     say(label + ' @' + Math.round(x) + ',' + Math.round(y));
+    soundTapped = false; hooked = false;
     const before = S, expL = before.view ? expectLevel(before, x, y) : new Set(), sig0 = await C.domSig(p), pic0 = await C.pictureHash(p);
     const stillLit = await p.evaluate(() => { window.__down = null; window.__pressed = []; return [...document.querySelectorAll('button.pressed')].map((b) => b.getAttribute('data-job') ?? b.id); });
     await C.tapAt(p, x, y);
     const flashed = await p.evaluate(() => [...window.__pressed, ...[...document.querySelectorAll('button.pressed')].map((b) => b.getAttribute('data-job') ?? b.id)]);
     const list = await C.rings(p);
-    S = await C.snap(p);
+    S = await look(p);
     const on = await C.lastHit(p);
+    soundTapped = on.what === 'button' && SOUND.test(on.id);
+    // LD3: while its picture is on the way the start card's button does nothing but flash
+    if (V26 && on.what === 'button' && on.id === 'cardA' && before.dom.card?.kind === 'start' && /^Loading/.test(before.dom.card.a) && S.dom.card?.kind === 'start') {
+      if (!flashed.includes(on.id)) await fail('P1', 'no pressed flash on the Loading button');
+      if (S.name !== before.name || S.time !== before.time || !S.paused || S.auto) await fail('LD3', 'the Loading button did something', 'time ' + before.time + ' -> ' + S.time + ', paused ' + S.paused);
+      return invariants(before, list);
+    }
     // Start again at time zero makes a new game with neither the name nor the clock to show it
-    const reset = S.name !== before.name || S.time < before.time - 0.001 || (on.what === 'button' && !on.disabled && on.id === 'again' && S.dom.card?.kind !== 'leave');
+    const reset = S.name !== before.name || S.time < before.time - 0.001 || (on.what === 'button' && !on.disabled && on.id === 'again' && S.dom.card?.kind !== 'leave')
+      || (on.what === 'button' && /^card[AB]$/.test(on.id) && ['watching', 'watched'].includes(before.dom.card?.kind));
     newGame = reset;
     if (reset) { recent.clear(); ringColors = new Set(); }
     let answers = [];
@@ -324,15 +408,13 @@ async function game(seed, {replay = false} = {}) {
     if (replay) console.log('        -> on ' + (on.id ?? on.what) + ': ' + kinds + ' ' + (a?.id ?? '') + ' | chosen ' + (S.chosen?.id ?? '-') + ', job ' + S.job + ', "' + S.say + '"');
     const counted = on.what === 'level' ? !before.over : on.what === 'button' && !on.disabled;
     if (on.what === 'button' && !flashed.includes(on.id)) await fail('P1', 'no pressed flash on the button ' + on.id, 'card was ' + (before.dom.card?.kind ?? 'none') + ', t=' + before.time.toFixed(1) + ', paused ' + before.paused);
-    if (!reset && a?.kind === 'choose' && !before.slowed && S.slowed) await fail('J6', 'choosing a lemming slowed time');
-    if (!reset && a?.kind === 'give' && on.what === 'level' && S.slowed) await fail('J6', 'time is still slowed after the job was given');
-    if (!reset && a?.kind === 'inHand' && !S.paused && S.slowed !== S.slowOn) await fail('J6', 'after a job button tap G.slowed should be ' + S.slowOn, 'slowOn ' + S.slowOn + ', slowed ' + S.slowed);
-    slowAfter(before, answers, on.id, on.what === 'level', reset);
+    // A2: while the demo plays a tap gives nothing
+    if (before.auto && !reset && (on.what === 'level' || C.JOB_KEYS.includes(on.id)) && JSON.stringify(S.counts) !== JSON.stringify(before.counts)) await fail('A2', 'a tap during the demo changed a job count', JSON.stringify(before.counts) + ' -> ' + JSON.stringify(S.counts));
     if (on.what === 'button' && on.id === 'finish') { endedByFinish = true; if (!S.over || S.home !== before.home) await fail('S3', '"Finish here" did not end the level with the result so far', 'over ' + S.over + ', home ' + before.home + ' -> ' + S.home); }
     if (reset) endedByFinish = false;
     await a7Press(before, on, a);
-    if (!reset) await controls(before, on);
-    else if (S.slowOn !== before.slowOn) await fail('P4', 'the slow-time setting was not kept into the new game', before.slowOn + ' -> ' + S.slowOn);
+    if (!reset) await controls(before, on, a);
+    else if (V26 && S.soundOn !== before.soundOn) await fail('SN4', 'the sound choice was not kept into the new game', before.soundOn + ' -> ' + S.soundOn);
     if (S.hasAnswers && !reset && counted && answers.length !== 1) await fail('T2', 'not exactly one answer for a ' + (on.what === 'level' ? 'tap on the level' : 'press of ' + on.id), answers.length + ': ' + kinds);
     if (reset) await restarted(before, on);
     else if (on.what === 'level' && !before.over && a) {
@@ -373,16 +455,20 @@ async function game(seed, {replay = false} = {}) {
     if (Object.values(S.counts).join() !== Object.values(before.counts).join() && answers.some((z) => z.kind === 'give')) given = true;
     await invariants(before, list);
   }
-  // P2, P4: what the speed button, the pause button, Resume and the switch do, and that nothing else does it
-  async function controls(b0, on) {
+  // P2, P4, SN4: what the speed button, the pause button, Resume and the sound button do, and that nothing else does it
+  async function controls(b0, on, a) {
     const id = on.what === 'button' && !on.disabled ? on.id : null, kind = b0.dom.card?.kind, free = !b0.auto && !b0.over && playable(kind);
     if (id === 'fast' && free) { const want = {1: 2, 2: 4, 4: 1}[b0.speed]; if (S.speed !== want) await fail('P2', 'a tap on the speed button did not go to the next speed', b0.speed + 'x -> ' + S.speed + 'x, want ' + want + 'x'); }
     else if (id !== 'fast' && S.speed !== b0.speed && !b0.auto && !S.auto && !(S.speed === 1 && /^(again|prev|next|card[AB]|end\w+)$/.test(id ?? ''))) await fail('P2', 'the speed changed without the speed button', (on.id ?? on.what) + ': ' + b0.speed + ' -> ' + S.speed);
-    if (id === 'slowSwitch') { if (S.slowOn === b0.slowOn) await fail('P4', 'a tap on the switch did not change the setting', 'slowOn ' + S.slowOn); }
-    else if (S.slowOn !== b0.slowOn) await fail('P4', 'the slow-time setting changed without the switch', (on.id ?? on.what) + ': ' + b0.slowOn + ' -> ' + S.slowOn);
+    if (V26 && id && SOUND.test(id)) {          // SN4: it turns sound off or on and changes nothing else
+      if (a?.kind !== 'button') await fail('SN4', 'the sound button was not answered "button"', JSON.stringify(a));
+      if (S.soundOn !== !b0.soundOn) await fail('SN4', 'the sound button did not turn sound off or on', b0.soundOn + ' -> ' + S.soundOn);
+      const rest = (z) => JSON.stringify([z.counts, z.time, z.paused, z.job, z.chosen?.id ?? null, z.speed, z.dom.card?.kind ?? null, z.name, z.over, z.say]);
+      if (rest(S) !== rest(b0)) await fail('SN4', 'the sound button changed something besides the sound', rest(b0) + ' -> ' + rest(S));
+    }
     if (free && id === 'resume' && S.paused) await fail('P4', 'Resume did not go on');
     if (free && id === 'pause' && S.paused === b0.paused) await fail('P4', 'the pause button did not change between paused and running', 'paused ' + S.paused);
-    if (free && (id === 'slowSwitch' || id === 'fast') && b0.paused !== S.paused) await fail('P4', id + ' changed whether the game is paused', b0.paused + ' -> ' + S.paused);
+    if (free && (id === 'fast' || id === 'sound') && b0.paused !== S.paused) await fail('P4', id + ' changed whether the game is paused', b0.paused + ' -> ' + S.paused);
   }
   function ruleFor(S0, exp) {
     const e = [...exp].join(' ');
@@ -443,7 +529,7 @@ async function game(seed, {replay = false} = {}) {
   // the level changed or began again
   async function restarted(before, on) {
     const k = before.dom.card?.kind;
-    const allowed = !given || before.over || before.auto || (on.what === 'button' && ((k === 'leave' && on.id === 'cardA') || ((k === 'stuck' || k === 'hopeless') && /card[AB]/.test(on.id)) || /^end/.test(on.id) || (/watch/.test(k ?? '') && /card[AB]/.test(on.id)) || (k === 'start' && /card[AB]/.test(on.id))));
+    const allowed = !given || before.over || before.auto || (on.what === 'button' && ((k === 'leave' && on.id === 'cardA') || ((k === 'stuck' || k === 'hopeless') && on.id === 'cardA') || /^end/.test(on.id) || (/watch/.test(k ?? '') && /card[AB]/.test(on.id)) || (k === 'start' && /card[AB]/.test(on.id))));
     if (!allowed) await fail('A3', 'the level restarted or changed without the leave card, after a job had been given', 'by ' + (on.id ?? on.what) + ', card was ' + k + ', ' + before.name + ' t=' + before.time.toFixed(1) + ' -> ' + S.name + ' t=' + S.time.toFixed(1));
     given = false;
     if (!S.auto && S.speed !== 1) await fail('P2', 'a new game did not start at 1x', 'speed ' + S.speed);
@@ -458,29 +544,30 @@ async function game(seed, {replay = false} = {}) {
   }
   async function wait(s) {
     say('wait ' + s.toFixed(1) + ' s');
-    newGame = false;
+    newGame = false; soundTapped = false; hooked = false;
     const before = S;
     // J1: a demo takes jobs too and the line says what they do; while watching, step 2 s at a time so that those words are seen
     if (before.auto) for (let t = s; t > 0; t -= 2) { await C.step(p, Math.min(2, t)); demoWords(await C.snap(p)); }
     else await C.step(p, s);
     const list = await C.rings(p);
-    S = await C.snap(p);
+    S = await look(p);
     demoWords(S);
     if (!before.paused) for (const [k, v] of recent) recent.set(k, v - s);
     if (!before.paused && !before.auto && !before.over && !S.over && S.name === before.name && playable(before.dom.card?.kind) && [1, 2, 4].includes(before.speed)) {
-      const got = S.time - before.time, full = before.speed * s, low = (before.slowed ? Math.max(0.5 * full, full - before.speed) : full);
-      if (got < low - 0.12 * before.speed || got > full + 0.12 * before.speed) await fail(before.slowed ? 'J6' : 'P2', 'the game clock ran at the wrong rate', s.toFixed(1) + ' s at ' + before.speed + 'x' + (before.slowed ? ', slowed' : '') + ' moved ' + got.toFixed(2) + ' s');
+      // J6, P2: exactly the speed the button shows, whatever was tapped before
+      const got = S.time - before.time, full = before.speed * s;
+      if (Math.abs(got - full) > 0.12 * before.speed) await fail(got < full ? 'J6' : 'P2', 'the game clock ran at the wrong rate', s.toFixed(1) + ' s at ' + before.speed + 'x moved ' + got.toFixed(2) + ' s');
     }
     if (S.name !== before.name || S.time < before.time) { if (!before.auto) await fail('A3', 'the level restarted by itself while waiting', before.name + ' -> ' + S.name); given = false; }
     await invariants(before, list);
   }
   async function gesture(label, fn) {
     say(label);
-    newGame = false;
+    newGame = false; soundTapped = false; hooked = false;
     const before = S;
     await fn();
     const list = await C.rings(p);
-    S = await C.snap(p);
+    S = await look(p);
     if (S.hasAnswers && S.nAnswers !== before.nAnswers) await fail('L7', 'a drag or a pinch was answered as a tap', (await C.answersFrom(p, before.nAnswers)).map((a) => a.kind).join());
     if (JSON.stringify(S.counts) !== JSON.stringify(before.counts)) await fail('L7', 'a drag or a pinch gave a job');
     await invariants(before, list);
@@ -488,7 +575,7 @@ async function game(seed, {replay = false} = {}) {
   const press = async (sel, label) => { const c = await C.centre(p, sel); if (!c) return false; await tap(c[0], c[1], label); return true; };
   async function lemmingPoint(id, spread) {
     const n = S.nAnswers, at = await C.bring(p, id);
-    S = await C.snap(p);
+    S = await look(p);
     if (S.hasAnswers && S.nAnswers !== n) await fail('L7', 'a drag to bring a lemming into view was answered as a tap');
     if (!at) return null;
     const b = S.lems.find((z) => z.id === id);
@@ -521,7 +608,7 @@ async function game(seed, {replay = false} = {}) {
     await tap(x, y, 'tap the mark of guard ' + m.id);
     if (rand() < 0.45) { const n = S.drawn?.guardMarks?.find((z) => z.id === m.id); if (n) await tap(n.x + n.w / 2, n.y + n.h / 2, 'tap that mark again'); }
   };
-  const pauseBar = async () => { if (S.dom.bar && rand() < 0.18) { const b = S.dom.bar, x = between(b.x + 2, b.r - 2), y = between(b.y + 2, b.b - 2); return tap(x, y, 'tap somewhere on the pause bar'); } const sel = opt.home && rand() < 0.22 ? '#homePause' : rand() < 0.5 ? '#resume' : '#slowSwitch'; if (!(await press(sel, 'tap ' + sel))) await press('#pause', 'tap #pause'); };
+  const pauseBar = async () => { if (S.dom.bar && rand() < 0.18) { const b = S.dom.bar, x = between(b.x + 2, b.r - 2), y = between(b.y + 2, b.b - 2); return tap(x, y, 'tap somewhere on the pause bar'); } const sel = opt.home && rand() < 0.22 ? '#homePause' : V26 && rand() < 0.4 ? '#sound' : '#resume'; if (!(await press(sel, 'tap ' + sel))) await press('#pause', 'tap #pause'); };
   const topBar = async () => {
     if (S.paused && S.dom.bar && rand() < 0.65) return pauseBar();
     const r = rand(), id = r < 0.3 ? 'pause' : r < 0.5 ? 'fast' : r < 0.75 ? 'zoom' : r < 0.85 ? 'again' : r < 0.93 ? 'next' : 'prev';
@@ -532,10 +619,49 @@ async function game(seed, {replay = false} = {}) {
   async function levelReady() {
     await C.wait(350);
     await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000, polling: 50});
-    await C.step(p, 0); S = await C.snap(p);
+    await C.step(p, 0); S = await look(p);
+    await waitPlay();
+  }
+  // LD3 (2.6): the start card may read "Loading…" for a moment: one tap on it (it does nothing), then wait for "Play".
+  // How long that lasts is not the seed's to decide, so nothing here draws from the random stream.
+  async function waitPlay() {
+    if (!V26 || S.dom.card?.kind !== 'start') return;
+    if (/^Loading/.test(S.dom.card.a)) await press('#cardA', 'tap the Loading button');
+    try { await p.waitForFunction(() => window.__demo.card?.kind !== 'start' || (window.__demo.loading?.level === 'here' && /^Play/.test(document.getElementById('cardA').textContent.trim())), {timeout: 30000, polling: 50}); }
+    catch { await fail('LD3', 'the start card never came to read "Play"', 'G.loading ' + JSON.stringify(S.loading)); }
+    await C.step(p, 0); S = await look(p);
+  }
+  // A2: the tester's own start of the demo (nothing a player can tap does it)
+  async function startDemo() {
+    say("the tester starts the demo by the hook window.__showMe()");
+    totals.demos = (totals.demos ?? 0) + 1;
+    const before = S;
+    newGame = true; soundTapped = false; hooked = true;
+    if (!(await p.evaluate(() => { if (typeof window.__showMe !== 'function') return false; window.__showMe(); return true; }))) return fail('A2', 'with ?qa=1 there is no window.__showMe');
+    given = false; endedByFinish = false; leaveFor = null; recent.clear(); ringColors = new Set();
+    const list = await C.rings(p);
+    S = await look(p);
+    demoWords(S);
+    if (!S.auto || S.dom.card?.kind !== 'watching') await fail('A2', 'window.__showMe() did not start the demo under the watching bar', 'auto ' + S.auto + ', card ' + S.dom.card?.kind);
+    else if (!S.dom.card.text.includes('Watching. Tap Play to try it yourself.')) await fail('A2', 'the watching bar does not say "Watching. Tap Play to try it yourself."', S.dom.card.text);
+    await invariants(before, list);
+  }
+  // what the player does while it watches: mostly things that must be ignored
+  async function watching() {
+    const r = rand(), [W] = S.inner;
+    if (r < 0.14) return press('#cardA', 'tap Play on the watching bar');
+    if (r < 0.34) return tapSomeone();
+    if (r < 0.43) return somethingElse('empty');
+    if (r < 0.52) return pressJob();
+    if (r < 0.62) { const id = pick(['pause', 'pause', 'fast', 'fast', 'zoom', 'again']); return press('#' + id, 'tap #' + id); }
+    if (r < 0.66 && W) return somethingElse('drag');
+    if (r < 0.70) return somethingElse('pinch');
+    if (S.paused && rand() < 0.6) return press('#pause', 'tap #pause (go on)');
+    return wait(between(1, 14));
   }
   async function cardTap() {
-    const buttons = S.dom.end ? ['#endAgain', '#endWatch', '#endNext', ...(opt.home ? ['#homeEnd'] : [])] : ['#cardA', '#cardB', ...(opt.home && rand() < 0.5 ? ['#homeCard'] : [])];
+    const buttons = S.dom.end ? ['#endAgain', '#endNext', ...(opt.home ? ['#homeEnd'] : [])]
+      : ['#cardA', '#cardB', ...(opt.home && rand() < 0.5 ? ['#homeCard'] : []), ...(V26 && S.dom.card?.kind === 'start' && rand() < 0.4 ? ['#soundCard'] : [])];
     const there = [];
     for (const b of buttons) if (await C.centre(p, b)) there.push(b);
     if (!there.length) return false;
@@ -588,18 +714,19 @@ async function game(seed, {replay = false} = {}) {
     if (!points.length) return wait(0.5);
     say('burst of ' + points.length + ' taps at ' + points.map((q) => q.map(Math.round).join(',')).join('  '));
     const before = S;
-    await p.evaluate(() => { window.__downs = []; const f = (e) => window.__downs.push(e.target.id === 'view' || e.target.id === 'ripple' ? 'level' : e.target.closest('button') ? (e.target.closest('button').id === 'again' ? 'again' : 'button') : 'other'); window.__df && removeEventListener('pointerdown', window.__df, true); window.__df = f; addEventListener('pointerdown', f, true); });
+    soundTapped = false; hooked = false;
+    await p.evaluate(() => { window.__downs = []; const f = (e) => window.__downs.push(e.target.id === 'view' || e.target.id === 'ripple' ? 'level' : e.target.closest('button') ? (e.target.closest('button').id === 'again' ? 'again' : /^sound/.test(e.target.closest('button').id) ? 'sound' : 'button') : 'other'); window.__df && removeEventListener('pointerdown', window.__df, true); window.__df = f; addEventListener('pointerdown', f, true); });
     for (const q of points) await C.rawTap(p, ...q);
     await C.settle(p, 60);
     const list = await C.rings(p);
-    S = await C.snap(p);
+    S = await look(p);
     const downs = await p.evaluate(() => window.__downs.splice(0));
+    soundTapped = downs.includes('sound');
     const want = downs.filter((d) => d !== 'other').length;
     const answers = S.hasAnswers ? await C.answersFrom(p, before.nAnswers) : [];
-    const reset = S.name !== before.name || S.time < before.time - 0.001 || (downs.includes('again') && S.dom.card?.kind !== 'leave');
+    const reset = S.name !== before.name || S.time < before.time - 0.001 || (downs.includes('again') && S.dom.card?.kind !== 'leave') || (['watching', 'watched'].includes(before.dom.card?.kind) && !['watching', 'watched'].includes(S.dom.card?.kind));
     newGame = reset;
     if (S.hasAnswers && !reset && !before.over && !S.over && !S.dom.card && !before.dom.card && answers.length !== want) await fail('T2', 'a burst of taps did not give one answer each', answers.length + ' for ' + want + ': ' + answers.map((a) => a.kind).join());
-    if (answers.some((a) => a.kind === 'inHand' || a.kind === 'give') || reset) { slowUnsure = !reset; slowFrom = null; }      // the order within a burst cannot be told
     for (const a of answers) { if (a.kind === 'inHand') told.add(a.id);   // J1: taken in hand inside a burst is still the first time
       if (a.kind === 'give') given = true; if (['give', 'refuse', 'letGo', 'release'].includes(a.kind)) recent.set(a.id, 2); if (['give', 'refuse'].includes(a.kind) && typeof a.id !== 'number' && before.chosen) recent.set(before.chosen.id, 2); }
     // A3: a burst that began the level again (a card's Start again) leaves a game with a job given only if a count has been spent since
@@ -609,7 +736,10 @@ async function game(seed, {replay = false} = {}) {
 
   // ---------------- the game
   try {
-    await C.step(p, 0); S = await C.snap(p);
+    await C.step(p, 0); S = await look(p);
+    await glance(null);
+    await waitPlay();
+    if (V26 && S.card === 'start' && rand() < 0.25) { await press('#soundCard', 'tap the sound button on the start card'); if (rand() < 0.5) await press('#soundCard', 'tap it again'); }
     if (S.card === 'start' && opt.home && rand() < 0.2) await press('#homeCard', 'tap All games on the start card');
     if (S.card === 'start') await press('#cardA', 'tap Play on the start card');
     else { await fail('A1', 'no start card'); if (S.auto) await press('#again', 'tap #again'); }
@@ -620,7 +750,7 @@ async function game(seed, {replay = false} = {}) {
       say('-- play ' + k + ' of the ' + n + ' steps of the solution --');
       for (let i = 0; i < k && !S.over; i++) {
         const due = await C.until(p, C.NEXT_DUE, 150, 0.1);
-        S = await C.snap(p);
+        S = await look(p);
         if (!due) break;
         say('wait until the solution\'s "' + due.key + '" is due');
         if (due.release) {
@@ -633,6 +763,8 @@ async function game(seed, {replay = false} = {}) {
     } else await wait(between(1, 16));
 
     for (step = 0; step < +opt.actions; step++) {
+      if (S.auto && S.dom.card?.kind === 'watching') { await watching(); continue; }
+      if (!S.auto && !S.dom.end && S.dom.card?.kind !== 'leave' && rand() < 0.014) { await startDemo(); continue; }
       if (S.dom.end) { if (rand() < 0.3 || step > +opt.actions - 8) break; await cardTap(); continue; }
       if (S.dom.card && !playable(S.dom.card.kind) && rand() < 0.7) { if (await cardTap()) continue; }
       if (['stuck', 'hopeless'].includes(S.dom.card?.kind) && rand() < 0.12) { await cardTap(); continue; }
@@ -668,7 +800,8 @@ async function game(seed, {replay = false} = {}) {
     const t0 = S.time;
     const how = await C.until(p, 'G.over ? "over" : G.stuck ? "stuck" : G.guardsOnly ? "guards" : null', 600, 1);
     const before = S;
-    const list = await C.rings(p); S = await C.snap(p);
+    const list = await C.rings(p); S = await look(p);
+    hooked = false; soundTapped = false;
     say('left alone for ' + (S.time - t0).toFixed(0) + ' game seconds');
     if (S.time - t0 >= 2) recent.clear();      // with no time gone, the 0.8 s flash on a lemming just let go is still on screen
     await invariants(before, list);
@@ -723,7 +856,7 @@ if (opt.replay !== undefined) {
     try { r = await game(seed); }
     catch (e) {
       console.log('game ' + seed + ' did not open: ' + e.message.split('\n')[0]);
-      r = {level: C.LEVELS[seed % 5], result: 'broke', actions: 0, failures: 1};
+      r = {level: C.LEVELS[seed % C.LEVELS.length], result: 'broke', actions: 0, failures: 1};
       if (!env.browser.connected) break;
     }
     const s = per[r.level] ??= {games: 0, clean: 0, actions: 0, results: {}};
@@ -734,10 +867,10 @@ if (opt.replay !== undefined) {
 }
 function report(per, print) {
   const list = [...found.values()].sort((a, z) => z.games.size - a.games.size);
-  const lines = [opt.size + '  ' + opt.build + '  seeds from ' + opt.seed];
+  const lines = [opt.size + '  ' + opt.build + '  seeds from ' + opt.seed + (opt.home ? '  --home' : '') + (V26 ? '  --with26' : '')];
   for (const [n, s] of Object.entries(per)) lines.push(n.padEnd(13) + s.games + ' games, ' + s.clean + ' clean, ' + s.actions + ' actions; ended: ' + Object.entries(s.results).map(([k, v]) => k + ' ' + v).join(', '));
-  lines.push(list.length + ' distinct failure(s)' + (totals.notes ? '; notes: ' + [...totals.notes].join('; ') : ''));
-  for (const f of list) lines.push('\n[' + f.rule + '] ' + f.text + '\n   in ' + f.games.size + ' game(s); replay: node tests/messy_taps.mjs --replay ' + f.seed + ' --size ' + opt.size + ' --build ' + opt.build + (opt.home ? ' --home' : '') + '   (' + f.level + ', step ' + f.step + ')' + '\n   actions:\n     ' + f.actions.map((a, i) => (i + 1) + '. ' + a).join('\n     '));
+  lines.push(list.length + ' distinct failure(s); the demo started by the hook ' + (totals.demos ?? 0) + ' time(s)' + (totals.notes ? '; notes: ' + [...totals.notes].join('; ') : ''));
+  for (const f of list) lines.push('\n[' + f.rule + '] ' + f.text + '\n   in ' + f.games.size + ' game(s); replay: node tests/messy_taps.mjs --replay ' + f.seed + ' --size ' + opt.size + ' --build ' + opt.build + (opt.home ? ' --home' : '') + (V26 ? ' --with26' : '') + '   (' + f.level + ', step ' + f.step + ')' + '\n   actions:\n     ' + f.actions.map((a, i) => (i + 1) + '. ' + a).join('\n     '));
   if (print) console.log('\n' + lines.join('\n'));
   if (typeof opt.log === 'string') fs.writeFileSync(opt.log, lines.join('\n') + '\n');
 }

@@ -9,6 +9,11 @@ const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // o
 // C2: a sheet of five rows has three more cells. A coat whose sheet is still the four-row one shows these in their place
 const NEW_ROWS = 1600, FALLBACK = {31: 10, 32: 15, 33: 13};                  // joy: fall2; wave_1: wave; front_blink: front
 const HERO = {w: 640, h: 800, cells: {13: 0, 33: 1, 15: 2, 32: 3}};           // Z2: the close-up sheet: which of its four is which cell
+// Each of the four is rendered hair by hair, so a change of whole pictures makes the fur shimmer. The blink and the second wave picture are
+// therefore the first picture with one soft-edged area of the other laid into it: the eyes, and the arm (x, y, width, height in a cell).
+// Under `cut` the frames end in flat fur and bare heels, which are not drawn
+HERO.steady = [{over: 0, from: 1, area: [208, 406, 222, 112]}, {over: 2, from: 3, area: [120, 430, 150, 196]}];
+HERO.soft = 18; HERO.cut = 684;
 // the sheet: 0 to 7 walk; single poses; four frames each of digging down, tunnelling ahead and laying a step; then leaving by the door, seen from behind
 const FRAME = {guard: 8, fall: 9, fall2: 10, float: 11, climb: 12, front: 13, land: 14, wave: 15, dig: 16, tunnel: 20, build: 24, exitA: 28, exitB: 29, exitC: 30, joy: 31, wave1: 32, blink: 33};
 // each job: its name, and for the three that dig a small arrow showing which way (how many there are comes from the level)
@@ -41,10 +46,11 @@ const TAIL = 0.25, UP_S = 0.12, JUMP_END = 0.6, TURN_AT = 0.98, IN_AT = 1.05, JU
 const TUCK = 4.5;                          // the `joy` cell is already this far off the ground: its lowest pixel is 21 sheet pixels above the feet
 // Z1, Z2: the opening look. The close-up, then the pull back to the whole level; the short one after Start again is the ease alone, from
 // Z1's nearer scale. In the close-up it blinks once and then waves
-const CLOSE_S = 1.4, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05, CLOSE_Z = 3.2;
+const CLOSE_S = 1.34, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05, CLOSE_Z = 3.2;
 const CLOSE_CSS = 360,                   // Z2: the close-up cell's width; the critter fills about 45% of it
        BLINK = [0.34, 0.52], WAVE_AT = 0.66, WAVE_STEP = 0.17;
-const HOP_AT = 0.64, PEEK_DOWN = 33;       // the part of the pull back at which it hops; how far under the burrow's rim it sinks to be gone
+const HOP_AT = 0.64, PEEK_DOWN = 41;       // the part of the pull back at which it hops; how far under the burrow's rim it sinks to be gone (41: the critter with its hat, in the joy cell)
+// CLOSE_S is WAVE_AT and four whole WAVE_STEPs, so that the wave ends upright and the pull back starts without a jerk
 const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; };
 const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
@@ -53,6 +59,7 @@ const LITTLE_COATS = [5, 8, 9], LITTLE = 0.8;
 // C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
 // coming out. Every row holds all nine, one of them twice and not side by side. A fixed table: the same lemming of the same level wears
 // the same coat every time. Coat 1 is assets/lem.webp; coat n is assets/lem_n.webp.
+// The first of each row is the one shown close up when the level opens: over the ten rows every coat comes first at least once.
 const COATS = [
     [5, 8, 1, 4, 9, 2, 3, 7, 6, 1],
     [4, 8, 2, 9, 5, 1, 6, 3, 2, 7],
@@ -61,8 +68,8 @@ const COATS = [
     [1, 9, 6, 5, 2, 8, 7, 5, 4, 3],
     [9, 6, 2, 4, 3, 1, 5, 6, 7, 8],
     [7, 8, 9, 3, 5, 6, 2, 1, 4, 7],
-    [4, 8, 1, 3, 9, 5, 6, 7, 8, 2],
-    [7, 3, 8, 1, 9, 6, 5, 4, 9, 2],
+    [2, 8, 1, 3, 9, 5, 6, 7, 8, 4],
+    [6, 3, 8, 1, 9, 7, 5, 4, 9, 2],
     [8, 6, 4, 2, 1, 3, 9, 5, 1, 7],
 ];
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
@@ -297,8 +304,9 @@ export function startGame(levelName, opts = {}) {
   function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
   let coatsAsked = false;
-  // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is null if none is asked)
-  const loading = {level: 'coming', next: null};
+  // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is 'none' until one is asked
+  // for, and on the last level, LD6)
+  const loading = {level: 'coming', next: 'none'};
   let current = null;              // the pictures the level on screen needs, and the burrow's measures
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -500,7 +508,7 @@ export function startGame(levelName, opts = {}) {
       hud();
     }
   };
-  const emit = (type, data) => { if (Object.hasOwn(ON, type)) ON[type](data); };
+  const emit = (type, data) => { if (Object.prototype.hasOwnProperty.call(ON, type)) ON[type](data); };   // not Object.hasOwn: iPhones before iOS 15.4 lack it
 
   // ---------------------------------------------------------------- the game, as the page runs it
 
@@ -637,7 +645,7 @@ export function startGame(levelName, opts = {}) {
     UI.end.style.display = kind === 'end' ? 'grid' : 'none';
     if (words) {
       UI.card.dataset.kind = kind; UI.cardText.innerHTML = words.text;
-      UI.cardA.textContent = words.a; UI.cardA.disabled = !!words.off; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
+      UI.cardA.textContent = words.a; UI.cardA.classList.toggle('off', !!words.off); UI.cardA.setAttribute('aria-disabled', String(!!words.off));       /* LD3, P1: "Loading…" still flashes when tapped, so it is not disabled */ UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
     UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || (kind === 'stuck' && G.guardsOnly) ? 'hidden' : '';       // the card has the words
@@ -1161,7 +1169,7 @@ export function startGame(levelName, opts = {}) {
     else { ctx.fillStyle = 'rgba(30,42,70,.2)'; ctx.beginPath(); ctx.ellipse(x, y, w * 0.2, w * 0.045, 0, 0, 7); ctx.fill(); }
     ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face, 1);
     const h = w * SPR.fh / SPR.fw, top = -h * 275 / SPR.fh;
-    if (hero) ctx.drawImage(hero, HERO.cells[cell] * HERO.w, 0, HERO.w, HERO.h, -w / 2, top, w, h);
+    if (hero) ctx.drawImage(hero, HERO.cells[cell] * HERO.w, 0, HERO.w, HERO.cut, -w / 2, top, w, h * HERO.cut / HERO.h);
     else { const f = cellOf(coat, cell); ctx.drawImage(sheetOf(coat), (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -w / 2, top, w, h); }
     ctx.restore();
     G.drawn.closeUp = {x, y, w, cell, coat, hero: !!hero, little: k < 1};
@@ -1525,6 +1533,7 @@ export function startGame(levelName, opts = {}) {
     const sill = level.door.y - 2;
     doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
     way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
+    freeStandIn();
     Object.assign(IMG, {start: standIn(level, cells), lem: null, door: null, built: null}); burrow = null;
     document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
     canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
@@ -1538,7 +1547,10 @@ export function startGame(levelName, opts = {}) {
     IMG.soft = sampleOf(IMG.start);
   }
   // the level's pictures take the stand-in's place. Only ever before play, when nothing has been dug or built
+  // LD2: the stand-in is a canvas of its own: it is given back when the picture takes its place, or when another level is set up
+  function freeStandIn() { const s = IMG.start; if (s && s.getContext) s.width = s.height = 0; }
   function putPictures(p, hole) {
+    if (IMG.start !== p.start) freeStandIn();
     Object.assign(IMG, {start: p.start, lem: p.lem, door: p.door, built: p.built ?? null});
     burrow = p.hole ? {meta: hole, pic: p.hole} : null;
     if (layer.width !== p.start.naturalWidth || layer.height !== p.start.naturalHeight) { layer.width = holes.width = p.start.naturalWidth; layer.height = holes.height = p.start.naturalHeight; }
@@ -1558,13 +1570,38 @@ export function startGame(levelName, opts = {}) {
     for (const n of [first, 2, 3, 4, 5, 6, 7, 8, 9].filter((n, i, all) => n > 1 && all.indexOf(n) === i))
       fetchFile('assets/lem_' + n + '.webp').done.then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
   }
+  // the close-up sheet with its second and fourth pictures remade: first*(1 - m) + second*m, m being 1 inside the area and soft at its edge
+  function steadied(im) {
+    const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
+    const sheet = canvasOf(4 * HERO.w, HERO.h), c = sheet.getContext('2d');
+    c.drawImage(im, 0, 0);
+    const mask = canvasOf(HERO.w, HERO.h), m = mask.getContext('2d'), part = canvasOf(HERO.w, HERO.h), q = part.getContext('2d');
+    for (const {over, from, area: [x, y, w, h]} of HERO.steady) {
+      const d = HERO.soft, half = d / 2;
+      m.clearRect(0, 0, HERO.w, HERO.h);
+      for (let i = 0; i < d; i++) {       // rings inwards, from half the soft edge outside the area to half inside it
+        const k = i - half, a = (i + 1) / (d + 1);
+        m.globalCompositeOperation = 'copy'; m.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
+        m.save(); m.beginPath(); m.rect(x + k, y + k, w - 2 * k, h - 2 * k); m.clip(); m.fillRect(0, 0, HERO.w, HERO.h); m.restore();
+      }
+      m.globalCompositeOperation = 'source-over'; m.fillStyle = '#000'; m.fillRect(x + half, y + half, w - d, h - d);
+      q.globalCompositeOperation = 'copy'; q.drawImage(im, from * HERO.w, 0, HERO.w, HERO.h, 0, 0, HERO.w, HERO.h);
+      q.globalCompositeOperation = 'destination-in'; q.drawImage(mask, 0, 0);
+      c.save(); c.beginPath(); c.rect(from * HERO.w, 0, HERO.w, HERO.h); c.clip();
+      c.globalCompositeOperation = 'copy'; c.drawImage(im, over * HERO.w, 0, HERO.w, HERO.h, from * HERO.w, 0, HERO.w, HERO.h);
+      c.globalCompositeOperation = 'destination-out'; c.drawImage(mask, from * HERO.w, 0);
+      c.globalCompositeOperation = 'lighter'; c.drawImage(part, from * HERO.w, 0);
+      c.restore();
+    }
+    return sheet;
+  }
   // Z2: the close-up sheet of this level's first coat; only that one is held on to. Never waited for: without it the close-up is drawn
   // from the coat's ordinary cells. A packed page knows which there are
   function loadHero(coat) {
     const src = 'assets/hero_' + coat + '.webp';
     for (const other of files.keys()) if (other.startsWith('assets/hero_') && other !== src) files.delete(other);
     heroes.forEach((_, n) => { if (n !== coat) delete heroes[n]; });
-    if (INTRO && !heroes[coat] && (!opts.heroes || opts.heroes.includes(coat))) fetchFile(src).done.then((im) => im.decode().catch(() => {}).then(() => { heroes[coat] = im; })).catch(() => {});
+    if (INTRO && !heroes[coat] && (!opts.heroes || opts.heroes.includes(coat))) fetchFile(src).done.then((im) => im.decode().catch(() => {}).then(() => { heroes[coat] = steadied(im); })).catch(() => {});
   }
 
   // The level on screen can be played: now, and not before, the things nothing waits for are asked for, the next level's pictures among them
@@ -1614,7 +1651,7 @@ export function startGame(levelName, opts = {}) {
       setUp(got);
       const here = FILM || pics.here;
       if (here) putPictures(pics.got(), got.hole);
-      Object.assign(loading, {level: here ? 'here' : 'coming', next: null});
+      Object.assign(loading, {level: here ? 'here' : 'coming', next: 'none'});
       letGo(); $('fail').style.display = 'none';
       for (const k of Object.keys(G)) delete G[k];
       // film mode records the demo, so it starts there

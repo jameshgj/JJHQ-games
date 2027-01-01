@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.6, 2026-12-31)
+# Critter Escape: how taps and prompts work (version 2.7, 2026-12-31)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -228,8 +228,8 @@ James, 30 Dec: "I think there's too many tooltips."
   so that none is; if the band is too spread out for that, the player can still drag the view. (The tester found on the
   2.3 build, at 360 by 640, a two-line bar hiding five lemmings for as long as the pause lasted, and a tap meant for a
   lemming landing on "All games" and leaving the game.) The bar never covers the job bar or blocks taps on the level, and jobs
-  can still be taken in hand and given (L8). The setting is kept for the visit, and remembered for next time where the
-  browser allows it.
+  can still be taken in hand and given (L8).
+  (2.7: the sentence about a setting that was kept went with the slow-time switch; the sound button's own is in SN4.)
 - P5. The two level arrows are at least 44 pixels wide and 44 high, at every phone size.
 
 ## Rules that changed with 2.2 (in `engine/rules.js`)
@@ -388,7 +388,7 @@ moments), he said: "Get it all done". All four are in.
   `G.drawn.line`, the words of the line when it is showing and null when it is hidden.
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
-  beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
+  beside today's `#end`, `#endTitle`, `#endText`, `#endAgain` (2.7: `#endWatch` went with "Show me"; it is absent or hidden). The top bar keeps `#pause`,
   `#again`, `#prev`, `#next`, `#zoom`, `#fast`, and the counters `#cHome`, `#cOut`, `#cTime`.
 
 ## Changes
@@ -429,3 +429,57 @@ moments), he said: "Get it all done". All four are in.
 - Open since 2.2 (the page helper's note, 30 Dec): a job now always stays in hand, so there is no way to put it down. A tap meant
   for a guard, while a walker passes over it, gives that walker the job (L1). Decide for the next version: a way to put a job
   down (for example a tap on the lit button held for a moment), or guards taking the tap first when they are under the finger.
+
+## Settled on 31 Dec, after the tests for 2.6 were written (2.7)
+
+The chat that wrote the tests listed what this file did not say. Each line below settles one; where it says "not judged"
+no test may fail a page over it.
+
+- E1, E2 (2.7). One lemming stays longer at the door: the one whose arrival makes the pass mark (the eighth to reach the
+  door on a level that needs eight). It waves about 0.85 seconds longer, about 2 seconds in all: the level is won in that
+  moment. It goes by arrival, not by lemming. Nobody else stays longer. (Until 2.7 the rules gave it to the one before.)
+- E1. The home count ticks when the rules count a lemming home. Today the picture of going in ends at that same step.
+- E2. "About 14 units off the ground" is the critter: the cell's feet point rises about 9.5 units and the `joy` cell holds
+  the critter 4.5 higher. The turn to face us belongs to `'jump'`. The counter's bump runs on the real clock.
+  `G.drawn.leaveStage` is a map from lemming id to stage.
+- P3. The 8 seconds are counted from when the clock starts (after the opening look), not from the tap on Play.
+- Z1. A tap on a top-bar button during the opening look skips the look and also does the button's own job (Pause pauses,
+  the speed button goes to 2x). The full look is shown once for each level in a visit; after that the short one, however
+  the level is reached.
+- R1, R3. A Tunnel that is refused on a stair over nothing says R3's line, "No wall ahead to tunnel."
+- A6. The right arrow on Level 10 leads to Level 1, and the left arrow on Level 1 to Level 10.
+- LD3. How flat the stand-in is: not judged, beyond "not blank" and "ground and open air differ". The "Loading..."
+  button is not a disabled button: it takes the tap, flashes (P1) and does nothing else.
+- LD4. A picture that has had no answer for 20 seconds counts as not arrived. After "Try again" the page again tries
+  twice by itself. "One button" means in place of Play: the card keeps its sound button.
+- LD5. If the next level's pictures failed, `next` reads `'failed'`; "Next level" then opens that level with its own
+  "Loading..." card, which tries again as LD3 and LD4 say. Files of the next level that are not pictures may be fetched
+  ahead. `next` is `'none'` until the next level's pictures are asked for (that is, until this level can be played), and
+  always on Level 10; it is never empty.
+- SN2. `button` sounds on every button with no sound of its own: a job button taken in hand, the arrows, Start again, the
+  zoom button, Resume, "All games", a card's buttons other than Play, and the sound button when it turns sound on (turning
+  it off is silent). A tap on a lemming or on the ground is not a button. "None of those left." and "It is going home."
+  are refusals with a reason: `refused`. `land` sounds at the end of a survived fall of more than 30 units (thinned by SN3); a shorter drop
+  is silent, or a band following a digger down would patter without end. `glide` sounds when a gliding fall has gone 30
+  units, though the seed is drawn open sooner: a small step down shows the seed and makes no sound. `fall` never sounds
+  for a lemming with a glider. `build`'s `n` starts again with each
+  stair; whether it starts at 0 or 1: not judged.
+- SN7. While sound is off nothing is added to `G.sounds`. `G.sounds` lists what is left after the thinning of SN3, at
+  every speed. With `?qa=1` nothing is said to `navigator.audioSession`. Where a sound comes from, left to right, the
+  wind and each lemming's voice have no field: not judged.
+- C2, Z2. The sheets: cells of 256 by 320, eight across, counted row by row from 0; the wave is cell 15. A close-up sheet
+  holds four cells of 640 by 800 in this order: `front`, `front_blink`, `wave`, `wave_1`. Coat N is `lem_N.webp` and
+  `hero_N.webp`; coat 1's sheet is `lem.webp`, its close-ups `hero_1.webp`.
+- Z2. The close-up is the same size for every critter; in the pull back each shrinks to its own size, a little one to
+  0.8 of the others'. In the close-up the blink and the
+  wave's second picture are the first picture with only the eyes, or the arm, of the second laid over it, so that the fur
+  holds still; the close-up is drawn down to the feet and no lower.
+- C1 (2.7). Over the ten levels every coat is worn once by a level's first lemming, the one shown in the close-up.
+- H1. The row is shown whenever the level is passed, however it ended ("Finish here" too), in the order the lemmings came
+  out. `G.drawn.endRow` lists their ids in that order.
+- LD2. The flat stand-in is a canvas too: it is given back (set to 0 by 0) when the picture takes its place, and when
+  another level is opened before the picture came.
+- LD6. The 6 seconds and the 1 second are aims the tests hold a build to: a build that misses one is not finished.
+- Sound levels (2.7). The board's trims for the Musical style were set again from measurements taken a second into the
+  audio context: in play every sound has the loudness the board meant (the button's click had been 8 dB over).
+

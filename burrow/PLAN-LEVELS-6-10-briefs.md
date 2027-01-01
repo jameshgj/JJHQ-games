@@ -513,8 +513,11 @@ ground (`mask.bin`, `blueprint.json`) is final for the levels you are given: nev
 to fit the ground, write that in your handoff note and stop on that level. Setup: `bash toolkit/setup.sh` (with Blender and
 assets: about 260 MB of free CC0 textures and sky are fetched).
 How the first five were made: `tools/render_level.py` (path-traced; read its usage at the top), run as in
-`/home/claude/work/out/levels4/full.sh` (`python3 tools/render_level.py <name> --width 1075 --tiles --out <png>`, about
-20 minutes a level on two cores; `--tiles` also renders the door ajar and open into `door.webp`, 430 by 214, and sets
+`/home/claude/work/out/levels4/full.sh`. THE STANDARD SINCE LEVEL 6 (31 Dec): render with `--shade 32 --lining 2`, so:
+`python3 tools/render_level.py <name> --width 1075 --shade 32 --lining 2 --tiles --out <png>`. Without them a tall cave's
+back wall catches the sun and reads as a bank of snow standing in the cave, and a hollow cut in ice reads as dark water:
+see `burrow/playtests/2026-12-31-pictures/up-and-over-compare.jpg` (picture A is without, C is with: C is the look
+for every new level; do not invent another). About 15 minutes a level on two cores (the tool as it stands; `--tiles` also renders the door ajar and open into `door.webp`, 430 by 214, and sets
 `doorPicture`, `doorway` and `wayIn`). `align.py` there measures how well the picture lines up with the ground. Notes of
 the earlier art helper: `/home/claude/work/out/levels4/PROGRESS.md`. The burrow hole is drawn by the page, not painted in.
 Run a render in the foreground of a helper or detached (`setsid nohup ... &`) and look in no more often than every
@@ -539,6 +542,25 @@ For each level:
    soil detail).
 Hand back on your branch: the files of step 1 in `burrow/game/levels/<name>/`, the sheets, and in the handoff note per
 level: render time, misalignment, file sizes, what does not read right and what you did about it.
+FOR LEVEL 10 (`home-before-dark`; added 31 Dec, 16:34; its ground became final at 16:30, and its `start.jpg` is the flat
+picture of that ground until yours replaces it). It has the three things the plain standard draws badly, and the chat
+that made Level 7's picture has already taught the tool to draw them. Do not invent your own cure:
+- Before anything else: `git fetch origin work/critter-escape-picture-7`, then read
+  `git show FETCH_HEAD:handoff/critter-escape-picture-7.md` (its first section is written for you) and apply its patch
+  to YOUR copy of the tool: `git show FETCH_HEAD:handoff/critter-escape-picture-7-render.diff > /tmp/p7.diff && (cd /home/claude/work/critter &&
+  git apply -p3 /tmp/p7.diff)` (tried by the lead at 16:34 on the tool as it is on `studio`: it applies). If `studio` already carries
+  the options `--deep` and `--water` in `tools/render_level.py` when you start, the lead has joined them: use the tool
+  as it is and skip the patch.
+- Render Level 10 as Level 7's final picture was rendered: `--shade 32 --lining 2 --deep --water <the four numbers its
+  note gives as final>` and `--tile-from` only if Level 10's bridge ends close to its door (it does not: the door is in
+  the bottom chamber). Fetch that branch once more just before your FINAL render and use the numbers its note gives
+  then: if they changed, yours change with them. Level 10's deadly drop is the long open shaft on the left (260 units,
+  under open sky, lined with ice on its inner side); its water is the pool on the top floor, walled in ice.
+- Judge your picture beside Level 7's (`burrow/game/levels/hold-the-line/start.jpg` on that branch) and Level 6's (on
+  `studio`): the water, the drop, the caves and the ice must read as the same world. Put the three side by side on your
+  sheet.
+- The level gives one Build, one stair over the pool: check on your page shots that the stair's steps are drawn clear
+  of the ice block on the far bank and that the door's tile does not hide a lemming at the door.
 Only if your prompt says "and the older five": also write re-encoded COPIES of `start.jpg` for `dig-down`, `stand-guard`,
 `soft-landing`, `turn-back` and `level1` (and `levels/level1/built.jpg`) at the same 400 KB setting into
 `burrow/playtests/2026-12-31-pictures/reencoded/<name>/` (never touch the originals), with a sheet `reencoded.jpg` of
@@ -879,3 +901,262 @@ on what is sound; if it holds only a handoff note, ignore it.)
 - Push your branch after each of the four commits and keep the handoff note current from the first hour: a chat that
   pushes nothing for two hours is taken for lost and its job is given to another.
 Hand back as Step 1b says, per change.
+
+## Step 5w: the Safari-engine pass (helper in the lead chat, Sonnet; added 31 Dec, 13:35)
+
+WHY. Every browser test so far ran in Chrome. James plays on an iPhone, whose browser engine is WebKit. Playwright's
+WebKit 26.6 (the Linux port of the Safari engine) is now on this machine and starts. It is not iOS Safari: it says
+nothing about the phone's memory, the silent switch, real sound from the speaker, or the feel of touch. It does run the
+same JavaScript, canvas, CSS and Web Audio code as Safari, so a page that breaks in it very likely breaks on the phone.
+
+YOUR JOB. Write one reusable test, run it on today's pack, and report what differs from Chrome. Change NOTHING in the
+page or the game (`index.html`, `engine/`, `levels/`, `assets/`, the other tests): if a check fails because of the page,
+report it exactly (what, which line of which file, a cure in one line) and go on.
+
+WHAT YOU HAVE
+- The game: `/home/claude/work/critter/` (spec `TAPS.md` version 2.6; read the parts you need, not all of it).
+- Today's pack: `/home/claude/work/out/preview_ten_h/` (`index.html`, `assets/`, `levels/`; all nine real coats; Levels 1
+  to 9 final, Level 10 still the old one; packed 31 Dec 13:35). Do not repack.
+- The Chrome test to follow: `tests/check_packed.mjs` (62 checks; with `?qa=1` time is moved by `window.__qaStep(s)`,
+  a level plays its own solution with `window.__showMe()`, the state is `window.__demo`). The page builder's other
+  proofs, for how to reach things: `/home/claude/work/out/p25/e/live.mjs` (real audio after a real tap, no `?qa=1`),
+  `/home/claude/work/out/p25/e/proofs.mjs` (sound), `/home/claude/work/out/p25/f/cuter_proofs.mjs` and
+  `/home/claude/work/out/p25/g/cuter_proofs.mjs` (close-up opening `G.intro`, jump for joy, end card row),
+  `/home/claude/work/out/p25/d/` (loading, `G.loading`).
+- The browser: Python `playwright` 1.63.0 with `PLAYWRIGHT_BROWSERS_PATH=/home/claude/work/out/webkit/browsers`
+  (`pw.webkit.launch()`; a working example: `/home/claude/work/out/webkit/try.py`). Use the device profile
+  `pw.devices['iPhone 15']` (or the nearest it has) for the context: 390-wide screen, touch, the phone's scale.
+- Chrome for the side-by-side pictures: `/usr/bin/google-chrome` through puppeteer-core
+  (`createRequire('/home/claude/work/x.js')('puppeteer-core')`), or Playwright's own Chromium at `/opt/pw-browsers`.
+
+WHAT TO WRITE: `/home/claude/work/critter/tests/webkit_pass.py`
+- Use: `python3 tests/webkit_pass.py <packed folder> [--out DIR]`. It serves the folder itself over http on 127.0.0.1 at
+  a free port (WebKit will not fetch from `file:`), stops the server at the end, prints `ok    …` / `FAIL  …` lines like
+  `check_packed.mjs`, a last line `N ok, M failed`, and exits 1 on any FAIL. The browser path comes from
+  `PLAYWRIGHT_BROWSERS_PATH` if set, else the path above. No other fixed paths, so a new machine can run it.
+- Part A, with `?qa=1`: (1) the page loads, Level 1's start card stands over its picture (`G.loading.level` reaches
+  `'here'`), no console error and no page error except the blocked web font; (2) every one of the ten levels plays its own
+  solution to its end card with the count `check_packed.mjs` expects; (3) the opening on Play: `G.intro` goes `'close'`,
+  `'out'`, `null`; (4) on a passed level the end card has its row of those who got home and the jump for joy was drawn;
+  (5) the next level's pictures are fetched behind the game; (6) switching levels quickly leaves nothing behind (as
+  `check_packed` does it).
+- Part B, without `?qa=1`, in real time: a real touch on Play (`page.touchscreen.tap` at the button's middle); within a
+  second an audio context exists and is `running` (reach it the way `live.mjs` does); no error; then 20 s of real play at
+  1x: count animation frames with `requestAnimationFrame` in the page, report frames a second and the longest gap between
+  two frames; press the sound button once and check it turns sound off and on.
+- Part C, what the page relies on: for each of these print whether this WebKit has it and whether the page has a
+  fall-back in its code when it is missing: `navigator.audioSession`, `AudioContext` / `webkitAudioContext`, WebP
+  pictures with alpha (do the sheets draw: read a pixel), `canvas.toBlob`, `visualViewport`, pointer events, and anything
+  else you find the page calling that Safari has been late with. A missing thing WITH a fall-back is `ok`.
+- Part D, pictures at the phone's size in both browsers (same moments, time moved with `__qaStep`): Level 1's start card;
+  the close-up (0.3 s after Play); Level 1 in play at 6 s; Level 7 in play at 10 s; a passed level's end card. Save each
+  pair and one reduced side-by-side sheet `webkit_vs_chrome.jpg` (WebKit left, Chrome right, labelled, no wider than
+  2400 px) for the lead to look at. In your report list every difference you can see or measure: fonts, softening,
+  colours, positions, anything cut off.
+
+WHERE TO WORK: `/home/claude/work/out/webkit/run1/` (`PROGRESS.md` kept current, `DONE` at the end, `report.md`,
+the log of the run, the pictures). Nothing else is running on this machine.
+
+REPORT (short): the count; every FAIL with its cause and whether it is the page's fault, the test's, or the Linux port's
+(say how you know); the frames a second; the list from part C; the differences from part D; what this pass does not
+tell us about the real phone. If a check cannot be made to work in WebKit after two honest tries, leave it out, say so.
+Budget: aim under 200,000 tokens; stop and report where you are at 300,000.
+
+## Step 5s: the sound of a level in play, measured (helper in the lead chat, Sonnet; added 31 Dec, 13:37)
+
+WHY. Nobody has heard the game's sound: no chat can listen. Each single sound was measured when the sound board was made
+(`/home/claude/work/out/sound/measure.md`: peak, loudness, spectrum, through the module's whole master chain). What has
+never been measured is the MIX in play: the tune and the wind with several effects on top, through the compressor and the
+ceiling. Your job is to render what a player hears in a level's first half minute, measure it, and draw it, so that the
+lead can judge it by eye. You change nothing in the game.
+
+WHAT YOU HAVE
+- The game's module: `/home/claude/work/critter/engine/sound.js` (`Sound.unlock(offlineContext)` builds the same graph on
+  an `OfflineAudioContext`; style 3 "Musical", tune 'B' "Kalimba walk" are what the game uses; read how the page calls
+  it in `engine/view.js`: search for `Sound.`, and TAPS.md's lines SN1 to SN7 for the rules: layers `calm`, `busy`,
+  `end`; the thinning of SN3).
+- The board's own tools, to copy from: `/home/claude/work/out/sound/render.mjs` (offline renders in headless Chrome),
+  `report.py`, `analyse.py`.
+- What sounds when: with `?qa=1` the page lists every sound it would make in `G.sounds` (event, id, n, time) and the
+  tune's state in `G.music`. `/home/claude/work/out/p25/f/first30.mjs` shows how to collect them for a level's own
+  solution (`__showMe`, `__qaStep`); its result for Level 1 is `first30.txt` beside it.
+- The pack: `/home/claude/work/out/preview_ten_h/`. Chrome: `/usr/bin/google-chrome` with puppeteer-core through
+  `createRequire('/home/claude/work/x.js')('puppeteer-core')`. ffmpeg 6.1 is installed.
+
+WHAT TO DO, in `/home/claude/work/out/soundmix/` (`PROGRESS.md`, `DONE`, `report.md`)
+1. For three levels' own solutions (Level 1 `dig-down`, Level 5 `level1`, Level 7 `hold-the-line`) collect the first 40 s
+   of sounds and tune layers from the page under `?qa=1`, exactly as the page would play them (after its own thinning).
+2. Render each offline at 44.1 kHz, stereo if the module pans: the wind and the tune started as the page starts them, the
+   layer changes at their times, every effect at its time with its id, n and pan, through the whole master chain at the
+   page's own volume. Use `OfflineAudioContext.suspend(t)` and `resume()` to fire the calls at their times (the module
+   schedules from `ctx.currentTime`), or what `render.mjs` already does. Also render the same 40 s three more ways for
+   Level 1: tune and wind only; effects only; and the whole mix with the game paused from 10 s to 15 s (the tune and wind
+   fade out and back, SN5). Save each as a WAV.
+3. Measure each WAV with ffmpeg and your own code: integrated loudness and loudness range (`loudnorm=print_format=json`
+   or `ebur128`), true peak, the peak of every second, RMS of every second, the count of samples at or over 0.69, DC
+   offset; and from the three stems the level of the tune against the effects (dB apart, second by second).
+4. Find trouble and say where (seconds): any second louder than -10 LUFS short-term or quieter than -40 while the game
+   plays; the compressor pulling the tune down when effects sound (pumping: the tune stem's level in the mix falling by
+   more than 3 dB within 0.3 s); effects that cannot be told from the tune because they sit at the same pitch and the same
+   level at the same time; a high hiss (energy over 4 kHz above 10 % for a second or more); clicks (a jump between two
+   samples over 0.3); silence where the page lists a sound.
+5. Draw it: for each of the three levels one picture, 1600 px wide: the spectrogram (0 to 6 kHz, log or mel), under it
+   the loudness of every 0.4 s, and marks along the top for each effect by name and each layer change. Then one sheet of
+   the three, no wider than 2000 px: `/home/claude/work/out/soundmix/mix_sheet.jpg`.
+
+REPORT (short): a table of the numbers per level; every trouble found, with its second and your reading of the cause in
+the module or in the page's calls (file and line), and a cure in one line (do not make it); what a render like this
+cannot tell (whether it is pleasant; a phone's small speaker cuts everything under about 300 Hz: say how much of the
+tune's and the effects' energy lies under 300 Hz). Budget: aim under 120,000 tokens; stop and report at 200,000.
+
+## Step 5c: the checks for 2.6 meet a page that has 2.6 (helper in the lead chat, Sonnet, high; added 31 Dec, 14:08)
+
+WHY. The browser tests were brought to TAPS 2.6 by another chat against a page that did not yet have 2.6 (loading by
+level, sound, the cuter critters). Its 49 new scenarios (tag `v26`) and the `--with26` forms of the older checks have
+never run against the real thing. The page now has all of 2.6. Your job: run them against it, mend the faults of the
+TESTS, and list, exactly, every fault of the PAGE and every place the spec does not settle. You change tests only.
+
+WHAT YOU HAVE
+- The game: `/home/claude/work/critter/` (page `index.html`, `engine/`, ten levels, all nine coats). The spec is
+  `TAPS.md`, now version 2.7: its last section, "Settled on 31 Dec, after the tests for 2.6 were written (2.7)", answers
+  the questions the tests' authors left open. READ THAT SECTION FIRST, then the rules a failing check names.
+- The tests: `tests/` (`scenarios.mjs`, `lib/v26_loading_sound.mjs`, `lib/v26_cuter.mjs`, `lib/messy_*.mjs`,
+  `messy_taps.mjs`, `phone_qa.mjs`, `check_packed.mjs`), `tests/README.md`, and `tests/FULL_RUN.md` (how each is run, the
+  traps already met, how to tell a test's fault from the page's: its section 6 is your rule).
+- The authors' note: `/home/claude/studio/handoff/critter-escape-tests.md` (607 lines). Read its parts "Not checked",
+  "What the first run on a 2.6 page should know", "Questions for 2.6" and appendix B (what each 2.6 check leans on that
+  TAPS does not promise): the first places to look when a check cannot read the page.
+- Pack your own copy and test that: `cd /home/claude/work && node critter/tools/pack.mjs out/t26/pack`. Pack again
+  only if a file of the page changes (it should not while you work). Chrome is `/usr/bin/google-chrome`.
+
+KNOWN BEFORE YOU START
+- ONE fault of the rules is known and is being mended elsewhere: the longer wave at the door goes to the seventh to
+  arrive, not to the one that makes the pass mark (TAPS 2.7, "E1, E2"). The check `E1 each is in it for about 1.2 s ...`
+  fails for it, and E2 may fail the same way. Leave those two red, say so in one line, touch neither the rules nor them.
+- Today's small changes the tests' authors never saw: the close-up is drawn down to row 684 of its 800 only; the blink
+  and the second wave picture of the close-up are composites; two cells of the coat table changed (every coat now opens
+  a level once); the sound trims changed (no test should know them).
+
+WHAT TO DO, in `/home/claude/work/out/t26/` (`PROGRESS.md` kept current, `DONE`, `report.md`, the logs)
+1. `node tests/scenarios.mjs --build <pack> --size 390x844 --home --with26 --only v26` first (the 49 new ones; minutes).
+   Judge every FAIL from its trace as FULL_RUN.md section 6 says. Mend what is the test's own fault, run that tag again.
+2. Then the whole of `node tests/scenarios.mjs --build <pack> --size 390x844 --home --with26` (about half an hour:
+   start it detached and look no more often than every five minutes), and judge the same way.
+3. Then `node tests/check_packed.mjs <pack>` and with `--http`; `node tests/phone_qa.mjs fix 390 --build <pack>
+   --with26 --http` (every level won by real touches, about 13 minutes); and random play, 3 games a level:
+   `node tests/messy_taps.mjs --build <pack> --size 390x844 --home --with26 --games 3 --seed 26001 --out <folder>`.
+4. If time is left inside the budget: the new scenarios once at 360x640 without `--home` (`--only v26`).
+Run one browser test at a time; nothing else is running on this machine.
+
+RULES
+- A check that reads more into TAPS than TAPS says, or reads the page at the wrong instant, is the test's fault: mend it,
+  and write down which check, what was wrong, what you changed. Do not bend a check to make it pass: if the page does not
+  do what TAPS says, leave the check red and report the rule's sentence, what the page did, and the exact steps.
+- Where TAPS (2.7 included) does not settle a thing: do not guess; report it as a question with what the page does today.
+- Never change the page, the engine, the levels or TAPS. Tests only (`tests/` and nothing else).
+- Keep a list of every file you change. Do not use git; the lead joins your work.
+
+REPORT (short, plain): for each of the runs: checks passed and failed before your mends and after; every mend (check,
+cause, change) in a table; every PAGE fault still red, with rule, evidence, steps; every question for the lead; what you
+did not run. Budget: aim under 250,000 tokens; at 300,000 stop, write where you are, and report.
+
+## Step 5d: the scenarios at the small phone size, before the full test (helper in the lead chat, Sonnet, high; added 31 Dec, 16:37)
+
+WHY. The scenario suite has run in full on the finished page only at 390x844 with the "All games" button. The small
+size, 360x640 without that button, is where a one-line bar or a card stops fitting, and the page has gained a sound
+button on the start card and on the pause bar since that size was last run. The full test (four separate chats, list B
+of `tests/FULL_RUN.md`) will run it; your job is to run it first, so that they meet a page and tests already in order.
+
+YOU CHANGE TESTS ONLY, by the same rules as Step 5c above: read Step 5c's paragraphs "RULES" and "KNOWN BEFORE YOU
+START" in this file (they are your rules too), `tests/FULL_RUN.md` (section 6 and "Traps already met"), and the last
+section of `TAPS.md` (2.7, extended today: `land` and `glide` from 30 units, the close-up's size, `next` never empty,
+the "Loading..." button not disabled). The earlier helper's report, for what was already mended and why:
+`/home/claude/work/out/t26/report.md`.
+
+WHAT TO DO, in `/home/claude/work/out/t360/` (`PROGRESS.md` kept current, `DONE`, `report.md`, logs)
+1. Pack your own copy: `cd /home/claude/work && node critter/tools/pack.mjs out/t360/pack` (the page and all ten
+   levels as they are now; Level 10 is new today).
+2. `cd critter && node tests/scenarios.mjs --build /home/claude/work/out/t360/pack --size 360x640 --with26 --json
+   /home/claude/work/out/t360/sc360.json > /home/claude/work/out/t360/sc360.out 2>&1`, started detached (`setsid nohup
+   ... &`); it takes 35 to 45 minutes: look no more often than every five minutes.
+3. Judge every FAIL from its trace. The test's own fault: mend it and run that tag again alone. The page's fault: leave
+   it red and report the rule's sentence, what the page did, the steps, and a picture if the fault is one of layout
+   (save a screenshot at 360x640 of the moment). A thing TAPS does not settle: a question, with what the page does.
+4. If the budget allows, also the clips: `node tests/lib/messy_clips.mjs --build <pack> --out
+   /home/claude/work/out/t360/clips` (three minutes), and LOOK at every sheet it makes: say what looks wrong at this
+   size (something cut off, overlapping, unreadable, a button under another).
+Known red, not yours: the wave at the door (E1, E2). One browser run at a time. If another job starts heavy work on
+this machine while you run (you will see load), real-time checks may wobble: rerun those alone before believing them.
+
+REPORT (short): checks passed and failed, before and after your mends; each mend (check, cause, change); each page
+fault with rule, evidence, steps and picture path; questions; what you did not run. Budget: aim under 150,000 tokens;
+stop and report at 200,000.
+
+## Step 2f: the last rules pass of this build, and the ten levels proved on the final rules (helper in the lead chat, Sonnet, high; an Opus helper checks after). Folder `/home/claude/work/out/rules2f/`
+
+WHEN. Started 31 Dec, 17:05. The lead has joined THREE finished changes of job R8b into `/home/claude/work/critter/`
+(`engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs`; the files as they were before are in
+`/home/claude/work/out/rules_before_r8b/`): (1) the fuzz check charges a cut to the lemming whose cut it was; (2) a
+stair, or a thin floor, is a floor to a tunneller (`floored()`); (3) a stair begun at the brink joins the ground its
+builder stands on (`reachBack()`, `roomAtFoot()`, `nextPiece()`, and the piece laid in `build`). With them
+`rules_fair` gives 554 passed and the ten solutions ten home at unchanged times. That chat is still building two
+more small things (the Tunnel at the wall a stair leads to; a job that ends having taken nothing is given back):
+they are NOT in your files and not your business. You work on the files as they stand. Nobody else changes them here.
+Read "## Step 1" in this file for how a rules pass is done here (a check that fails before and passes after, in
+`tests/rules_fair.mjs`; the smallest change that does it; nothing that alters what a level's own solution does).
+
+TWO CHANGES, A and B, each made and proved on its own before the next (keep a copy of `rules.js` after each: `after_A.js`, `after_B.js`):
+A. THE WAVE AT THE DOOR (TAPS 2.7, "E1, E2"). One lemming stays 0.85 s longer at the door: it must be the one whose
+   arrival makes the pass mark (the eighth to reach the door on a level that needs eight). Today it is the one before
+   (`engine/rules.js`, about line 731: `b.state = 'exit'` is set first and the lemmings in `exit` are then counted,
+   itself included, against `need - 1`). Checks: on two levels' own solutions the `wave` of 0.85 is on the eighth to
+   enter `exit` and on no other; on a play where only seven reach the door, on nobody.
+B. ICE UNDER A STAIR STAYS ICE (TAPS R1: "Stair pieces in the bite do not change this: if ice or stone would stop the
+   whole bite, it is refused"). Today `addStep()` marks every cell of a piece as wood, also ice and stone cells that
+   the piece overlaps (the first piece of every stair overlaps the top rows of the floor it starts from), and `bite()`,
+   `carve()` and the look at line 414 take a hard cell with wood on it as not hard. So a Dig tapped on a lemming on a
+   stair's foot is TAKEN, cuts the stair, and the band walks into the water: on Level 10 668 such taps lost somebody.
+   The grid already knows which wood was laid on open air (`stair`). Mend it so that ice and stone are never made
+   diggable and never removed, whatever lies on them, and such a Dig, Tunnel or Slant is refused and not spent with
+   R1's line; wood laid on open air is still cut away by a job that is rightly taken (R2). The reproductions are the
+   Level 10 checker's: `/home/claude/work/out/levels6/L10/check2/stairdig.mjs`, `sd2.mjs`, `why.mjs` (read
+   `check2/REPORT.md`, "New fault: a Dig on the stair can drown the band", and `lib.mjs` for the harness). Checks: a
+   Dig on the first piece of a stair begun on ice is refused, nothing spent, the stair whole; the same on stone; a Dig
+   on a stair begun on snow still digs as before; `stairdig.mjs` for Build places 208 to 216 and 226 to 237 on Level
+   10: no tap loses anybody. Then the same kind of search on Levels 7 and 9 (their stairs also start from ice over
+   water): point the scripts at them (`check2/lib.mjs` reads the level folder; `reg/lib.mjs` takes `LEVEL_DIR`).
+C. NOT IN THIS PASS: two tunnels side by side (two lemmings tunnelling a few units apart can leave a wall one cell
+   thick with both Tunnels spent, where ice lies at the far foot: `L10/manager/tt_trace.mjs`, and the note
+   `/home/claude/studio/handoff/critter-escape-level-10.md`, "For the lead", point 4). Another chat is still changing
+   how a Tunnel meets a stair, and the two would collide in `tunnel()`. Do NOT touch `tunnel()` or its look-ahead. Only
+   write, in your report, the two sentences for TAPS's "open" list.
+
+THE PROOFS, on the rules with everything in (R8b's three that the lead has joined, A and B). Before-figures come from a copy of the rules
+as you found them (`before.js`), so every table has before and after:
+1. `node tests/rules_fair.mjs`: all pass (480 before R8b; more with R8b's and yours).
+2. The ten levels' own solutions (`node tests/sim.mjs <name>` for dig-down, stand-guard, soft-landing, turn-back,
+   level1, up-and-over, hold-the-line, two-ways-down, long-way-round, home-before-dark): ten home each. Times before
+   and after: only the wave may move a time, by 0.85 s at most; say which levels and why. The stair cells each
+   solution lays: the same cells before and after (B may change which cells are MARKED wood under a stair; say so
+   plainly if it does, and show that what a lemming can stand on, and what the page is told to draw, is unchanged:
+   the page draws stairs from the rules' events and grids, see `engine/view.js`, search `wood` and `stair`).
+3. `node tests/sweep.mjs --level <name> --all --spare` for all ten levels, before and after: rows by outcome, side by
+   side; no new lost or stuck row; name every row that changed and why (B should turn lost rows on Levels 7, 9 and 10
+   into refused ones). Run sweeps one at a time; if a browser test is running on this machine (another helper's; you
+   will see `node tests/scenarios.mjs` in `pgrep -af node`), wait until it has finished before starting sweeps.
+4. `node tests/fuzz_rules.mjs`: 1000 games each level on seeds 23 and 67: 0 failed; every failure replayed and judged.
+5. `node tests/solve.mjs <name>` for each level, so that `tests/reports/<name>.json` is from the final rules and levels.
+6. The browser, last (needs the machine quiet): `cd /home/claude/work && node critter/tools/pack.mjs out/rules2f/pack`,
+   then in `critter`: `node tests/scenarios.mjs --build /home/claude/work/out/rules2f/pack --size 390x844 --home
+   --with26 --only E1,E2,R1,R2,R3` : all green (E1 and E2 were red only for the wave), and
+   `node tests/check_packed.mjs /home/claude/work/out/rules2f/pack`: 62 ok.
+
+YOU MAY CHANGE: `engine/rules.js`, `tests/rules_fair.mjs`, and `tests/fuzz_rules.mjs` only if a check of its own is
+wrong (say why). Nothing else: no level, no page, no other test. If a level's own solution stops working, stop and
+report: do not touch the level.
+
+REPORT (short): for A and B: what you changed (lines), the checks that failed before and pass after; the six proofs
+as tables; every sweep row that changed; the sentences TAPS needs (changed rules, and the two sentences on C for the "open" list);
+what you did not run. Keep `PROGRESS.md` current after every step (this server has restarted several times today: a
+resumed helper must be able to see where it was), and `DONE` at the end. Budget: aim under 250,000 tokens; at 300,000
+stop, write where you are, and report.
