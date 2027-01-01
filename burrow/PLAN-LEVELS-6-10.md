@@ -574,3 +574,15 @@ worker owns.
   the slow line against the aim of 6 (1.24 MB before Play, of which Level 1's picture is 751 KB: the pictures chat is
   re-encoding the older five to about 400 KB, which should bring it to about 5.2 s). The helper is now bringing the
   tests in line with the two TAPS changes and running the red checks again on a fresh pack.
+- 16:05, THE OLDER FIVE LEVELS' PICTURES MADE LIGHTER, taken ahead of the rest of job P89 (its chat has finished them;
+  its two new pictures are still in hand): `start.jpg` of Levels 1 to 5 and First Snow's `built.jpg`, saved again at
+  quality 75 to 84: 751, 756, 528, 611, 618 and 620 KB down to 400, 394, 377, 384, 364 and 366 KB (3.9 MB to 2.3 MB).
+  The coordinator looked at its sheet (`burrow/playtests/2026-12-31-pictures/reencoded.jpg`: snow gradients, ice and
+  water edges, soil, and the worst place of each, old beside new): no difference to be seen. In the game now; the
+  originals are kept in `out/levels_before_pictures/` on the lead's machine and in git history. This is what the
+  6-second aim was waiting for (Level 1's picture was 751 KB of the 1.24 MB fetched before Play). For the live site
+  later: its service worker keeps pictures, so its cache name must change with this release.
+  Seen in the two picture chats' notes: the chat for Level 7 and the chat for Levels 8 and 9 have each, on their own,
+  taught the render tool to draw water in ice that is not black and a deadly drop that darkens toward its foot. Their
+  looks will be laid side by side when both are in, one chosen as the standard (also for Level 10), and the other's
+  levels rendered again with it if they differ to the eye.
