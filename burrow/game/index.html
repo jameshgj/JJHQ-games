@@ -101,7 +101,7 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #end button,#card button{flex:none;min-height:44px;padding:0 22px;border-radius:22px;background:var(--accent);color:#17120c;font-size:15px;font-weight:700}
 #end button.quiet,#card button.quiet{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:600}
 #end button[hidden],#card button[hidden]{display:none}
-#card button:disabled{opacity:.55;cursor:default}
+#card button:disabled,#card button.off{opacity:.55;cursor:default}
 /* SN4: the speaker, with waves while sound is on and a stroke through it while off */
 #card button.snd,#pauseBar button.snd{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 #card button.snd[hidden]{display:none}

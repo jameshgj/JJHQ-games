@@ -448,17 +448,21 @@ no test may fail a page over it.
   the level is reached.
 - R1, R3. A Tunnel that is refused on a stair over nothing says R3's line, "No wall ahead to tunnel."
 - A6. The right arrow on Level 10 leads to Level 1, and the left arrow on Level 1 to Level 10.
-- LD3. How flat the stand-in is: not judged, beyond "not blank" and "ground and open air differ".
+- LD3. How flat the stand-in is: not judged, beyond "not blank" and "ground and open air differ". The "Loading..."
+  button is not a disabled button: it takes the tap, flashes (P1) and does nothing else.
 - LD4. A picture that has had no answer for 20 seconds counts as not arrived. After "Try again" the page again tries
   twice by itself. "One button" means in place of Play: the card keeps its sound button.
 - LD5. If the next level's pictures failed, `next` reads `'failed'`; "Next level" then opens that level with its own
   "Loading..." card, which tries again as LD3 and LD4 say. Files of the next level that are not pictures may be fetched
-  ahead. On Level 10 `next` is `'none'`.
+  ahead. `next` is `'none'` until the next level's pictures are asked for (that is, until this level can be played), and
+  always on Level 10; it is never empty.
 - SN2. `button` sounds on every button with no sound of its own: a job button taken in hand, the arrows, Start again, the
   zoom button, Resume, "All games", a card's buttons other than Play, and the sound button when it turns sound on (turning
   it off is silent). A tap on a lemming or on the ground is not a button. "None of those left." and "It is going home."
-  are refusals with a reason: `refused`. `land` sounds for every fall that is survived, however short (thinned by SN3); a
-  step walked down is not a fall. `fall` never sounds for a lemming with a glider. `build`'s `n` starts again with each
+  are refusals with a reason: `refused`. `land` sounds at the end of a survived fall of more than 30 units (thinned by SN3); a shorter drop
+  is silent, or a band following a digger down would patter without end. `glide` sounds when a gliding fall has gone 30
+  units, though the seed is drawn open sooner: a small step down shows the seed and makes no sound. `fall` never sounds
+  for a lemming with a glider. `build`'s `n` starts again with each
   stair; whether it starts at 0 or 1: not judged.
 - SN7. While sound is off nothing is added to `G.sounds`. `G.sounds` lists what is left after the thinning of SN3, at
   every speed. With `?qa=1` nothing is said to `navigator.audioSession`. Where a sound comes from, left to right, the
@@ -466,12 +470,16 @@ no test may fail a page over it.
 - C2, Z2. The sheets: cells of 256 by 320, eight across, counted row by row from 0; the wave is cell 15. A close-up sheet
   holds four cells of 640 by 800 in this order: `front`, `front_blink`, `wave`, `wave_1`. Coat N is `lem_N.webp` and
   `hero_N.webp`; coat 1's sheet is `lem.webp`, its close-ups `hero_1.webp`.
-- Z2. A little one's close-up is 0.8 of the close-up's size, as it is 0.8 everywhere. In the close-up the blink and the
+- Z2. The close-up is the same size for every critter; in the pull back each shrinks to its own size, a little one to
+  0.8 of the others'. In the close-up the blink and the
   wave's second picture are the first picture with only the eyes, or the arm, of the second laid over it, so that the fur
   holds still; the close-up is drawn down to the feet and no lower.
 - C1 (2.7). Over the ten levels every coat is worn once by a level's first lemming, the one shown in the close-up.
 - H1. The row is shown whenever the level is passed, however it ended ("Finish here" too), in the order the lemmings came
   out. `G.drawn.endRow` lists their ids in that order.
+- LD2. The flat stand-in is a canvas too: it is given back (set to 0 by 0) when the picture takes its place, and when
+  another level is opened before the picture came.
+- LD6. The 6 seconds and the 1 second are aims the tests hold a build to: a build that misses one is not finished.
 - Sound levels (2.7). The board's trims for the Musical style were set again from measurements taken a second into the
   audio context: in play every sound has the loudness the board meant (the button's click had been 8 dB over).
 

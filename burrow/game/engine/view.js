@@ -304,8 +304,9 @@ export function startGame(levelName, opts = {}) {
   function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
   let coatsAsked = false;
-  // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is null if none is asked)
-  const loading = {level: 'coming', next: null};
+  // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is 'none' until one is asked
+  // for, and on the last level, LD6)
+  const loading = {level: 'coming', next: 'none'};
   let current = null;              // the pictures the level on screen needs, and the burrow's measures
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -644,7 +645,7 @@ export function startGame(levelName, opts = {}) {
     UI.end.style.display = kind === 'end' ? 'grid' : 'none';
     if (words) {
       UI.card.dataset.kind = kind; UI.cardText.innerHTML = words.text;
-      UI.cardA.textContent = words.a; UI.cardA.disabled = !!words.off; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
+      UI.cardA.textContent = words.a; UI.cardA.classList.toggle('off', !!words.off); UI.cardA.setAttribute('aria-disabled', String(!!words.off));       /* LD3, P1: "Loading…" still flashes when tapped, so it is not disabled */ UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
     UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || (kind === 'stuck' && G.guardsOnly) ? 'hidden' : '';       // the card has the words
@@ -1532,6 +1533,7 @@ export function startGame(levelName, opts = {}) {
     const sill = level.door.y - 2;
     doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
     way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
+    freeStandIn();
     Object.assign(IMG, {start: standIn(level, cells), lem: null, door: null, built: null}); burrow = null;
     document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
     canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
@@ -1545,7 +1547,10 @@ export function startGame(levelName, opts = {}) {
     IMG.soft = sampleOf(IMG.start);
   }
   // the level's pictures take the stand-in's place. Only ever before play, when nothing has been dug or built
+  // LD2: the stand-in is a canvas of its own: it is given back when the picture takes its place, or when another level is set up
+  function freeStandIn() { const s = IMG.start; if (s && s.getContext) s.width = s.height = 0; }
   function putPictures(p, hole) {
+    if (IMG.start !== p.start) freeStandIn();
     Object.assign(IMG, {start: p.start, lem: p.lem, door: p.door, built: p.built ?? null});
     burrow = p.hole ? {meta: hole, pic: p.hole} : null;
     if (layer.width !== p.start.naturalWidth || layer.height !== p.start.naturalHeight) { layer.width = holes.width = p.start.naturalWidth; layer.height = holes.height = p.start.naturalHeight; }
@@ -1646,7 +1651,7 @@ export function startGame(levelName, opts = {}) {
       setUp(got);
       const here = FILM || pics.here;
       if (here) putPictures(pics.got(), got.hole);
-      Object.assign(loading, {level: here ? 'here' : 'coming', next: null});
+      Object.assign(loading, {level: here ? 'here' : 'coming', next: 'none'});
       letGo(); $('fail').style.display = 'none';
       for (const k of Object.keys(G)) delete G[k];
       // film mode records the demo, so it starts there

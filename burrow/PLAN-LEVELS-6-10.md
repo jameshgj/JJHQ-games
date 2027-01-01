@@ -554,3 +554,23 @@ worker owns.
   Its chat wrote its branch again to take a link to its chat out of its commit messages; one commit on `studio` itself
   (c3f68b5, the queue line it took) still carries one. Taking it out would mean writing the shared branch's history
   again, which the coordinator does not do on its own: noted for James at delivery, as a thing he may leave.
+- 16:02, THE 2.6 CHECKS HAVE MET THE 2.6 PAGE (Step 5c, Sonnet, 307,719 tokens; the server restarted under it twice, at
+  14:42 and 15:08, and it was resumed by itself each time; `out/t26/report.md`). The 49 scenarios for 2.6: 379 checks,
+  351 pass before any mend; the whole suite at 390x844 with home: 1210 checks, 1182 pass; `check_packed` 62 from disk
+  and served; every level won by real touches (one scripted tap on Level 9 missed once, the level then won twice alone);
+  random play, 30 games: 4 flags, all the tests' own, 0 after mends. Eleven mends to the tests (each a check that read
+  more than TAPS says, or read at the wrong instant: its table is in the report).
+  WHAT IT FOUND IN THE PAGE, and what was done:
+  (1) `G.loading.next` was empty before the next level was asked for and on Level 10: now `'none'` (mended by the
+  coordinator, three lines of `engine/view.js`); (2) the "Loading..." button did not flash when tapped, being a disabled
+  button: now it takes the tap, flashes and does nothing else (one line, and one of CSS); (3) the flat stand-in's canvas
+  was never given back, one more left at full size at every change of level (LD2, which is there for the iPhone's
+  canvas limit): now set to 0 by 0 when the picture takes its place or another level is set up.
+  NOT faults, TAPS changed instead (2.7's last section): `land` sounds only for a survived fall of more than 30 units
+  and `glide` when a gliding fall has gone 30 (the builder's choice, and the right one: a band following a digger down
+  would otherwise patter without end); a little one's close-up is the same size as any other's, and it shrinks to its
+  own size in the pull back.
+  STILL RED, known: the wave at the door (the rules, to be mended with job R8b's join); Level 1 playable in 6.9 s on
+  the slow line against the aim of 6 (1.24 MB before Play, of which Level 1's picture is 751 KB: the pictures chat is
+  re-encoding the older five to about 400 KB, which should bring it to about 5.2 s). The helper is now bringing the
+  tests in line with the two TAPS changes and running the red checks again on a fresh pack.
