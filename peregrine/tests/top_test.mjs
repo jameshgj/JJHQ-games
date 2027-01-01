@@ -315,7 +315,23 @@ async SZ(){ await view(390,844);
 // a new size while flying: the paused picture is drawn, and drawn once more two frames later (WebKit can leave the first off the screen; Chrome cannot show that, so the draws are counted); the ship is already whole in the new box
 async TD(){ await flight(1500);await p.evaluate(()=>{window.__at=[];let was=__game.draws,n=0;const f=()=>{n++;if(__game.draws!==was)__at.push([n,__game.draws-was]);was=__game.draws;if(window.__at)requestAnimationFrame(f);};requestAnimationFrame(f);});
   await view(844,390);await frames(20);const r=await p.evaluate(()=>{const q=__top();return {at:__at.slice(-2),paused:__game.paused,x:q.x,box:q.box,y:q.y};});
-  say('TD a new size: paused, drawn, and drawn once more two frames later; the ship is in the new box',r.paused&&r.at.length===2&&r.at[1][0]-r.at[0][0]===2&&r.at.every(a=>a[1]===1)&&r.x>=r.box.x0-1&&r.x<=r.box.x1+1&&r.y>=r.box.y0-1&&r.y<=r.box.y1+1,r);await view(390,844); },
+  say('TD a new size: paused, drawn, and drawn once more two frames later; the ship is in the new box',r.paused&&r.at.length===2&&r.at[1][0]-r.at[0][0]===2&&r.at.every(a=>a[1]===1)&&r.x>=r.box.x0-1&&r.x<=r.box.x1+1&&r.y>=r.box.y0-1&&r.y<=r.box.y1+1,r);await view(390,844);
+  // the ship at the foot of its box (also between walls, where rock stands at the new box's foot), the picture turned on its side: in the box from the first paused frame (a side limit may settle a few px when the game goes on).  The rows are the spec's own: the box the page reports stretches to a ship that is outside it
+  const bad=[];let n=0;for(const size of [[852,393],[667,375]])for(const s of [1500,2050,2140,3300,3420,5950])for(const dx of [-400,0,400]){ await flight(s);await p.evaluate(dx=>{const h=__game.hero;for(let i=0;i<40&&h.alive;i++){h.pxX=dx/20;h.pxY=40;__simSkip(1/60-1e-9);}},dx);
+    if(!await p.evaluate(()=>__game.hero.alive&&__game.mode==='play'))continue;await view(...size);await frames(6);
+    // every frame as the page draws it, from before the tap: the last paused one and the first one in which the game runs
+    await p.evaluate(()=>{const out=window.__turn=[];let on=0;const f=()=>{const q=__top();const H=innerHeight,W=Math.round(Math.min(innerWidth,H*.62));out.push({paused:!!__game.paused,x:q.x,y:q.y,box:q.box,rows:[.38*H,H-112*W/390]});if(!__game.paused)on++;if(on<4)requestAnimationFrame(f);};f();});
+    await p.tap('#resume');await p.waitForFunction('__turn.filter(q=>!q.paused).length>=4');
+    const all=await p.evaluate(()=>__turn),paused=all.slice(0,all.findIndex(q=>!q.paused)),i=all.findIndex(q=>!q.paused),a=all[0],was=all[i-1]||a,b=all.slice(i);n++;
+    const inside=(x,y,B)=>x>=B.x0-.5&&x<=B.x1+.5&&y>=B.y0-.5&&y<=B.y1+.5;
+    const moved=Math.hypot(b[0].x-was.x,b[0].y-was.y),within=q=>inside(q.x,q.y,q.box)&&q.y>=q.rows[0]-.5&&q.y<=q.rows[1]+.5;if(!a.paused||!paused.length||!paused.every(within)||moved>12||!within(b[0]))bad.push({size,s,dx,paused:a.paused,at:[a.x,a.y],box:a.box,rows:a.rows,moved,then:[b[0].x,b[0].y,b[0].box]});await view(390,844); }
+  say('TD turned on its side from the foot of the box: the ship is in the new box, rows and sides, in every paused frame; in the frame of RESUME it moves no more than 12 px and is in its box',n>=24&&!bad.length,{turns:n,bad:bad.slice(0,4)});  await view(390,844);
+  // one jump from the middle to a corner of the box: the side limit of that first frame is the one of the place the ship is in (the box the page reports is read, which its roll cannot hide)
+  const jumps=[];for(const [w,h] of [[393,852],[375,667]])for(const [sx,sy] of [[-1,1],[1,1],[-1,-1],[1,-1]]){ await view(w,h);await load();await p.tap('#start');await p.waitForFunction('__game.mode==="play"');
+    jumps.push(await p.evaluate((w,h,sx,sy)=>{const G=__game,ship=G.hero,step=(x,y)=>{ship.pxX=x;ship.pxY=y;__simSkip(1/60-1e-9);return __top();};for(let i=0;i<30;i++)step(0,0);
+      const first=step(sx*2000,sy*2000);let rest;for(let i=0;i<40;i++)rest=step(0,0);const k=sx<0?'x0':'x1';return {size:w+'x'+h,sx,sy,first:[+first.x.toFixed(2),+first.box[k].toFixed(2)],rest:[+rest.x.toFixed(2),+rest.box[k].toFixed(2)],off:+Math.abs(first.box[k]-rest.box[k]).toFixed(2)};},w,h,sx,sy)); }
+  // (at the top corners the limit still settles by 0.4 px over the next frames, before the mend as after it: not the fault this line is for)
+  say('TD one jump to a corner of the box: the side limit of its first frame is the one it rests at (0.3 px at the foot, 0.6 at the top)',jumps.length===8&&jumps.every(q=>q.off<=(q.sy>0?.3:.6)),jumps);await view(390,844); },
 async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
   const r=await p.evaluate(()=>{const G=__game,out=[];
     const runs=[];for(let s=1;s<=12;s++)runs.push(['casual',s]);for(const v of [.45,.6,.77])runs.push(['still',1,v]);
