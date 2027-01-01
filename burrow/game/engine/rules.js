@@ -550,11 +550,15 @@ function crackAhead(state, x, y, dir) {
 }
 
 // R3: what would a tunnel begun by `b` at (x, y) take away first? As bite() has it; on a stair the floor is promised up
-// to its wall, and where there is no floor to go on to there is nothing to be had.
+// to its wall, and where there is no floor to go on to there is nothing to be had. 'side': the level ends within a
+// tunnel's reach behind that wall, so there is no way through it. (Spent there, with its twig, a Tunnel was no use but to
+// close a gap at the edge of the picture: on Level 9 it did the Guard's work.)
 function tunnelBite(state, b, x = b.x, y = b.y) {
   if (!isStair(state, x, y + 0.5)) return bite(state, b, 'tunnel', x, y);
   const crack = crackAhead(state, x, y, b.dir);
-  return crack ? bite(state, b, 'tunnel', x, y, crack.wall) : 'none';
+  if (!crack) return 'none';
+  const behind = b.dir > 0 ? state.level.size.w - crack.wall : crack.wall + 1;
+  return behind <= TUNNEL_REACH ? 'side' : bite(state, b, 'tunnel', x, y, crack.wall);
 }
 
 // R3. Where a walker on a stair can go no further as a walker (`ny` is what stride() said: turned, off the stair's end, or
@@ -652,6 +656,7 @@ function giveTunnel(state, b) {
     else b.aim = {x: wall.x, y: wall.y, dir: b.dir, baked: false, job: 'tunnel'};
     return null;
   }
+  if (there === 'side') return 'edge';
   const plain = bite(state, b, 'tunnel');               // what stands ahead of it, floor or no floor, says why
   if (plain === 'hard' || here === 'hard' || there === 'hard') return 'hard';
   // R1: stair pieces alone, and no wall to walk on to. On a stair, only where they are in the very first bite: further off
