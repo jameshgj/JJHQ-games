@@ -1,0 +1,55 @@
+NEW closing: # 163 passed, 3 failed, 7 skipped
+OLD closing: # 162 passed, 3 failed, 8 skipped
+check lines: NEW 173, OLD 173; matched 173
+same order of matched lines: True
+matched lines whose text differs only in digits: 0
+
+== in NEW only: 0
+
+== in OLD only: 0
+
+== verdict differs: 1
+ P1 taps made while it says LOADING start, pause and hit nothing
+   NEW PASS {"mode":"title","fired":0,"whileLoading":4,"afterTheButtonWentLive":0,"taps":[{"madeBeforeReady":true,"on":"start","label":"LOADING"},{"madeBeforeReady":true,"on":"title","label":"LOADING"},{"madeBeforeReady":true,"on":"title","label":"LOADING"},{"madeBeforeReady":true,"on":"start","label":"LOADING"...
+   OLD SKIP {"mode":"play","fired":0,"whileLoading":0,"afterTheButtonWentLive":4,"taps":[{"madeBeforeReady":true,"on":"start","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"title","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"title","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"start",...
+
+== fails on both: 3
+ P7 HIGH survives FLY AGAIN after losing the ship
+   NEW {"lost":false,"why":"","card":false,"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-12.4,"fov":88,"up":13.7}}
+   OLD {"lost":false,"why":"","card":false,"look":"HIGH","view":"chaseHIGH","shown":["HIGH"],"stored":"HIGH","cam":{"pitch":-13,"fov":88,"up":13.7}}
+ E1 dragging into the wall with a real finger loses the ship
+   NEW {"alive":true,"why":"","mode":"play","s":4556}
+   OLD {"alive":true,"why":"","mode":"play","s":4556}
+ E1 the card says what happened and has a FLY AGAIN button
+   NEW {"card":false,"kick":"MARE SMYTHII","head":"CLEARED","note":"","button":"FLY AGAIN","score":"0"}
+   OLD {"card":false,"kick":"MARE SMYTHII","head":"CLEARED","note":"","button":"FLY AGAIN","score":"0"}
+
+== information: pass on both 162, of which with different JSON: 20
+skipped on both: 7
+
+== information: seconds per section (NEW, OLD); * = over 1.5 times and at least 20 s apart
+ F1 F2: 2125, 2131 
+ F3: 1293, 1317 
+ F4: 69, 71 
+ F5: 381, 390 
+ F9: 201, 199 
+ F5 F9 after buttons: 98, 100 
+ F6: 64, 65 
+ F7: 144, 154 
+ F8: 437, 452 
+ P1: 105, 119 
+ P2: 32, 32 
+ P3: 91, 96 
+ P4: 75, 86 
+ P5: 57, 61 
+ P7: 1345, 1322 
+ P7p pinned: 458, 446 
+ P6: 49, 50 
+ V1: 76, 77 
+ A3 V2: 558, 526 
+ A3m marks: 1992, 1989 
+ E1 E3: 185, 188 
+ E2: 22, 26 
+ A2 A4: 230, 235 
+ A1: 0, 0 
+ sum: 10087 10132

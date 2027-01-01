@@ -1,0 +1,23 @@
+NEW closing: # 12 sessions, 4800 actions, 1 with failures # by kind {"the session broke off: Input.dispatchTouchEvent timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.":[1007]}
+OLD closing: # 12 sessions, 4800 actions, 1 with failures # by kind {"the session broke off: Input.dispatchTouchEvent timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.":[1007]}
+seeds: NEW 12, OLD 12, matched 12; NEW only [], OLD only []
+seeds whose verdict differs: 0 []
+
+seed | verdict NEW OLD | actions NEW OLD | seconds NEW OLD | did equal
+1000 | PASS PASS | 400 400 | 177 174 | True
+1001 | PASS PASS | 400 400 | 221 224 | False {'size': (4, 5), 'tap': (81, 84), 'show': (9, 8), 'time': (204, 202), 'hide': (9, 8)}
+1002 | PASS PASS | 400 400 | 184 186 | True
+1003 | PASS PASS | 400 400 | 208 216 | True
+1004 | PASS PASS | 400 400 | 186 192 | True
+1005 | PASS PASS | 400 400 | 198 193 | False {'fly well': (5, 6), 'tap': (90, 93), 'time': (196, 191), 'down': (38, 39)}
+1006 | PASS PASS | 400 400 | 213 211 | False {'fly well': (6, 8), 'size': (3, 2), 'tap': (80, 76), 'show': (11, 9), 'up': (23, 24), 'time': (195, 196), 'hide': (11, 9), 'move': (17, 19), 'down': (41, 43), 'jump to': (1, 2)}
+1007 | FAIL FAIL | 400 400 | 1389 1389 | False {'tap': (97, 96), 'time': (182, 183)}
+1008 | PASS PASS | 400 400 | 225 228 | True
+1009 | PASS PASS | 400 400 | 180 175 | False {'up': (15, 12), 'time': (217, 221), 'move': (26, 25)}
+1010 | PASS PASS | 400 400 | 240 233 | True
+1011 | PASS PASS | 400 400 | 230 216 | True
+
+== fails on both
+ seed 1007
+   NEW {"the session broke off: Input.dispatchTouchEvent timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.": 1}
+   OLD {"the session broke off: Input.dispatchTouchEvent timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.": 1}

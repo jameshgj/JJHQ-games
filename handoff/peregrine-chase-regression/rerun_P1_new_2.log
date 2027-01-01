@@ -1,0 +1,8 @@
+PASS P1 the start screen says LOADING, then a start button {"first":"LOADING","then":"TAP TO LAUNCH"}
+PASS P1 taps made while it says LOADING start, pause and hit nothing {"mode":"play","fired":0,"whileLoading":2,"afterTheButtonWentLive":2,"taps":[{"madeBeforeReady":true,"on":"start","label":"LOADING"},{"madeBeforeReady":true,"on":"title","label":"LOADING"},{"madeBeforeReady":true,"on":"title","label":"TAP TO LAUNCH"},{"madeBeforeReady":true,"on":"start","label":"TAP TO LAUNCH"}]}
+PASS P1 taps and drags on the title, off the button, start nothing {"mode":"title","fired":0,"paused":false}
+PASS P1 one tap starts the flight {"mode":"play","t":[0.35,0.55]}
+SKIP A1 old view button #raised throws no error "not shown on the title screen (only with #dev)"
+SKIP A1 old view button #toBoss throws no error "not shown on the title screen (only with #dev)"
+# P1: 63 s
+# 4 passed, 0 failed, 2 skipped

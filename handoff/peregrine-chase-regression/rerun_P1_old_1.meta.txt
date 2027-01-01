@@ -1,0 +1,9 @@
+name rerun_P1_old_1
+dir /home/claude/old/peregrine/tests
+command ONLY=P1 FULL=1 node messy_test.mjs
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 0.86 1.00 0.84
+start 2027-01-01 02:02:36 UTC
+end 2027-01-01 02:03:47 UTC
+seconds 71
+exit 0

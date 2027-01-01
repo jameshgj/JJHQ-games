@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# compare.py messy|fuzz   compares the NEW and OLD logs of one long test, line by line.
+# messy: check lines "PASS|FAIL|SKIP <id> <what> <json>" are keyed by "<id> <what>" with every number in that text masked,
+# and paired in order (first with first, second with second). fuzz: lines are paired by seed.
+import re,sys,json,collections
+H='/home/claude/studio/handoff/peregrine-chase-regression/'
+kind=sys.argv[1]
+def jsplit(s):
+    # the JSON part is the longest tail that parses
+    for m in re.finditer(r' (?=[\[{"]|-?\d|true|false|null)',s):
+        t=s[m.start()+1:]
+        try: json.loads(t); return s[:m.start()],t
+        except ValueError: pass
+    return s,''
+def cut(s,n=300): return s if len(s)<=n else s[:n]+'...'
+def messy(name):
+    rows,secs,total,seen=[],collections.OrderedDict(),'',collections.Counter()
+    for l in open(H+name+'.log').read().split('\n'):
+        m=re.match(r'(PASS|FAIL|SKIP) (.*)$',l)
+        if m:
+            text,j=jsplit(m.group(2)); k=re.sub(r'\d+(\.\d+)?','N',text); seen[k]+=1
+            rows.append(((k,seen[k]),m.group(1),text,j))
+        m=re.match(r'# (.+): (\d+) s$',l)
+        if m: secs[m.group(1)]=int(m.group(2))
+        if re.match(r'# \d+ passed',l): total=l
+    return rows,secs,total
+if kind=='messy':
+    n,ns,nt=messy('new_messy'); o,os_,ot=messy('old_messy')
+    nd={r[0]:r for r in n}; od={r[0]:r for r in o}
+    both=[k for k in nd if k in od]
+    print('NEW closing:',nt); print('OLD closing:',ot)
+    print(f'check lines: NEW {len(n)}, OLD {len(o)}; matched {len(both)}')
+    print('same order of matched lines:',[r[0] for r in n if r[0] in od]==[r[0] for r in o if r[0] in nd])
+    print('matched lines whose text differs only in digits:',sum(nd[k][2]!=od[k][2] for k in both))
+    for lab,a,b in (('NEW',n,od),('OLD',o,nd)):
+        only=[r for r in a if r[0] not in b]
+        print(f'\n== in {lab} only: {len(only)}')
+        for r in only: print(' ',r[1],r[2],cut(r[3]))
+    d=[k for k in both if nd[k][1]!=od[k][1]]
+    print(f'\n== verdict differs: {len(d)}')
+    for k in d: print(f' {nd[k][2]}\n   NEW {nd[k][1]} {cut(nd[k][3])}\n   OLD {od[k][1]} {cut(od[k][3])}')
+    f=[k for k in both if nd[k][1]==od[k][1]=='FAIL']
+    print(f'\n== fails on both: {len(f)}')
+    for k in f: print(f' {nd[k][2]}\n   NEW {cut(nd[k][3])}\n   OLD {cut(od[k][3])}')
+    p=[k for k in both if nd[k][1]==od[k][1]=='PASS']
+    print(f'\n== information: pass on both {len(p)}, of which with different JSON: {sum(nd[k][3]!=od[k][3] for k in p)}')
+    print(f'skipped on both: {sum(nd[k][1]==od[k][1]=="SKIP" for k in both)}')
+    print('\n== information: seconds per section (NEW, OLD); * = over 1.5 times and at least 20 s apart')
+    for s in list(ns)+[s for s in os_ if s not in ns]:
+        a,b=ns.get(s),os_.get(s)
+        flag='*' if a is not None and b is not None and abs(a-b)>=20 and max(a,b)>1.5*min(a,b) else ''
+        print(f' {s}: {a}, {b} {flag}')
+    print(' sum:',sum(ns.values()),sum(os_.values()))
+else:
+    def fz(name):
+        r,total={},[]
+        for l in open(H+name+'.log').read().split('\n'):
+            m=re.match(r'(PASS|FAIL) (\S+) session seed (\d+) (\{.*\})$',l)
+            if m: r[int(m.group(3))]=(m.group(1),json.loads(m.group(4)))
+            if re.match(r'# (\d+ sessions|by kind)',l): total.append(l)
+        return r,total
+    n,nt=fz('new_fuzz'); o,ot=fz('old_fuzz')
+    print('NEW closing:',*nt); print('OLD closing:',*ot)
+    print(f'seeds: NEW {len(n)}, OLD {len(o)}, matched {len(set(n)&set(o))}; NEW only {sorted(set(n)-set(o))}, OLD only {sorted(set(o)-set(n))}')
+    d=[s for s in sorted(set(n)&set(o)) if n[s][0]!=o[s][0]]
+    print('seeds whose verdict differs:',len(d),d)
+    print('\nseed | verdict NEW OLD | actions NEW OLD | seconds NEW OLD | did equal')
+    for s in sorted(set(n)&set(o)):
+        a,b=n[s][1],o[s][1]
+        eq=a['did']==b['did']
+        extra='' if eq else ' '+str({k:(a['did'].get(k,0),b['did'].get(k,0)) for k in set(a['did'])|set(b['did']) if a['did'].get(k,0)!=b['did'].get(k,0)})
+        print(f"{s} | {n[s][0]} {o[s][0]} | {a['actions']} {b['actions']} | {a['seconds']} {b['seconds']} | {eq}{extra}")
+    print('\n== fails on both')
+    for s in sorted(set(n)&set(o)):
+        if n[s][0]==o[s][0]=='FAIL':
+            print(f" seed {s}\n   NEW {cut(json.dumps(n[s][1]['failures']),400)}\n   OLD {cut(json.dumps(o[s][1]['failures']),400)}")
