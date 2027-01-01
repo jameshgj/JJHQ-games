@@ -9,3 +9,4 @@
 - 4: e4 (Dig/Tunnel anywhere, Build 196): 0 lost, moved 100/100 ten home; dbl 196 (double taps) 13858 plays, 8 stuck (two Digs at x 100 floor 574, both wasted on ice); tt2 0 walls; dl 10 home to 40 s; g_196_all 14178 plays 9 lose one.
 - 4 Build misplaced (b1, early): after a wrong first Guard a Build walking LEFT = 0 home always; walking RIGHT from x<=147 = stair too short, 0 home.
 - running: run2.sh (stairdig, e4 238/160, dbl 238 at 60 fps, p1c 202), run3.sh (mash2, g all 238/160)
+- ALL DONE: see REPORT.md. New fault: Dig on the stair drowns the band for Builds at x 208-216 and 226-237.
