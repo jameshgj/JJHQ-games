@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 15",
+    "name": "The Waiting Pit",
+    "title": "Critter Escape: The Waiting Pit",
+    "label": "The Waiting Pit: a cutaway of snow over soil with small lemmings",
+    "start": "Two waters ahead, a deep shaft behind, and nobody to stand guard. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "A hole with stone at the bottom holds a band as well as a guard does.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 0,
+    "dig": 1,
+    "tunnel": 1,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 0.9,
+    "x": 198,
+    "y": 330,
+    "dir": 1
+  },
+  "door": {
+    "x": 122,
+    "y": 570
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 528,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 198,
+    "y": 330,
+    "flip": false
+  }
+}
