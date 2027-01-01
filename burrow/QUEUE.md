@@ -1,4 +1,4 @@
-CLOSED
+OPEN
 # Critter Escape: job queue
 
 The lead chat (the Critter Escape chat) keeps this file. The hourly scheduled task "Critter Escape: queue", which James
@@ -42,8 +42,8 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | L16 | Level 16, "Over the Ice" (`over-the-ice`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 16 of its table | nothing | `work/critter-escape-level-16` | `handoff/critter-escape-level-16.md` | waiting |
 | L17 | Level 17, "Under the Pond" (`under-the-pond`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 17 of its table | nothing | `work/critter-escape-level-17` | `handoff/critter-escape-level-17.md` | waiting |
 | L18 | Level 18, "Both Sides" (`both-sides`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 18 of its table | nothing | `work/critter-escape-level-18` | `handoff/critter-escape-level-18.md` | waiting |
-| L19 | Level 19, "The Long Winter" (`long-winter`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 19 of its table | nothing | `work/critter-escape-level-19` | `handoff/critter-escape-level-19.md` | waiting |
-| L20 | Level 20, "Last Light" (`last-light`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 20 of its table | nothing | `work/critter-escape-level-20` | `handoff/critter-escape-level-20.md` | waiting |
+| L19 | Level 19, "The Long Winter" (`long-winter`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 19 of its table | L13, L14, L15 | `work/critter-escape-level-19` | `handoff/critter-escape-level-19.md` | waiting |
+| L20 | Level 20, "Last Light" (`last-light`): designed, built and proved fair | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step L"; your level is row 20 of its table | L14, L15, L16 | `work/critter-escape-level-20` | `handoff/critter-escape-level-20.md` | waiting |
 | X11 | Picture 11: the path-traced picture of `break-the-fall` | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step X"; that level only | L11 | `work/critter-escape-picture-11` | `handoff/critter-escape-picture-11.md` | waiting |
 | X12 | Picture 12: the path-traced picture of `blue-ice` | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step X"; that level only | L12 | `work/critter-escape-picture-12` | `handoff/critter-escape-picture-12.md` | waiting |
 | X13 | Picture 13: the path-traced picture of `step-by-step` | `burrow/PLAN-LEVELS-11-20-briefs.md`, section "Step X"; that level only | L13 | `work/critter-escape-picture-13` | `handoff/critter-escape-picture-13.md` | waiting |
