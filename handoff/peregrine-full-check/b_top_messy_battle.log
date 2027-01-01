@@ -1,0 +1,213 @@
+# 393x852: watched level, casual thumb seed 2, craft UNHARMABLE (guns cannot down them), stepped: {"mode":"end","t":63.02,"downed":7,"hits":8,"best":1,"whole":1,"capsTaken":1,"alive":true} crafts 70, bolts 43, volleys 37, marks 6, hits 8
+PASS TB1 393x852 stepped: every craft points the way it moves over the ground (6 degrees allowed; loop and roll judged under TB3) {"craft":70,"worstDeg":0,"over6":0,"first":[]}
+PASS TB1 393x852 stepped: nothing stands still facing away, and nothing hangs in the picture (under 15 px/s on the glass while over 90 m/s over the ground, for over a second) {"stillFacingWrong":[],"longestHang":0,"hangers":[]}
+# TB1 393x852: 8 s
+PASS TB2 393x852 stepped: nothing appears in the middle of the picture (first seen nearer the top than 22% of the height, the bottom than 82%, or a side than 12%) {"appearances":71,"middle":[]}
+PASS TB2 393x852 stepped: every craft from behind or the side has a mark on that edge a second before it is in the picture (0.95 s allowed) {"fromBehindOrSide":3,"worst":[],"leads":[1.3,1.15,1.15]}
+PASS TB2 393x852 the marks are really drawn on their edge (shapes found on the HUD in the frame the mark appears) {"marks":[["top",19.6,2],["top",22.92,2],["bottom",27.73,2],["bottom",40.22,2],["top",44.52,2],["bottom",45.82,2]]}
+# TB2 393x852: 0 s
+PASS TB3 393x852 stepped: no craft turns back on itself (150 degrees or more) in under 0.4 s {"worstDegIn04s":114.6,"over":[["heavy","heavy",114.2,{"t":32.13,"move":"overtake","brk":false,"phase":1}],["leader","overtake",114.6,{"t":44.47,"move":"overtake","brk":false,"phase":1}],["leader","overtake",113.9,{"t":50.07,"move":"overtake","brk":false,"phase":1}]]}
+PASS TB3 393x852 stepped: craft bank into turns (turning over 40 degrees a second: rolled over 5 degrees to the side of the turn in 85% of frames) {"turningFrames":3295,"banked":1}
+PASS TB3 393x852 stepped: a craft in a half loop and roll pitches past 45 degrees, rolls to 150 or more and shows its belly to the camera {"flips":[{"role":"heavy","pitch":180,"roll":180,"belly":true,"killed":false},{"role":"leader","pitch":180,"roll":180,"belly":true,"killed":false},{"role":"leader","pitch":180,"roll":180,"belly":true,"killed":false}]}
+PASS TB3 393x852 the four roles are used, drone smallest, leader a little larger than the scout, the heavy nearly twice the scout or more {"scale":{"drone":1.15,"leader":1.62,"scout":1.36,"heavy":2.6}}
+# TB3 393x852: 0 s
+PASS TB4 393x852 stepped: no craft stays in the picture more than 8 s at a time {"longest":5.33,"total":8.67}
+PASS TB4 393x852 stepped: every craft that is not shot down leaves over an edge, none goes in the middle of the picture {"left":64,"goneInside":[]}
+# TB4 393x852: 0 s
+PASS TB5 393x852 a bolt inside the outline widened by a third hits (0, 0.9 and 1.25 half spans from the middle), one outside it does not (1.45, 2); a hit flashes the craft {"shots":[{"off":0,"half":8,"h":0,"hit":true,"flash":0.08},{"off":0.9,"half":8,"h":0,"hit":true,"flash":0.08},{"off":1.25,"half":8,"h":0,"hit":true,"flash":0.08},{"off":-1.25,"half":8,"h":0,"hit":true,"flash":0.08},{"off":1.45,"half":8,"h":0,"hit":false,"flash":0},{"off":-1.45,"half":8,"h":0,"hit":false,"flash":0},{"off":2,"half":8,"h":0,"hit":false,"flash":0}]}
+PASS TB5 393x852 a kill takes the craft away as downed, with pieces that fall behind with the ground {"gone":true,"downed":1,"pieces":[185,179],"after":[158,151]}
+# TB5 393x852: 5 s
+# 393x852: watched level, casual thumb seed 2, craft as played, stepped: {"mode":"end","t":63.02,"downed":60,"hits":2,"best":10,"whole":16,"capsTaken":11,"alive":true} crafts 70, bolts 33, volleys 31, marks 5, hits 2
+PASS TB6 393x852 stepped: muzzle to the row the ship was on when it was fired, timed on every bolt that got there, 1.5 s or more (one frame allowed) {"bolts":33,"arrived":32,"fastest":1.6,"slowest":2.37,"under":[],"toTheShipsRowAsItMoved":1.38,"movedUpIntoUnder1_5":2}
+PASS TB6 393x852 stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship's row) {"widestMiss":1.7}
+PASS TB6 393x852 craft unharmable, stepped: muzzle to the row the ship was on when it was fired, timed on every bolt that got there, 1.5 s or more (one frame allowed) {"bolts":43,"arrived":43,"fastest":1.6,"slowest":2.78,"under":[],"toTheShipsRowAsItMoved":1.6,"movedUpIntoUnder1_5":0}
+PASS TB6 393x852 craft unharmable, stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship's row) {"widestMiss":1.6}
+# TB6 393x852: 7 s
+PASS TB7 393x852 stepped: after every volley of the level a lane 26 m wide is left inside the ship's box (box of that moment from __top, ship span added; bolts as points) {"volleys":31,"narrowest":{"byRock":false,"t":44.23,"fresh":1,"inAir":4,"boxM":64.6,"lane":28.1,"at":[-4.4,-1.8,18.2,21.6]},"under26":0}
+PASS TB7 393x852 stepped: never more than 10 enemy bolts in the picture {"most":8}
+PASS TB7 393x852 craft unharmable, stepped: after every volley of the level a lane 26 m wide is left inside the ship's box (box of that moment from __top, ship span added; bolts as points) {"volleys":37,"narrowest":{"byRock":false,"t":17.35,"fresh":1,"inAir":5,"boxM":65.4,"lane":28,"at":[-13,-12.6,-9.1,-6.7,5.9]},"under26":0}
+PASS TB7 393x852 craft unharmable, stepped: never more than 10 enemy bolts in the picture {"most":9}
+# TB7 393x852: 0 s
+PASS TB8 393x852 stepped: no craft fires in its first 0.6 s in the picture (one frame allowed) {"bolts":33,"youngest":0.63,"young":[]}
+PASS TB8 393x852 stepped: no craft fires from nearer than 90 m {"nearest":321,"near":[],"muzzleMatchWorst_m":21.3}
+PASS TB8 393x852 craft unharmable, stepped: no craft fires in its first 0.6 s in the picture (one frame allowed) {"bolts":43,"youngest":0.65,"young":[]}
+PASS TB8 393x852 craft unharmable, stepped: no craft fires from nearer than 90 m {"nearest":251,"near":[],"muzzleMatchWorst_m":21.3}
+# TB8 393x852: 0 s
+PASS TB9 393x852 ambush: flights in a V or line that hover and come down with the ground (over-ground speed of each craft, middle value) {"flights":[[4.02,5],[6.42,4],[8.7,5],[36.02,3]],"fastest":5}
+PASS TB9 393x852 pass: flies at the ship at 30 to 60 m/s over the ground (each craft, middle value) {"craft":33,"speeds":[45,53.1],"outside":[]}
+PASS TB9 393x852 pass: breaks away about 150 m short of the ship's row (130 to 170) {"broke":33,"at_m":[146,149]}
+PASS TB9 393x852 pass: of a flight that breaks, some go left and some right (the two halves of the pincer, one from each wall, left out) {"flightsBreaking":11,"oneSide":[[41.62,[-43,-43]],[41.62,[41,43]]]}
+PASS TB9 393x852 snake: five in line astern, weaving wall to wall (each craft reaches 40% of the half width or more on both sides) {"snakes":[[14.2,5],[38.72,5],[42.92,5]],"leftmostWorst":-0.55,"rightmostWorst":0.56,"weave":[[-0.62,0.56,false],[-0.62,0.56,false],[-0.62,0.56,true],[-0.62,0.56,false],[-0.62,0.56,false]]}
+PASS TB9 393x852 diver: one craft, announced by a mark on its lane, which is where the ship was (2 m) {"divers":[{"t":20.62,"n":1,"markAt":-16.5,"shipAt":-16.5},{"t":45.53,"n":1,"markAt":22.3,"shipAt":22.3}]}
+PASS TB9 393x852 overtake: comes in from the bottom edge beside the ship (15 to 22 m to the side of where the ship was), announced {"first":[{"t":41.37,"edge":"bottom","X":162,"Y":837,"move":"overtake"},{"t":46.97,"edge":"bottom","X":156,"Y":846,"move":"overtake"}],"marks":[[27.73,0.2,-20.8],[40.22,-5.4,-23.4],[45.82,-7.1,10.9]]}
+FAIL TB9 393x852 overtake: the half loop is flown about 220 m ahead of the ship (begins between 180 and 260 m) {"loops":[{"startAhead":342,"far":375,"t":43.65,"startY":107,"endT":44.88,"endAhead":254},{"startAhead":342,"far":375,"t":49.25,"startY":104,"endT":50.48,"endAhead":253}]}
+# TB9 393x852: 0 s
+FAIL TB9 393x852 heavy: three announced passes (down, up from behind with a flip, down), two scouts beside it on the first {"marks":[{"edge":"top","t":0.02,"q":17},{"edge":"bottom","t":4.8,"u":21}],"apps":[{"t":1.02,"pass":1,"X":339,"Y":1,"edge":"top"},{"t":6.1,"pass":2,"X":328,"Y":839,"edge":"bottom"}],"scouts":2,"flip":true,"fired":3,"gone":true,"secs":11.2}
+# TB9heavy 393x852: 4 s
+PASS TB10 393x852 stepped: every hit of the watched level is named on the HUD in that frame, and the shield lights when it takes one {"hits":2,"first":[{"t":23.82,"head":"SHIELD HIT","why":"enemy fire: 4 cells left","shield":4,"shown":true,"glow":0.53},{"t":41.9,"head":"SHIELD HIT","why":"you flew into a scout: 4 cells left","shield":4,"shown":true,"glow":0.53}]}
+PASS TB10 393x852 a bolt that strikes takes a shield cell, the HUD says so, and the picture round the ship turns bluer (mean blue, 100 px square) {"blueBefore":127,"blueHit":157.2,"hits":1,"shield":2,"glow":0.5333333333333333,"head":"SHIELD HIT"}
+# TB10 393x852: 6 s
+PASS TB11 393x852 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the POWER UP capsule dropped, flown over and named {"k":"P","label":"POWER UP","trace":[[4,3,0,null]],"dropped":"P","taken":true,"lab":"POWER UP","onHud":true,"hull":4,"shield":3,"pow":2,"rapid":false,"partL":0,"downed":3,"whole":1,"chain":1,"gain":1300}
+PASS TB11 393x852 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the RAPID FIRE capsule dropped, flown over and named {"k":"R","label":"RAPID FIRE","trace":[[4,3,0,null],[3,3,1,"pushed it into a boulder on the canyon wall"]],"dropped":"R","taken":true,"lab":"RAPID FIRE","onHud":true,"hull":3,"shield":3,"pow":2,"rapid":true,"partL":1,"downed":3,"whole":1,"chain":2,"gain":2050}
+PASS TB11 393x852 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the SHIELD CELLS capsule dropped, flown over and named {"k":"S","label":"SHIELD CELLS","trace":[[3,1,1,null],[2,1,1,"pushed it into a boulder on the canyon wall"],[2,3,1,null]],"dropped":"S","taken":true,"lab":"SHIELD CELLS","onHud":true,"hull":2,"shield":3,"pow":2,"rapid":true,"partL":1,"downed":3,"whole":1,"chain":3,"gain":2800}
+PASS TB11 393x852 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the REPAIR capsule dropped, flown over and named {"k":"H","label":"REPAIR","trace":[[2,3,1,null],[1,3,1,"pushed it into a boulder on the canyon wall"],[2,3,0,null]],"dropped":"H","taken":true,"lab":"REPAIR","onHud":true,"hull":2,"shield":3,"pow":2,"rapid":true,"partL":0,"downed":3,"whole":1,"chain":4,"gain":3550}
+PASS TB11 393x852 stepped: a capsule left alone takes 2.5 s or more to cross the box {"seconds":[3.52,3.52,3.52]}
+PASS TB11 393x852 a flight that gets away pays nothing, drops nothing and ends the chain {"was":2,"now":0,"caps":0}
+PASS TB11 393x852 stepped: level one gives no capsule but P, R, S and H {"dropped":["P","S","P","R","S","R","S","P","S","R","S","S"]}
+# TB11 393x852: 42 s
+PASS TB12 393x852 1. 0 to 4 s quiet: no craft, and the rock on the line of fire is shot apart by the guns on their own {"flights":0,"rockBrokenAt":[1.62,5.73]}
+PASS TB12 393x852 2. 4 to 12 s: three flights of drones in ambush (a fourth, the first pass, starts at 11.2), and they do not fire {"flights":[[4.02,"ambush",5],[6.42,"ambush",4],[8.7,"ambush",5],[11.2,"pass",3]],"boltsBefore12s":[]}
+PASS TB12 393x852 3. 12 to 24 s: passes that fire, a snake, the first diver {"flights":[[12.6,"pass",3],[14.2,"snake",5],[15.8,"pass",3],[17.2,"pass",3],[18.6,"pass",3],[20.6,"pass",3],[20.62,"diver",1],[22.92,"heavy",3]],"bolts":21}
+PASS TB12 393x852 4. 24 to 34 s: the heavy (announced from 22.9, there by 24) {"heavy":[[22.92,3,2]]}
+PASS TB12 393x852 5. 34 to 36 s: a rest (no new flight), in a bend (the camera turns 3 degrees or more) {"newFlights":[],"cameraTurnDeg":12.5,"boltsIn":0,"craftOfTheHeavyStill":0}
+PASS TB12 393x852 6. 36 to 50 s combinations: two overtakes, a pincer (two passes of two), snakes, flights overlapping {"flights":[[36.02,"ambush",3],[37.42,"pass",3],[38.72,"snake",5],[41.23,"overtake",1],[41.62,"pass",2],[41.62,"pass",2],[42.92,"snake",5],[45.53,"diver",1],[46.83,"overtake",1],[46.92,"pass",3],[48.22,"pass",3]]}
+PASS TB12 393x852 7. 50 to 55 s a breather with a REPAIR: no new flight, no bolt fired after 52 s {"repair":[{"t":50.07,"k":"S","y":304},{"t":50.42,"k":"S","y":598}],"late":0}
+FAIL TB12 393x852 8. then the skull, in its three phases; the level ends when the skull breaks or the ship is lost {"skull":null,"levelEndedAt":63.02,"downed":60,"craftAfter55":0}
+PASS TB12 393x852 the level runs to its end card, which gives downed, hits and chain {"t":63.02,"shown":true,"text":"MARE SMYTHII CLEARED SCORE 49,470 BEST 49,470 DOWNED 60 of 70 HITS TAKEN 2 BEST CHAIN 10 FLY AGAIN This is one test flight. Tell me what felt right and what felt off."}
+# TB12 393x852: 0 s
+PASS TB12 393x852 stepped: at 50.4 s, with a hull point gone, the capsule that comes down is a REPAIR {"capsules":["H"]}
+# TB12repair 393x852: 6 s
+PASS TB13 393x852 stepped, six seeds: casual downs 60 to 85% (of the average), is hit 2 to 5 times (average), reaches the end of the level in 5 flights of 6 (there is no skull to reach) {"downedPct":85,"downed":[90,86,83,83,86,83],"hits":[0,2,4,6,3,2],"finished":6,"lostAt":[]}
+PASS TB13 393x852 stepped: a thumb that never moves is lost before the heavy (24 s), all six {"downedPct":36,"downed":[37,37,36,37,36,36],"hits":[7,7,7,7,7,7],"finished":0,"lostAt":[23.3,23.3,21.7,23.3,21.7,21.7]}
+FAIL TB13 393x852 stepped: a skilled thumb downs 90% or more and is hit at most once (averages) {"downedPct":88,"downed":[84,84,91,90,90,89],"hits":[1,0,1,0,0,0],"finished":6,"lostAt":[]}
+# TB13 393x852: 47 s
+PASS TF7 393x852 paused with bolts in the air: nothing moves (bolts, craft, marks, ship, score) for 2.5 s, a dragging finger included {"at":{"t":17,"bolts":3,"craft":5},"bolts":3,"craft":8,"changed":false}
+PASS TF7 393x852 after RESUME nothing jumps: no bolt goes farther than its speed allows, no step of game time over 0.1 s {"jumpM":0,"biggestStepS":0.05,"frames":31}
+PASS TF7 393x852 five fast pauses and resumes under fire: no jump, still flying {"jumpM":0,"biggestStepS":0.05,"frames":116,"paused":false}
+# Mpause 393x852: 17 s
+PASS TF7 393x852 twenty START AGAINs from the middle of the heavy's attack: nothing left over (craft, bolts, marks, waiting flights, capsules, banners, red, chain, score, hull) {"withHeavyUp":16,"boltsUpWhenRestarted":8,"bad":[]}
+PASS TB6 393x852 the first second after each restart has no enemy bolt in the picture, and no craft or mark {"bolts":0,"craft":0,"marks":0}
+PASS TF7 393x852 nothing piles up over the twenty: listeners, intervals, frame callbacks, page elements {"after1":[36,2,1,68],"after20":[36,2,1,68]}
+# Mrestart 393x852: 81 s
+PASS TB10 393x852 the ship lost to enemy fire (live, three times), and the card says it {"why":["Hull gone: enemy fire.","Hull gone: enemy fire.","Hull gone: enemy fire."]}
+PASS TF7 393x852 FLY AGAIN tapped the moment it shows: the first tap starts the flight (TOUCH.md E1 to E3 allow a beat: see the probe note) {"firstTap":[true,true,true]}
+PASS TF7 393x852 and the new flight is clean: no craft, bolt, mark or banner, full hull and shield, flying; no enemy bolt in its first second {"rows":[{"clean":true,"first":{"max":0,"craft":0,"marks":0}},{"clean":true,"first":{"max":0,"craft":0,"marks":0}},{"clean":true,"first":{"max":0,"craft":0,"marks":0}}]}
+# Mlost 393x852: 23 s
+PASS TF6 393x852 under fire: one finger drags 1 for 1; a second finger put down and dragged across moves nothing {"at":{"t":17,"bolts":3,"craft":5},"moved":[50,-30],"bySecond":0}
+PASS TF6 393x852 under fire: the first finger lifts and the second takes over with no jump {"jump":0,"then":[25,-10]}
+PASS TF6 393x852 under fire: a lost touch moves nothing, the next touch moves nothing until it moves, then 1 for 1 {"lost":0,"then":[-30,10]}
+PASS TF3 393x852 the size changed five times under fire: the ship stays in its box and out of rock {"steps":[["852x393",5,true,0,true],["393x852",4,true,0,true],["430x932",4,true,0,true],["375x667",3,true,0,true],["393x852",4,true,0,true]]}
+PASS TB6 393x852 across the size changes no bolt jumps beyond its speed {"steps":[["852x393",5,0,0.05],["393x852",4,0,0.05],["430x932",4,0,0.05],["375x667",3,0,0.05],["393x852",4,0,0.05]]}
+# Mtwo 393x852: 26 s
+PASS TF7 393x852 hidden for five seconds under fire and shown: paused with the panel, at most 0.6 s of game gone, no hit, nothing lost {"at":{"t":17,"bolts":3,"craft":3},"paused":true,"panel":true,"gameGone":0.1,"bolts":[3,3],"hits":[2,2]}
+PASS TF7 393x852 and stays still until RESUME {}
+PASS TF7 393x852 after RESUME no bolt jumps {"jumpM":0,"biggestStepS":0.05,"frames":30}
+# Mhide 393x852: 14 s
+PASS TB13 393x852 live, held to 30 a second (this machine drew 20.5), the whole level with the casual thumb (seed 2): finished alive {"frames":1260,"gameS":63.4,"wallS":76.3,"dtMax":0.05,"alive":true,"mode":"end","downed":64,"total":70,"hits":3,"why":"","lostAt":null,"bolts":24,"arrived":23,"fastest":1.6}
+PASS TB6 393x852 live, held to 30: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed) {"arrived":23,"fastest":1.6}
+PASS TB13 393x852 stepped at 1/30 s, six seeds: casual reaches the end in 5 of 6 {"flights":[{"alive":true,"fast":1.6,"hits":2,"t":63,"downed":61},{"alive":true,"fast":1.567,"hits":5,"t":63,"downed":63},{"alive":true,"fast":1.567,"hits":4,"t":63,"downed":54},{"alive":true,"fast":1.533,"hits":4,"t":63,"downed":60},{"alive":true,"fast":1.6,"hits":5,"t":63,"downed":59},{"alive":true,"fast":1.567,"hits":4,"t":63,"downed":63}]}
+PASS TB6 393x852 stepped at 1/30 s: no bolt under 1.5 s (one step allowed) {"fastest":1.533}
+# Mslow30 393x852: 106 s
+PASS TB13 393x852 live, held to 20 a second (this machine drew 20.4), the whole level with the casual thumb (seed 2): finished alive {"frames":1258,"gameS":63.5,"wallS":74.3,"dtMax":0.05,"alive":true,"mode":"end","downed":66,"total":70,"hits":3,"why":"","lostAt":null,"bolts":21,"arrived":21,"fastest":1.55}
+PASS TB6 393x852 live, held to 20: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed) {"arrived":21,"fastest":1.55}
+PASS TB13 393x852 stepped at 1/20 s, six seeds: casual reaches the end in 5 of 6 {"flights":[{"alive":true,"fast":1.55,"hits":2,"t":63,"downed":61},{"alive":true,"fast":1.55,"hits":4,"t":63,"downed":61},{"alive":false,"fast":1.55,"hits":7,"t":41.9,"downed":39},{"alive":true,"fast":1.6,"hits":2,"t":63,"downed":62},{"alive":true,"fast":1.55,"hits":8,"t":63,"downed":59},{"alive":true,"fast":1.65,"hits":3,"t":63,"downed":62}]}
+PASS TB6 393x852 stepped at 1/20 s: no bolt under 1.5 s (one step allowed) {"fastest":1.55}
+# Mslow20 393x852: 102 s
+# 375x667: watched level, casual thumb seed 2, craft UNHARMABLE (guns cannot down them), stepped: {"mode":"end","t":63.02,"downed":7,"hits":11,"best":1,"whole":1,"capsTaken":1,"alive":true} crafts 70, bolts 53, volleys 46, marks 6, hits 11
+PASS TB1 375x667 stepped: every craft points the way it moves over the ground (6 degrees allowed; loop and roll judged under TB3) {"craft":70,"worstDeg":0,"over6":0,"first":[]}
+PASS TB1 375x667 stepped: nothing stands still facing away, and nothing hangs in the picture (under 15 px/s on the glass while over 90 m/s over the ground, for over a second) {"stillFacingWrong":[],"longestHang":0,"hangers":[]}
+# TB1 375x667: 8 s
+PASS TB2 375x667 stepped: nothing appears in the middle of the picture (first seen nearer the top than 22% of the height, the bottom than 82%, or a side than 12%) {"appearances":71,"middle":[]}
+PASS TB2 375x667 stepped: every craft from behind or the side has a mark on that edge a second before it is in the picture (0.95 s allowed) {"fromBehindOrSide":3,"worst":[],"leads":[1.3,1.15,1.15]}
+PASS TB2 375x667 the marks are really drawn on their edge (shapes found on the HUD in the frame the mark appears) {"marks":[["top",19.6,2],["top",22.92,2],["bottom",27.75,17],["bottom",40.22,17],["top",44.52,2],["bottom",45.82,17]]}
+# TB2 375x667: 0 s
+PASS TB3 375x667 stepped: no craft turns back on itself (150 degrees or more) in under 0.4 s {"worstDegIn04s":114.6,"over":[["heavy","heavy",114.2,{"t":32.15,"move":"overtake","brk":false,"phase":1}],["leader","overtake",114.6,{"t":44.47,"move":"overtake","brk":false,"phase":1}],["leader","overtake",113.9,{"t":50.07,"move":"overtake","brk":false,"phase":1}]]}
+PASS TB3 375x667 stepped: craft bank into turns (turning over 40 degrees a second: rolled over 5 degrees to the side of the turn in 85% of frames) {"turningFrames":3421,"banked":1}
+PASS TB3 375x667 stepped: a craft in a half loop and roll pitches past 45 degrees, rolls to 150 or more and shows its belly to the camera {"flips":[{"role":"heavy","pitch":180,"roll":180,"belly":true,"killed":false},{"role":"leader","pitch":180,"roll":180,"belly":true,"killed":false},{"role":"leader","pitch":180,"roll":180,"belly":true,"killed":false}]}
+PASS TB3 375x667 the four roles are used, drone smallest, leader a little larger than the scout, the heavy nearly twice the scout or more {"scale":{"drone":1.15,"leader":1.62,"scout":1.36,"heavy":2.6}}
+# TB3 375x667: 0 s
+PASS TB4 375x667 stepped: no craft stays in the picture more than 8 s at a time {"longest":5.38,"total":9.1}
+PASS TB4 375x667 stepped: every craft that is not shot down leaves over an edge, none goes in the middle of the picture {"left":64,"goneInside":[]}
+# TB4 375x667: 0 s
+PASS TB5 375x667 a bolt inside the outline widened by a third hits (0, 0.9 and 1.25 half spans from the middle), one outside it does not (1.45, 2); a hit flashes the craft {"shots":[{"off":0,"half":8,"h":0,"hit":true,"flash":0.08},{"off":0.9,"half":8,"h":0,"hit":true,"flash":0.08},{"off":1.25,"half":8,"h":0,"hit":true,"flash":0.08},{"off":-1.25,"half":8,"h":0,"hit":true,"flash":0.08},{"off":1.45,"half":8,"h":0,"hit":false,"flash":0},{"off":-1.45,"half":8,"h":0,"hit":false,"flash":0},{"off":2,"half":8,"h":0,"hit":false,"flash":0}]}
+PASS TB5 375x667 a kill takes the craft away as downed, with pieces that fall behind with the ground {"gone":true,"downed":1,"pieces":[185,179],"after":[158,151]}
+# TB5 375x667: 5 s
+# 375x667: watched level, casual thumb seed 2, craft as played, stepped: {"mode":"end","t":63.02,"downed":62,"hits":2,"best":9,"whole":17,"capsTaken":12,"alive":true} crafts 70, bolts 33, volleys 30, marks 5, hits 2
+PASS TB6 375x667 stepped: muzzle to the row the ship was on when it was fired, timed on every bolt that got there, 1.5 s or more (one frame allowed) {"bolts":33,"arrived":33,"fastest":1.65,"slowest":2.37,"under":[],"toTheShipsRowAsItMoved":1.52,"movedUpIntoUnder1_5":0}
+PASS TB6 375x667 stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship's row) {"widestMiss":1.7}
+PASS TB6 375x667 craft unharmable, stepped: muzzle to the row the ship was on when it was fired, timed on every bolt that got there, 1.5 s or more (one frame allowed) {"bolts":53,"arrived":50,"fastest":1.6,"slowest":2.78,"under":[],"toTheShipsRowAsItMoved":1.6,"movedUpIntoUnder1_5":0}
+PASS TB6 375x667 craft unharmable, stepped: each bolt is aimed at where the ship was when it was fired (2.5 m at most to the side at the ship's row) {"widestMiss":1.7}
+# TB6 375x667: 7 s
+PASS TB7 375x667 stepped: after every volley of the level a lane 26 m wide is left inside the ship's box (box of that moment from __top, ship span added; bolts as points) {"volleys":30,"narrowest":{"byRock":false,"t":16.67,"fresh":1,"inAir":3,"boxM":76.3,"lane":27.7,"at":[-19.6,3.2,10]},"under26":0}
+PASS TB7 375x667 stepped: never more than 10 enemy bolts in the picture {"most":8}
+PASS TB7 375x667 craft unharmable, stepped: after every volley of the level a lane 26 m wide is left inside the ship's box (box of that moment from __top, ship span added; bolts as points) {"volleys":46,"narrowest":{"byRock":false,"t":17.35,"fresh":1,"inAir":7,"boxM":66.4,"lane":31.1,"at":[-0.4,7.6,13.1,18.9,23.9,24.9,29.7]},"under26":0}
+PASS TB7 375x667 craft unharmable, stepped: never more than 10 enemy bolts in the picture {"most":9}
+# TB7 375x667: 0 s
+PASS TB8 375x667 stepped: no craft fires in its first 0.6 s in the picture (one frame allowed) {"bolts":33,"youngest":0.63,"young":[]}
+PASS TB8 375x667 stepped: no craft fires from nearer than 90 m {"nearest":258,"near":[],"muzzleMatchWorst_m":21.3}
+PASS TB8 375x667 craft unharmable, stepped: no craft fires in its first 0.6 s in the picture (one frame allowed) {"bolts":53,"youngest":0.63,"young":[]}
+PASS TB8 375x667 craft unharmable, stepped: no craft fires from nearer than 90 m {"nearest":251,"near":[],"muzzleMatchWorst_m":21.3}
+# TB8 375x667: 0 s
+PASS TB9 375x667 ambush: flights in a V or line that hover and come down with the ground (over-ground speed of each craft, middle value) {"flights":[[4.02,5],[6.42,4],[8.7,5],[36.02,3]],"fastest":5}
+PASS TB9 375x667 pass: flies at the ship at 30 to 60 m/s over the ground (each craft, middle value) {"craft":33,"speeds":[45,53.2],"outside":[]}
+PASS TB9 375x667 pass: breaks away about 150 m short of the ship's row (130 to 170) {"broke":33,"at_m":[146,149]}
+PASS TB9 375x667 pass: of a flight that breaks, some go left and some right (the two halves of the pincer, one from each wall, left out) {"flightsBreaking":11,"oneSide":[[41.62,[-51,-49]],[41.62,[51,51]]]}
+PASS TB9 375x667 snake: five in line astern, weaving wall to wall (each craft reaches 40% of the half width or more on both sides) {"snakes":[[14.2,5],[38.72,5],[42.92,5]],"leftmostWorst":-0.55,"rightmostWorst":0.56,"weave":[[-0.62,0.56,false],[-0.62,0.56,false],[-0.62,0.56,false],[-0.62,0.56,false],[-0.62,0.56,false]]}
+PASS TB9 375x667 diver: one craft, announced by a mark on its lane, which is where the ship was (2 m) {"divers":[{"t":20.62,"n":1,"markAt":-19.6,"shipAt":-19.6},{"t":45.53,"n":1,"markAt":25.2,"shipAt":25.2}]}
+PASS TB9 375x667 overtake: comes in from the bottom edge beside the ship (15 to 22 m to the side of where the ship was), announced {"first":[{"t":41.37,"edge":"bottom","X":161,"Y":655,"move":"overtake"},{"t":46.97,"edge":"bottom","X":145,"Y":664,"move":"overtake"}],"marks":[[27.75,1.4,-19.6],[40.22,-5.3,-23.3],[45.82,-9.3,8.7]]}
+FAIL TB9 375x667 overtake: the half loop is flown about 220 m ahead of the ship (begins between 180 and 260 m) {"loops":[{"startAhead":342,"far":375,"t":43.65,"startY":84,"endT":44.88,"endAhead":254},{"startAhead":342,"far":374,"t":49.25,"startY":81,"endT":50.48,"endAhead":253}]}
+# TB9 375x667: 0 s
+FAIL TB9 375x667 heavy: three announced passes (down, up from behind with a flip, down), two scouts beside it on the first {"marks":[{"edge":"top","t":0.02,"q":17},{"edge":"bottom","t":4.82,"u":21}],"apps":[{"t":1.02,"pass":1,"X":299,"Y":0,"edge":"top"},{"t":6.12,"pass":2,"X":290,"Y":656,"edge":"bottom"}],"scouts":2,"flip":true,"fired":3,"gone":true,"secs":11.3}
+# TB9heavy 375x667: 4 s
+PASS TB10 375x667 stepped: every hit of the watched level is named on the HUD in that frame, and the shield lights when it takes one {"hits":2,"first":[{"t":17.73,"head":"SHIELD HIT","why":"enemy fire: 4 cells left","shield":4,"shown":true,"glow":0.53},{"t":23.73,"head":"SHIELD HIT","why":"enemy fire: 3 cells left","shield":3,"shown":true,"glow":0.53}]}
+PASS TB10 375x667 a bolt that strikes takes a shield cell, the HUD says so, and the picture round the ship turns bluer (mean blue, 100 px square) {"blueBefore":113.2,"blueHit":133.3,"hits":1,"shield":2,"glow":0.5333333333333333,"head":"SHIELD HIT"}
+# TB10 375x667: 6 s
+PASS TB11 375x667 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the POWER UP capsule dropped, flown over and named {"k":"P","label":"POWER UP","trace":[[4,3,0,null],[3,3,0,"pushed it into a boulder on the canyon wall"]],"dropped":"P","taken":true,"lab":"POWER UP","onHud":true,"hull":3,"shield":3,"pow":2,"rapid":false,"partL":0,"downed":3,"whole":1,"chain":1,"gain":1300}
+PASS TB11 375x667 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the RAPID FIRE capsule dropped, flown over and named {"k":"R","label":"RAPID FIRE","trace":[[3,3,0,null],[2,3,1,"pushed it into a boulder on the canyon wall"]],"dropped":"R","taken":true,"lab":"RAPID FIRE","onHud":true,"hull":2,"shield":3,"pow":2,"rapid":true,"partL":1,"downed":3,"whole":1,"chain":2,"gain":2050}
+PASS TB11 375x667 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the SHIELD CELLS capsule dropped, flown over and named {"k":"S","label":"SHIELD CELLS","trace":[[2,1,1,null],[1,1,1,"pushed it into a boulder on the canyon wall"],[1,3,1,null]],"dropped":"S","taken":true,"lab":"SHIELD CELLS","onHud":true,"hull":1,"shield":3,"pow":2,"rapid":true,"partL":1,"downed":3,"whole":1,"chain":3,"gain":2800}
+PASS TB11 375x667 live, real touches: three drones shot down by the ship's guns with the finger lining it up, the chain paid, the REPAIR capsule dropped, flown over and named {"k":"H","label":"REPAIR","trace":[[2,3,1,null],[1,3,1,"pushed it into a boulder on the canyon wall"],[2,3,0,null]],"dropped":"H","taken":true,"lab":"REPAIR","onHud":true,"hull":2,"shield":3,"pow":2,"rapid":true,"partL":0,"downed":3,"whole":1,"chain":4,"gain":3550}
+PASS TB11 375x667 stepped: a capsule left alone takes 2.5 s or more to cross the box {"seconds":[3.4,3.4,3.4]}
+PASS TB11 375x667 a flight that gets away pays nothing, drops nothing and ends the chain {"was":2,"now":0,"caps":0}
+PASS TB11 375x667 stepped: level one gives no capsule but P, R, S and H {"dropped":["P","S","P","P","R","S","R","S","P","S","R","S","S"]}
+# TB11 375x667: 41 s
+PASS TB12 375x667 1. 0 to 4 s quiet: no craft, and the rock on the line of fire is shot apart by the guns on their own {"flights":0,"rockBrokenAt":[1.62,5.73]}
+PASS TB12 375x667 2. 4 to 12 s: three flights of drones in ambush (a fourth, the first pass, starts at 11.2), and they do not fire {"flights":[[4.02,"ambush",5],[6.42,"ambush",4],[8.7,"ambush",5],[11.2,"pass",3]],"boltsBefore12s":[]}
+PASS TB12 375x667 3. 12 to 24 s: passes that fire, a snake, the first diver {"flights":[[12.6,"pass",3],[14.2,"snake",5],[15.8,"pass",3],[17.2,"pass",3],[18.6,"pass",3],[20.6,"pass",3],[20.62,"diver",1],[22.92,"heavy",3]],"bolts":19}
+PASS TB12 375x667 4. 24 to 34 s: the heavy (announced from 22.9, there by 24) {"heavy":[[22.92,3,2]]}
+PASS TB12 375x667 5. 34 to 36 s: a rest (no new flight), in a bend (the camera turns 3 degrees or more) {"newFlights":[],"cameraTurnDeg":12.5,"boltsIn":0,"craftOfTheHeavyStill":0}
+PASS TB12 375x667 6. 36 to 50 s combinations: two overtakes, a pincer (two passes of two), snakes, flights overlapping {"flights":[[36.02,"ambush",3],[37.42,"pass",3],[38.72,"snake",5],[41.23,"overtake",1],[41.62,"pass",2],[41.62,"pass",2],[42.92,"snake",5],[45.53,"diver",1],[46.83,"overtake",1],[46.92,"pass",3],[48.22,"pass",3]]}
+PASS TB12 375x667 7. 50 to 55 s a breather with a REPAIR: no new flight, no bolt fired after 52 s {"repair":[{"t":50.25,"k":"S","y":272},{"t":50.42,"k":"S","y":598}],"late":0}
+FAIL TB12 375x667 8. then the skull, in its three phases; the level ends when the skull breaks or the ship is lost {"skull":null,"levelEndedAt":63.02,"downed":62,"craftAfter55":0}
+PASS TB12 375x667 the level runs to its end card, which gives downed, hits and chain {"t":63.02,"shown":true,"text":"MARE SMYTHII CLEARED SCORE 49,320 BEST 49,320 DOWNED 62 of 70 HITS TAKEN 2 BEST CHAIN 9 FLY AGAIN This is one test flight. Tell me what felt right and what felt off."}
+# TB12 375x667: 0 s
+PASS TB12 375x667 stepped: at 50.4 s, with a hull point gone, the capsule that comes down is a REPAIR {"capsules":["H"]}
+# TB12repair 375x667: 6 s
+FAIL TB13 375x667 stepped, six seeds: casual downs 60 to 85% (of the average), is hit 2 to 5 times (average), reaches the end of the level in 5 flights of 6 (there is no skull to reach) {"downedPct":87,"downed":[89,89,84,86,87,87],"hits":[2,2,2,2,5,2],"finished":6,"lostAt":[]}
+PASS TB13 375x667 stepped: a thumb that never moves is lost before the heavy (24 s), all six {"downedPct":36,"downed":[37,37,36,37,36,36],"hits":[7,7,7,7,7,7],"finished":0,"lostAt":[23.3,23.3,21.7,23.3,21.7,21.7]}
+FAIL TB13 375x667 stepped: a skilled thumb downs 90% or more and is hit at most once (averages) {"downedPct":86,"downed":[83,84,90,80,91,86],"hits":[1,0,0,0,1,0],"finished":6,"lostAt":[]}
+# TB13 375x667: 46 s
+PASS TF7 375x667 paused with bolts in the air: nothing moves (bolts, craft, marks, ship, score) for 2.5 s, a dragging finger included {"at":{"t":17,"bolts":3,"craft":5},"bolts":3,"craft":8,"changed":false}
+PASS TF7 375x667 after RESUME nothing jumps: no bolt goes farther than its speed allows, no step of game time over 0.1 s {"jumpM":0,"biggestStepS":0.05,"frames":30}
+PASS TF7 375x667 five fast pauses and resumes under fire: no jump, still flying {"jumpM":0,"biggestStepS":0.05,"frames":116,"paused":false}
+# Mpause 375x667: 16 s
+PASS TF7 375x667 twenty START AGAINs from the middle of the heavy's attack: nothing left over (craft, bolts, marks, waiting flights, capsules, banners, red, chain, score, hull) {"withHeavyUp":17,"boltsUpWhenRestarted":8,"bad":[]}
+PASS TB6 375x667 the first second after each restart has no enemy bolt in the picture, and no craft or mark {"bolts":0,"craft":0,"marks":0}
+PASS TF7 375x667 nothing piles up over the twenty: listeners, intervals, frame callbacks, page elements {"after1":[36,2,1,68],"after20":[36,2,1,68]}
+# Mrestart 375x667: 81 s
+PASS TB10 375x667 the ship lost to enemy fire (live, three times), and the card says it {"why":["Hull gone: enemy fire.","Hull gone: enemy fire.","Hull gone: enemy fire."]}
+PASS TF7 375x667 FLY AGAIN tapped the moment it shows: the first tap starts the flight (TOUCH.md E1 to E3 allow a beat: see the probe note) {"firstTap":[true,true,true]}
+PASS TF7 375x667 and the new flight is clean: no craft, bolt, mark or banner, full hull and shield, flying; no enemy bolt in its first second {"rows":[{"clean":true,"first":{"max":0,"craft":0,"marks":0}},{"clean":true,"first":{"max":0,"craft":0,"marks":0}},{"clean":true,"first":{"max":0,"craft":0,"marks":0}}]}
+# Mlost 375x667: 25 s
+PASS TF6 375x667 under fire: one finger drags 1 for 1; a second finger put down and dragged across moves nothing {"at":{"t":17,"bolts":3,"craft":4},"moved":[50,-30],"bySecond":0}
+PASS TF6 375x667 under fire: the first finger lifts and the second takes over with no jump {"jump":0,"then":[25,-10]}
+PASS TF6 375x667 under fire: a lost touch moves nothing, the next touch moves nothing until it moves, then 1 for 1 {"lost":0,"then":[-30,10]}
+PASS TF3 375x667 the size changed five times under fire: the ship stays in its box and out of rock {"steps":[["667x375",4,true,0,true],["375x667",4,true,0,true],["430x932",4,true,0,true],["375x667",3,true,0,true],["375x667",4,true,0,false]]}
+PASS TB6 375x667 across the size changes no bolt jumps beyond its speed {"steps":[["667x375",4,0,0.05],["375x667",4,0,0.05],["430x932",4,0,0.05],["375x667",3,0,0.05],["375x667",4,0,0.05]]}
+# Mtwo 375x667: 25 s
+PASS TF7 375x667 hidden for five seconds under fire and shown: paused with the panel, at most 0.6 s of game gone, no hit, nothing lost {"at":{"t":17,"bolts":3,"craft":4},"paused":true,"panel":true,"gameGone":0.1,"bolts":[3,3],"hits":[0,0]}
+PASS TF7 375x667 and stays still until RESUME {}
+PASS TF7 375x667 after RESUME no bolt jumps {"jumpM":0,"biggestStepS":0.05,"frames":29}
+# Mhide 375x667: 14 s
+PASS TB13 375x667 live, held to 30 a second (this machine drew 20.6), the whole level with the casual thumb (seed 2): finished alive {"frames":1268,"gameS":63.3,"wallS":74.4,"dtMax":0.05,"alive":true,"mode":"end","downed":66,"total":70,"hits":3,"why":"","lostAt":null,"bolts":29,"arrived":28,"fastest":1.6}
+PASS TB6 375x667 live, held to 30: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed) {"arrived":28,"fastest":1.6}
+PASS TB13 375x667 stepped at 1/30 s, six seeds: casual reaches the end in 5 of 6 {"flights":[{"alive":true,"fast":1.567,"hits":4,"t":63,"downed":63},{"alive":true,"fast":1.633,"hits":2,"t":63,"downed":61},{"alive":true,"fast":1.6,"hits":6,"t":63,"downed":60},{"alive":true,"fast":1.567,"hits":4,"t":63,"downed":60},{"alive":true,"fast":1.567,"hits":6,"t":63,"downed":59},{"alive":true,"fast":1.633,"hits":2,"t":63,"downed":62}]}
+PASS TB6 375x667 stepped at 1/30 s: no bolt under 1.5 s (one step allowed) {"fastest":1.567}
+# Mslow30 375x667: 104 s
+PASS TB13 375x667 live, held to 20 a second (this machine drew 20.3), the whole level with the casual thumb (seed 2): finished alive {"frames":1258,"gameS":63.2,"wallS":73,"dtMax":0.05,"alive":true,"mode":"end","downed":65,"total":70,"hits":4,"why":"","lostAt":null,"bolts":30,"arrived":29,"fastest":1.55}
+PASS TB6 375x667 live, held to 20: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed) {"arrived":29,"fastest":1.55}
+PASS TB13 375x667 stepped at 1/20 s, six seeds: casual reaches the end in 5 of 6 {"flights":[{"alive":true,"fast":1.55,"hits":7,"t":63,"downed":63},{"alive":true,"fast":1.55,"hits":0,"t":63,"downed":65},{"alive":true,"fast":1.55,"hits":1,"t":63,"downed":56},{"alive":true,"fast":1.55,"hits":2,"t":63,"downed":60},{"alive":true,"fast":1.55,"hits":4,"t":63,"downed":62},{"alive":true,"fast":1.55,"hits":6,"t":63,"downed":61}]}
+PASS TB6 375x667 stepped at 1/20 s: no bolt under 1.5 s (one step allowed) {"fastest":1.55}
+# Mslow20 375x667: 101 s
+PASS TF7 - no page error and no console error over the whole run {"errors":0,"first":[]}
+# 154 passed, 9 failed, 0 skipped
+exit 1 secs 986

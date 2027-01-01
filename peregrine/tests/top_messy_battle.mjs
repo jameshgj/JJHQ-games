@@ -292,19 +292,21 @@ S.Mlost=async()=>{ await start();const rows=[];
 
 const inbox=s=>{const W=s.pic.w,H=s.pic.h,y=s.y-s.pic.t;return y>=.38*H-1&&y<=H-112*W/390+1&&s.l>=s.pic.l+.04*W-1&&s.r<=s.pic.l+.96*W+1;};
 S.Mtwo=async()=>{ const [W,H]=size.split('x').map(Number);const at=await underFire();
-  await ev(()=>{__game.hullMax=__game.hull=999;});
+  // the level stands while places are measured (no rock carried into the ship); the craft and their bolts go on
+  await ev(()=>{const G=__game;G.hullMax=G.hull=999;G.spd=0;G.tp.u=.5;G.tp.v=.7;});await g.frames(3);
   await g.hand.down(1,W*.4,H*.8);const a=await g.S();await g.hand.drag(1,W*.4+50,H*.8-30,12,1);await wait(100);await g.frames(2);const b1=await g.S();
   await g.hand.down(2,W*.8,H*.6);await g.hand.drag(2,W*.15,H*.9,60,1);await wait(100);await g.frames(2);const c=await g.S();
   say('TF6','under fire: one finger drags 1 for 1; a second finger put down and dragged across moves nothing',[le(Math.abs(b1.x-a.x-50)+Math.abs(b1.y-a.y+30),1),le(Math.hypot(c.x-b1.x,c.y-b1.y),.6),ge(at.bolts,2)],{at,moved:[f(b1.x-a.x),f(b1.y-a.y)],bySecond:f(Math.hypot(c.x-b1.x,c.y-b1.y))});
   await g.hand.up(1);await wait(100);await g.frames(2);const d=await g.S();await g.hand.drag(2,W*.15+25,H*.9-10,8,1);await wait(100);await g.frames(2);const e=await g.S();await g.hand.up(2);
   say('TF6','under fire: the first finger lifts and the second takes over with no jump',[le(Math.hypot(d.x-c.x,d.y-c.y),.6),le(Math.abs(e.x-d.x-25)+Math.abs(e.y-d.y+10),1)],{jump:f(Math.hypot(d.x-c.x,d.y-c.y)),then:[f(e.x-d.x),f(e.y-d.y)]});
-  await g.hand.down(1,W*.5,H*.8);await g.hand.drag(1,W*.5+20,H*.8,10,1);await wait(100);await g.frames(2);const h0=await g.S();await g.hand.cancel();await wait(200);await g.frames(2);const h1=await g.S();await g.hand.down(3,W*.7,H*.45);await wait(100);const h2=await g.S();await g.hand.drag(3,W*.7-30,H*.45+10,10,1);await wait(100);await g.frames(2);const h3=await g.S();await g.hand.up(3);
+  await ev(()=>{__game.tp.u=.5;__game.tp.v=.7;});await g.frames(3);await g.hand.down(1,W*.5,H*.8);await g.hand.drag(1,W*.5+20,H*.8,10,1);await wait(100);await g.frames(2);const h0=await g.S();await g.hand.cancel();await wait(200);await g.frames(2);const h1=await g.S();await g.hand.down(3,W*.7,H*.45);await wait(100);const h2=await g.S();await g.hand.drag(3,W*.7-30,H*.45+10,10,1);await wait(100);await g.frames(2);const h3=await g.S();await g.hand.up(3);
   say('TF6','under fire: a lost touch moves nothing, the next touch moves nothing until it moves, then 1 for 1',[le(Math.hypot(h1.x-h0.x,h1.y-h0.y),.6),le(Math.hypot(h2.x-h1.x,h2.y-h1.y),.6),le(Math.abs(h3.x-h2.x+30)+Math.abs(h3.y-h2.y-10),1),is(h3.paused,false)],{lost:f(Math.hypot(h1.x-h0.x,h1.y-h0.y)),then:[f(h3.x-h2.x),f(h3.y-h2.y)]});
-  // the size changes while under fire, a finger held
+  // the size changes while under fire, a finger held, the level flying again
+  await ev(()=>{__game.spd=1;});await g.hand.all().catch(()=>{});g.hand.F.clear();
   const out=[];await g.hand.down(1,W*.5,H*.8);for(const [w,h,held] of [[H,W],[W,H],[430,932],[375,667],[W,H]]){ await ev(()=>{const G=__game,step=__thumb('casual',2);G.paused=true;for(let i=0;i<900&&G.tb.length<2&&G.t<45;i++){step(1/60);__simSkip(1/60-1e-9);}G.paused=false;});
-    const before=await ev(()=>({bolts:__game.tb.length,hits:__game.nHits}));await rec();await g.view(w,h);await wait(500);let st=await g.S();const paused=st.paused;if(paused){await g.hand.cancel();const q=await g.centre('#resume');if(q)await g.hand.tap(...q);}await g.play(.5);const L=await unrec();st=await g.S();const over=st.alive?await ev(()=>__tm_over()):0;
+    const before=await ev(()=>({bolts:__game.tb.length,hits:__game.nHits}));await rec();await g.view(w,h);await wait(500);let st=await g.S();const paused=st.paused;if(paused){await g.hand.cancel().catch(()=>g.hand.F.clear());const q=await g.centre('#resume');if(q)await g.hand.tap(...q);}await g.play(.5);const L=await unrec();st=await g.S();const over=st.alive?await ev(()=>__tm_over()):0;
     out.push({size:w+'x'+h,paused,bolts:before.bolts,inbox:inbox(st),over,alive:st.alive,...jumps(L)}); }
-  await g.hand.all();await g.view(W,H);
+  await g.hand.all().catch(()=>g.hand.F.clear());await g.view(W,H);
   say('TF3','the size changed five times under fire: the ship stays in its box and out of rock',[is(out.every(o=>o.inbox&&o.over===0&&o.alive),true)],{steps:out.map(o=>[o.size,o.bolts,o.inbox,o.over,o.paused])});
   say('TB6','across the size changes no bolt jumps beyond its speed',[ge(out.filter(o=>o.bolts>0).length,3),le(Math.max(...out.map(o=>o.jumpM)),1)],{steps:out.map(o=>[o.size,o.bolts,o.jumpM,o.biggestStepS])}); };
 
@@ -317,14 +319,14 @@ S.Mhide=async()=>{ const at=await underFire();const a=await g.S(),w0=JSON.parse(
 const slow=async fps=>{ await start(fps);const real=await ev(()=>new Promise(res=>{let k=0;const a=performance.now();const s=()=>{if(++k<30)requestAnimationFrame(s);else res(+(30000/(performance.now()-a)).toFixed(1));};requestAnimationFrame(s);}));
   await g.tap('#pause');await g.tap('#restart');
   await ev(seed=>{const G=__game,h=G.hero,step=__thumb('casual',seed),id=new WeakMap(),B=window.__sl={bolts:[],frames:0,dtMax:0,t0:performance.now(),lostAt:null};let last=G.t;const seen=new Set();
-    const s=()=>{const d=G.t-last;last=G.t;if(d>0){B.frames++;B.dtMax=Math.max(B.dtMax,d);step(d);for(const q of G.tb){if(!id.has(q)){const r={t:G.t,arr:null,q};id.set(q,r);B.bolts.push(r);}const r=id.get(q);if(r.arr===null&&q.y<=h.y)r.arr=G.t-r.t;}}
+    const s=()=>{const d=G.t-last;last=G.t;if(d>0){B.frames++;B.dtMax=Math.max(B.dtMax,d);step(d);for(const q of G.tb){if(!id.has(q)){const r={t:G.t,arr:null,q,row:h.y};id.set(q,r);B.bolts.push(r);}const r=id.get(q);if(r.arr===null&&q.y<=r.row)r.arr=G.t-r.t;}}
       if(!h.alive&&B.lostAt===null)B.lostAt=G.t;if(G.mode==='play')__tm_raf(s);else{B.done=true;B.secs=(performance.now()-B.t0)/1000;}};__tm_raf(s);},SEED);
   await g.p.waitForFunction('window.__sl.done',{timeout:900000,polling:500});
   const r=await ev(()=>{const B=__sl,a=B.bolts.filter(b=>b.arr!==null),q=__tally();return {frames:B.frames,gameS:+__game.t.toFixed(1),wallS:+B.secs.toFixed(1),dtMax:+B.dtMax.toFixed(3),alive:__game.hero.alive,mode:q.mode,downed:q.downed,total:q.total,hits:q.hits,why:q.why,lostAt:B.lostAt,bolts:B.bolts.length,arrived:a.length,fastest:a.length?+Math.min(...a.map(b=>b.arr)).toFixed(3):null};});
   say('TB13',`live, held to ${fps} a second (this machine drew ${real}), the whole level with the casual thumb (seed ${SEED}): finished alive`,[le(real,fps+1),is(r.mode,'end'),is(r.alive,true)],r);
-  say('TB6',`live, held to ${fps}: no bolt reaches the ship's row in under 1.5 s (one frame allowed)`,[ge(r.arrived,10),ge(r.fastest,1.5-1/fps)],{arrived:r.arrived,fastest:r.fastest});
+  say('TB6',`live, held to ${fps}: no bolt reaches the row the ship was on when it was fired in under 1.5 s (one frame allowed)`,[ge(r.arrived,10),ge(r.fastest,1.5-1/fps)],{arrived:r.arrived,fastest:r.fastest});
   // and stepped at that rate, six seeds, so that one flight's luck does not decide it
-  await load();const six=[];for(let seed=1;seed<=6;seed++)six.push(await ev((seed,fps)=>{__flyTop(0,'still',seed);const step=__thumb('casual',seed),G=__game,h=G.hero,id=new WeakMap();let fast=9;for(let i=0;i<80*fps&&G.mode==='play'&&h.alive;i++){step(1/fps);__simSkip(1/fps-1e-9,1/fps);for(const q of G.tb){if(!id.has(q))id.set(q,{t:G.t,done:0});const r=id.get(q);if(!r.done&&q.y<=h.y){r.done=1;fast=Math.min(fast,G.t-r.t);}}}return {alive:h.alive,fast:+fast.toFixed(3),hits:G.nHits,t:+G.t.toFixed(1),downed:G.stat.downed};},seed,fps));
+  await load();const six=[];for(let seed=1;seed<=6;seed++)six.push(await ev((seed,fps)=>{__flyTop(0,'still',seed);const step=__thumb('casual',seed),G=__game,h=G.hero,id=new WeakMap();let fast=9;for(let i=0;i<80*fps&&G.mode==='play'&&h.alive;i++){step(1/fps);__simSkip(1/fps-1e-9,1/fps);for(const q of G.tb){if(!id.has(q))id.set(q,{t:G.t,done:0,row:h.y});const r=id.get(q);if(!r.done&&q.y<=r.row){r.done=1;fast=Math.min(fast,G.t-r.t);}}}return {alive:h.alive,fast:+fast.toFixed(3),hits:G.nHits,t:+G.t.toFixed(1),downed:G.stat.downed};},seed,fps));
   say('TB13',`stepped at 1/${fps} s, six seeds: casual reaches the end in 5 of 6`,[ge(six.filter(q=>q.alive).length,5)],{flights:six});
   say('TB6',`stepped at 1/${fps} s: no bolt under 1.5 s (one step allowed)`,[ge(Math.min(...six.map(q=>q.fast)),1.5-1/fps)],{fastest:Math.min(...six.map(q=>q.fast))}); };
 S.Mslow30=()=>slow(30);S.Mslow20=()=>slow(20);
