@@ -21,10 +21,13 @@ function randomTap(job) {
 const SLOTS = [];
 for (const j of ['guard', 'glide', 'tunnel', 'build']) for (let k = 0; k < lv.jobs[j]; k++) SLOTS.push(j);
 for (let k = 0; k < lv.jobs.guard; k++) SLOTS.push('rel');
-// tray "d2": both guards up and no second Glide; the search has what is left
-const OPEN = tray !== 'd2' ? [] : [{job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: -1},
-  {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: -1}];
-if (OPEN.length) for (const j of ['glide', 'guard', 'guard']) SLOTS.splice(SLOTS.indexOf(j), 1);
+// trays d2, d3, d4: a wrong opening is fixed and the search has what is left.
+// d2: both guards up and no second Glide. d3: the Guard given to the first scout itself. d4: the Guard given to the left scout.
+const o1 = {job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, o2 = {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: -1},
+  o3 = {job: 'glide', fl: T, x: 239, dir: -1, t0: 0, id: -1};
+const OPEN = {d2: [o1, o2, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: -1}], d3: [o1, {...o2, id: 0}],
+  d4: [o1, o2, o3, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: 2}]}[tray] || [];
+for (const e of OPEN) SLOTS.splice(SLOTS.indexOf(e.job), 1);
 // the demo as a plan, for restarts near it (the job that is short is dropped or replaced)
 const DEMO = [{job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: -1},
   {job: 'glide', fl: T, x: 239, dir: -1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: 3},
@@ -111,7 +114,7 @@ while (n < +GAMES) {
     wins++; if (kind === 'random') winsRandom++;
     sample ||= {home: r.home, kind, log: r.log};
     const used = r.log.filter((e) => e.job !== 'release').map((e) => e.job).sort().join('+'); jobsUsed[used] = (jobsUsed[used] || 0) + 1;
-    const bad = OPEN.length ? ['a way back from d2'] : less ? ['a win with one job less'] : round(r);
+    const bad = OPEN.length ? ['a way back from ' + tray] : less ? ['a win with one job less'] : round(r);
     if (bad.length) { const k = bad.join('; '); const o = odd.get(k) || odd.set(k, {n: 0, home: 0}).get(k); o.n++; if (r.home > o.home) { o.home = r.home; o.log = r.log; } }
   }
   if (!best || r.score >= best.score) { stale = best && r.score > best.score ? 0 : stale + 1; best = {p, score: r.score}; } else stale++;

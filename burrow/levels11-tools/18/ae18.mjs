@@ -147,12 +147,22 @@ if (on('d')) {
 }
 if (on('e')) {
   console.log('--- e. one moved Build, Tunnel or Glide on every walker, every 3rd frame of the demo; rest of the demo carried on');
-  const s = newGame(), done = []; let n = 0, k = 0; const faults = [], tally = {};
+  const s = newGame(), done = []; let n = 0, k = 0; const faults = [], tally = {}, origins = {};
   const test = (c, d, job, b, held) => {
     const acts = [...DEMO]; if (held !== undefined) acts[held] = {job: 'none', when: () => false};
     const bb = c.lems[b.id]; if (!R.give(c, bb, job)) return false;
     const deaths = []; c.emit = (type, e) => { if (type === 'lost') deaths.push({t: +c.time.toFixed(2), how: e.how, x: Math.round(e.x), y: Math.round(e.y)}); };
-    const r = run(c, acts, [...d]); n++;
+    const dd = [...d], from = {}, fell = {};
+    while (!c.over && c.time < 240 && !c.stuck) {
+      frame(c, acts, dd);
+      for (const l of c.lems) {
+        if (l.state === 'fall' && !l.glide && !from[l.id]) from[l.id] = {x: Math.round(l.x), y: Math.round(l.y)};
+        else if (l.state === 'walk') delete from[l.id];
+        if (l.state === 'dead' && l.how && from[l.id] && !fell[l.id]) { const o = from[l.id]; fell[l.id] = o.y < T - 2 ? 'off a stair above the shelf' : Math.abs(o.y - T - 2) <= 6 && ((o.x >= 150 && o.x <= 158) || (o.x >= 421 && o.x <= 428)) ? 'over the bare lip' : 'elsewhere from y' + Math.round(o.y / 10) * 10 + ' x' + Math.round(o.x / 10) * 10; }
+      }
+    }
+    const r = {home: c.home, lost: c.lost, stuck: c.stuck}; n++;
+    for (const w of new Set(Object.values(fell))) { const key2 = job + ' given on y' + Math.round(b.y) + ' -> ' + w; const e2 = (origins[key2] ||= {games: 0, maxLost: 0, ex: null}); e2.games++; if (r.lost > e2.maxLost) { e2.maxLost = r.lost; e2.ex = {held: held === undefined ? '' : DEMO[held].key, t: +s.time.toFixed(2), id: b.id, x: +b.x.toFixed(1), dir: b.dir, home: r.home, lost: r.lost}; } }
     const key = job + ' ' + res(r); tally[key] = (tally[key] || 0) + 1;
     if (r.lost) faults.push({job, held: held === undefined ? '' : DEMO[held].key, give: {t: +s.time.toFixed(2), id: b.id, x: +b.x.toFixed(1), y: Math.round(b.y), dir: b.dir}, home: r.home, lost: r.lost, deaths});
     return true;
@@ -169,10 +179,6 @@ if (on('e')) {
     frame(s, DEMO, done);
   }
   console.log(n, 'games. taken gives and how they ended:'); for (const key of Object.keys(tally).sort()) console.log('  ', key, tally[key]);
-  // sort the losses: where the first one died
-  const kinds = {};
-  for (const f of faults) { const d = f.deaths[0]; const kk = f.job + ' ' + (f.held ? 'instead of ' + f.held : '') + ' on y' + f.give.y + (f.give.dir > 0 ? ' right' : ' left') + ' -> first death ' + d.how + ' x' + d.x + ' y' + d.y; (kinds[kk] ||= []).push(f); }
-  console.log(faults.length, 'games with a loss, by kind:');
-  for (const [kk, v] of Object.entries(kinds).sort((a, b) => b[1].length - a[1].length))
-    console.log('  ', v.length, kk, '| lost', Math.min(...v.map((f) => f.lost)) + '..' + Math.max(...v.map((f) => f.lost)), '| gives x', Math.min(...v.map((f) => f.give.x)) + '..' + Math.max(...v.map((f) => f.give.x)), 't', v[0].give.t + '..' + v.at(-1).give.t, '| e.g.', JSON.stringify(v[0].give), 'first death at t', v[0].deaths[0].t);
+  console.log(faults.length, 'games with a loss. Where the lost ones left the ground (games, most lost in one, that game):');
+  for (const [kk, v] of Object.entries(origins).sort((x, y) => y[1].games - x[1].games)) console.log('  ', v.games, kk, '| most lost', v.maxLost, JSON.stringify(v.ex));
 }

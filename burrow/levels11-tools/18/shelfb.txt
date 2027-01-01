@@ -1,0 +1,18 @@
+--- the level as installed ; demo on it: 
+ before the left guard stands: {"4 lost, 0 home":1,"2 lost, 0 home":1,"6 lost, 0 home":1,"2 lost, 2 home":4,"6 lost, 2 home":13,"0 lost, 2 home":44,"4 lost, 2 home":2,"3 lost, 2 home":3,"1 lost, 2 home":63,"0 lost, 0 home":2,"8 lost, 2 home":13} 
+   worst {"lost":8,"home":2,"t":6.63,"id":2,"x":277.4,"dir":-1}
+ after both guards stand: {"0 lost, 2 home":7,"1 lost, 2 home":229,"6 lost, 2 home":85,"0 lost, 1 home":1,"refused: None of those left.":509} 
+   worst {"lost":6,"home":2,"t":10.43,"id":5,"x":292,"dir":-1}
+ demo on this mask: home 10 lost 0 at 71.07
+--- a roof 20 above the shelf (ice, x 157..421) ; demo on it: 
+ before the left guard stands: {"refused: No room to build here.":146,"0 lost, 2 home":1} 
+   worst {"lost":0,"home":2,"t":8.63,"id":0,"x":420,"dir":1}
+ after both guards stand: {"refused: No room to build here.":321,"0 lost, 1 home":1,"refused: None of those left.":509} 
+   worst {"lost":0,"home":1,"t":11.83,"id":2,"x":157.2,"dir":-1}
+ demo on this mask: home 10 lost 0 at 71.07
+--- a roof 24 above the shelf (ice, x 157..421) ; demo on it: 
+ before the left guard stands: {"0 lost, 0 home":4,"0 lost, 2 home":124,"1 lost, 2 home":16,"4 lost, 2 home":2,"2 lost, 2 home":1} 
+   worst {"lost":4,"home":2,"t":7.83,"id":2,"x":249.6,"dir":-1}
+ after both guards stand: {"0 lost, 2 home":269,"1 lost, 2 home":52,"0 lost, 1 home":1,"refused: None of those left.":509} 
+   worst {"lost":1,"home":2,"t":11.23,"id":6,"x":280.3,"dir":1}
+ demo on this mask: home 10 lost 0 at 71.07
