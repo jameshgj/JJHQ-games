@@ -1,20 +1,25 @@
 # Critter Escape: the path-traced picture of Level 10 (`home-before-dark`)
-NOT READY: work in progress, started 31 Dec 2026, 16:35 Pacific, by the hourly queue chat (row P10).
+NOT READY: the final render is running (started 31 Dec, 17:49 Pacific); then come the measures, the sheets and the independent check.
 
 ## Done
 - Row P10 of `burrow/QUEUE.md` marked taken and pushed to `studio` (that one line only).
 - Setup with Blender and assets: READY in 83 s; `check_packed` 62 ok, 0 failed (with the flat stand-in picture).
-- Level 7's render patch (`handoff/critter-escape-picture-7-render.diff` on `work/critter-escape-picture-7` at 0aca16d)
-  applied to this machine's working copy of `tools/render_level.py`; it applied cleanly. The tool on this branch is untouched.
+- Two full renders that are superseded, because Level 7's final options changed while this chat worked (green water, then blue, then
+  `--murk 0.7`). They showed the one thing of Level 10 that Level 7's options do not cure: the sun comes in over the edge of the open pit
+  and lights the top half of its back wall, which reads as a bank of snow hanging where the map is open.
+- A small option for that, `--pit`, in `handoff/critter-escape-picture-10-render.diff`: it goes on top of studio's `tools/render_level.py` with Level 7's
+  patch as of 7946153. The tool on this branch is untouched.
 
 ## In hand
-- Test renders at small size, then the full picture with Level 7's options: `--shade 32 --lining 2 --deep --water 0.667,0.583,0.133,0.030`.
+- Picture D: Level 7's final options (fetched at 17:44, commit 7946153) plus `--pit`:
+  `--width 1075 --shade 32 --lining 2 --deep --murk 0.7 --pit --tiles`.
+- Then picture S, the same without `--pit`, complete beside it, so that either can be taken at no cost.
 
 ## Not done
-- The full render, the measurements, the looks, the sheet, the independent check.
+- The measures, the looks, the sheets, the independent check.
 
 ## Checked (what, how, by whom, the numbers)
-- Nothing yet.
+- Nothing final yet. (Both superseded renders: 2.12 units off the ground at worst, limit 3.)
 
 ## Not checked
 - Everything else.
