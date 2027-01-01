@@ -1,0 +1,6 @@
+no taps: first loss 10.83 lost for good 14.00
+guard on the second x 86.3 to 285.5: home -> places {"10":133}
+guard on the third x 86.3 to 285.5: home -> places {"9":17}
+guard on the fourth x 86.3 to 285.5: home -> places {"8":17}
+glider on the second x 86.3 to 285.5: home -> places {"9":17}
+glider on the third x 86.3 to 285.5: home -> places {"8":17}

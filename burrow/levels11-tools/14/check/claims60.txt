@@ -1,0 +1,11 @@
+2c guard on number 2 x:home 87-283:10
+2c guard on number 3 x:home 87-283:9
+2c guard on number 4 x:home 87-283:8
+2c guard on number 5 x:home 87-283:0
+2c glider on number 1 x:home 87-283:10
+2c glider on number 2 x:home 87-283:9
+2c glider on number 3 x:home 87-283:8
+2c glider on number 4 x:home 87-283:0
+2d home -> tries {"0":16,"10":564} not ten: 16
+   beyond x 99: 10 guard,glide first at 94 wait 2/0.5 second at 69: 0 ; guard,glide first at 101 wait 2/0.5 second at 75: 0 ; guard,glide first at 94 wait 2/1.5 second at 69: 0 ; guard,glide first at 101 wait 2/1.5 second at 75: 0 ; guard,glide first at 94 wait 4/0.5 second at 58: 0 ; guard,glide first at 94 wait 4/1.5 second at 58: 0 ; guard,glide first at 94 wait 8/0.5 second at 84: 0 ; guard,glide first at 101 wait 8/0.5 second at 85: 0 ; guard,glide first at 94 wait 8/1.5 second at 84: 0 ; guard,glide first at 101 wait 8/1.5 second at 85: 0
+   near the burrow: guard,glide first at 87 wait 2/0.5 second at 76: 0 ; guard,glide first at 87 wait 2/1.5 second at 76: 0 ; guard,glide first at 87 wait 4/0.5 second at 65: 0 ; guard,glide first at 87 wait 4/1.5 second at 65: 0 ; guard,glide first at 87 wait 8/0.5 second at 78: 0 ; guard,glide first at 87 wait 8/1.5 second at 78: 0

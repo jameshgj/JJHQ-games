@@ -1,0 +1,8 @@
+import fs from 'node:fs'; const fs2 = fs.readdirSync('.').filter((f) => /^sweep2-\d+\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(f)));
+const add = (m, k, v = 1) => ((m[k] = (m[k] || 0) + v), m); const tally = {}, deaths = {}, cause = {}, ex = {}; let n = 0, skip = 0, skips = 0;
+for (const r of fs2) { n += r.n; skip += r.skip; for (const k in r.tally) add(tally, k, r.tally[k]); for (const k in r.deaths) add(deaths, k.replace(/^\d+,\d+/, (m) => m), r.deaths[k]);
+  for (const b of r.bad) { if (b.SKIPS) { skips++; console.log('WIN THAT SKIPS', JSON.stringify(b)); continue; }
+    const bb = b.did.find((d) => /^build/.test(d) && +d.split(' ')[3].split(',')[1].replace(/\D+$/, '') < 420), bl = b.did.find((d) => /^build/.test(d)), rel = b.did.find((d) => /^release/.test(d)), gl = b.did.find((d) => /^glide/.test(d)), gs = b.did.filter((d) => /^guard/.test(d)).length, tu = b.did.find((d) => /^tunnel/.test(d));
+    const k = bb ? 'build spent in the burrow' : rel && b.left.g === 0 ? 'guard sent walking, no guard left' : gs >= 2 ? 'both guards given at odd places' : gl ? 'glider to an odd one' : rel ? 'guard sent walking' : gs === 1 ? 'one guard at an odd place' : tu ? 'tunnel' : 'other'; add(cause, `${k}${b.lost === 0 ? ' (nobody dead: stuck)' : ''}`); (ex[k] ??= []).push(b); } }
+console.log('games', n, 'without any extra tap', skip, 'home -> games', JSON.stringify(tally)); console.log('death places', JSON.stringify(deaths)); console.log('wins that skip the idea', skips); console.log('causes', JSON.stringify(cause));
+for (const k in ex) if (!/burrow/.test(k)) for (const e of ex[k].sort((a, b) => a.did.length - b.did.length).slice(0, 3)) console.log(k, '::', JSON.stringify(e).slice(0, 300));

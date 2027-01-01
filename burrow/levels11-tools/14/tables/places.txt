@@ -1,0 +1,65 @@
+a. floor of the run at x 285: 400 | at the lip x 286 the next floor is 594 so a fall of 194 | water cells: 0
+   the cave floor 562 | its edge at x 283, above the foot of the crack by 40 | rock wall at x 378
+b. first out 0.60 s; over the lip at 9.53 s (8.93 s later); deaths at 10.83, 11.57, 13.57 s (the first 10.23 s after the first one is out); the level is lost at 14.00 s
+the scout lands at 13.73 s; builds played out: 464
+going right
+  x 286.5 .. 377.3  t 13.73-17.8  (123)  refused: No room to build here.
+  x 283.2 .. 377.3  t 22.23-26.57  (131)  refused: No room to build here.
+  x 283.2 .. 377.3  t 31-35.33  (131)  refused: No room to build here.
+  x 283.2 .. 377.3  t 39.77-44.1  (131)  refused: No room to build here.
+going left
+  x 377.6 .. 295.1  t 17.83-21.67  (116)  taken: 10 home longest fall ok
+  x 294.3 .. 283.2  t 21.7-22.2  (16)  refused: No room to build here.
+  x 377.6 .. 295.1  t 26.6-30.43  (116)  taken: 10 home longest fall ok
+  x 294.3 .. 283.2  t 30.47-30.97  (16)  refused: No room to build here.
+  x 377.6 .. 295.1  t 35.37-39.2  (116)  taken: 10 home longest fall ok
+  x 294.3 .. 283.2  t 39.23-39.73  (16)  refused: No room to build here.
+  x 377.6 .. 295.1  t 44.13-47.97  (116)  taken: 10 home longest fall ok
+  x 294.3 .. 294.3  t 48-48  (1)  refused: No room to build here.
+longest fall survived, over all taken builds: 94.5 to 169.5
+up on the run:
+  right refused: No room to build here.  n 2767  x 34.1..284.6
+  left  refused: No room to build here.  n 2165  x 34.1..238.2
+before the stair
+  run right | refused: Ice and stone cannot be dug.  n 1663  x 34..285
+  run left | refused: Ice and stone cannot be dug.  n 1377  x 34..238
+  scree or stair right | refused: Ice and stone cannot be dug.  n 172  x 283..377
+  scree or stair left | refused: Ice and stone cannot be dug.  n 140  x 283..378
+stair up, band held
+  run left | refused: Ice and stone cannot be dug.  n 1283  x 34..238
+  run right | refused: Ice and stone cannot be dug.  n 1125  x 34..238
+  cave floor left | TAKEN: 10 home  n 64  x 153..223
+  cave floor right | refused: No wall ahead to tunnel.  n 102  x 152..281
+  scree or stair right | refused: Ice and stone cannot be dug.  n 43  x 283..377
+  scree or stair left | refused: No wall ahead to tunnel.  n 42  x 282..378
+  scree or stair left | refused: Ice and stone cannot be dug.  n 3  x 351..355
+  over the cave floor left | refused: No wall ahead to tunnel.  n 25  x 226..279
+stair up, band coming down
+  run left | refused: Ice and stone cannot be dug.  n 211  x 35..230
+  run right | refused: Ice and stone cannot be dug.  n 675  x 34..286
+  cave floor left | TAKEN: 10 home  n 545  x 152..224
+  scree or stair right | refused: Ice and stone cannot be dug.  n 844  x 283..378
+  cave floor right | refused: No wall ahead to tunnel.  n 821  x 152..281
+  scree or stair left | refused: No wall ahead to tunnel.  n 727  x 281..378
+  scree or stair left | refused: There is nothing there to dig.  n 22  x 349..355
+  scree or stair left | refused: Ice and stone cannot be dug.  n 35  x 349..356
+  over the cave floor left | refused: No wall ahead to tunnel.  n 417  x 224..281
+  scree or stair right | refused: No wall ahead to tunnel.  n 11  x 281..282
+c. guard on #1: x 87..284 (t 2.1-10.2): 10 home
+c. guard on #2: x 88..285 (t 3.7-12.2): 9 home, 1 lost
+c. guard on #3: x 89..285 (t 5.2-13): 8 home, 2 lost
+c. guard on #4: x 88..280 (t 6.7-14.7): 0 home, 3 lost
+   glider on #0, guard on #1: 10 home
+   glider on #1, guard on #2: 9 home, 1 lost
+   glider on #2, guard on #3: 8 home, 2 lost
+   glider on #3, guard on #4: 0 home, 3 lost
+d. wrong first guard on #0, answered: {
+  'after 0 s': { '0 home, 3 lost': 2, '10 home': 64 },
+  'after 3 s': { '0 home, 3 lost': 4, '10 home': 62 },
+  'after 7 s': { '0 home, 3 lost': 4, '10 home': 62 },
+  'after 12 s': { '9 home, 1 lost': 4, '10 home': 62 },
+  'after 20 s': { '10 home': 66 },
+  'after 40 s': { '10 home': 66 }
+}
+   not ten: x 90 wait 0 glider after: 0 home, 3 lost | x 90 wait 0 glider first: 0 home, 3 lost | x 90 wait 3 glider after: 0 home, 3 lost | x 90 wait 3 glider first: 0 home, 3 lost | x 90 wait 7 glider after: 0 home, 3 lost | x 90 wait 7 glider first: 0 home, 3 lost | x 90 wait 12 glider after: 9 home, 1 lost | x 90 wait 12 glider first: 9 home, 1 lost | x 96 wait 3 glider after: 0 home, 3 lost | x 96 wait 3 glider first: 0 home, 3 lost | x 96 wait 7 glider after: 0 home, 3 lost | x 96 wait 7 glider first: 0 home, 3 lost | x 96 wait 12 glider after: 9 home, 1 lost | x 96 wait 12 glider first: 9 home, 1 lost
+end wall at now: answered before all are out: 115 of 347 under eight home (115 of them with the second guard at or behind the hole); after all are out: 0 of 133; Builds taken 0, Tunnels taken 0 of 84800 askings; first guard at x: 87x10 88x10 89x10 90x10 91x10 92x10 93x10 94x10 95x7 96x7 97x6 98x3 99x3 100x1 101x1 102x1 103x1 104x1 105x1 106x1 107x1 108x1

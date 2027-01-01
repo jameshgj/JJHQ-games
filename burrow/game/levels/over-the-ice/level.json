@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 16",
+    "name": "Over the Ice",
+    "title": "Critter Escape: Over the Ice",
+    "label": "Over the Ice: a cutaway of snow over soil with small lemmings",
+    "start": "The door is just behind the blue wall. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Ice cannot be dug. Look at where the snow begins.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 1,
+    "dig": 0,
+    "tunnel": 2,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.2,
+    "x": 288,
+    "y": 400,
+    "dir": 1
+  },
+  "door": {
+    "x": 372,
+    "y": 520
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 478,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 288,
+    "y": 400,
+    "flip": false
+  }
+}

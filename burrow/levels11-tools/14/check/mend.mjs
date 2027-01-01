@@ -1,0 +1,6 @@
+// would a burrow hole beyond the 11-high step (x 104) close the burrow? the level is changed in memory only
+import {R, F, level} from './mine.mjs'; import {quick, copy, auto, go} from './auto.mjs';
+for (const [x, y] of [[86, 389], [110, 400]]) { const lv = {...level, spawn: {...level.spawn, x, y}}; let taken = 0, asked = 0, ten = 0, n = 0, first = 0;
+  const q = quick(lv); while (!q.over) { R.step(q, F); if (!first && q.lost) first = q.time; }
+  for (let gx = x + 1; gx <= 285; gx += 6) for (const d of [1, 4]) { const s = quick(lv); let g = 0, t = 0; while (!s.over && !s.hopeless && s.time < 170) { if (!g && s.lems[0]?.x >= gx) { g = R.give(s, s.lems[0], 'guard'); t = s.time + d; } if (g && s.time < t && Math.round(s.time * 30) % 5 === 0) for (const b of s.lems) if (b.state === 'walk' && b.y < 420) { asked++; const c = {...s, grid: s.grid, counts: {...s.counts}, lems: s.lems.map((l) => ({...l})), emit() {}}; if (R.give(c, c.lems[b.id], 'build')) taken++; } if (g && s.time >= t) auto(s, {gl: 150, gx: 240, bx: 300}); R.step(s, F); } n++; if (s.home === 10) ten++; }
+  console.log(`hole at ${x},${y}: first loss with no taps ${first.toFixed(1)} s; Build tapped up there ${asked} times, taken ${taken}; wrong first guard answered: ten home ${ten} of ${n}`); }

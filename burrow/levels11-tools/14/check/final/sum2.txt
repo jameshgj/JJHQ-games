@@ -1,0 +1,16 @@
+games 22497 without any extra tap 10506 home -> games {"0":654,"8":301,"9":721,"10":20821}
+death places {"286,594 fall":3129,"286,594 fall WITH STAIR":44}
+wins that skip the idea 0
+causes {"glider to an odd one":118,"guard sent walking, no guard left":437,"guard sent walking":28,"guard sent walking, no guard left (nobody dead: stuck)":18,"both guards given at odd places (nobody dead: stuck)":51,"both guards given at odd places":2}
+glider to an odd one :: {"home":0,"lost":3,"t":14,"did":["glide #3 8.4s 170,400>"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[274,125,317]}
+glider to an odd one :: {"home":0,"lost":3,"t":14,"did":["glide #5 8.8s 101,400>"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[270,135,311]}
+glider to an odd one :: {"home":0,"lost":3,"t":14,"did":["glide #4 7.2s 100,400>"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[273,155,326]}
+guard sent walking, no guard left :: {"home":0,"lost":3,"t":22,"did":["release #1 11.2s 165,400<","release #6 13.4s 165,400>"],"left":{"g":0,"gl":0,"b":0,"t":1},"o":[133,165,371]}
+guard sent walking, no guard left :: {"home":0,"lost":3,"t":17,"did":["guard #0 1.3s 102,400>","release #0 5.1s 102,400<"],"left":{"g":0,"gl":0,"b":1,"t":1},"o":[115,131,369]}
+guard sent walking, no guard left :: {"home":0,"lost":3,"t":22,"did":["release #1 8.2s 189,400<","release #3 12.2s 178,400<"],"left":{"g":0,"gl":0,"b":0,"t":1},"o":[203,97,321]}
+guard sent walking :: {"home":0,"lost":5,"t":22,"did":["guard #0 1.3s 102,400>","release #0 10.0s 102,400<"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[266,211,317]}
+guard sent walking :: {"home":0,"lost":4,"t":19,"did":["guard #0 1.1s 98,400>","release #0 8.0s 98,400<"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[158,233,339]}
+guard sent walking :: {"home":0,"lost":3,"t":24,"did":["guard #0 1.5s 106,400>","release #0 12.8s 106,400<"],"left":{"g":1,"gl":0,"b":1,"t":1},"o":[96,175,345]}
+both guards given at odd places :: {"home":0,"lost":0,"t":170,"did":["guard #0 1.4s 104,400>","guard #3 8.1s 34,400<"],"left":{"g":0,"gl":0,"b":1,"t":1},"o":[216,178,355]}
+both guards given at odd places :: {"home":0,"lost":0,"t":170,"did":["guard #0 3.2s 145,400>","guard #2 3.9s 93,400>"],"left":{"g":0,"gl":0,"b":1,"t":1},"o":[190,267,316]}
+both guards given at odd places :: {"home":0,"lost":0,"t":170,"did":["guard #0 1.5s 108,400>","guard #2 6.1s 59,400<"],"left":{"g":0,"gl":0,"b":1,"t":1},"o":[204,170,316]}

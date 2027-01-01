@@ -1,0 +1,18 @@
+search: 20000 sims, 26 per second
+the-scout: need 8 of 10, seed 1
+1. DESIGNER: PASSES, home 10 of 10, lost 0, game time 73.0 s
+   jobs used/given: guard 1/2, tunnel 1/1, glide 1/1, build 1/1, guards sent walking 1
+   every tap late: 0.5 s passes, home 10; 1 s passes, home 10
+2. NO INPUT: home 0, lost 3, level lost or ended at 14.0 s
+3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)
+   glide (glide)     oooooo  longest winning 5 s
+   guard (guard)     oooxxx  longest winning 1 s
+   build (build)     ooooxx  longest winning 2 s
+   tunnel (tunnel)   ooooxx  longest winning 2 s
+   release (release) oooooo  longest winning 5 s
+   tightest: guard, safe window 1 s; tightest for all 10: guard, 1 s
+4. SLOPPY PLAYER (200 runs each): D=0.5 s passed 100%, all home 100%, mean home 10.00; D=1 s passed 100%, all home 100%, mean home 10.00; D=2 s passed 74%, all home 74%, mean home 7.40
+5. OTHER WINS (20000 sims, demo.js not used): no win found
+   most home by any searched plan: 1 (searched plans give jobs only, no guard is sent walking)
+   Finding nothing does not prove there is nothing.
+6. SUMMARY: cheapest known win none found; tightest tap guard 1 s; passed at D=1: 100%, all home 100%

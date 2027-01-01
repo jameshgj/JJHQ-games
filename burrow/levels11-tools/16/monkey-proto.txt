@@ -1,0 +1,1 @@
+proto {} random games 3000 passed 1.3% all ten 27 lost 0 longest fall 103 {"build+build+guard+tunnel+tunnel":30,"build+build+guard+tunnel":8,"build+build+guard+tunnel+tunnel+tunnel":1}

@@ -1,0 +1,217 @@
+== c-build
+walking LEFT 
+   356: nobody crosses
+   355..291: over the ice, ends 10 home, Builds left 1
+   290..287: too low, ends 10 home, Builds left 0
+   286..281: over the ice, ends 10 home, Builds left 1
+   280..246: too low, ends 10 home, Builds left 0
+   245..229: refused: No room to build here.
+   228..218: nobody crosses 
+   longest game 57 s
+walking RIGHT 
+   356: nobody crosses
+   355..339: refused: No room to build here.
+   338..229: too low, ends 10 home, Builds left 0
+   228..218: nobody crosses 
+   longest game 66 s
+== c-guard
+RIDGE guard on number 1 
+   156..154: nobody crosses
+   153..67: 0 in the pit, ends 10 home G0T1B1
+   66..57: nobody crosses 
+   longest game 52 s
+RIDGE guard on number 2 
+   156..154: nobody crosses
+   153..78: 1 in the pit, ends 10 home G0T0B0
+   77: 2 in the pit, ends 10 home G0T0B0
+   76: 1 in the pit, ends 10 home G0T0B0
+   75: 2 in the pit, ends 10 home G0T0B0
+   74: 1 in the pit, ends 10 home G0T0B0
+   73: 2 in the pit, ends 10 home G0T0B0
+   72..67: 1 in the pit, ends 10 home G0T0B0
+   66..57: nobody crosses 
+   longest game 70 s
+RIDGE guard on number 3 
+   156..154: nobody crosses
+   153..80: 2 in the pit, ends 10 home G0T0B0
+   79..77: 3 in the pit, ends 10 home G0T0B0
+   76: 2 in the pit, ends 10 home G0T0B0
+   75: 3 in the pit, ends 10 home G0T0B0
+   74: 2 in the pit, ends 10 home G0T0B0
+   73: 3 in the pit, ends 10 home G0T0B0
+   72..67: 2 in the pit, ends 10 home G0T0B0
+   66..57: nobody crosses 
+   longest game 79 s
+RIDGE guard on number 5 
+   156..154: nobody crosses
+   153..80: 4 in the pit, ends 10 home G0T0B0
+   79..77: 5 in the pit, ends 10 home G0T0B0
+   76: 4 in the pit, ends 10 home G0T0B0
+   75: 5 in the pit, ends 10 home G0T0B0
+   74: 4 in the pit, ends 10 home G0T0B0
+   73: 5 in the pit, ends 10 home G0T0B0
+   72..67: 4 in the pit, ends 10 home G0T0B0
+   66..57: nobody crosses 
+   longest game 79 s
+SHELF and tunnel guard on number 1 
+   228..192: 1 in the pit, ends 10 home G0T0B0
+   191..185: 0 in the pit, ends 10 home G0T0B0
+   184: nobody crosses
+   183..155: 0 in the pit, ends 10 home G0T0B0 
+   longest game 89 s
+SHELF and tunnel guard on number 2 
+   228..192: 2 in the pit, ends 10 home G0T0B0
+   191..185: 1 in the pit, ends 10 home G0T0B0
+   184: nobody crosses
+   183..155: 1 in the pit, ends 10 home G0T0B0 
+   longest game 89 s
+SHELF and tunnel guard on number 3 
+   228..192: 3 in the pit, ends 10 home G0T0B0
+   191..185: 2 in the pit, ends 10 home G0T0B0
+   184: nobody crosses
+   183..155: 2 in the pit, ends 10 home G0T0B0 
+   longest game 89 s
+SHELF and tunnel guard on number 5 
+   228..192: 5 in the pit, ends 10 home G0T0B0
+   191..185: 4 in the pit, ends 10 home G0T0B0
+   184: nobody crosses
+   183..155: 4 in the pit, ends 10 home G0T0B0 
+   longest game 92 s
+== c-pit
+all ten in the pit at 34.0 s, tray G1T1B1
+Build walking RIGHT 
+   12: nobody crosses
+   13..33: ends 10 home G1T0B0
+   34..37: ends 0 home NOT OVER G1T1B0
+   38..43: ends 10 home G1T0B0
+   44..55: refused: No room to build here.
+   56..66: nobody crosses 
+   longest 295 s
+Build walking LEFT 
+   12: nobody crosses
+   13..29: refused: No room to build here.
+   30..55: ends 0 home NOT OVER G1T1B0
+   56: nobody crosses
+   57..65: ends 0 home NOT OVER G1T1B0
+   66: nobody crosses 
+   longest 295 s
+Tunnel walking RIGHT (after a stair from x 20) 
+   12: nobody crosses
+   13..65: taken, ends 10 home G1T0B0
+   66: nobody crosses
+Tunnel walking LEFT 
+   12: nobody crosses
+   13..65: refused: Ice and stone cannot be dug.
+   66: nobody crosses
+Tunnel on the pit floor, no stair: refused: Ice and stone cannot be dug.
+== c-tunnel
+stair begun at 350 
+   355..223: taken, ends 10 home G0T1B1
+   222: nobody crosses
+   221..219: taken, ends 10 home G0T1B1
+   218: nobody crosses 
+   longest walk to the wall 5.5 s
+stair begun at 330 
+   355..219: taken, ends 10 home G0T1B1
+   218: nobody crosses 
+   longest walk to the wall 5.4 s
+stair begun at 310 
+   355..219: taken, ends 10 home G0T1B1
+   218: nobody crosses 
+   longest walk to the wall 5.4 s
+stair begun at 295 
+   355..219: taken, ends 10 home G0T1B1
+   218: nobody crosses 
+   longest walk to the wall 5.8 s
+while the builder lays piece n
+   1..11: refused: No wall ahead to tunnel. then ends 10 home G0T1B1
+   12: taken, ends 10 home G0T1B1
+== e-taps
+1 two Builds in one second at the blue wall
+   build#0@352.7,400 build#1@352.7,400 (5.2 s, tray G1T2B0) -> plain player 10, best 10 home [{}] 44 s: tunnel#1@229.2,364 guard#1@127.7,407 release#1@127.7,407 drop 106
+2 Build, and at once the Guard on the next one right behind the builder
+   build#0@349.8,400 guard#7@354,400 (12.1 s, tray G0T2B1) -> plain player 10, best 10 home [{}] 63 s: tunnel#0@224.7,364 release#7@354,400 build#2@17.2,467 tunnel#2@59.3,455 drop 58
+3 Guard, Tunnel and Build on the builder while it builds
+   build#0@345.7,400 (5.2 s, tray G1T2B1) refused guard: "It is busy building." tunnel: "It is busy building." build: "It is busy building." -> plain player 10, best 10 home [{}] 47 s: tunnel#0@222.1,364 guard#0@126.1,407 release#0@126.1,407 drop 106
+4 Build in the very moment it turns at the blue wall (still facing us)
+   build#0@355.7,400 (3.6 s, tray G1T2B1) -> plain player 10, best 10 home [{}] 49 s: tunnel#0@231,364 guard#0@126.8,407 release#0@126.8,407 drop 106
+5 Guard on the builder the moment the stair is done
+   build#0@345.7,400 guard#0@224.7,364 (13.9 s, tray G0T2B1) -> plain player 10, best 10 home [{}] 79 s: tunnel#3@233.4,367 release#0@224.7,367 build#1@20,467 tunnel#1@53.5,458 drop 57
+6 Guard the very tick the first one lands under the shelf
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@153.8,407 (20.4 s, tray G0T1B1) -> plain player 10, best 10 home [{}] 62 s: release#1@153.8,407 build#4@20.3,467 tunnel#4@53.6,458 drop 106
+7 Guard on the last unit of the shelf (x 154 to 155)
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@155,377 (20.1 s, tray G0T1B1) -> plain player 10, best 10 home [{}] 67 s: release#1@155,377 build#9@26.6,467 tunnel#2@47.2,461 drop 57
+8 Guard on the ridge, then Build on one it has just turned, towards the shaft
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@119.6,407 build#7@128,407 (22.1 s, tray G0T1B0) -> plain player 10, best 10 home [{}] 45 s: release#1@119.6,407 drop 106
+9 the same, in the last unit before the shaft (x 153)
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@119.6,407 (23.3 s, tray G0T1B1) refused build: "No room to build here." -> plain player 10, best 10 home [{}] 45 s: release#1@119.6,407 drop 106
+10 Build under the falling ones at the foot of the shaft
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@119.6,407 build#7@156.1,513 (24.1 s, tray G0T1B0) -> plain player 10, best 10 home [{}] 50 s: release#1@119.6,407 drop 106
+11 Build in the gallery so that the stair goes over the door (x 320)
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@119.6,407 build#8@320.3,522 (30.9 s, tray G0T1B0) -> plain player 10, best 10 home [{}] 67 s: release#1@119.6,407 drop 106
+12 Guard right in front of the door (x 362)
+   build#0@345.7,400 tunnel#1@234.7,367 (26.0 s, tray G1T1B1) refused build: "It is busy falling." -> plain player 10, best 10 home [{}] 73 s: guard#3@73.1,407 release#3@73.1,407 build#7@28.1,467 tunnel#7@61.4,456 drop 106
+13 two Tunnels in one second, the second on the next one on the stair
+   build#0@345.7,400 tunnel#1@239.6,367 tunnel#7@249.8,370 (16.6 s, tray G1T0B1) -> plain player 10, best 10 home [{}] 44 s: guard#1@129.2,407 release#1@129.2,407 drop 106
+14 second Build on the one that follows the builder up the half-built stair
+   build#0@345.7,400 build#1@332.7,394 (10.9 s, tray G1T2B0) -> plain player 10, best 10 home [{}] 47 s: tunnel#1@228.1,364 guard#1@128.9,407 release#1@128.9,407 drop 106
+15 Guard on the half-built stair, right behind the builder
+   build#0@345.7,400 guard#1@332.7,394 (10.9 s, tray G0T2B1) -> plain player 10, best 10 home [{}] 68 s: tunnel#0@220.9,364 release#1@332.7,394 build#1@24.9,467 tunnel#1@58.4,456 drop 57
+16 Build on the ridge straight under the ice curtain, walking left (x 124)
+   build#0@345.7,400 tunnel#1@234.7,367 build#1@123.7,407 (21.6 s, tray G1T1B0) -> plain player 9, best 9 home [{}] 282 s: guard#8@129.1,407 release#8@129.1,407 drop 106
+17 Build on the shelf, walking left (x 175)
+   build#0@345.7,400 tunnel#1@234.7,367 build#1@174.9,377 (19.3 s, tray G1T1B0) -> plain player 10, best 10 home [{}] 44 s: guard#1@128.9,407 release#1@128.9,407 drop 106
+18 Build on the last units of the ridge before the pit (x 72)
+   build#0@345.7,400 tunnel#1@234.7,367 build#1@71.6,407 (23.7 s, tray G1T1B0) -> plain player 9, best 9 home [{}] 284 s: guard#7@89,407 release#7@89,407 drop 106
+19 Guard in the pit on the first one there
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@39.9,467 (25.7 s, tray G0T1B1) -> plain player 10, best 10 home [{}] 68 s: release#1@39.9,467 build#9@25.3,467 tunnel#2@46.1,461 drop 57
+20 Guard on the ridge and sent on in the same second
+   build#0@345.7,400 tunnel#1@234.7,367 guard#1@119.6,407 release#1@119.6,407 (22.2 s, tray G0T1B1) -> plain player 10, best 10 home [{}] 67 s: build#9@23.3,467 tunnel#4@48.5,458 drop 106
+21 Tunnel on the ice step with the feet at 377, while another tunnels from the stair
+   build#0@345.7,400 tunnel#1@234.7,367 tunnel#7@225.9,364 (17.6 s, tray G1T0B1) -> plain player 10, best 10 home [{}] 44 s: guard#1@129,407 release#1@129,407 drop 106
+== cells
+spawn {"first":0.6,"every":1.2,"x":288,"y":400,"dir":1} door {"x":372,"y":520} need 8 of 10 | water cells 0
+x6 snow 255-278, ICE 279-493, snow 494-535
+x11 snow 255-281, ICE 282-487, snow 488-535
+x12 snow 255-282, ICE 283-314, air 315-372, ICE 373-376, air 377-466, snow 467-479, ICE 480-485, snow 486-535
+x30 snow 255-289, air 290-466, snow 467-535
+x55 snow 255-285, air 286-466, snow 467-535
+x56 snow 255-285, air 286-455, ICE 456-476, snow 477-535
+x61 snow 255-283, air 284-455, ICE 456-479, snow 480-535
+x65 snow 255-282, air 283-455, ICE 456-480, snow 481-535
+x66 snow 255-282, air 283-406, snow 407-455, ICE 456-479, snow 480-535
+x80 snow 255-280, air 281-406, snow 407-456, ICE 457-473, snow 474-535
+x110 snow 255-269, ICE 270-302, air 303-406, snow 407-535
+x118 snow 255-269, ICE 270-363, air 364-406, snow 407-535
+x124 snow 255-269, ICE 270-370, air 371-406, snow 407-535
+x130 snow 255-269, ICE 270-347, air 348-406, snow 407-535
+x140 snow 255-269, ICE 270-288, air 289-406, snow 407-535
+x153 snow 255-281, air 282-406, snow 407-535
+x154 snow 255-282, air 283-376, ICE 377-388, air 389-406, snow 407-465, air 466-488, snow 489-535
+x155 snow 255-282, air 283-376, ICE 377-388, air 389-406, snow 407-463, air 464-492, snow 493-535
+x156 snow 255-282, air 283-376, ICE 377-388, air 389-512, snow 513-535
+x170 snow 255-284, air 285-376, ICE 377-388, air 389-519, snow 520-535
+x183 snow 255-293, air 294-376, ICE 377-388, air 389-519, snow 520-535
+x184 snow 255-295, air 296-313, snow 314-376, ICE 377-411, snow 412-435, air 436-519, snow 520-535
+x200 snow 255-376, ICE 377-412, snow 413-445, air 446-516, snow 517-535
+x217 snow 255-376, ICE 377-416, snow 417-448, air 449-517, snow 518-535
+x218 snow 255-297, air 298-376, ICE 377-416, snow 417-448, air 449-517, snow 518-535
+x222 snow 255-295, air 296-376, ICE 377-414, snow 415-448, air 449-517, snow 518-535
+x227 snow 255-292, air 293-376, ICE 377-411, snow 412-447, air 448-516, snow 517-535
+x228 snow 255-291, air 292-399, snow 400-447, air 448-516, snow 517-535
+x290 snow 255-277, air 278-399, snow 400-448, air 449-518, snow 519-535
+x340 snow 255-280, air 281-399, snow 400-444, air 445-519, snow 520-535
+x355 snow 255-290, air 291-399, snow 400-417, ICE 418-424, snow 425-445, air 446-519, snow 520-535
+x356 snow 255-271, ICE 272-434, snow 435-445, air 446-519, snow 520-535
+x368 snow 255-268, ICE 269-434, snow 435-446, air 447-519, snow 520-535
+x379 snow 255-271, ICE 272-434, air 435-519, snow 520-535
+x380 snow 255-275, ICE 276-422, air 423-519, snow 520-535
+x384 snow 255-316, air 317-519, snow 520-535
+x400 snow 255-309, air 310-519, snow 520-535
+x467 snow 255-292, ICE 293-326, air 327-402, ICE 403-406, air 407-419, ICE 420-425, air 426-484, ICE 485-492, air 493-511, ICE 512-530, snow 531-535
+x468 snow 255-290, ICE 291-531, snow 532-535
+room air: 16037 cells, x 218-355, y 274-399
+LEFT  feet y 300-301: ICE at x142 | feet y 302-302: OUT at x150 | feet y 303-303: OUT at x153 | feet y 304-304: OUT at x157 | feet y 305-305: OUT at x162 | feet y 306-306: OUT at x172 | feet y 307-307: OUT at x174 | feet y 308-308: OUT at x176 | feet y 309-309: OUT at x177 | feet y 310-310: OUT at x178 | feet y 311-311: OUT at x179 | feet y 312-312: OUT at x180 | feet y 313-313: OUT at x181 | feet y 314-314: OUT at x182 | feet y 315-377: OUT at x183 | feet y 378-401: ICE at x227
+RIGHT feet y 300-401: ICE at x356
+71bf756de8ec8342b0121b38ae6652956b4a3ea39236de563871da66c99bcdb9
+DONE

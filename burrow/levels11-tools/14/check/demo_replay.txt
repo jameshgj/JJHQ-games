@@ -1,0 +1,4 @@
+demo at step 0.0333 10 home, 0 lost, 0 out, t 66.7 over last home at 66.73 entries used 5 of 5
+demo at step 0.0167 10 home, 0 lost, 0 out, t 66.7 over last home at 66.73 entries used 5 of 5
+demo at step 0.0500 10 home, 0 lost, 0 out, t 66.7 over last home at 66.75 entries used 5 of 5
+moved hole, not ten (first guard x/delay: home) {"111/1":0,"111/4":0,"117/1":0,"117/4":0}

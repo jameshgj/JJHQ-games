@@ -1,0 +1,13 @@
+two wrong taps: 358 games, still 8 or more 100 = 28%, homes {"0":229,"1":5,"2":4,"3":9,"4":4,"5":1,"6":4,"7":2,"9":4,"10":96}, deaths 0, longest drop 114
+16x guard room floor> + build room floor>
+13x guard room floor> + build room floor<
+10x guard room stair low< + build ridge<
+8x build room floor> + guard room floor>
+8x build room floor> + guard room stair low<
+8x guard room stair low< + build pit<
+8x guard room floor< + build ridge<
+7x build room floor> + guard room floor<
+7x guard room stair low> + build pit<
+6x guard room floor> + build ridge<
+6x guard room stair low> + build ridge<
+6x guard room stair low< + build room stair low<

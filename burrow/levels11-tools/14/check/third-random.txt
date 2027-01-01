@@ -1,0 +1,4 @@
+games 3132 without any extra tap 1479 home -> games {"0":89,"8":43,"9":96,"10":2904}
+death places {"286,594 fall":427,"286,594 fall WITH STAIR":5}
+wins that skip the idea 0
+causes {"glider to an odd one":17,"guard sent walking, no guard left":53,"both guards given at odd places":1,"glider to an odd one (nobody dead: stuck)":1,"guard sent walking, no guard left (nobody dead: stuck)":2,"guard sent walking":7,"both guards given at odd places (nobody dead: stuck)":8}

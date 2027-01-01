@@ -1,0 +1,11 @@
+rows by outcome (tap: mode {outcome: rows})
+glide: {"turn":{"all":41}}
+guard: {"turn":{"lost":11,"pass":15,"all":5,"stuck":18},"early":{"stuck":23}}
+build: {"turn":{"refused":118,"not reached":6,"all":20},"early":{"refused":18}}
+tunnel: {"turn":{"refused":172,"all":14,"not reached":23},"early":{"refused":72}}
+
+stuck / lost / timed out rows (merged by sweep.mjs: direction, x range, y, early or turn, home count, spare text)
+guard right x 87-96 y 400 lost 0 home (3 fall) [spare demo] first: 3 fall at 286,594
+guard right x 87-195 y 400 early stuck 0 home [spare 0]
+guard right x 201-285 y 400 stuck 0 home [spare 0]
+guard right x 287-305 y 594..567 lost 0 home (3 fall) [spare demo] first: 3 fall at 286,594

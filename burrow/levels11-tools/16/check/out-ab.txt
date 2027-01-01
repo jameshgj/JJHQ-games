@@ -1,0 +1,12 @@
+aimed seed 1: 1500 games, wins(8+) 294 = 19.6%, all ten 142, deaths 0, longest drop 106, left the room without a tunnel begun at y<=377: 0, 316 s
+  room tunnels begun at {"y377<":548,"y367<":121,"y370<":15,"y364<":215,"y361<":6,"y376<":19,"y373<":22}
+  homes {"0":766,"2":77,"3":76,"4":65,"5":75,"6":77,"7":70,"8":69,"9":83,"10":142} | still out at the end {"room floor":2943,"room stair low":2842,"pit":4142,"room stair top/step":385} | odd places 0
+stairs seed 2: 800 games, wins(8+) 1 = 0.1%, all ten 1, deaths 0, longest drop 106, left the room without a tunnel begun at y<=377: 0, 166 s
+  room tunnels begun at {"y377<":246,"y367<":64,"y370<":17,"y358<":23,"y364<":117,"y361<":38,"y346<":9,"y355<":9,"y373<":8,"y376<":12,"y349<":2,"y352<":4,"y374<":1}
+  homes {"0":796,"5":1,"6":1,"7":1,"10":1} | still out at the end {"pit":5232,"room stair top/step":133,"room stair low":1141,"room floor":1466} | odd places 0
+wild seed 3: 800 games, wins(8+) 3 = 0.4%, all ten 3, deaths 0, longest drop 106, left the room without a tunnel begun at y<=377: 0, 180 s
+  room tunnels begun at {"y377<":320,"y367<":70,"y364<":102,"y373<":9,"y355<":4,"y376<":7,"y346<":2,"y370<":10,"y361<":14,"y352<":1,"y358<":4,"y349<":1}
+  homes {"0":792,"2":1,"3":3,"6":1,"10":3} | still out at the end {"room floor":1597,"room stair top/step":206,"room stair low":1450,"pit":4700} | odd places 0
+child seed 4: 700 games, wins(8+) 0 = 0.0%, all ten 0, deaths 0, longest drop 106, left the room without a tunnel begun at y<=377: 0, 143 s
+  room tunnels begun at {"y377<":295,"y361<":21,"y364<":75,"y373<":7,"y370<":12,"y367<":61,"y376<":6,"y358<":6,"y352<":1,"y355<":3}
+  homes {"0":697,"1":1,"5":2} | still out at the end {"room floor":1468,"room stair low":1225,"pit":4109,"room stair top/step":187} | odd places 0

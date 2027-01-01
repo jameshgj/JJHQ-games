@@ -1,0 +1,2 @@
+late, random moments: home {"10":420} 
+early, by where the second guard stands: ten/pass/lost {"over 94":[382,0,0],"under 78":[0,11,56],"exactly on the hole":[0,2,9],"86 to 94":[77,0,0],"78 to 86":[0,11,52]}

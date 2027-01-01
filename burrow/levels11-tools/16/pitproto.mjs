@@ -1,0 +1,5 @@
+// is the pit's dead end (second Build from a LEFT walker there) in the prototype too?
+import {build} from './proto/shape3.mjs'; import {play} from './proto/lib.mjs';
+const P = build(), walk = (b) => b.state === 'walk' && !b.aim, noB = (s) => !s.lems.some((l) => l.alive && l.state === 'build'), inPit = (b) => walk(b) && b.y > 453 && b.y <= 467 && b.x < 66;
+const B1 = {job: 'build', when: (b) => walk(b) && b.dir < 0 && b.y === 400 && b.x <= 340 && b.x > 338}, T1 = {job: 'tunnel', after: [0], when: (b, s) => walk(b) && b.dir < 0 && b.y < 398 && b.x < 345 && b.x > 184 && noB(s)};
+for (const dir of [-1, 1]) { const r = []; for (let x = 12; x < 66; x++) { const q = play(P, [B1, T1, {job: 'build', after: [1], when: (b, s) => inPit(b) && b.dir === dir && Math.floor(b.x) === x && noB(s) && s.time > 40}, {job: 'tunnel', after: [2], when: (b, s) => inPit(b) && b.dir > 0 && noB(s)}], {stopStuck: false, limit: 150}); if (q.done[2]) r.push(x + ':' + q.home); } console.log('dir', dir, r.join(' ')); }

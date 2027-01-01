@@ -1,0 +1,21 @@
+// ten taps of the checker's own. Each: the odd tap(s) at their moment, then a sensible player goes on. node taps.mjs [number for the full log]
+import {R, F} from './mine.mjs'; import {quick, auto, onRun, under, stairUnderLip} from './auto.mjs'; const only = +process.argv[2] || 0;
+const A = (s, k) => s.lems[k], G = (s, b, j, n) => { const ok = R.give(s, b, j); n.push(`${s.time.toFixed(1)}s ${j} #${b.id + 1} at ${b.x.toFixed(0)},${b.y.toFixed(0)}${b.dir > 0 ? '>' : '<'} ${ok ? 'taken' : 'refused: ' + s.refusal.text}`); return true; }, Z = (s, b, n) => { R.release(s, b); n.push(`${s.time.toFixed(1)}s guard #${b.id + 1} sent walking`); return true; };
+const base = {gl: 150, gx: 250, bx: 320, wait: 1};
+const taps = [
+ ['glider only when the first is already in the air (y > 540)', {...base, gl: 999, air: 0}, [(s, n) => A(s, 0)?.y > 540 && G(s, A(s, 0), 'glide', n)]],
+ ['the two taps at the lip mixed up: guard on #1 at 280, glider on #2', {...base, gl: 999, gx: 999, air: 0}, [(s, n) => A(s, 0)?.x >= 280 && G(s, A(s, 0), 'guard', n), (s, n) => A(s, 0)?.state === 'guard' && G(s, A(s, 1), 'glide', n)], {gx: 200}],
+ ['glider on the holding guard after #1 went without', {...base, gl: 999, air: 0}, [(s, n) => s.lost > 0 && A(s, 1)?.state === 'guard' && G(s, A(s, 1), 'glide', n)], {gx: 150}, (s, n) => R.give(s, A(s, 1), 'guard')],
+ ['scout made a guard on the ramp (x 330, going up), sent on by my player', base, [(s, n) => A(s, 0)?.y > 440 && A(s, 0).x >= 330 && G(s, A(s, 0), 'guard', n)]],
+ ['scout made a guard in the crack, and the top guard sent walking 2 s later', {...base, hold: 1}, [(s, n) => A(s, 0)?.y > 585 && A(s, 0).state === 'walk' && G(s, A(s, 0), 'guard', n), (s, n) => A(s, 0)?.y > 585 && A(s, 0).state === 'guard' && s.time > 17 && A(s, 1)?.state === 'guard' && Z(s, A(s, 1), n)]],
+ ['scout made a guard on the stair, the band comes down on him', {...base, tx: 200}, [(s, n) => s.counts.build === 0 && A(s, 0).state === 'walk' && G(s, A(s, 0), 'guard', n)]],
+ ['top guard sent walking 1 s after a Build begun high (x 365)', {...base, bx: 365}, [(s, n) => A(s, 0)?.state === 'build' && (s.t5 ??= s.time) && s.time > s.t5 + 1 && Z(s, A(s, 1), n)]],
+ ['the same, and nobody puts it right (second guard never used)', {...base, bx: 365}, [(s, n) => A(s, 0)?.state === 'build' && (s.t5 ??= s.time) && s.time > s.t5 + 1 && Z(s, A(s, 1), n) && (s.counts.guard = 0, true)]],
+ ['Build and Tunnel tapped on the scout in the crack and going up', base, [(s, n) => A(s, 0)?.y > 585 && A(s, 0).state === 'walk' && (G(s, A(s, 0), 'build', n), G(s, A(s, 0), 'tunnel', n), true), (s, n) => A(s, 0)?.y > 440 && A(s, 0).x > 340 && (G(s, A(s, 0), 'build', n), G(s, A(s, 0), 'tunnel', n), true)]],
+ ['first guard at the burrow (x 100), Build on one inside it', base, [(s, n) => A(s, 0)?.x >= 100 && G(s, A(s, 0), 'guard', n), (s, n) => s.time > 5 && A(s, 1).x < 100 && G(s, A(s, 1), 'build', n)]],
+ ['first guard at the burrow (x 100), second at once on one behind the hole', {...base, gl: 999}, [(s, n) => A(s, 0)?.x >= 100 && G(s, A(s, 0), 'guard', n), (s, n) => A(s, 1)?.x < 82 && G(s, A(s, 1), 'guard', n), (s, n) => A(s, 1)?.state === 'guard' && s.time > 4.5 && G(s, A(s, 0), 'glide', n), (s, n) => A(s, 0)?.glide && s.time > 5.5 && Z(s, A(s, 0), n)]]];
+let i = 0; for (const [name, o, acts, later] of taps) { i++; if (only && only !== i) continue; const s = quick(), n = [], left = acts.slice(); let sawAll = 0; const em = s.emit; const ds = []; s.emit = (t, e) => { if (t === 'lost') ds.push(s.time.toFixed(1)); em(t, e); };
+  if (i === 3) { /* the holding guard is #2 */ }
+  while (!s.over && !s.hopeless && s.time < 170) { if (i === 3 && !s.g3 && A(s, 1)?.x >= 262) s.g3 = R.give(s, A(s, 1), 'guard'); for (let k = 0; k < left.length; k++) if (left[k](s, n)) { left.splice(k, 1); k--; }
+    if (i === 2 ? !left.length : i === 3 ? s.counts.glide === 0 || s.time > 30 : true) auto(s, {...o, ...(later && !left.length ? later : {})}); R.step(s, F); }
+  console.log(`${i}. ${name}\n     ${n.join('; ')}\n     -> ${s.home} home, ${s.lost} lost${ds.length ? ' at ' + ds.slice(0, 4).join(', ') : ''}, ${s.time.toFixed(0)} s${s.hopeless ? ', hopeless' : s.over ? '' : ', stuck'}; left ${JSON.stringify(Object.fromEntries(['guard', 'glide', 'build', 'tunnel'].map((k) => [k, s.counts[k]])))}`); if (only) console.log(s.log.join('\n')); }

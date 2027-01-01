@@ -1,0 +1,2 @@
+one guard: asked 1593354 {"build noRoom":1196535,"tunnel noWall":85705,"tunnel hard":311114} least x 86.000
+two guards: asked 486571 {"build noRoom":364589,"tunnel noWall":48860,"tunnel hard":73122} least x 86.000

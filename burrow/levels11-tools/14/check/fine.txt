@@ -1,0 +1,16 @@
+build on the ramp <: 284-294.75 no:noRoom | 295-377 taken home 10
+build on the run and in the burrow <: 40-46.75 no:noRoom | 47-102.75 TAKEN | 103-285.75 no:noRoom
+tunnel on the ramp <: 284-377 no:hard
+tunnel on the run and in the burrow <: 40-285.75 no:hard
+build on the ramp >: 284-377 no:noRoom
+build on the run and in the burrow >: 40-85.75 TAKEN | 86-285.75 no:noRoom
+tunnel on the ramp >: 284-377 no:hard
+tunnel on the run and in the burrow >: 40-86.75 no:noWall | 87-285.75 no:hard
+deepest drop on a stair 170 from x 295.0 | shallowest 96 from x 376.0 from x 7.2 s | pieces laid -> places {"1":50,"12":770}
+tunnel tapped going <, stair from 296: 284-152 taken 10
+tunnel tapped going <, stair from 300: 289-152 taken 10
+tunnel tapped going <, stair from 310: 189-183 no:noWall | 182-152 taken 10
+tunnel tapped going <, stair from 325: 203-198 no:noWall | 196-152 taken 10
+tunnel tapped going <, stair from 340: 218-212 no:noWall | 211-152 taken 10
+tunnel tapped going <, stair from 355: 234-227 no:noWall | 227-152 taken 10
+tunnel tapped going <, stair from 370: 249-242 no:noWall | 242-152 taken 10

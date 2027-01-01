@@ -1,0 +1,103 @@
+# builds Level 14's blueprint ("The Scout"). usage: python3 gen14.py <out folder> [key=value ...]
+# Every number that matters to play is a parameter here; the defaults are the level as installed.
+import json, math, os, sys
+P = dict(
+    S=400,                # the run: its floor (feet at y = S)
+    sx=86,                # spawn and burrow hole
+    xw=34,                # the run's left end, behind the burrow hole: the band that is turned back walks past the hole
+    gap=20,               # the run's roof above its floor: a lemming walks under it (17), a stair does not fit (21)
+    L=286,                # the lip: the first column with no floor. The band falls down this column
+    over=5,               # the roof reaches this far past the lip, so that a Build at the lip is refused too
+    u=3,                  # the lip stands this far out over the gallery's edge (E = L - u)
+    thick=50,             # the shelf under the run
+    D0=162,               # from the run's floor down to the gallery's floor
+    notch=42,             # the gallery's edge above the foot of the notch
+    n1=12, h1=30,         # the steep foot of the scree: h1 up in n1 along, right from the gallery's edge
+    W=95, slope=0.62,     # where the rock wall stands (from E), and the scree's slope
+    plug0=116, plug1=152, # the snow plug; the longest stair ends at x 166, clear of it
+    door=70, dx0=30,      # the door, and the left end of its room
+    gallery=60,           # the height of the gallery by the plug
+    every=1.5, first=0.6,
+    guard=2, glide=1, build=1, tunnel=1,
+    top=296,              # the snow's surface
+)
+for a in sys.argv[2:]:
+    k, v = a.split('=')
+    if k not in P: sys.exit('no parameter ' + k)
+    P[k] = float(v) if '.' in v else int(v)
+globals().update(P)
+E = L - u
+F0 = S + D0               # the gallery's floor
+C = F0 + notch            # the foot of the notch
+X = E + W                 # the rock wall
+def rect(m, x0, y0, x1, y1, crisp=True):
+    s = {"mat": m, "rect": [x0, y0, x1, y1]}
+    if crisp: s["crisp"] = True
+    return s
+def poly(m, pts, crisp=True):
+    s = {"mat": m, "poly": pts}
+    if crisp: s["crisp"] = True
+    return s
+yt = C - h1 - slope * (W - n1)          # the top of the scree, at the wall
+# the roof hangs 18.5 to 20 above the run's floor: uneven to look at, and low enough everywhere that no stair fits
+roof = [(xw, 0), (xw + 7, 1.2)] + [(x, 0.7 + 0.8 * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(xw + 14, L - 12, 7)] + [(L - 8, 1.1), (L + over, 0)]
+shapes = [
+    {"mat": "snow", "band": [0, 480], "top": top, "bottom": 790},
+    {"mat": "soil", "band": [0, 480], "top": 720, "bottom": 1040, "wobble": [7, 0]},
+    {"mat": "stone", "band": [0, 480], "top": 975, "bottom": 1040, "wobble": [8, 0]},
+    # the cleft between the snow and the rock, open to the sky
+    poly("air", [[L + over, top - 30], [X, top - 30], [X, yt], [E + n1, C - h1], [E, C], [E, S + 40], [L + over, S + 40]], False),
+    # the big cave under the run, lower towards the plug
+    poly("air", [[E + 4, S + thick], [E - 44, S + thick], [plug1 + 24, F0 - gallery - 2], [plug1, F0 - gallery + 10], [plug1, F0], [E + 4, F0]], False),
+    # the door's room
+    poly("air", [[dx0, F0 - gallery + 12], [dx0 + 14, F0 - gallery], [plug0 - 14, F0 - gallery], [plug0, F0 - gallery + 12], [plug0, F0], [dx0, F0]], False),
+    # the rock: a wall on the right that goes down to the bed of the picture (painted after the air, so that the cleft's
+    # back wall stays snow). Kept 6 units off the cleft; the exact edge is drawn below
+    poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E + 24, C + 90], [E + 2, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
+    # --- what play hangs on, drawn exactly
+    # the run: as low as a dug tunnel from end to end, also behind the burrow hole. A stair does not fit, so every Build up here is
+    # refused and kept. Its roof is ice: a tunnel is 21 tall and would clip it, so every Tunnel is refused and kept too
+    poly("ice", [[xw - 9, S - gap - 15], [xw + 60, S - gap - 19], [L - 110, S - gap - 15], [L - 60, S - gap - 17], [L + over - 2, S - gap - 15], [L + over - 2, S - gap - 3], [xw - 9, S - gap - 3]], False),
+    rect("ice", xw - 8, S - gap - 7, L + over, S - gap),
+    rect("ice", xw - 8, S - gap - 7, xw, S + 9),                         # its end wall
+    rect("air", xw, S - gap, L + over, S),
+    poly("ice", [[xw, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
+    rect("snow", xw, S, L, S + 12),                                     # the run's floor
+    poly("snow", [[L - 40, S + 12], [L, S + 12], [L, S + thick - 16], [L - 5, S + thick - 6], [L - 15, S + thick - 1], [L - 27, S + thick - 3], [L - 40, S + thick - 9]]),  # the shelf's front
+    rect("air", L, S - gap, L + 34, S + thick),
+    rect("air", E, S + thick, L + 34, F0),                               # the fall
+    poly("ice", [[E - 42, F0 + 3], [E - 3, F0 + 3], [E - 3, C + 16], [E - 17, C + 12], [E - 31, F0 + 28]], False),
+    rect("air", plug1, F0 - 24, E, F0),                                  # the gallery, flat right up to the plug
+    rect("ice", E - 12, F0, E, C + 10),                                  # its edge: a face of ice
+    rect("snow", plug1 - 4, F0, E - 38, F0 + 8),
+    rect("ice", E - 38, F0, E, F0 + 9),
+    poly("air", [[E, S + thick + 20], [X, S + thick + 20], [X, yt], [E + n1, C - h1], [E, C]]),
+    poly("stone", [[E, C], [E + n1, C - h1], [X, yt], [X, yt - 46], [X + 14, yt - 46], [X + 14, yt + 14], [E + n1 + 8, C - h1 + 16], [E, C + 20]]),
+    rect("snow", plug0, F0 - 26, plug1, F0),                             # the plug, exact where the tunnel goes
+    rect("stone", dx0 - 8, F0, plug1 - 4, F0 + 16),                      # a slab under the door's room and the plug
+    rect("air", dx0 + 8, F0 - 24, plug0, F0),
+]
+bp = {
+    "name": "The Scout", "kicker": "Level 14",
+    "start": "It is a long way down, and there is only one glider. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "One goes down first. The others wait until the landing is ready.",
+    "total": 10, "need": 8,
+    "jobs": {"guard": guard, "glide": glide, "tunnel": tunnel, "build": build},
+    "spawn": {"x": sx, "y": S, "dir": 1, "first": first, "every": every},
+    "burrow": {"x": sx, "y": S, "flip": False},
+    "door": {"x": door, "y": F0},
+    "teaches": "One goes ahead and makes the way safe for the rest.",
+    "solution": [
+        {"text": "Give the first one a glider. It goes down alone.", "at": [L + 24, S + 60]},
+        {"text": "Make the next one a guard. The rest wait.", "at": [L - 40, S - 32]},
+        {"text": "As it comes back down the slope, build over the gap.", "at": [E + 62, C - h1 - slope * 50 - 26]},
+        {"text": "Tunnel through the snow to the door.", "at": [plug1 + 26, F0 - 26]},
+        {"text": "Send the guard walking. Everyone lands on the steps.", "at": [L - 84, S - 32]},
+    ],
+    "labels": {"ice": [E - 62, C + 22], "snow": [180, S + 62], "stone": [424, 640], "soil": [150, 860]},
+    "shapes": shapes,
+}
+os.makedirs(sys.argv[1], exist_ok=True)
+json.dump(bp, open(sys.argv[1] + '/blueprint.json', 'w'), indent=1)
+print('E', E, 'L', L, 'F0', F0, 'foot', C, 'wall', X, 'scree top', round(yt, 1), 'drop at the lip about', round(C - S - h1 / n1 * u, 1))

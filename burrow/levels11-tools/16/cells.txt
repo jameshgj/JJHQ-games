@@ -1,0 +1,1 @@
+OK (room roof at least 108 above its floor; snow face x 218 from y 298; spawn {"first":0.6,"every":1.2,"x":288,"y":400,"dir":1}, door {"x":372,"y":520}, jobs {"guard":1,"dig":0,"tunnel":2,"slant":0,"climb":0,"glide":0,"build":2})

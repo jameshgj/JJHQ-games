@@ -1,0 +1,3 @@
+the-scout: 1000 games, won 225, lost 419, stuck at 400 s 356 (passed 227, finish() 26); 40562 actions (3080 jobs taken, 1176 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 16828, nobody 399, noRoom 2584, job 133, hard 3404, climb 602, gone 2472, over 705, building 136, noWall 560, nothing 26, guard 466, falling 285, digging 3, leaving 1
+exit 0

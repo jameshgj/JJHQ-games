@@ -1,0 +1,12 @@
+seed 13
+over-the-ice: 1000 games, won 186, lost 35, stuck at 400 s 779 (passed 196, finish() 35); 55802 actions (3031 jobs taken, 812 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: hard 9916, none 27521, noWall 1076, climb 897, guard 237, over 264, building 520, job 183, nothing 188, nobody 343, falling 79, noRoom 177, headingTunnel 14, digging 11, gone 29, edge 4, leaving 1
+seed 59
+over-the-ice: 1000 games, won 172, lost 42, stuck at 400 s 786 (passed 193, finish() 42); 59893 actions (3087 jobs taken, 808 releases); stuck flag withdrawn without help in 1 games; guards that fell 0; failed games 0
+  refusals: none 29438, nobody 417, building 531, noWall 1085, hard 10832, climb 946, guard 278, over 308, nothing 211, noRoom 204, job 202, falling 89, headingTunnel 18, gone 79, digging 10, leaving 5, edge 1
+seed 17
+over-the-ice: 1000 games, won 168, lost 22, stuck at 400 s 810 (passed 185, finish() 22); 61055 actions (3143 jobs taken, 817 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: nobody 449, none 29999, guard 248, climb 1050, hard 10933, over 204, nothing 213, noWall 1266, building 600, noRoom 170, gone 96, digging 14, job 228, headingTunnel 25, falling 69, leaving 2, edge 1
+seed 71
+over-the-ice: 1000 games, won 183, lost 34, stuck at 400 s 783 (passed 204, finish() 34); 54964 actions (3098 jobs taken, 804 releases); stuck flag withdrawn without help in 1 games; guards that fell 0; failed games 0
+  refusals: nothing 222, none 26856, hard 9503, climb 838, noRoom 190, noWall 1203, building 440, guard 265, headingTunnel 21, digging 12, job 186, falling 67, nobody 359, over 263, gone 55, edge 6, leaving 1

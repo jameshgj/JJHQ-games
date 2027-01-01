@@ -1,0 +1,6 @@
+// deaths with a stair under the lip: had the dead one left the lip before the piece under it was laid?
+import {R, F} from './mine.mjs'; import {quick, auto, onRun, stairUnderLip} from './auto.mjs'; let seed = 4242; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; const until = Date.now() + 100000; let n = 0, race = 0, real = [], dead = 0;
+while (Date.now() < until) { n++; const s = quick(), o = {gl: 150, gx: 150 + rnd() * 120, bx: 297 + rnd() * 75, wait: 99, hands: 0.3}; let built = 0, at = 0; const left = {}, rel = rnd() * 9; const em = s.emit;
+  s.emit = (t, e) => { if (t === 'lost') { dead++; if (at) { const id = s.lems.findIndex((b) => b.state === 'dead' && b.t === 0); left[id] < at ? race++ : real.push([id, left[id], at, e.x, e.y]); } } em(t, e); };
+  while (!s.over && !s.hopeless && s.time < 60) { auto(s, o); if (!built && s.counts.build === 0) built = s.time; if (built && s.time > built + rel) for (const b of s.lems) if (b.alive && b.state === 'guard') R.release(s, b); if (!at && stairUnderLip(s)) at = s.time; for (const b of s.lems) if (b.state === 'fall' && left[b.id] === undefined) left[b.id] = s.time; R.step(s, F); } }
+console.log('games', n, 'dead', dead, 'dead with a stair there: left the lip before it', race, ', after it', real.length, JSON.stringify(real.slice(0, 5)));

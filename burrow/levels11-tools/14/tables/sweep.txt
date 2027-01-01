@@ -1,0 +1,79 @@
+the-scout: need 8 of 10, jobs guard 2, tunnel 1, glide 1, build 1; the demo: all (10 home)
+
+glide (glide): 41 tries
+  right  x 87-285   y 400       all
+  total: all 41
+
+guard (guard): 72 tries
+  right  x 87-96    y 400       lost 0 home (3 fall) [spare demo]  first: 3 fall at 286,594
+  right  x 87-195   y 400       early stuck 0 home [spare 0]
+  right  x 102-131  y 400       pass 8 home (2 fall)  first: 2 fall at 286,594
+  right  x 135-171  y 400       pass 9 home (1 fall)  first: 1 fall at 286,594
+  right  x 175-196  y 400       all
+  right  x 201-285  y 400       stuck 0 home [spare 0]
+  right  x 287-305  y 594..567  lost 0 home (3 fall) [spare demo]  first: 3 fall at 286,594
+  total: lost 11, stuck 41, pass 15, all 5
+
+build (build): 162 tries
+  right  x 34-121   y 400       refused: No room to build here.
+  right  x 90-96    y 400       early refused: No room to build here.
+  right  x 105-111  y 400       early refused: No room to build here.
+  right  x 120-125  y 400       early refused: No room to build here.
+  right  x 130-160  y 400       refused: No room to build here.
+  right  x 166-170  y 400       early refused: No room to build here.
+  right  x 170-230  y 400       refused: No room to build here.
+  right  x 186-186  y 400       early refused: No room to build here.
+  right  x 195-201  y 400       early refused: No room to build here.
+  right  x 221-221  y 400       early refused: No room to build here.
+  right  x 235-256  y 400       not reached
+  right  x 236-260  y 400       early refused: No room to build here.
+  right  x 262-285  y 400       refused: No room to build here.
+  right  x 283-375  y 602..524  refused: No room to build here.
+  left   x 35-232   y 400       refused: No room to build here.
+  left   x 240-240  y 400       not reached
+  left   x 300-378  y 571..522  all
+  left   x 285-294  y 599..574  refused: No room to build here.
+  total: refused 136, not reached 6, all 20
+
+tunnel (tunnel): 281 tries
+  right  x 34-35    y 400       refused: Ice and stone cannot be dug.
+  right  x 41-45    y 400       early refused: Ice and stone cannot be dug.
+  right  x 44-230   y 400       refused: Ice and stone cannot be dug.
+  right  x 87-100   y 400       early refused: Ice and stone cannot be dug.
+  right  x 111-111  y 400       early refused: Ice and stone cannot be dug.
+  right  x 135-140  y 400       early refused: Ice and stone cannot be dug.
+  right  x 155-160  y 400       early refused: Ice and stone cannot be dug.
+  right  x 170-170  y 400       early refused: Ice and stone cannot be dug.
+  right  x 186-186  y 400       early refused: Ice and stone cannot be dug.
+  right  x 201-201  y 400       early refused: Ice and stone cannot be dug.
+  right  x 225-225  y 400       early refused: Ice and stone cannot be dug.
+  right  x 235-286  y 400       not reached
+  right  x 236-285  y 400       early refused: Ice and stone cannot be dug.
+  right  x 286-331  y 524..536  not reached
+  right  x 356-371  y 536..527  early refused: Ice and stone cannot be dug.
+  right  x 330-345  y 551..542  early refused: Ice and stone cannot be dug.
+  right  x 152-280  y 562       refused: No wall ahead to tunnel.
+  right  x 310-321  y 564..558  early refused: Ice and stone cannot be dug.
+  right  x 287-301  y 594..569  early refused: Ice and stone cannot be dug.
+  right  x 283-375  y 602..524  refused: Ice and stone cannot be dug.
+  left   x 35-75    y 400       refused: Ice and stone cannot be dug.
+  left   x 49-49    y 400       early refused: Ice and stone cannot be dug.
+  left   x 69-79    y 400       early refused: Ice and stone cannot be dug.
+  left   x 85-126   y 400       refused: Ice and stone cannot be dug.
+  left   x 99-115   y 400       early refused: Ice and stone cannot be dug.
+  left   x 130-130  y 400       early refused: Ice and stone cannot be dug.
+  left   x 135-232  y 400       refused: Ice and stone cannot be dug.
+  left   x 140-140  y 400       early refused: Ice and stone cannot be dug.
+  left   x 155-155  y 400       early refused: Ice and stone cannot be dug.
+  left   x 165-165  y 400       early refused: Ice and stone cannot be dug.
+  left   x 180-190  y 400       early refused: Ice and stone cannot be dug.
+  left   x 200-214  y 400       early refused: Ice and stone cannot be dug.
+  left   x 230-230  y 400       early refused: Ice and stone cannot be dug.
+  left   x 240-240  y 400       not reached
+  left   x 219-340  y 506..539  refused: No wall ahead to tunnel.
+  left   x 355-378  y 537..522  refused: No wall ahead to tunnel.
+  left   x 349-378  y 540..522  early refused: Ice and stone cannot be dug.
+  left   x 344-350  y 543..540  refused: Ice and stone cannot be dug.
+  left   x 154-218  y 562       all
+  total: refused 244, all 14, not reached 23
+307.3 s

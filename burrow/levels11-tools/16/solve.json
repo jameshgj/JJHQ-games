@@ -1,0 +1,389 @@
+{
+ "level": "over-the-ice",
+ "seed": 1,
+ "need": 8,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "allHome": true,
+  "releases": 1,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
+  "lost": 0,
+  "time": 46.033,
+  "jobsUsed": 3,
+  "jobs": "guard + tunnel + build",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 0,
+  "ended": false,
+  "time": 180.033
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "build",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     0,
+     0
+    ],
+    "safeAll": 2
+   },
+   {
+    "key": "tunnel",
+    "job": "tunnel",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false
+    ],
+    "safe": 3,
+    "longest": 3,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     0
+    ],
+    "safeAll": 3
+   },
+   {
+    "key": "guard",
+    "job": "guard",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false
+    ],
+    "safe": 3,
+    "longest": 3,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     0
+    ],
+    "safeAll": 3
+   },
+   {
+    "key": "release",
+    "job": "release",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   }
+  ],
+  "tightest": "build"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 0.945,
+   "home": 9.945
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 0.97,
+   "home": 9.97
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 0.925,
+   "home": 9.925
+  }
+ ],
+ "search": {
+  "sims": 20000,
+  "winningRuns": 4538,
+  "mostHome": 10,
+  "fewerThanDesigner": false,
+  "jobSets": [
+   "guard + tunnel + build",
+   "tunnel + build x2",
+   "guard + tunnel + build x2",
+   "guard + tunnel x2 + build",
+   "tunnel x2 + build x2",
+   "guard + tunnel x2 + build x2"
+  ],
+  "cheapest": {
+   "jobs": "guard + tunnel + build",
+   "home": 9,
+   "time": 51.2,
+   "actions": [
+    {
+     "t": 12.03,
+     "step": 361,
+     "id": 5,
+     "job": "build"
+    },
+    {
+     "t": 20,
+     "step": 600,
+     "id": 3,
+     "job": "tunnel"
+    },
+    {
+     "t": 29.8,
+     "step": 894,
+     "id": 3,
+     "job": "guard"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "guard + tunnel + build",
+    "home": 9,
+    "time": 51.2,
+    "actions": [
+     {
+      "t": 12.03,
+      "step": 361,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 20,
+      "step": 600,
+      "id": 3,
+      "job": "tunnel"
+     },
+     {
+      "t": 29.8,
+      "step": 894,
+      "id": 3,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "tunnel + build x2",
+    "home": 10,
+    "time": 60.333,
+    "actions": [
+     {
+      "t": 10.03,
+      "step": 301,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 20.7,
+      "step": 621,
+      "id": 3,
+      "job": "tunnel"
+     },
+     {
+      "t": 30.03,
+      "step": 901,
+      "id": 3,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + tunnel + build x2",
+    "home": 9,
+    "time": 49.233,
+    "actions": [
+     {
+      "t": 12.17,
+      "step": 365,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 20.43,
+      "step": 613,
+      "id": 7,
+      "job": "tunnel"
+     },
+     {
+      "t": 27.27,
+      "step": 818,
+      "id": 2,
+      "job": "build"
+     },
+     {
+      "t": 30.5,
+      "step": 915,
+      "id": 7,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + tunnel x2 + build",
+    "home": 9,
+    "time": 49.233,
+    "actions": [
+     {
+      "t": 12.13,
+      "step": 364,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 22.53,
+      "step": 676,
+      "id": 7,
+      "job": "tunnel"
+     },
+     {
+      "t": 28.2,
+      "step": 846,
+      "id": 8,
+      "job": "tunnel"
+     },
+     {
+      "t": 30.5,
+      "step": 915,
+      "id": 7,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "tunnel x2 + build x2",
+    "home": 10,
+    "time": 66.667,
+    "actions": [
+     {
+      "t": 12.03,
+      "step": 361,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 27.77,
+      "step": 833,
+      "id": 9,
+      "job": "tunnel"
+     },
+     {
+      "t": 29.07,
+      "step": 872,
+      "id": 0,
+      "job": "tunnel"
+     },
+     {
+      "t": 36.77,
+      "step": 1103,
+      "id": 0,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + tunnel x2 + build x2",
+    "home": 9,
+    "time": 47.1,
+    "actions": [
+     {
+      "t": 10.87,
+      "step": 326,
+      "id": 3,
+      "job": "build"
+     },
+     {
+      "t": 12.17,
+      "step": 365,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 20.43,
+      "step": 613,
+      "id": 7,
+      "job": "tunnel"
+     },
+     {
+      "t": 27.87,
+      "step": 836,
+      "id": 8,
+      "job": "tunnel"
+     },
+     {
+      "t": 30.5,
+      "step": 915,
+      "id": 7,
+      "job": "guard"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 3 jobs (guard + tunnel + build); tightest tap build 2 s; passed at D=1: 100%, all home 97%"
+}

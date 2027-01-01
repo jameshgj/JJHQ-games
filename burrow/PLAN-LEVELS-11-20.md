@@ -276,3 +276,25 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   pictures) plays whole: `check_packed` 77 ok, 0 failed. `toolkit/setup.sh` now packs the levels that exist, flat
   pictures allowed, so that a new worker machine still reports READY. Nine full-test rows (F1 to F9) wait for P20.
   STEP H (the stuck card) started with a fresh Sonnet helper. Idea noted, not built: a level picker.
+- 1 Jan, 15:53: LEVELS 14 AND 16 joined; their picture chats (X14, X16) started.
+  LEVEL 14 (The Scout), READY at 15:27: a low run under ice to a lip with a fall of 194; one glider goes down, lays a
+  stair that both catches the band under the lip and is its own way over a crack into the cave, then tunnels to the
+  door; the guard is sent walking last. Tray Glide 1, Guard 2 (one spare, so that a Guard wrongly put on the first
+  lemming can be answered with ten home), Tunnel 1, Build 1. Every Build and Tunnel tap is right or refused and kept;
+  the only lost rows are a Guard set too late or on the scout below with nobody holding the band; no win skips the
+  idea; fuzz 0 failed on four seeds; three looks by an Opus checker, the first two each made the level better. Ten home
+  in 74.8 s here. Its checker calls it a little easy for its place; left so.
+  LEVEL 16 (Over the Ice), READY at 15:22: a closed room; the wall by the door is ice to the top, the other is snow on
+  an ice step 23 high; a stair begun far back lifts a tunnel over the ice (2.8's R3); beyond the wall a Guard on the
+  ridge turns the band into the shaft that leads home; a pit that hurts nobody is the second chance, by the same idea
+  in small. Tray as the table's. Nobody can ever be lost; random tapping passes 1.1 per cent; no win leaves the room
+  without a stair. Ten home in 50.4 s here.
+  From their notes, for the rules pass after this release: where a stair's last twig ends 1 to 4 units short of an
+  ice top within a step, walkers do not get up (Level 16: a first Build at x 287 to 290 costs the spare; in the pit a
+  Build at x 34 to 37 ends the game); a Tunnel tapped while the stair is still being built says "No wall ahead to
+  tunnel." though the builder is the reason. Both chats say what Step H is for: the stuck card comes up while the
+  level's own idea can still save all ten.
+  Also at 15:53: L19's ground is final and proved, its last searches running; L15 is in its second check; L18 and L20
+  are still building shapes; the pictures of 13 and 17 are made and in their independent checks; Step H's retest is
+  running; Level 12's second round has its decoys in (the know-nothing tapper now wins 1 to 6 per cent, the clumsy
+  knower 99.6) and is finishing its proofs.
