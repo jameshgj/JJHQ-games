@@ -659,10 +659,9 @@ function giveTunnel(state, b) {
   if (there === 'side') return 'edge';
   const plain = bite(state, b, 'tunnel');               // what stands ahead of it, floor or no floor, says why
   if (plain === 'hard' || here === 'hard' || there === 'hard') return 'hard';
-  // R1: stair pieces alone, and no wall to walk on to. On a stair, only where they are in the very first bite: further off
-  // they are the stair it stands on, and what is wrong is that no wall is there.
-  const x1 = b.x + b.dir * (7 + 9 * 0.02);
-  if (onStair ? inBox(state, Math.min(b.x, x1), b.y - 21, Math.max(b.x, x1), b.y - 0.01) === 'stair' : here === 'stair') return 'nothing';
+  // R1: stair pieces alone ahead, and no wall to walk on to. For one on a stair they are the stair it stands on, and what
+  // is wrong is that no wall is there: R3's line
+  if (!onStair && here === 'stair') return 'nothing';
   // given right at the side of the level, facing out of it
   if (plain === 'edge' && (b.x - state.level.size.w / 2) * b.dir > 0) return 'edge';
   return 'noWall';
