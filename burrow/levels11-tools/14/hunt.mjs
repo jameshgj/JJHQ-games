@@ -19,7 +19,8 @@ for (const v of variants) {
       moves.push({job, here, t: here ? (rnd() < 0.6 ? 0 : rnd() * 50) : rnd() * 70, skip: here && rnd() < 0.3 ? 1 + (rnd() * 4 | 0) : 0, last: -1});
     }
     const used = [], guards = new Map(); let freed = 0;
-    while (!s.over && !s.hopeless && s.time < 240) {
+    while (!s.over && s.time < 240) {
+      if (s.hopeless && s.home + s.lems.filter((b) => b.alive).length + s.level.total - s.spawned <= best) break;   // cannot beat the best so far, nor win
       for (const m of moves) {
         if (m.done || s.time < m.t) continue;
         let b = null;

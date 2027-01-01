@@ -1,0 +1,7 @@
+base: 10 home
+{"after8":{"plays":2036,"ten":2010,"home":20152},"standing":{"plays":2036,"ten":2009,"home":20149}}
+23 x | standing | run | R | glider | before own guard | 1 home, 9 lost (hopeless) | x 152..250 t 3.6..8 ids 0 | e.g. #0 x 152 t 3.6 deaths {"how":"fall","x":286.3,"y":594,"t":31.93}
+21 x | after8 | run | R | glider | before own guard | 1 home, 9 lost (hopeless) | x 161..250 t 4..8 ids 0 | e.g. #0 x 161 t 4 deaths {"how":"fall","x":286.3,"y":594,"t":18.67}
+4 x | standing | run | R | plain | before own guard | 9 home, 1 lost | x 87..143 t 0.6..3.2 ids 0 | e.g. #0 x 87 t 0.6 deaths {"how":"fall","x":286.1,"y":594,"t":34.63}
+3 x | after8 | run | R | plain | before own guard | 9 home, 1 lost | x 100..143 t 1.2..3.2 ids 0 | e.g. #0 x 100 t 1.2 deaths {"how":"fall","x":286.1,"y":594,"t":19.1}
+2 x | after8 | run | R | glider | before own guard | 2 home, 8 lost (hopeless) | x 152..156 t 3.6..3.8 ids 0 | e.g. #0 x 152 t 3.6 deaths {"how":"fall","x":286.1,"y":594,"t":18.93}

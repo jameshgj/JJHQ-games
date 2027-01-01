@@ -1,8 +1,16 @@
 // each tap of the solution held back by D seconds; and the guard sent walking too early
-import {R, F, clone, fresh, auto, play, verdict, onRun, below, lip} from './lib.mjs';
+import {R, F, clone, fresh, auto, verdict, onRun, below, lip} from './lib.mjs';
 const bx = 352, LIM = 300;
+// like lib's play(), but on past "hopeless", so that home and lost are the real final counts
+function play(s, o = {}, limit = LIM) {
+  while (!s.over && s.time < limit) {
+    auto(s, o); o.each?.(s); R.step(s, F);
+    if (s.stuck && !o.patient?.(s)) { const g = s.lems.filter((b) => b.alive && b.state === 'guard'); if (!g.length || s.did.freed > 2) break; s.did.freed = (s.did.freed || 0) + 1; for (const b of g) R.release(s, b); }
+  }
+  return s;
+}
 const when = {
-  glide: (b) => (b.state === 'walk' || b.state === 'guard') && !b.glide && b.y > 386 && b.y < 404 && b.x > 150 && b.x < lip,
+  glide: (b) => b.state === 'walk' && !b.glide && b.y > 386 && b.y < 404 && b.x > 150 && b.x < lip,
   guard: (b) => onRun(b) && b.dir > 0 && b.x >= lip - 40 && !b.glide,
   build: (b) => b.state === 'walk' && below(b) && b.dir < 0 && b.x <= bx && b.x > bx - 40,
   tunnel: (b) => b.state === 'walk' && !b.aim && below(b) && b.y > 540 && b.dir < 0 && b.x < 250 && b.x > 154
