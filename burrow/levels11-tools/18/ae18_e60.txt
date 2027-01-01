@@ -1,3 +1,33 @@
 === FPS 60
 demo: 10 home at 71.03 s
 --- e. one moved Build, Tunnel or Glide on every walker, every 3rd frame of the demo; rest of the demo carried on
+2608 games. taken gives and how they ended:
+   build 0 home, 1 lost, stuck 1
+   build 0 home, 2 lost, stuck 2
+   build 0 home, 3 lost, stuck 2
+   build 0 home, 4 lost, stuck 2
+   build 0 home, 5 lost, stuck 1
+   build 0 home, 7 lost, stuck 1
+   build 0 home, stuck 6
+   build 1 home, 9 lost 2
+   build 1 home, stuck 3
+   build 10 home 16
+   build 2 home, 1 lost, stuck 1179
+   build 2 home, 2 lost, stuck 15
+   build 2 home, 3 lost, stuck 21
+   build 2 home, 4 lost, stuck 8
+   build 2 home, 5 lost, stuck 6
+   build 2 home, 6 lost, stuck 374
+   build 2 home, 8 lost 50
+   build 2 home, stuck 394
+   glide 1 home, 9 lost 9
+   glide 10 home 204
+   glide 2 home, 8 lost 98
+   glide 7 home, 3 lost 6
+   glide 8 home, 2 lost 66
+   glide 9 home, 1 lost 126
+   tunnel 10 home 16
+1969 games with a loss. Where the lost ones left the ground (games, most lost in one, that game):
+   1018 build given on y330 -> over the bare lip | most lost 7 {"held":"","t":0.75,"id":0,"x":243.7,"dir":1,"home":0,"lost":7}
+   646 build given on y330 -> off a stair above the shelf | most lost 9 {"held":"","t":6.5,"id":2,"x":280.4,"dir":-1,"home":1,"lost":9}
+   305 glide given on y330 -> over the bare lip | most lost 9 {"held":"glide2","t":0.6,"id":0,"x":240.4,"dir":1,"home":1,"lost":9}
