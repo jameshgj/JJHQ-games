@@ -1,0 +1,100 @@
+=== FPS 30
+demo: 10 home at 71.67 s
+--- a. cells
+left x 150 floor 502 drop 172 open
+left x 152 floor 507 drop 177 open
+left x 154 floor 507 drop 177 open
+left x 156 floor 507 drop 177 open
+right x 422 floor 535 drop 205 open
+right x 424 floor 535 drop 205 open
+right x 430 floor 535 drop 205 open
+right x 440 floor 535 drop 205 open
+right x 459 floor 535 drop 205 open
+lip cells: left 0 1  right 1 0
+┌─────────┬─────┬───────┬─────────┬───────────┬──────────┬───────┐
+│ (index) │ x   │ floor │ going   │ solidRows │ softRows │ ok    │
+├─────────┼─────┼───────┼─────────┼───────────┼──────────┼───────┤
+│ 0       │ 29  │ 425   │ 'left'  │ 21        │ 0        │ true  │
+│ 1       │ 460 │ 535   │ 'right' │ 21        │ 0        │ true  │
+│ 2       │ 156 │ 553   │ 'left'  │ 21        │ 0        │ true  │
+│ 3       │ 239 │ 607   │ 'left'  │ 21        │ 21       │ false │
+│ 4       │ 460 │ 607   │ 'right' │ 21        │ 0        │ true  │
+│ 5       │ 181 │ 615   │ 'left'  │ 21        │ 0        │ true  │
+│ 6       │ 210 │ 615   │ 'right' │ 21        │ 13       │ false │
+└─────────┴─────┴───────┴─────────┴───────────┴──────────┴───────┘
+--- b. no taps
+first lemming out at 0.6 s; first death 10.1 = 9.5 s after; 10 lost in all
+latest Glide that saves the first one: {"t":10.07,"state":"fall","x":422,"y":530} = 9.47 s after it came out
+--- c1. right guard to the k-th behind the first scout, at x (going right); rest as demo
+to #1: 244..421: 10 home
+to #2: 244..421: 9 home, 1 lost
+to #3: 244..421: 8 home, 2 lost
+--- c2. left side, for a right guard (to #1) at xg
+xg 262 come back in order #2 #3 #4 #5 #6 first turn at 4.3 s, 157 reached 4.0 s later
+  glide to the 1. back (#2), x from high to low: 252..158: 10 home
+    left guard on the next (#3), x: 158..238: 10 home | 242..254: 4 home, 6 lost   [10 home over 84 units = 3.5 s]
+    left guard on the one after (#4), x: 158..238: 9 home, 1 lost | 242..254: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 252..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..238: 9 home, 1 lost | 242..254: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..238: 8 home, 2 lost | 242..254: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 252..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..238: 8 home, 2 lost | 242..254: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..238: 7 home, 3 lost | 242..254: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+xg 300 come back in order #2 #3 #4 #5 #6 first turn at 5.9 s, 157 reached 5.6 s later
+  glide to the 1. back (#2), x from high to low: 292..158: 10 home
+    left guard on the next (#3), x: 158..238: 10 home | 242..254: 6 home, 4 lost | 258..274: 5 home, 5 lost | 278..290: 4 home, 6 lost   [10 home over 84 units = 3.5 s]
+    left guard on the one after (#4), x: 158..238: 9 home, 1 lost | 242..258: 6 home, 4 lost | 262..274: 5 home, 5 lost | 278..290: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 292..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..238: 9 home, 1 lost | 242..258: 6 home, 4 lost | 262..274: 5 home, 5 lost | 278..290: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..238: 8 home, 2 lost | 242: 7 home, 3 lost | 246..258: 6 home, 4 lost | 262..278: 5 home, 5 lost | 282..290: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 292..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..238: 8 home, 2 lost | 242: 7 home, 3 lost | 246..258: 6 home, 4 lost | 262..278: 5 home, 5 lost | 282..290: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..238: 7 home, 3 lost | 242..254: 6 home, 4 lost | 258..274: 5 home, 5 lost | 278..290: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+xg 340 come back in order #2 #3 #4 #5 #6 first turn at 7.6 s, 157 reached 7.3 s later
+  glide to the 1. back (#2), x from high to low: 332..158: 10 home
+    left guard on the next (#3), x: 158..238: 10 home | 242..258: 8 home, 2 lost | 262..274: 7 home, 3 lost | 278..290: 6 home, 4 lost | 294..310: 5 home, 5 lost | 314..330: 4 home, 6 lost   [10 home over 84 units = 3.5 s]
+    left guard on the one after (#4), x: 158..242: 9 home, 1 lost | 246..262: 8 home, 2 lost | 266..278: 7 home, 3 lost | 282..298: 6 home, 4 lost | 302..310: 5 home, 5 lost | 314..330: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 332..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..242: 9 home, 1 lost | 246..262: 8 home, 2 lost | 266..278: 7 home, 3 lost | 282..298: 6 home, 4 lost | 302..310: 5 home, 5 lost | 314..330: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..266: 8 home, 2 lost | 270..282: 7 home, 3 lost | 286..298: 6 home, 4 lost | 302..318: 5 home, 5 lost | 322..330: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 332..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..266: 8 home, 2 lost | 270..282: 7 home, 3 lost | 286..298: 6 home, 4 lost | 302..318: 5 home, 5 lost | 322..330: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..278: 7 home, 3 lost | 282..298: 6 home, 4 lost | 302..310: 5 home, 5 lost | 314..330: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+xg 380 come back in order #2 #3 #4 #5 #6 first turn at 9.4 s, 157 reached 9.0 s later
+  glide to the 1. back (#2), x from high to low: 372..158: 10 home
+    left guard on the next (#3), x: 158..258: 10 home | 262..278: 9 home, 1 lost | 282..294: 8 home, 2 lost | 298..314: 7 home, 3 lost | 318..330: 6 home, 4 lost | 334..350: 5 home, 5 lost | 354..370: 4 home, 6 lost   [10 home over 104 units = 4.3 s]
+    left guard on the one after (#4), x: 158..282: 9 home, 1 lost | 286..302: 8 home, 2 lost | 306..318: 7 home, 3 lost | 322..338: 6 home, 4 lost | 342..350: 5 home, 5 lost | 354..370: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 372..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..282: 9 home, 1 lost | 286..302: 8 home, 2 lost | 306..318: 7 home, 3 lost | 322..338: 6 home, 4 lost | 342..350: 5 home, 5 lost | 354..370: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..306: 8 home, 2 lost | 310..326: 7 home, 3 lost | 330..342: 6 home, 4 lost | 346..362: 5 home, 5 lost | 366..370: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 372..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..306: 8 home, 2 lost | 310..326: 7 home, 3 lost | 330..342: 6 home, 4 lost | 346..362: 5 home, 5 lost | 366..370: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..318: 7 home, 3 lost | 322..338: 6 home, 4 lost | 342..350: 5 home, 5 lost | 354..370: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+xg 400 come back in order #2 #3 #4 #5 #6 first turn at 10.2 s, 157 reached 9.8 s later
+  glide to the 1. back (#2), x from high to low: 392..158: 10 home
+    left guard on the next (#3), x: 158..278: 10 home | 282..298: 9 home, 1 lost | 302..314: 8 home, 2 lost | 318..334: 7 home, 3 lost | 338..350: 6 home, 4 lost | 354..370: 5 home, 5 lost | 374..390: 4 home, 6 lost   [10 home over 124 units = 5.2 s]
+    left guard on the one after (#4), x: 158..302: 9 home, 1 lost | 306..322: 8 home, 2 lost | 326..338: 7 home, 3 lost | 342..358: 6 home, 4 lost | 362..370: 5 home, 5 lost | 374..390: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 392..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..302: 9 home, 1 lost | 306..322: 8 home, 2 lost | 326..338: 7 home, 3 lost | 342..358: 6 home, 4 lost | 362..370: 5 home, 5 lost | 374..390: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..326: 8 home, 2 lost | 330..346: 7 home, 3 lost | 350..358: 6 home, 4 lost | 362..382: 5 home, 5 lost | 386..390: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 392..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..326: 8 home, 2 lost | 330..346: 7 home, 3 lost | 350..358: 6 home, 4 lost | 362..382: 5 home, 5 lost | 386..390: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..334: 7 home, 3 lost | 338..358: 6 home, 4 lost | 362..370: 5 home, 5 lost | 374..390: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+xg 412 come back in order #2 #3 #4 #5 #6 first turn at 10.7 s, 157 reached 10.3 s later
+  glide to the 1. back (#2), x from high to low: 404..158: 10 home
+    left guard on the next (#3), x: 158..290: 10 home | 294..310: 9 home, 1 lost | 314..326: 8 home, 2 lost | 330..346: 7 home, 3 lost | 350..362: 6 home, 4 lost | 366..382: 5 home, 5 lost | 386..402: 4 home, 6 lost   [10 home over 136 units = 5.7 s]
+    left guard on the one after (#4), x: 158..314: 9 home, 1 lost | 318..334: 8 home, 2 lost | 338..350: 7 home, 3 lost | 354..370: 6 home, 4 lost | 374..382: 5 home, 5 lost | 386..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 2. back (#3), x from high to low: 404..158: 9 home, 1 lost
+    left guard on the next (#4), x: 158..314: 9 home, 1 lost | 318..334: 8 home, 2 lost | 338..350: 7 home, 3 lost | 354..370: 6 home, 4 lost | 374..382: 5 home, 5 lost | 386..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#5), x: 158..166: 7 home, 3 lost | 170..342: 8 home, 2 lost | 346..362: 7 home, 3 lost | 366..374: 6 home, 4 lost | 378..394: 5 home, 5 lost | 398..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+  glide to the 3. back (#4), x from high to low: 404..158: 8 home, 2 lost
+    left guard on the next (#5), x: 158..166: 7 home, 3 lost | 170..342: 8 home, 2 lost | 346..362: 7 home, 3 lost | 366..374: 6 home, 4 lost | 378..394: 5 home, 5 lost | 398..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+    left guard on the one after (#6), x: 158..166: 8 home, 2 lost | 170..346: 7 home, 3 lost | 350..370: 6 home, 4 lost | 374..382: 5 home, 5 lost | 386..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
+--- d. wrong order (a Guard first: see first.mjs)
+left guard set at 10.4 ; stair done at 31.4 (demo releases then)
+d3. left guard released at time t: 10.6..15.4: 2 home, 8 lost | 15.6..21.4: 3 home, 7 lost | 21.6..22.6: 4 home, 6 lost | 22.9..23.1: 5 home, 5 lost | 23.4..23.9: 6 home, 4 lost | 24.1..25.1: 7 home, 3 lost | 25.4..26.4: 8 home, 2 lost | 26.6..34.4: 10 home
+d4. right guard released at time t, before the left guard is released: 5..5.75: 1 home, 9 lost | 6..55: 2 home, 7 lost, stuck
+d4. right guard released at time t, after it (demo): 5..5.75: 1 home, 9 lost | 6..7: 3 home, 7 lost | 7.25..28: 2 home, 8 lost | 28.25..29.25: 3 home, 7 lost | 29.5: 4 home, 6 lost | 29.75..31.75: 5 home, 5 lost | 32: 6 home, 4 lost | 32.25..33: 7 home, 3 lost | 33.25..34.25: 8 home, 2 lost | 34.5: 9 home, 1 lost | 34.75..55: 10 home
+d2. both guards up, no second Glide:
+  nothing else done: 1 home, stuck by 63.53
+  Glide to the left guard itself, sent walking at t: 9.5..34.2: 3 home, 7 lost

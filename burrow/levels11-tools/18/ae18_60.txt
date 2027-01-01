@@ -1,7 +1,7 @@
 === FPS 60
-demo: 10 home at 71.03 s
+demo: 10 home at 71.57 s
 --- a. cells
-left x 150 floor 507 drop 177 open
+left x 150 floor 502 drop 172 open
 left x 152 floor 507 drop 177 open
 left x 154 floor 507 drop 177 open
 left x 156 floor 507 drop 177 open
@@ -14,12 +14,13 @@ lip cells: left 0 1  right 1 0
 ┌─────────┬─────┬───────┬─────────┬───────────┬──────────┬───────┐
 │ (index) │ x   │ floor │ going   │ solidRows │ softRows │ ok    │
 ├─────────┼─────┼───────┼─────────┼───────────┼──────────┼───────┤
-│ 0       │ 29  │ 507   │ 'left'  │ 21        │ 0        │ true  │
-│ 1       │ 156 │ 615   │ 'left'  │ 21        │ 0        │ true  │
-│ 2       │ 225 │ 615   │ 'right' │ 21        │ 13       │ false │
-│ 3       │ 254 │ 607   │ 'left'  │ 21        │ 21       │ false │
+│ 0       │ 29  │ 425   │ 'left'  │ 21        │ 0        │ true  │
+│ 1       │ 460 │ 535   │ 'right' │ 21        │ 0        │ true  │
+│ 2       │ 156 │ 553   │ 'left'  │ 21        │ 0        │ true  │
+│ 3       │ 239 │ 607   │ 'left'  │ 21        │ 21       │ false │
 │ 4       │ 460 │ 607   │ 'right' │ 21        │ 0        │ true  │
-│ 5       │ 460 │ 535   │ 'right' │ 21        │ 0        │ true  │
+│ 5       │ 181 │ 615   │ 'left'  │ 21        │ 0        │ true  │
+│ 6       │ 210 │ 615   │ 'right' │ 21        │ 13       │ false │
 └─────────┴─────┴───────┴─────────┴───────────┴──────────┴───────┘
 --- b. no taps
 first lemming out at 0.6 s; first death 10.12 = 9.52 s after; 10 lost in all
@@ -90,10 +91,10 @@ xg 412 come back in order #2 #3 #4 #5 #6 first turn at 10.7 s, 157 reached 10.3 
     left guard on the next (#5), x: 158..170: 7 home, 3 lost | 174..338: 8 home, 2 lost | 342..362: 7 home, 3 lost | 366..374: 6 home, 4 lost | 378..394: 5 home, 5 lost | 398..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
     left guard on the one after (#6), x: 158..170: 8 home, 2 lost | 174..346: 7 home, 3 lost | 350..370: 6 home, 4 lost | 374..382: 5 home, 5 lost | 386..402: 4 home, 6 lost   [10 home over 0 units = 0.0 s]
 --- d. wrong order (a Guard first: see first.mjs)
-left guard set at 10.4 ; stair done at 31.6 (demo releases then)
-d3. left guard released at time t: 10.6..15.1: 2 home, 8 lost | 15.4..21.1: 3 home, 7 lost | 21.4..22.4: 4 home, 6 lost | 22.6..23.1: 5 home, 5 lost | 23.4..23.9: 6 home, 4 lost | 24.1..25.1: 7 home, 3 lost | 25.4..26.1: 8 home, 2 lost | 26.4: 9 home, 1 lost | 26.6..34.4: 10 home
+left guard set at 10.4 ; stair done at 31.4 (demo releases then)
+d3. left guard released at time t: 10.6..15.4: 2 home, 8 lost | 15.6..21.4: 3 home, 7 lost | 21.6..22.1: 4 home, 6 lost | 22.4: 3 home, 7 lost | 22.6..23.1: 5 home, 5 lost | 23.4..23.9: 6 home, 4 lost | 24.1..25.1: 7 home, 3 lost | 25.4..26.1: 8 home, 2 lost | 26.4: 9 home, 1 lost | 26.6..34.4: 10 home
 d4. right guard released at time t, before the left guard is released: 5..5.75: 1 home, 9 lost | 6..55: 2 home, 7 lost, stuck
-d4. right guard released at time t, after it (demo): 5..5.75: 1 home, 9 lost | 6..7: 3 home, 7 lost | 7.25..28.25: 2 home, 8 lost | 28.5..29.25: 3 home, 7 lost | 29.5: 4 home, 6 lost | 29.75..31.5: 5 home, 5 lost | 31.75: 6 home, 4 lost | 32..33: 7 home, 3 lost | 33.25..34: 8 home, 2 lost | 34.25..34.5: 9 home, 1 lost | 34.75..55: 10 home
+d4. right guard released at time t, after it (demo): 5..5.75: 1 home, 9 lost | 6..7: 3 home, 7 lost | 7.25..28: 2 home, 8 lost | 28.25..29.25: 3 home, 7 lost | 29.5: 4 home, 6 lost | 29.75..31.5: 5 home, 5 lost | 31.75: 6 home, 4 lost | 32..33: 7 home, 3 lost | 33.25..34: 8 home, 2 lost | 34.25: 9 home, 1 lost | 34.5..55: 10 home
 d2. both guards up, no second Glide:
-  nothing else done: 1 home, stuck by 64.92
+  nothing else done: 1 home, stuck by 63.9
   Glide to the left guard itself, sent walking at t: 9.5..34.2: 3 home, 7 lost
