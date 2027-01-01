@@ -10,7 +10,7 @@
     "name": "The Waiting Pit",
     "title": "Critter Escape: The Waiting Pit",
     "label": "The Waiting Pit: a cutaway of snow over soil with small lemmings",
-    "start": "Two waters ahead, a deep shaft behind, and nobody to stand guard. Eight must get home. Try for all ten.",
+    "start": "Water ahead, a deep shaft behind, and nobody to stand guard. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
     "lostHint": "A hole with stone at the bottom holds a band as well as a guard does.",
     "fact": ""
@@ -28,7 +28,7 @@
   },
   "spawn": {
     "first": 0.6,
-    "every": 0.9,
+    "every": 1.45,
     "x": 198,
     "y": 330,
     "dir": 1

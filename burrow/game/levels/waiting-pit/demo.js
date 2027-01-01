@@ -1,5 +1,5 @@
 // There is no guard. The first lemming builds over the water; the first one that turns back digs a pit on to the stone, and
-// the rest fall in and wait. The builder goes on and bridges the second water; then a tunnel lets the others out.
+// the rest fall in and wait. The builder goes on and bridges the gap in the cellar; then a tunnel lets the others out.
 // Each entry is used once, on the first living lemming that matches `when`.
 
 const on = (b, y) => b.state === 'walk' && Math.abs(b.y - y) < 8;
