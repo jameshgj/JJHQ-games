@@ -1439,8 +1439,10 @@ function shadowed(e){ const y=e.s-TS(),t=TOP.up/Math.max(20,TOP.up-e.h);return [
 // the size it is drawn at: its own, but never narrower than CR.px on a picture 390 wide
 function drawnSc(e){ const y=e.s-TS(),D=TOP.down*.0174533,depth=(y-CAM.y)*Math.cos(D)+(TOP.up-e.h)*Math.sin(D),px=844/2/Math.tan(TOP.fov*.0087266)/Math.max(40,depth);return Math.max(e.sc,CR.px/(2*CR.half*px)); }
 // TB5: a bolt that passes within the craft's outline, widened by a third, counts
-function topStrike(b){ for(const e of G.tf){ if(e.hp<=0||e.away||!e.seen)continue;const [px,py,t]=shadowed(e),a=e.yaw*.0174533,dx=b.x-px,dy=b.y-py,k=drawnSc(e)*t*4/3;
-    if(Math.abs(dx*Math.cos(a)-dy*Math.sin(a))>CR.half*k||Math.abs(dx*Math.sin(a)+dy*Math.cos(a))>CR.long*k)continue;
+function topStrike(b){ for(const e of G.tf){ if(e.hp<=0||e.away||!e.seen)continue;
+    // where the craft shows and how big: worked out once a step (craft move only between steps), not for every bolt every 1.5 m of its way
+    let o=e.hit;if(!o||o.t!==G.t){ const [px,py,q]=shadowed(e),a=e.yaw*.0174533,k=drawnSc(e)*q*4/3;o=e.hit={t:G.t,px,py,c:Math.cos(a),s:Math.sin(a),w:CR.half*k,l:CR.long*k}; }
+    const dx=b.x-o.px,dy=b.y-o.py;if(Math.abs(dx*o.c-dy*o.s)>o.w||Math.abs(dx*o.s+dy*o.c)>o.l)continue;
     e.hp-=b.d;e.flash=e.role==='heavy'?.045:.08;e.hitT=G.t;G.landed++;Snd.tick(Math.max(0,e.hp/e.max));flash(b.x,b.y,b.z,3.4,5,.11,2,1,.8,.5,2.6);for(let i=0;i<3;i++)spark(b.x,b.y,b.z,R(-22,22),R(-SCROLL,-40),R(-6,22),R(.2,.5),.13,1,.75,.4,2.8);
     if(e.hp<=0)topDown(e);return true; }return false; }
 // TB5: a kill is an explosion whose pieces fall behind with the ground
