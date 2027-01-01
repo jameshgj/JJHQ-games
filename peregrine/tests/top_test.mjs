@@ -312,6 +312,10 @@ async SZ(){ await view(390,844);
   await frames(3);await p.evaluate(()=>{__flyTop(0,'still');__game.paused=false;});await view(390,845);await frames(3);const one=await p.evaluate(()=>!!__game.paused);await view(390,844);
   say('SZ one pixel more does not pause',!one,{paused:one}); },
 // fix round 2, 1 (TB9): on its way up from behind, before it has flipped, a craft never costs the player anything: 12 casual flights of the whole level and a still ship at 45, 60 and 77% down, the ship kept whole
+// a new size while flying: the paused picture is drawn, and drawn once more two frames later (WebKit can leave the first off the screen; Chrome cannot show that, so the draws are counted); the ship is already whole in the new box
+async TD(){ await flight(1500);await p.evaluate(()=>{window.__at=[];let was=__game.draws,n=0;const f=()=>{n++;if(__game.draws!==was)__at.push([n,__game.draws-was]);was=__game.draws;if(window.__at)requestAnimationFrame(f);};requestAnimationFrame(f);});
+  await view(844,390);await frames(20);const r=await p.evaluate(()=>{const q=__top();return {at:__at.slice(-2),paused:__game.paused,x:q.x,box:q.box,y:q.y};});
+  say('TD a new size: paused, drawn, and drawn once more two frames later; the ship is in the new box',r.paused&&r.at.length===2&&r.at[1][0]-r.at[0][0]===2&&r.at.every(a=>a[1]===1)&&r.x>=r.box.x0-1&&r.x<=r.box.x1+1&&r.y>=r.box.y0-1&&r.y<=r.box.y1+1,r);await view(390,844); },
 async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
   const r=await p.evaluate(()=>{const G=__game,out=[];
     const runs=[];for(let s=1;s<=12;s++)runs.push(['casual',s]);for(const v of [.45,.6,.77])runs.push(['still',1,v]);

@@ -1328,6 +1328,10 @@ function topLean(vx,up,dt){ const h=G.hero,k=1-Math.exp(-dt/.05);G.svx+=(vx-G.sv
   h.roll+=(clamp(G.svx*.1,-30,30)-h.roll)*e;h.pitch+=(-8*clamp(G.svy/420,0,1)-h.pitch)*e;h.vy=24*clamp(G.svy/420,0,1); }
 // ship back on its place in the picture without moving the thumb or asking the rock (the title, and the card at the end of a flight)
 function topCoast(dt){ topCam(dt);const h=G.hero;if(h.alive){const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.yaw=G.tc.yaw;h.roll=h.pitch=0;} }
+// A picture of a new size: the ship is put in the new picture's box at once, by the rule RESUME used to use (the nearest free place), so that the paused picture shows it where it will be
+function topPlace(){ const h=G.hero,O=topHull();topCam(0);G.placed=1;let [x,y]=topHold(O);const at=camPt(x,y,topZ(y)),by=topBoxY(),Y=clamp(at.Y,by[0],by[1]),bx=topBoxX(O,at.X,Y),X=clamp(at.X,bx[0],bx[1]);
+  if(X!==at.X||Y!==at.Y){ const q=topRay(X,Y);if(topFree(O,q[0],q[1])){[x,y]=q;G.tp.u=X/W;G.tp.v=Y/H;} }
+  h.x=x;h.y=y;h.z=topZ(y);shipPose(); }
 // the guns fire by themselves: a pair of bolts from the wing guns, straight down the canyon
 function topGuns(dt){ const h=G.hero;h.fire-=dt;if(h.fire>0)return;h.fire=Math.max(0,h.fire+(G.rapid?.075:TOP.shot));const a=G.tc.yaw*.0174533,ux=Math.sin(a),uy=Math.cos(a);
   for(const sd of [-1,1]){ const w=E.meshAt(SHIP,sd*2.75,3.4,0);G.sh.push({x:w[0],y:w[1],z:w[2],x0:w[0],y0:w[1],z0:w[2],ux,uy,uz:0,dz:w[2]-topZ(w[1]),d:1+(G.pow-1)*.5,r:0,far:TOP.reach});G.fired++;flash(w[0],w[1]+.3,w[2],1.9,0,.05,2,.45,.85,1,2.2); }
@@ -1618,7 +1622,7 @@ function topDraw(sh,ns){ const t=G.t;for(const e of G.tf){ if(e.away)continue;co
     if(e.role==='heavy'){for(const lx of [-3,3]){const q=E.meshAt(o,lx,-1,1);E.glow(q[0],q[1],q[2],2.2*k,1,0,1,1,.05,.03,1.8*blink);}}
     if(ns<12&&y>-40&&y<420){const d=shp[ns++];d.x=e.x;d.y=y;d.alt=Math.max(1,z-floorH(e.x,e.s));d.half=CR.half*k*.9;d.hero=false;d.aspect=1;sh.push(d);} }
   return ns; }
-function draw(){
+function draw(){ G.draws=(G.draws||0)+1;
   const h=G.hero;if(G.big&&ROCKS.s0!==G.s0)settleRocks();S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
   const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);rearView();
   E.begin(RV.on?{behind:-16,cut:CAM.y+3}:null);let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;S.meshes.length=0;
@@ -1909,13 +1913,14 @@ function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio|
 // graphics chip) the change is seen, and the loop lays it out itself if no event has come.  asked: the window's size at the last layout
 let turned=false,flown=null,asked=null;
 function sized(){ if(flown&&Math.abs(W-flown[0])<=1&&Math.abs(H-flown[1])<=1)return;const first=!flown;flown=[W,H];
-  if(!first&&G.top&&G.mode==='play'&&G.hero.alive){G.placed=1;if(!G.paused)pause(true);} }
+  if(!first&&G.top&&G.mode==='play'&&G.hero.alive){topPlace();if(!G.paused)pause(true);} }
 addEventListener('resize',()=>{layout();turned=true;});                                                                                            // a new size wipes the picture: while paused it is drawn once more
 
 let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
   if(asked&&(asked[0]!==innerWidth||asked[1]!==innerHeight)){layout();turned=true;}
-  if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
+  if(G.paused){last=0;if(turned){turned=false;draw();requestAnimationFrame(()=>requestAnimationFrame(draw));}return;}turned=false;        // (drawn again two frames on: WebKit can leave the first picture of a new size off the screen)
+ 
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
   // the pacer's new quality lays the picture out, and that may be what stops the flight
   if(G.paused){last=0;draw();return;}
