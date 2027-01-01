@@ -314,6 +314,11 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   wall shows a false bank of sunlit snow: Level 10's option `--pit` is not in the tool yet; its patch is
   `handoff/critter-escape-picture-10-render.diff` (made against an older tool: merge it by hand into your copy, and
   hand your merged tool back as `handoff/critter-escape-picture-NN-render.diff`).
+- READ FIRST what the first picture chat of this batch learned (on `studio` since 1 Jan, 14:50):
+  `handoff/critter-escape-picture-11.md`, its sections "For the lead, first" and "For the chats that render Levels 12
+  to 20": a level with a side open to the sky wants the camera at that floor (`--camy`), a low cave between ice wants
+  `--shade 5`, and a door on that floor wants `wayIn.y` and `doorway.sill` set by hand after the render. Its scripts
+  are in `handoff/critter-escape-picture-11-kit/`. Later picture chats: add your own such section to your note.
 - There is no mock-up of your level: the ground is the truth, `sketch.png` the guide. Judge your picture beside the
   pictures of Levels 7, 9 and 10 on `studio`: water, drops, caves and ice must read as the same world. Put one of them
   beside yours on your sheet.

@@ -1,0 +1,4 @@
+seed 2 sims 8000 winning runs 790
+guard + build x3 | builds begun on a stair: 2 : 299 e.g. guard#0@4.1 build#1@6.9 build#6@28.3 build#1@53.0 heights 0,6,42
+guard + build x3 | builds begun on a stair: 1 : 303 e.g. guard#0@4.1 build#1@6.9 build#1@53.0 build#5@81.9 heights 0,0,30
+guard + build x2 | builds begun on a stair: 1 : 188 e.g. guard#0@4.1 build#4@32.3 build#8@47.4 heights 0,18

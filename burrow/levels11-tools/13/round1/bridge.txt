@@ -1,0 +1,6 @@
+bridge alone, nobody lost in 60 s: 5 411.5(given x 412.2) 412(given x 412.2) 412.5(given x 412.9) 422(given x 422.6) 422.5(given x 422.6)
+bridge x 411.5: two more Builds: games 602, 8 or more home 602, ten home 602
+bridge x 412: two more Builds: games 602, 8 or more home 602, ten home 602
+bridge x 412.5: two more Builds: games 602, 8 or more home 602, ten home 602
+bridge x 422: two more Builds: games 602, 8 or more home 602, ten home 602
+bridge x 422.5: two more Builds: games 602, 8 or more home 602, ten home 602

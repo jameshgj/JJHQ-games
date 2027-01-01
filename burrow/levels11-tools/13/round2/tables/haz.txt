@@ -1,0 +1,18 @@
+games 3068 {"ten home":2645,"stuck, none lost, home 0":37,"lost 1 home 9":384,"lost 1 home 0":1,"stuck, none lost, home 1":1}
+guard 252 dir left on the floor home 0 lost 0 | 3 | x 211.4 to 221 | t 8.0 to 22.0 | e.g. id 5 t 8.00 x 221
+guard 252 dir right on the floor home 9 lost 1 | 62 | x 132.1 to 243.5 | t 12.0 to 29.0 | e.g. id 1 t 12.00 x 133.7
+guard 252 dir right on the floor home 0 lost 1 | 1 | x 233.5 to 233.5 | t 22.0 to 22.0 | e.g. id 6 t 22.00 x 233.5
+guard 282 dir right on the floor home 9 lost 1 | 78 | x 161.8 to 274.6 | t 2.0 to 29.5 | e.g. id 1 t 2.00 x 255.7
+guard 282 dir left on the floor home 0 lost 0 | 5 | x 210.9 to 224.7 | t 9.0 to 24.0 | e.g. id 4 t 9.00 x 216.1
+guard 282 dir right on the floor home 1 lost 0 | 1 | x 126.7 to 126.7 | t 21.5 to 21.5 | e.g. id 7 t 21.50 x 126.7
+guard 312 dir right on the floor home 9 lost 1 | 63 | x 262.3 to 304.5 | t 2.5 to 33.0 | e.g. id 1 t 2.50 x 267.9
+guard 312 dir left on the floor home 0 lost 0 | 7 | x 213.4 to 225 | t 13.0 to 30.0 | e.g. id 5 t 13.00 x 216.4
+guard 342 dir right on the floor home 9 lost 1 | 64 | x 291.4 to 334.1 | t 3.5 to 36.5 | e.g. id 1 t 3.50 x 293.1
+guard 342 dir left on the floor home 0 lost 0 | 4 | x 210.5 to 224.9 | t 18.0 to 36.5 | e.g. id 8 t 18.00 x 223.2
+guard 342 dir right on the floor home 0 lost 0 | 2 | x 159.7 to 163.5 | t 20.0 to 22.0 | e.g. id 1 t 20.00 x 159.7
+guard 372 dir right on the floor home 9 lost 1 | 60 | x 321 to 363.9 | t 5.0 to 38.5 | e.g. id 1 t 5.00 x 329.7
+guard 372 dir left on the floor home 0 lost 0 | 4 | x 211.9 to 216.7 | t 16.5 to 20.5 | e.g. id 4 t 16.50 x 215.3
+guard 372 dir right on the floor home 0 lost 0 | 3 | x 160 to 233.8 | t 22.5 to 28.0 | e.g. id 1 t 22.50 x 161.4
+guard 402 dir right on the floor home 9 lost 1 | 57 | x 352.1 to 393.1 | t 6.0 to 41.5 | e.g. id 1 t 6.00 x 354.1
+guard 402 dir left on the floor home 0 lost 0 | 6 | x 214.5 to 227.8 | t 19.0 to 23.0 | e.g. id 4 t 19.00 x 216.9
+guard 402 dir right on the floor home 0 lost 0 | 3 | x 159.2 to 161.4 | t 25.0 to 29.0 | e.g. id 1 t 25.00 x 161.4

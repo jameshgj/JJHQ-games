@@ -232,3 +232,22 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   solution and are in their proofs; L16 has a settled design and is building its ground; L18, L19, L20 are building
   shapes; X11 is rendering. In the lead's chat: L12's last proofs are running; the page helper has the scenario suite
   green at both sizes (1361 and 1225 checks) and is running the new `tests/retest.sh`.
+- 1 Jan, 14:43: LEVEL 13 (Step by Step) joined: READY at 14:09. The door on a rock, foothold 47 up: one stair never
+  reaches it, two in a row do when the first is begun before the hollow; a deadly shaft the other way, one Guard; tray
+  Guard 1, Build 3 (the table's). Sweep: no lost row, every stuck row has a way back; no win without the Guard or with
+  fewer than two Builds; fuzz 0 failed on four seeds; two Opus checks in its chat each found a real fault, both mended
+  and proved on the final files. The lead read the note, looked at the sketch, ran the solution (ten home, 71.0 s) and
+  kept three Builds: a first stair in the hollow and a second on top leave no way, with nobody hurt, and both blind
+  players of that chat had it at the second go. Its picture chat (X13) started. That chat used about 730,000 tokens in
+  helpers, far over the budget: its first check alone ran to three times its share.
+  For the next rules pass, found there: a builder is not stopped by a Guard (`build()`): a Build given to one walking
+  towards the guard, 8 to 50 before him, carries that builder past him into the drop (Levels 7, 9, 10, 13: one lost,
+  nine can still pass).
+  THE PICTURE OF LEVEL 11 is in (X11, READY at 14:23; 1,220 s of rendering): fit 1.80 units at worst; the packed page
+  plays the level on it with ten home; an Opus helper that made none of it passed it. The lead looked at it at phone
+  size and at full size: ice reads as ice, the open side as sky and far trees, the door stands clear. Weak: the cave
+  is a dark band whose floor cannot be seen from the low camera (38 of 100 of that chat's cold viewers still said
+  "solid" at phone size); plain once critters walk in it. Its note carries advice for the other picture chats; the
+  brief "Step X" now points to it.
+  The page helper's `tests/retest.sh` ran green on the ten-level pack with the new page (all steps; Safari engine 82).
+  The server behind the lead's chat restarted at 14:19: the page helper and Level 12's checker were resumed at once.

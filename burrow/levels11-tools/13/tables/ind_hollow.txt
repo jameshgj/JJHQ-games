@@ -1,0 +1,16 @@
+Guard 400  dir left: 164 taken, refused 15 (x 72.3..86.5); biggest fall 58 (236.6(y520) lands x 108.7); highest feet at the rock y 497 (200.4(y533))
+   lost: 0 
+   home: 0 
+   pinned: 0 
+Guard 400  dir right: 179 taken, refused 0; biggest fall 28 (71.5(y542) lands x 199); highest feet at the rock y 539 (71.5(y542))
+   lost: 0 
+   home: 0 
+   pinned: 0 
+Guard 300  dir left: 164 taken, refused 15 (x 72.3..86.5); biggest fall 58 (236.6(y520) lands x 108.7); highest feet at the rock y 497 (200.4(y533))
+   lost: 0 
+   home: 0 
+   pinned: 0 
+Guard 300  dir right: 179 taken, refused 0; biggest fall 28 (71.5(y542) lands x 199); highest feet at the rock y 539 (71.5(y542))
+   lost: 1 250.4(y520):1
+   home: 0 
+   pinned: 0 

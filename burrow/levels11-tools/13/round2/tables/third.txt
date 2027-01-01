@@ -1,0 +1,15 @@
+games 3184 {"0 home, 0 lost, stuck":792,"10 home, 0 lost, over":2158,"0 home, 1 lost, stuck":80,"9 home, 1 lost, over":154}
+x1 222 x2 110: third to 1 at t 25.7 x 113.5 up -22 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 2 at t 25.7 x 286.6 up 0 dir -1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 3 at t 25.7 x 290.7 up 0 dir -1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 4 at t 25.7 x 302.6 up 0 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 5 at t 25.7 x 177.6 up 9 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 8 at t 25.7 x 87.7 up 33 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 9 at t 25.7 x 131 up 21 dir -1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 1 at t 26.1 x 123.3 up -22 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 2 at t 26.1 x 277.4 up 0 dir -1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 3 at t 26.1 x 280.6 up 0 dir -1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 4 at t 26.1 x 312.2 up 0 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 5 at t 26.1 x 186.7 up 6 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 8 at t 26.1 x 97.9 up 30 dir 1 -> 0 home, 0 lost, stuck
+x1 222 x2 110: third to 9 at t 26.1 x 121.3 up 24 dir -1 -> 0 home, 0 lost, stuck

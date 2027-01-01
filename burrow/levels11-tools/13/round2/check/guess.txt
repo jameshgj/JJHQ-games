@@ -1,0 +1,17 @@
+ITEM 1 - written from start.jpg and text.start only, before rules, level data, sketch, round1 or scripts were opened.
+(Caveat: BRIEF-check.md has no blank lines, so my "three paragraphs" printed all of it, and it names the idea
+"a second stair begun on top of the first". BRIEF-recheck also says "when it turns out too low". So I am not naive to the idea;
+I am naive to the places.)
+What I read off the picture (480 units wide): rock left, its right face x 70, a small foothold at about y 472 (x 60-70), top y 452.
+Hollow floor y 542 from x 70 to 178; slope up to the right to x 238 (y 519); level floor y 519 from 238 to 430; passage roof y 484
+from x 248 on; shaft x 430 to 470, bottom y 809. No burrow and no door are drawn in start.jpg (the game draws them on top).
+GUARD: in the passage, a little before the hole: x 400 (about 30 short of it), on the first one who comes that way.
+FIRST STAIR: a walker going left, begun at the corner where the snow begins to go down: x 238. Second choice a little earlier, x 250,
+  (stairs over a gap are begun a little way back). Third choice, if I think "near the rock": x 190 in the bottom (120 from the rock).
+WHAT I EXPECT: the stair from 238 ends about x 118, 36 up = y 483: short of the rock and too low. Band walks up it and drops off the
+  end into the hollow (drop about 60), turns at the rock, comes back, goes up the slope, guard turns it again: nobody dies, I hope.
+WHEN TOO LOW: a second Build on a walker near the top of the first stair, still going left: x 125-130. It should climb to the
+  foothold (from y 483 at 118, 48 across to the rock, about 14 up = y 469, foothold 472). Third Build kept as spare.
+TRIES: 1) G 400, B 238, B 128.  2) G 400, B 250, B 138.  3) G 400, B 190 (bottom), then B 80 on its top.  4) no guard, B 238 first.
+
+CORRECTION, added later: 'naive to the places' above is wrong. BRIEF-recheck.md, read first, names the brink at x 238 as the intended place.

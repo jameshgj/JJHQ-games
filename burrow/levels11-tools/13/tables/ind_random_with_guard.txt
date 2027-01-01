@@ -1,0 +1,5 @@
+5000 games (seed0 81) in 235 s; eight or more home without letting the guard go: 339
+caught: 0
+inside ground: 0
+died behind a standing guard: builders facing right 1713, others 0
+games in which the band went past a standing guard: 0, of these three or more lost: 0; guard places -

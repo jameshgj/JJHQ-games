@@ -1,0 +1,2 @@
+second Build {"from":21.23,"to":120,"share":0.675,"longestWithout":5.63,"endingAt":42.8,"stays":37,"shortest":0.17,"median":3.3,"longest":3.53,"unfinished":2,"stuckFlagAt":50.1,"lost":0,"out":10}
+first Build {"from":6.4,"to":120,"share":0.584,"longestWithout":11.07,"endingAt":33.2,"stays":43,"shortest":3.3,"median":3.47,"longest":3.7,"unfinished":2,"stuckFlagAt":38.7,"lost":0,"out":10}

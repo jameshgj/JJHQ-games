@@ -1,0 +1,12 @@
+4000 games (seed0 21) in 193 s; eight or more home without letting the guard go: 339
+caught: 0
+inside ground: 8
+   {"n":264,"who":10,"x":"250.2","y":472,"st":"walk","t":"34.2","taps":["3.75s guard #1 x 320.7","10.00s build #3 x 216.5 y 520 L","19.85s build #8 x 123.9 y 490 L stair","26.02s build #10 x 154.0 y 499 R stair"]}
+   {"n":859,"who":2,"x":"250.2","y":472,"st":"walk","t":"38.9","taps":["7.25s guard #1 x 398.8","8.30s build #3 x 372.5 y 520 R","22.27s build #4 x 87.9 y 520 R","28.93s build #2 x 123.1 y 508 R stair"]}
+   {"n":865,"who":2,"x":"250.4","y":475,"st":"walk","t":"42.7","taps":["2.40s guard #1 x 290.5","10.03s build #3 x 155.6 y 520 L","19.68s build #4 x 172.8 y 520 L","32.77s build #2 x 133.7 y 508 R stair"]}
+   {"n":1164,"who":9,"x":"250.3","y":475,"st":"walk","t":"31.4","taps":["2.00s guard #1 x 281.6","8.07s build #2 x 147.9 y 520 L","21.47s build #9 x 123.8 y 511 R stair","28.17s build #10 x 81.8 y 499 R stair"]}
+   {"n":1753,"who":7,"x":"250.3","y":475,"st":"walk","t":"27.4","taps":["1.43s guard #1 x 269.0","7.57s build #3 x 169.5 y 520 L","17.50s build #7 x 133.9 y 508 R stair","17.73s build #2 x 163.8 y 517 R stair"]}
+   {"n":2443,"who":9,"x":"250.1","y":475,"st":"walk","t":"32.2","taps":["5.93s guard #1 x 369.4","16.38s build #5 x 213.3 y 520 L","23.18s build #3 x 127.1 y 520 R","24.02s build #9 x 153.1 y 502 R stair"]}
+   {"n":2839,"who":5,"x":"250.2","y":475,"st":"walk","t":"40.6","taps":["5.52s guard #1 x 360.1","9.40s build #3 x 309.7 y 520 L","20.20s build #7 x 93.6 y 520 R","31.48s build #5 x 143.6 y 505 R stair"]}
+   {"n":3906,"who":10,"x":"250.2","y":472,"st":"walk","t":"28.4","taps":["4.25s guard #1 x 331.8","14.25s build #9 x 297.2 y 520 L","19.65s build #3 x 121.0 y 520 R","23.52s build #10 x 194.3 y 487 R stair"]}
+died behind a standing guard: builders facing right 1310, others 0

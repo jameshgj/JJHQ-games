@@ -1,0 +1,8 @@
+5000 games (seed0 81) in 256 s; eight or more home without letting the guard go: 338
+caught: 0
+inside ground: 0
+died behind a standing guard: builders facing right 1782, others 171
+games in which the band went past a standing guard: 25, of these three or more lost: 25; guard places 255.2..304.7
+   5 ["2.43s guard #1 x 291.3","11.77s build #9 x 279.7 y 520 L","20.20s build #3 x 214.6 y 528 R","28.43s build #10 x 260.9 y 513 R stair"]
+   7 ["1.42s guard #1 x 268.6","12.63s build #8 x 189.1 y 537 L","17.25s build #10 x 176.6 y 531 R stair","17.88s build #5 x 161.1 y 542 R"]
+   7 ["2.82s guard #1 x 299.8","5.30s build #3 x 283.5 y 520 L","15.52s build #6 x 76.9 y 542 R","19.12s build #2 x 222.8 y 525 R"]

@@ -1,0 +1,10 @@
+mode noguard+ [Builds 4, Guards 1, lip 430, lump to 495]: 15000 games, seed0 17, 57 s
+  eight or more home: 0 (0.00%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 15000
+  home 0..10: 15000 0 0 0 0 0 0 0 0 0 0
+mode nostair+ [Builds 4, Guards 1, lip 430, lump to 495]: 5000 games, seed0 18, 170 s
+  eight or more home: 0 (0.00%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 3314
+  home 0..10: 5000 0 0 0 0 0 0 0 0 0 0
+mode any+ [Builds 4, Guards 1, lip 430, lump to 495]: 4000 games, seed0 16, 121 s
+  eight or more home: 387 (9.68%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 2514
+  home 0..10: 3553 26 5 6 10 3 5 5 15 118 254
+ALL DONE

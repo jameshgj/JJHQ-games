@@ -1,0 +1,20 @@
+mode noguard: 30000 games, seed0 11, 119 s
+  eight or more home: 0 (0.00%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 29928
+  home 0..10: 30000 0 0 0 0 0 0 0 0 0 0
+mode noguard+: 30000 games, seed0 12, 297 s
+  eight or more home: 5 (0.02%); of these with no Guard 5, with no Build begun on a stair 0; games with a loss 29497
+  home 0..10: 29994 1 0 0 0 0 0 0 1 0 4
+  game 2488: 10 home at 90.8 s, NO GUARD, stair on stair | 7.85s build #1 x 412.2 y 520 R | 26.08s build #6 x 252.3 y 520 L | 49.78s build #9 x 151.9 y 490 L (on a stair)
+  game 8265: 8 home at 72.3 s, NO GUARD, stair on stair | 10.45s build #3 x 422.2 y 520 R | 24.50s build #5 x 206.6 y 520 L | 29.22s build #7 x 164.4 y 508 L (on a stair)
+  game 14714: 10 home at 95.4 s, NO GUARD, stair on stair | 7.85s build #1 x 412.2 y 520 R | 29.37s build #8 x 215.7 y 520 L | 50.47s build #2 x 181.3 y 508 L (on a stair)
+  game 17793: 10 home at 69.7 s, NO GUARD, stair on stair | 8.30s build #1 x 422.2 y 520 R | 22.35s build #4 x 236.6 y 520 L | 29.67s build #6 x 171.2 y 499 L (on a stair)
+  game 27713: 10 home at 74.4 s, NO GUARD, stair on stair | 8.32s build #1 x 422.6 y 520 R | 23.78s build #1 x 218.1 y 520 L | 30.68s build #9 x 170.6 y 505 L (on a stair)
+mode nostair: 20000 games, seed0 13, 451 s
+  eight or more home: 0 (0.00%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 17281
+  home 0..10: 20000 0 0 0 0 0 0 0 0 0 0
+mode nostair+: 12000 games, seed0 14, 476 s
+  eight or more home: 0 (0.00%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 7321
+  home 0..10: 12000 0 0 0 0 0 0 0 0 0 0
+mode any+: 6000 games, seed0 16, 183 s
+  eight or more home: 324 (5.40%); of these with no Guard 0, with no Build begun on a stair 0; games with a loss 3524
+  home 0..10: 5648 5 8 8 2 2 3 0 14 107 203

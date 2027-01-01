@@ -1,0 +1,287 @@
+{
+ "level": "step-by-step",
+ "seed": 1,
+ "need": 8,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "allHome": true,
+  "releases": 1,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
+  "lost": 0,
+  "time": 68.8,
+  "jobsUsed": 3,
+  "jobs": "guard + build x2",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 3,
+  "ended": false,
+  "time": 13.167
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "guard",
+    "job": "guard",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     0,
+     0
+    ],
+    "safeAll": 2
+   },
+   {
+    "key": "build1",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
+   },
+   {
+    "key": "build2",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
+   },
+   {
+    "key": "release",
+    "job": "release",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   }
+  ],
+  "tightest": "build1"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 0.795,
+   "shareAll": 0.795,
+   "home": 7.95
+  }
+ ],
+ "search": {
+  "sims": 8000,
+  "winningRuns": 1023,
+  "mostHome": 10,
+  "fewerThanDesigner": false,
+  "jobSets": [
+   "guard + build x2",
+   "build x3",
+   "guard + build x3"
+  ],
+  "cheapest": {
+   "jobs": "guard + build x2",
+   "home": 9,
+   "time": 36.367,
+   "actions": [
+    {
+     "t": 1.37,
+     "step": 41,
+     "id": 0,
+     "job": "guard"
+    },
+    {
+     "t": 5.83,
+     "step": 175,
+     "id": 2,
+     "job": "build"
+    },
+    {
+     "t": 10.03,
+     "step": 301,
+     "id": 5,
+     "job": "build"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "guard + build x2",
+    "home": 9,
+    "time": 36.367,
+    "actions": [
+     {
+      "t": 1.37,
+      "step": 41,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 5.83,
+      "step": 175,
+      "id": 2,
+      "job": "build"
+     },
+     {
+      "t": 10.03,
+      "step": 301,
+      "id": 5,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "build x3",
+    "home": 10,
+    "time": 86.267,
+    "actions": [
+     {
+      "t": 8.3,
+      "step": 249,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 24.87,
+      "step": 746,
+      "id": 4,
+      "job": "build"
+     },
+     {
+      "t": 52.17,
+      "step": 1565,
+      "id": 6,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + build x3",
+    "home": 9,
+    "time": 33.433,
+    "actions": [
+     {
+      "t": 1.13,
+      "step": 34,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 5.4,
+      "step": 162,
+      "id": 2,
+      "job": "build"
+     },
+     {
+      "t": 10.13,
+      "step": 304,
+      "id": 5,
+      "job": "build"
+     },
+     {
+      "t": 18.67,
+      "step": 560,
+      "id": 7,
+      "job": "build"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 3 jobs (guard + build x2); tightest tap build1 1 s; passed at D=1: 100%, all home 100%"
+}

@@ -1,0 +1,7 @@
+G 370 fps 20: games 602, second never given 0, not ten home 0
+G 370 fps 30: games 602, second never given 0, not ten home 0
+G 370 fps 60: games 602, second never given 0, not ten home 0
+G 252 fps 30: games 330, second never given 0, not ten home 0
+G 275 fps 30: games 459, second never given 35, not ten home 0
+G 330 fps 30: games 602, second never given 0, not ten home 0
+G 425 fps 30: games 602, second never given 0, not ten home 0

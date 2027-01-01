@@ -1,0 +1,55 @@
+step-by-step: need 8 of 10, jobs guard 1, build 3; the demo: all (10 home)
+
+guard (guard): 36 tries
+  right  x 251-426  y 520       all
+  total: all 36
+
+build1 (build): 149 tries
+  right  x 260-270  y 520       early stuck 0 home [spare demo]
+  right  x 264-310  y 520       stuck 0 home [spare demo]
+  right  x 281-290  y 520       early stuck 0 home [spare demo]
+  right  x 301-301  y 520       early stuck 0 home [spare demo]
+  right  x 315-325  y 520       early stuck 0 home [spare demo]
+  right  x 319-319  y 520       stuck 0 home [spare demo]
+  right  x 320-361  y 520       stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 345-350  y 520       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 360-371  y 520       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 366-426  y 520       not reached
+  right  x 70-255   y 542..520  stuck 0 home [spare demo]
+  left   x 305-362  y 520       stuck 0 home [spare demo]
+  left   x 370-370  y 520       not reached
+  left   x 229-299  y 523..520  all
+  left   x 224-224  y 525       stuck 0 home [spare demo]
+  left   x 220-220  y 526       all
+  left   x 75-85    y 542       refused: No room to build here.
+  left   x 89-215   y 542..528  stuck 0 home [spare demo]
+  total: refused 3, stuck 115, all 17, not reached 14
+
+build2 (build): 172 tries
+  right  x 189-225  y 499..508  stuck 0 home [spare demo]
+  right  x 251-255  y 520       early stuck 0 home [spare demo]
+  right  x 266-266  y 520       early stuck 0 home [spare demo]
+  right  x 286-290  y 520       early stuck 0 home [spare demo]
+  right  x 315-315  y 520       early stuck 0 home [spare demo]
+  right  x 321-360  y 520       stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 325-325  y 520       early stuck 0 home [spare demo]
+  right  x 330-330  y 520       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 340-340  y 520       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 365-371  y 520       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 430,810
+  right  x 366-425  y 520       not reached
+  right  x 70-316   y 542..520  stuck 0 home [spare demo]
+  left   x 134-195  y 484..499  all
+  left   x 199-250  y 502..520  stuck 0 home [spare demo]
+  left   x 260-261  y 520       stuck 0 home [spare demo]
+  left   x 264-264  y 520       early stuck 0 home [spare demo]
+  left   x 270-316  y 520       stuck 0 home [spare demo]
+  left   x 275-275  y 520       early stuck 0 home [spare demo]
+  left   x 285-289  y 520       early stuck 0 home [spare demo]
+  left   x 299-324  y 520       early stuck 0 home [spare demo]
+  left   x 325-362  y 520       stuck 0 home [spare demo]
+  left   x 345-359  y 520       early stuck 0 home [spare demo]
+  left   x 370-370  y 520       not reached
+  left   x 75-84    y 542       refused: No room to build here.
+  left   x 90-134   y 542       stuck 0 home [spare demo]
+  total: refused 3, stuck 140, all 15, not reached 14
+35.7 s

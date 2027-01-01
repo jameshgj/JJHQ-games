@@ -1,0 +1,22 @@
+import {play, brief, showTaps} from './lib.mjs';
+const show = (title, taps, o = {}) => {
+  const r = play(taps, {log: true, ...o});
+  console.log('\n## ' + title + '\n    ' + showTaps(r) + '\n  => ' + brief(r) + (r.endReason ? ' | ' + r.endReason : ''));
+  const ev = r.events.filter((e) => e.type !== 'say' && e.type !== 'landed').slice(0, 14).map((e) => `${e.t}:${e.type}${e.x !== undefined ? '@' + e.x + ',' + e.y : ''}`);
+  console.log('  events: ' + ev.join('  '));
+  console.log('  left: ' + r.state.lems.filter((b) => b.alive).map((b) => `#${b.id + 1} ${b.state}@${b.x.toFixed(0)},${b.y.toFixed(0)}`).join(' ') + ' | guard ' + r.state.counts.guard + ', build ' + r.state.counts.build);
+  return r;
+};
+const at = (x, dir = -1, ymin = 0, ymax = 600) => (s) => s.lems.find((b) => b.alive && b.state === 'walk' && b.dir === dir && b.y >= ymin && b.y <= ymax && Math.abs(b.x - x) < 3) ?? null;
+const G = {job: 'guard', id: 0, x: 300, dir: 1};
+const guardBack = {job: 'release', pick: (s) => (s.home >= 9 ? s.lems.find((b) => b.alive && b.state === 'guard') : null)};
+show('TRY 3 and then the double tap when nine are home', [G, {job: 'build', pick: at(250)}, {job: 'build', pick: at(134, -1, 0, 490)}, guardBack]);
+show('TRY 1, seen to be short; then Build from x 250 on the floor and the last one at its top', [G, {job: 'build', pick: at(190)}, {job: 'build', pick: (s) => s.time > 20 ? at(250, -1, 515)(s) : null}, {job: 'build', pick: (s) => s.time > 32 ? at(134, -1, 0, 490)(s) : null}, guardBack]);
+show('A. Build at the very foot of the rock (x 95), a ladder up the wall', [G, {job: 'build', pick: at(95)}]);
+show('A2. the same three times (x 95, 95, 95)', [G, {job: 'build', pick: at(95)}, {job: 'build', pick: (s) => s.time > 18 ? at(95)(s) : null}, {job: 'build', pick: (s) => s.time > 28 ? at(95)(s) : null}]);
+show('B. Build over the hole: the first, walking right, at x 420', [{job: 'build', id: 0, x: 420, dir: 1}]);
+show('B2. Build over the hole, the first, at x 400', [{job: 'build', id: 0, x: 400, dir: 1}]);
+show('C. Two stairs beside each other on the floor (x 190, then x 190 again on the floor)', [G, {job: 'build', pick: at(190)}, {job: 'build', pick: (s) => s.time > 20 ? at(190, -1, 518)(s) : null}, {job: 'build', pick: (s) => s.time > 32 ? at(190, -1, 518)(s) : null}]);
+show('D. No Guard, only Build to the first at once (x 262, walking right)', [{job: 'build', id: 0, x: 262, dir: 1}]);
+show('E. Guard on the first as soon as it is out (x 256)', [{job: 'guard', id: 0, x: 256, dir: 1}]);
+show('E2. Guard on the first as soon as it is out, then TRY 3', [{job: 'guard', id: 0, x: 256, dir: 1}, {job: 'build', pick: at(240)}, {job: 'build', pick: at(124, -1, 0, 490)}, guardBack]);
