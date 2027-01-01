@@ -30,4 +30,4 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | taken (31 Dec 20:11 Pacific, by the hourly queue chat) |
 | FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | taken (31 Dec 20:12 Pacific, by the hourly queue chat) |
 | FC | Full test, list C | `burrow/game/tests/FULL_RUN.md`, list C | PACK | `work/critter-escape-fulltest-c` | `handoff/critter-escape-fulltest-c.md` | taken (31 Dec 20:13 Pacific, by the hourly queue chat) |
-| FD | Full test, list D | `burrow/game/tests/FULL_RUN.md`, list D | PACK | `work/critter-escape-fulltest-d` | `handoff/critter-escape-fulltest-d.md` | waiting |
+| FD | Full test, list D | `burrow/game/tests/FULL_RUN.md`, list D | PACK | `work/critter-escape-fulltest-d` | `handoff/critter-escape-fulltest-d.md` | taken (31 Dec 20:15 Pacific, by the hourly queue chat) |
