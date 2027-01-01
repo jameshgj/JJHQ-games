@@ -3,7 +3,7 @@
  "kicker": "Level 13",
  "start": "The door is high up on a rock, and a deep hole lies the other way. Eight must get home. Try for all ten.",
  "allHome": "All ten are home.",
- "lostHint": "One stair is not high enough. Begin the next one near the top of the first.",
+ "lostHint": "One stair is not high enough. Begin it before the hollow, and begin the next one near the top of the first.",
  "total": 10,
  "need": 8,
  "jobs": {
@@ -31,9 +31,9 @@
    ]
   },
   {
-   "text": "They turn back. Build as one comes out of the passage.",
+   "text": "They turn back. Build before the hollow.",
    "at": [
-    206,
+    226,
     500
    ]
   },
@@ -176,19 +176,19 @@
      378
     ],
     [
-     230,
+     226,
      378
     ],
     [
-     248,
+     244,
      394
     ],
     [
-     252,
+     248,
      418
     ],
     [
-     252,
+     248,
      520
     ],
     [
@@ -200,7 +200,7 @@
   {
    "mat": "air",
    "rect": [
-    222,
+    218,
     485,
     470,
     520
@@ -222,7 +222,7 @@
    "rect": [
     70,
     486,
-    252,
+    248,
     520
    ],
    "crisp": true
@@ -233,17 +233,75 @@
     70,
     520,
     430,
-    554
+    568
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     70,
+     518
+    ],
+    [
+     238,
+     518
+    ],
+    [
+     238,
+     520
+    ],
+    [
+     178,
+     542
+    ],
+    [
+     70,
+     542
+    ]
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    222,
+    436,
+    248,
+    518
    ],
    "crisp": true
   },
   {
    "mat": "snow",
    "rect": [
-    252,
+    248,
     455,
     470,
     485
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "poly": [
+    [
+     450,
+     481
+    ],
+    [
+     474,
+     481
+    ],
+    [
+     474,
+     494
+    ],
+    [
+     456,
+     494
+    ]
    ],
    "crisp": true
   },
@@ -328,11 +386,11 @@
     ],
     [
      70,
-     542
+     564
     ],
     [
      0,
-     542
+     564
     ]
    ],
    "crisp": true

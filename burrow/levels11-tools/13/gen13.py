@@ -17,8 +17,14 @@ P = dict(
     H=55,           # the rock behind the foothold
     H2=68,          # the ledge where the door stands (a ramp leads up to it)
     door=36,
-    R=252,          # the mouth of the passage: the low roof begins here
+    R=248,          # the mouth of the passage: the low roof begins here
     roof=35,        # how high the passage is
+    brink=238,      # the hall's floor is level from the lip to here, then slopes down into a hollow before the rock: the brink is where a
+                    # player begins a stair (Level 6 taught it), and from there on back every start works
+    hollow=22,      # how deep the hollow is ...
+    slope=60,       # ... and how long the slope into it, which walkers climb again (a stair begun up to 9 past the brink still does)
+    lump=1,         # a lump of snow under the roof over the far side of the shaft: without it a stair begun at x 412 to 413 or 422 to
+                    # 423 ended flush with the far wall, and the Guard was not needed (found by both helpers, 1 Jan)
     lip=430,        # the shaft
     wall=470,       # its far side
     deep=290,       # how far down it goes (175 kills)
@@ -51,8 +57,11 @@ shapes = [
     {'mat': 'air', 'rect': [lip, F - roof, wall, F + P['deep']], 'crisp': True},
     # an even floor from the cliff to the lip, and an even roof over the passage
     {'mat': 'air', 'rect': [XL, F - 34, R, F], 'crisp': True},
-    {'mat': 'snow', 'rect': [XL, F, lip, F + 34], 'crisp': True},
+    {'mat': 'snow', 'rect': [XL, F, lip, F + P['hollow'] + 26], 'crisp': True},
+    {'mat': 'air', 'poly': [[XL, F - 2], [P['brink'], F - 2], [P['brink'], F], [P['brink'] - P['slope'], F + P['hollow']], [XL, F + P['hollow']]], 'crisp': True},
+    {'mat': 'air', 'rect': [R - 26, F - 84, R, F - 2], 'crisp': True},
     {'mat': 'snow', 'rect': [R, F - roof - 30, wall, F - roof], 'crisp': True},
+    *([{'mat': 'snow', 'poly': [[lip + 20, F - roof - 4], [wall + 4, F - roof - 4], [wall + 4, F - 26], [lip + 26, F - 26]], 'crisp': True}] if P['lump'] else []),
     # the brow over the ledge, and the nook the door stands in
     {'mat': 'snow', 'poly': [[0, C - 20], [XL + 4, C - 20], [XL + 4, F - P['brow'] - 12], [XL - 4, F - P['brow']], [0, F - P['brow']]], 'crisp': True},
     # the rock with the ledge, and the air round it exact too: the organic pass would leave a slant at the foothold's edge, and a
@@ -60,20 +69,20 @@ shapes = [
     {'mat': 'air', 'rect': [XL, F - 82, XL + 26, F], 'crisp': True},
     {'mat': 'air', 'rect': [14, F - P['brow'], XL, F], 'crisp': True},
     {'mat': 'air', 'rect': [14, F - H2 - 38, XL - 20, F - H2], 'crisp': True},
-    {'mat': 'stone', 'poly': [[0, F - H2], [XT - 16, F - H2], [XT, F - H], [XT, F - N], [XL, F - N], [XL, F + 22], [0, F + 22]], 'crisp': True},
+    {'mat': 'stone', 'poly': [[0, F - H2], [XT - 16, F - H2], [XT, F - H], [XT, F - N], [XL, F - N], [XL, F + P['hollow'] + 22], [0, F + P['hollow'] + 22]], 'crisp': True},
 ]
 bp = {
     'name': 'Step by Step', 'kicker': 'Level 13',
     'start': 'The door is high up on a rock, and a deep hole lies the other way. Eight must get home. Try for all ten.',
     'allHome': 'All ten are home.',
-    'lostHint': 'One stair is not high enough. Begin the next one near the top of the first.',
+    'lostHint': 'One stair is not high enough. Begin it before the hollow, and begin the next one near the top of the first.',
     'total': 10, 'need': 8, 'jobs': {'guard': P['guard'], 'build': P['build']},
     'spawn': {'x': P['burrow'], 'y': F, 'dir': 1, 'first': 0.6, 'every': P['every']},
     'door': {'x': P['door'], 'y': F - H2},
     'teaches': 'A stair can be begun on top of another stair.',
     'solution': [
         {'text': 'Guard the deep hole at the end of the passage.', 'at': [lip - 44, F - 18]},
-        {'text': 'They turn back. Build as one comes out of the passage.', 'at': [206, F - 20]},
+        {'text': 'They turn back. Build before the hollow.', 'at': [226, F - 20]},
         {'text': 'Build again when one is near the top of that stair.', 'at': [150, F - 66]},
         {'text': 'Everyone climbs to the door. Send the guard home last.', 'at': [96, F - 104]},
     ],

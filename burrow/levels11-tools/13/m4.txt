@@ -1,0 +1,12 @@
+guard 370 fps 20 left: builds given 552, bring anybody home 0 
+guard 370 fps 20 right: builds given 601, bring anybody home 0 
+guard 370 fps 30 left: builds given 552, bring anybody home 0 
+guard 370 fps 30 right: builds given 602, bring anybody home 0 
+guard 370 fps 60 left: builds given 552, bring anybody home 0 
+guard 370 fps 60 right: builds given 602, bring anybody home 0 
+guard none fps 20 left: builds given 0, bring anybody home 0 
+guard none fps 20 right: builds given 360, bring anybody home 0 
+guard none fps 30 left: builds given 0, bring anybody home 0 
+guard none fps 30 right: builds given 361, bring anybody home 0 
+guard none fps 60 left: builds given 0, bring anybody home 0 
+guard none fps 60 right: builds given 361, bring anybody home 0 

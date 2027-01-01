@@ -1,0 +1,3 @@
+demo: home 10 lost 0 landings 1 longest 36.0 {"x":121.7,"up":0,"time":21.37}
+haz games 8265 {"ten home":7055,"stuck, none lost, home 0":335,"lost 8 home 2":4,"lost 9 home 1":9,"lost 1 home 0":2,"lost 1 home 9":852,"lost 3 home 7":4,"lost 2 home 8":1,"lost 8 home 0":2,"lost 9 home 0":1}
+haz longest survived fall 38.5 {"x":73,"up":0,"time":25.47,"tag":{"g":240,"t":12,"id":8}} (landings counted in all games tried, also where the extra Build was not accepted) 56404

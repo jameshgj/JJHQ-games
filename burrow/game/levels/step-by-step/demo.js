@@ -1,5 +1,5 @@
-// The first lemming plugs the passage before the deep hole. One that comes back out builds; one near the top of that stair
-// builds again from there. The guard follows last. Each entry is used once, on the first living lemming that matches `when`.
+// The first lemming plugs the passage before the deep hole. One that comes back out builds before the hollow; one near
+// the top of that stair builds again from there. The guard follows last. Each entry is used once, on the first living lemming that matches `when`.
 
 const FLOOR = 520, WIDE = 480;
 const up = (b) => FLOOR - b.y;                      // how high it stands above the floor: on a stair
@@ -16,7 +16,7 @@ function goesOn(b, state) {
 
 export default [
   {key: 'guard', job: 'guard', when: (b) => walks(b, 1) && b.x >= 370 && b.x < 400},
-  {key: 'build1', job: 'build', when: (b, state) => guarded(state) && walks(b, -1) && up(b) < 2 && b.x <= 250 && b.x > 218},
+  {key: 'build1', job: 'build', when: (b, state) => guarded(state) && walks(b, -1) && Math.abs(up(b)) < 2 && b.x <= 262 && b.x > 236},
   {key: 'build2', job: 'build', when: (b, state) => !building(state) && walks(b, -1) && up(b) >= 24 && b.x <= 188 && b.x > 96 && goesOn(b, state)},
   {key: 'release', release: true, when: (b, state) => allOver(state)}
 ];
