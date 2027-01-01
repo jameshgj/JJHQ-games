@@ -1,0 +1,25 @@
+# check4 (Step 6b, round 2: Levels 7, 8, 9)
+- 10:20 done: read brief, reports, scripts. In hand: looking at pictures, copying round-1 lib/tree. Next: a-e on L7, L9; L8 trap 8.1.
+- 10:35 idle4.mjs: L7 first death 6.67 s after first out, L9 3.67 s, nobody falling at spawn (b ok). ac.mjs: point c confirmed on L7 (build 285..345) and L9 (170..231): 10/9/8/7 left of burrow, 1..9 right of it.
+- L9 FAULT 9.1 (fine.mjs, trace.mjs): first Build at x 234.0..234.9 leaves a 1-unit gap before the far ice step (stair ends 272, ice from 273..276): whole band drowns, 0 home, picture looks crossed; 233 and 235 give 10. Build x>=239 drowns too (last step).
+- L7: Build x<282.2 short; x>=356.2 drowns (last 2 units). 282.2..356 all ten.
+- next: pol.mjs (competent player answering a wrong job after a delay) for L7, L9.
+- cure9.mjs: ice toe x 270..276 y 352..366 on L9 (or 264..276 y 354..366) cures 9.1 (every Build 163..238.9 = 10). Remaining on both: Build in last ~2 units before water leaves a 1-3 unit gap at the FOOT (x>=239 L9, x>=356.2 L7), 1 home.
+- pol.mjs (policy player; pol_*.txt): L7 every wrong first Guard before a loss answered 8-10 home if answered within ~2 s; early.mjs: early first Build on L7 is answered by giving Build to the FRONT lemming on the stair (75% of front taps for x>=250, ~40% for x<250). L9: wrong first Guard answered.
+- next: mid.mjs: any wrong job at any moment of a good game (L7, L9), then policy; then L8.
+- mid.mjs L7 (mid7.txt): any wrong job at any moment -> 1 FAIL of 80 R taps, 3 left-facing Builds (stair passes over the guard). L7 very forgiving.
+- c224b.mjs L9: wrong first Guard then release, then Build within 0.5 s: never lost; 1-1.5 s: 1-4 of 32 lost, a few 0 home (check: is it the 9.1 gap?); Build first, release 4 s later: 1 fail of ~600.
+- next: mid9 (running), then L8.
+- L9 wall9b.mjs: second Build in front of the tunnel wall (far bank) at x 308, 318, 328 (each ~1 unit wide) -> no Tunnel ever taken again (ice), both Builds gone: stuck with no way back. mid9.txt: Build facing left in lower right room (x 429..462,y~467) leaves policy stuck: rescue search low9.mjs in hand.
+- L9 FAULT 9.3 (door9.mjs, door9b.mjs): spare Build facing left in the door room at six 2-3 unit places x 181..233 -> stair ends flush at wall over the door, 0 home, 0 rescues of ~300. Cure tried: roof y 576 over x 96..170 -> 0 bad of 309, clean game still 10.
+- L9 lower room Builds: all rescued (low9.mjs). mid9: Guards/slants/tunnels wrong anywhere all fine.
+- L8: line8b running -> clean so far. Next L8: digs at 145-160, second dig refusal on ice (150-330), pit 325-328, rnd8, w8.
+- L8: second8.mjs (second Dig: works x 33..149; 150..330 ice: refused in places, SPENT for 2-4 units of snow in others, both with words "Ice and stone cannot be dug."); pit8/pit8b: pit at 313..328 traps nobody (all 10 with a further good Dig). wall9b.mjs 330: cure of 9.2 = ice bottom of tunnel wall at 330 not 339.
+- queue.sh running: line8b, line8c, sweeps of 7, 8, 9, w8 (log q.log). Then rnd, no-guard wins on L9, L7 far side, report.
+- 10:43 noguard.mjs: L7 no-Guard wins 54/860 (8-9 home, never 10); L9 single Build at 235..238.9 passes with 8 alone. far7e: 7.3 cured. two.mjs L7: two random wrong taps still answered 71/80.
+- 10:47 L8 second Dig over ice: 126 of 179 places SPEND the dig on 2-4 units of snow, 53 refuse it; only one spare Dig, so two such taps strand all ten (two8.txt). Cure tried (second8.mjs 232 430: ice flush up to the floor x150..334): 0 spent, 179 refused, solution stretch unchanged.
+- two.mjs L9: 59/60 answered. Left: queue results, rnd8, sims, report.
+- 10:56 cured/ = copy with my trial cures (L9: ice toe x270..276 y352..366; tunnel-wall ice bottom y330; door-room roof y576 x96..170. L8: ice up to floor): both still 10 home by demo; 9.1, 9.2, 9.3 gone; the "x 224 can end with 0" case is 9.1 (c224c: 0 zeros with the toe).
+- waiting for queue (q.log).
+- 8.1 cured: line8b 0 lost for first Dig 145..200 (by #0) and 154..178 (by #3), line8c 0 everywhere. Sweeps 7, 8 done; 9 and w8 running.
+- 11:17 all queue results in; writing report. No designer/checker file edited.

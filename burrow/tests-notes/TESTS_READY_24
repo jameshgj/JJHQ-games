@@ -1,0 +1,21 @@
+Tests at TAPS 2.4, Part 1 done; waiting for out/p24/BUILD_READY. Nothing has been run on preview_next7.
+All from /home/claude/work/critter, one browser at a time. B=/home/claude/work/out/preview_next7
+
+Part 2, stream 1 (scripted; about 45 min each at load 7 on 2 cores, live-site case first):
+  mkdir -p /home/claude/work/out/messy/final24 /home/claude/work/out/messy/clips24; F=/home/claude/work/out/messy/final24
+  node tests/scenarios.mjs --build $B --size 390x844 --home --json $F/sc390_home.json > $F/sc390_home.out 2>&1
+  node tests/scenarios.mjs --build $B --size 360x640 --home --json $F/sc360_home.json > $F/sc360_home.out 2>&1
+  node tests/scenarios.mjs --build $B --size 360x640        --json $F/sc360.json      > $F/sc360.out 2>&1
+Stream 2 (random taps; presses All games, the guard mark, the pause bar, "Finish here"):
+  node tests/messy_taps.mjs --build $B --size 390x844 --home --games 30 --seed 5001 --log $F/m390.log > $F/m390.out 2>&1
+  node tests/messy_taps.mjs --build $B --size 360x640 --home --games 15 --seed 6001 --log $F/m360.log > $F/m360.out 2>&1
+  replay a flag: node tests/messy_taps.mjs --replay SEED --build $B --size WxH --home --out /home/claude/work/out/messy/scratch24
+Clips and packed check:
+  node tests/lib/messy_clips.mjs --build $B --only c24
+  node tests/check_packed.mjs $B
+One rule again: add --only G5,S5,A7 (scenarios). Real-time checks that wobble under load: --only P3,A5,LD1,J6,P4c.
+
+Note: messy_taps.mjs and messy_clips.mjs are syntax-checked only (not run since the 2.4 edits). Scenario parts that
+abort early on next6 (after "hopeless", or after the pause bar should have asked) have never run: A7a, A7b, A7m, A7r
+(later routes), P1b, S5b. Treat their first flags on next7 as possibly the test's.
+Short run on next6 (390x844, home=1): scratch24/next6.log, next6.json. Test copies before 2.4: scratch24/tests_before24/.

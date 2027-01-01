@@ -1,5 +1,6 @@
 // Contact sheets for a person to look at: one jpg for each moment, six to eight phone frames side by side, each labelled.
 //   node tests/lib/messy_clips.mjs --build DIR [--out /home/claude/work/out/messy/clips24] [--size 390x844] [--only a,b]
+// Runs on a page with or without TAPS 2.6: where the start card reads "Loading…" (LD3) it is waited out before Play.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as C from './messy_common.mjs';
@@ -12,10 +13,18 @@ const only = typeof opt.only === 'string' ? opt.only.split(',') : null;
 let p = null, frames = [], finger = null;
 
 let size = opt.size;
-const open = async (level, o = {}, at = opt.size) => { if (p) await p.shut(); size = at; p = await C.openPage(env, at, {level, dpr: 1, ...o}); return p; };
+const open = async (level, o = {}, at = opt.size) => {
+  if (p) await p.shut(); size = at; p = await C.openPage(env, at, {level, dpr: 1, ...o, play: false});
+  if (o.qa !== false) await p.waitForFunction(() => !window.__demo.loading || window.__demo.loading.level === 'here', {timeout: 60000, polling: 50});
+  if (o.play !== false) await C.startPlaying(p);
+  return p;
+};
 // a frame, with a mark where the finger has just been
 async function shot(label, at = finger) {
   if (at) await p.evaluate(([x, y]) => { const d = document.createElement('div'); d.id = 'messyMark'; d.style.cssText = 'position:fixed;left:' + (x - 17) + 'px;top:' + (y - 17) + 'px;width:30px;height:30px;border:2px solid #ff2fd0;border-radius:50%;z-index:9999;pointer-events:none'; document.body.appendChild(d); }, at);
+  // the cards fade in by CSS animations, which run on the real clock even with ?qa=1: a frame taken at once would miss them
+  await p.evaluate(() => Promise.race([Promise.all(['end', 'card'].flatMap((i) => document.getElementById(i)?.getAnimations({subtree: true}) ?? [])
+    .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]));
   frames.push({label, data: await p.screenshot({type: 'jpeg', quality: 85, encoding: 'base64'})});
   await p.evaluate(() => document.getElementById('messyMark')?.remove());
   finger = null;
@@ -56,24 +65,13 @@ const CLIPS = {
     await shot('2 s of watching at 4x moves the game ' + await moved(2) + ' s', null);
     await press('#fast'); await shot('Tap: back to 1x');
   }],
-  '03_pause_bar_and_switch': ['The pause bar and the slow-time switch', async () => {
+  '03_pause_bar': ['The pause bar: jobs are taken and given while paused', async () => {
     await open('dig-down'); await P.when(p, 'L.length >= 4'); await shot('Running: no bar');
     await press('#pause'); await shot('Tap Pause: the bar');
-    await press('#slowSwitch'); await shot('Tap the switch: Off');
-    await press('#slowSwitch'); await shot('Tap again: On');
     const id = await P.onSnow(p).catch(() => null);
     await press(C.jobSel('dig')); await shot('A job taken while paused');
     if (id !== null) { await tapId(id); await shot('And given while paused'); }
     await press('#resume'); await shot('Resume: the bar goes');
-  }],
-  '04_slow_time_on_and_off': ['Slow time: On (frames 1-4) beside Off (5-8). Each step is 1 s of watching', async () => {
-    for (const on of [true, false]) {
-      await open('dig-down'); await P.when(p, 'L.length >= 4');
-      if (!on) { await press('#pause'); await press('#slowSwitch'); await press('#resume'); }
-      const t0 = (await G()).time, at = async () => ((await G()).time - t0).toFixed(1);
-      await press(C.jobSel('dig')); await shot((on ? 'On' : 'Off') + ': tap Dig. G.slowed ' + (await G()).slowed);
-      for (const k of [1, 2, 3]) { await C.step(p, 1); await shot(k + ' s later: game moved ' + await at() + ' s, slowed ' + (await G()).slowed, null); }
-    }
   }],
   '05_dig_on_ice': ['A Dig on ice is refused, not spent', async () => {
     await open('dig-down'); const id = await P.when(p, 'L.find((b) => b.state === "walk" && b.y > 290 && b.y < 310 && b.x > 140 && b.x < 165)?.id', 60, 'a walker on ice', 0.05);
@@ -128,7 +126,6 @@ const CLIPS = {
     await open('soft-landing', {}, '360x640'); await P.when(p, 'G.hopeless', 90, 'hopeless', 0.1); await C.step(p, 0.6); await shot('Too many lost: the level goes on', null);
     await open('stand-guard', {}, '360x640'); await P.stuckPassed(p); await shot('Passed and stuck: "Finish here"', null);
     await open('dig-down', {home: true}, '360x640'); await P.when(p, 'L.length >= 3'); await press('#pause'); await shot('Pause bar, one line, with "All games"');
-    await press('#slowSwitch'); await shot('Slow time: Off');
   }],
   'c24_5_close_ups': ['2.4: close-ups (3x): climbing out of the burrow hole, and chips where a dig stops on ice', async () => {
     // a third of the screen each way, at three device pixels to the point, round a place given in level units
@@ -156,11 +153,26 @@ const CLIPS = {
     let b = (await G()).lems.find((z) => z.id === id); await shot('Slant over: ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y), null);
     await C.step(p, 5); b = (await G()).lems.find((z) => z.id === id); await shot('5 s later: ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y), null);
   }],
+  'c25_1_new_levels': ['2.5: the five new levels, start card and the demo (started by the test) part way through (360 wide)', async () => {
+    for (const n of C.LEVELS.slice(5)) {
+      await open(n, {play: false}, '360x640'); await C.step(p, 0); await shot(C.LEVEL[n].text.name + ': start card', null);
+      await p.evaluate(() => window.__showMe()); await C.step(p, 25); await shot('The demo, 25 s on', null);
+    }
+  }],
+  'c25_2_changes': ['2.5: no room to build, only the guard left, a lost level\'s reason (360 wide)', async () => {
+    await open('level1', {}, '360x640'); await press('#zoom');
+    const id = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.y > 280 && b.y < 330 && b.x >= 232 && b.x <= 234.5)?.id', 60, 'lemming 0 at x 233', 1 / 30);
+    await press(C.jobSel('build')); await tapId(id); await shot('Build with no room: "' + await said() + '", ' + (await G()).counts.build + ' left');
+    await open('stand-guard', {}, '360x640'); await P.solve(p, 'stand-guard', {releases: false, stop: 'G.guardsOnly'}); await C.until(p, 'G.stuck ? true : null', 120, 0.25); await C.step(p, 0.4); await shot('Only the guard left and stuck: said once', null);
+    await open('stand-guard', {}, '360x640'); await P.when(p, 'G.hopeless', 120, 'hopeless', 0.1); await C.step(p, 0.6); await shot('Too many lost, during play', null);
+    await P.when(p, 'G.over', 250, 'over', 0.25); await C.step(p, 1); await shot('The end: the count as it ended', null);
+    await open('long-way-round', {}, '360x640'); await C.step(p, 0.5); await shot('The longest name in the top bar', null);
+  }],
   'a7_1_all_games_three_places': ['"All games": the three places (home=1)', async () => {
     const sm = {home: true};
-    await open('dig-down', {play: false, ...sm}, '360x640'); await C.step(p, 0); await shot('Start card: after "Show me"', null);
+    await open('dig-down', {play: false, ...sm}, '360x640'); await C.step(p, 0); await shot('Start card: after "Play"', null);
     await C.tapSel(p, '#cardA'); await P.when(p, 'L.length >= 2'); await shot('Playing: nowhere', null);
-    await press('#pause'); await shot('Pause bar: after the slow-time switch');
+    await press('#pause'); await shot('Pause bar: after "Resume"');
     await open('dig-down', sm, '360x640'); await P.solve(p, 'dig-down'); await P.runOut(p); await C.step(p, 1); await shot('End card, all ten', null);
     await open('stand-guard', sm, '360x640'); await P.stuckPassed(p); await press('#finish'); await shot('"Finish here": end card with Next level');
     await open('soft-landing', sm, '360x640'); await P.when(p, 'G.over', 150, 'lost', 0.25); await C.step(p, 1); await shot('End card, lost', null);

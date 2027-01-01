@@ -172,7 +172,9 @@ window.__rec=(function(){
 <script>
 // #gpucheck: for checks on real hardware.  Starts the flight by itself, names the graphics chip, and up to 3 s (stepped here at once, because a headless page gets few frames of its own) and then once a second prints what is really on the screen.
 if(location.hash.indexOf('gpucheck')>=0){
-  var gcT=setInterval(function(){var b=document.getElementById('start');if(!(window.__ready&&b&&!b.disabled))return;clearInterval(gcT);
+  // #top with &at= or &live= (or &thumb=casual, which bench= takes too): the thumb is the casual one of the battles' table (../tests/top_thumbs.js), with the hull kept whole, so that
+  // the heavy and the later battles are there to be seen and timed.  &thumb=game asks for the page's own thumb, which is lost at about 22 s
+  var gcSoak=/[#&]top(&|$)/.test(location.hash)&&!/thumb=game/.test(location.hash)&&/[#&](thumb=casual|at=|live=)/.test(location.hash),gcGo=function(){var gcT=setInterval(function(){var b=document.getElementById('start');if(!(window.__ready&&b&&!b.disabled))return;clearInterval(gcT);
     var d=document.createElement('div'),E=window.__engine,gl=E.gl,errs=[],next=0,n=0,worst=1e9,badMax=0,x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):'no renderer info';
     d.id='gpucheck';d.textContent=chip;document.body.appendChild(d);
     E.dbg.after=function(){var G=window.__game,e;if(G.mode!=='play'||G.t<next)return;next=G.t+(G.t<3?0:1);
@@ -187,7 +189,11 @@ if(location.hash.indexOf('gpucheck')>=0){
       window.__gpucheck=r;var s='ship '+r.ship+' ground '+r.ground+' darkest '+worst+' | bad '+bad+' max '+badMax+(bad?' box '+bx:'')+' | '+r.quality+' '+r.fps+'fps '+r.size+' t'+r.t+' n'+n+' | errors '+(errs.join()||'none')+' | '+Object.keys(r.gfx).map(function(k){return k+':'+r.gfx[k];}).join(' ')+' | '+chip;
       document.title=s;d.textContent=s;};
     // fly(t): jump to that second on the autopilot, in the game the address asks for (#top: the version seen from above, with a casual thumb)
-    var fly=/[#&]top(&|$)/.test(location.hash)?function(t){window.__flyTop(t,'casual');}:function(t){window.__fly(t,true);};window.__gcFly=fly;
+    var fly=/[#&]top(&|$)/.test(location.hash)?function(t){window.__flyTop(t,'casual');}:function(t){window.__fly(t,true);};
+    if(gcSoak&&window.__thumb)fly=function(t){window.__flyTop(0,'still',1);var G=window.__game,step=window.__thumb('casual',1);window.__gcStep=function(dt){G.hull=G.hullMax;step(dt);};
+      for(var i=0;i<Math.round(t*60)&&G.mode==='play';i++){window.__gcStep(1/60);window.__simSkip(1/60-1e-9);}};
+    else if(gcSoak)d.textContent+=' | NO ../tests/top_thumbs.js here: the thumb will be lost at about 22 s';
+    window.__gcFly=fly;
     b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);
     // &at=6,38,54: after the first check, jump to each of those moments of the level on the autopilot, draw six frames there and add what was seen to the report (a scan of the whole level on a real chip)
     // &shot=40: jump to that moment on the autopilot, fly on for 1.8 s drawing every frame, and copy the picture out, so a screenshot taken afterwards shows it
@@ -196,9 +202,11 @@ if(location.hash.indexOf('gpucheck')>=0){
       var mAl=/alt=([\d.]+)/.exec(location.hash),low=function(){if(mAl){var hh=window.__game.hero;hh.a=hh.ta=+mAl[1];}};   // &alt=3: hold the ship that low for the picture
       fly(T);next=0;for(var j2=0;j2<108;j2++){low();window.__simSkip(1/60-1e-6);window.__draw();}},600);   // every one of the last 108 frames is drawn, as in play: the camera follows the ship frame by frame, and a picture taken after a jump without them shows a camera that has not caught up
     // &live=47: jump to that moment on the autopilot and let the page run on by itself, so a screenshot shows the true page (picture, HUD and mirror together), not a copy of the picture alone
-    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){fly(Math.max(0,+mL[1]-1.5));for(var i=0;i<90;i++){window.__simSkip(1/60);window.__aimCam();}next=0;window.__layout();window.__game.paused=false;},600);   // __layout: the frames stepped by hand above sized the page for themselves
+    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){fly(Math.max(0,+mL[1]-1.5));for(var i=0;i<90;i++){if(window.__gcStep)window.__gcStep(1/60);window.__simSkip(1/60);window.__aimCam();}next=0;window.__layout();window.__game.paused=false;
+      if(window.__gcStep)(function tick(){var G=window.__game;if(G.mode==='play'&&!G.paused)window.__gcStep(1/60);requestAnimationFrame(tick);})();},600);   // __layout: the frames stepped by hand above sized the page for themselves
     var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{fly(Ts[i]);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad+(r.rear&&r.rear!=='off'?'/rear '+r.rear:''));}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
-      var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
+      var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);};
+  if(!gcSoak)gcGo();else{var gcS=document.createElement('script');gcS.src='../tests/top_thumbs.js';gcS.onload=gcS.onerror=gcGo;document.head.appendChild(gcS);}}
 </script>
 <script>
 // #gpucheck&bench=...: what a frame really costs.  Rows are split by ';'.  A row is  t<moment>[,q<l|m|h>][,s<pixels to one>][,off<name+name>][,step]  and prints milliseconds a frame.

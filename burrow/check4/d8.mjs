@@ -1,0 +1,2 @@
+import {R,load,make,clone,DT} from './lib.mjs';const L=load('two-ways-down');
+for(const X of [100,130,145,150,155,160,165,170,180]){const s=make(L);while(!(s.lems[0]&&s.lems[0].x>=X))R.step(s,DT);const ok=R.give(s,s.lems[0],'dig');console.log(X,ok,s.refusal?.text||'',JSON.stringify(s.lems[0].aim));for(let i=0;i<30*14;i++)R.step(s,DT);console.log('   14 s later:',s.lems[0].state,s.lems[0].x.toFixed(0),s.lems[0].y.toFixed(0),s.say,s.counts.dig);}

@@ -1,0 +1,1 @@
+cd /home/claude/work/critter && node tests/sweep.mjs --level hold-the-line --all --spare --json /home/claude/work/out/levels6/A2/hold-the-line_after.json > /home/claude/work/out/levels6/A2/hold-the-line_after.txt 2>&1

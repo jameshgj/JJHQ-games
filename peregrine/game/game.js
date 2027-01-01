@@ -1240,7 +1240,7 @@ function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
 // The thumb owns the ship's place on the picture (G.tp, as shares of the picture's width and height); where that is in the world is cast through the camera every frame, never the other way round.
 // down: degrees the camera looks down.  fov: top to bottom.  up, back: metres from the home point.  top, foot: the box the ship's centre stays in (share of the height; CSS px above the bottom at 390 wide).
 // side: share of the width kept clear beside the ship.  gap: metres of air kept between hull and rock.  press: px of thumb travel into rock that are forgiven.  az, near: the ground's fan.  shot, reach: seconds between pairs, metres a bolt goes.
-const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.12,reach:760},TOPV={top:1};
+const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.126,reach:760},TOPV={top:1};
 // where the home point sits, as a share of the picture's height down from the top (.775)
 const TOPHOME=.5+.5*Math.tan(Math.atan2(TOP.up,TOP.back)-TOP.down*.0174533)/Math.tan(TOP.fov*.0087266);
 const topZ=(y=0)=>baseAt(TS()+y)+TOP.high;             // the surface the ship flies on, y metres ahead of the home point: that far over the floor's smoothed line, wherever in the box it is
@@ -1361,8 +1361,8 @@ function topState(){ if(!G.top||!G.tc)return null;const h=G.hero,keep={x:h.x,y:h
 // q: metres from the canyon's middle, which a flight holds to through the bends.  u: metres from the camera's line of sight, which is what stays put on the picture (bolts, capsules).
 const ROLE={
   drone:{sc:1.15,hp:2,score:100,guns:false,gain:.36,tint:[.92,1.06,1.36],lamp:[1,.60,.12],eng:[1,.66,.25]},
-  scout:{sc:1.36,hp:5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
-  leader:{sc:1.62,hp:7,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
+  scout:{sc:1.36,hp:5.5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
+  leader:{sc:1.62,hp:9,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
   heavy:{sc:2.6,hp:88,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
 const CR={half:5.9,long:6.2,px:26,near:12};      // the scout's half span and half length in metres; a craft is never drawn narrower than px on a 390 picture; near: metres of height within which it can be flown into
 const EB={speed:150,over:18,least:1.55,most:10,lane:26.6,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
@@ -1372,7 +1372,7 @@ const laneX=y=>CAM.x+(y-CAM.y)*Math.tan(G.tc.yaw*.0174533);
 const qRoom=(s,sc)=>Math.max(3,canyonAt(s).w-CR.half*sc-3);
 // where the places of a formation are, the leader first: [metres across, metres further up the canyon]
 function places(form,n,gap){ const o=[];for(let i=0;i<n;i++){ const k=Math.ceil(i/2),sd=i%2?-1:1;
-    if(form==='V')o.push([sd*k*(gap||13),k*19]);else if(form==='line')o.push([sd*k*(gap||17),0]);else if(form==='echelon')o.push([(i-(n-1)/2)*(gap||13),i*17]);else o.push([0,i*(gap||27)]); }return o; }
+    if(form==='V')o.push([sd*k*(gap||13),k*44]);else if(form==='line')o.push([sd*k*(gap||22),0]);else if(form==='echelon')o.push([(i-(n-1)/2)*(gap||13),i*42]);else o.push([0,i*(gap||44)]); }return o; }
 // a craft: put ahead of the picture (y metres ahead of the home point)
 function craft(fl,role,move,y,q,o){ const R_=ROLE[role],s=TS()+y,e=Object.assign({fl,role,move,s,q,h:0,vx:0,vs:-10,vh:0,yaw:180,pitch:0,roll:0,t:0,seen:0,hp:R_.hp,max:R_.hp,sc:R_.sc,flash:0,fires:[],brk:0,side:q<0?-1:1,away:false,first:true},o||{});
   e.x=canyonAt(s).c+clamp(q,-qRoom(s,e.sc),qRoom(s,e.sc));e.y=y;G.tf.push(e);fl.left++;fl.all.push(e);return e; }
@@ -1391,9 +1391,12 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.7
     craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?46:50):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
-  G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
-// an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon
-const LOOP={at:335,time:1.25,v0:290,v1:20,flat:.34,roll:.45};
+  G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',690,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
+// an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon.
+// A scout pulls its loop near (`near` m ahead, more as the ship is up its box), so that the flip is seen, and then charges; the heavy pulls it far out (`at`), and fires
+const LOOP={at:335,near:210,time:1.25,v0:290,v1:20,flat:.34,low:.2,roll:.45,snap:.28,charge:55};
+// the dive of a charge: down to the ship's own height a little before it gets there
+function dive(e,dt){ const left=(e.s-TS()-G.hero.y-20)/(SCROLL+LOOP.charge);return e.h*Math.exp(-dt/Math.max(.1,left)); }
 // down again after the flip, the nose easing over: never at once
 function sink(e,dt){ e.vd+=(-Math.min(15,e.h*1.2)-e.vd)*(1-Math.exp(-dt/.2));return Math.max(0,e.h+e.vd*dt); }
 function fly(e,dt){ const y=e.s-TS(),h=G.hero;
@@ -1401,21 +1404,23 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   if(e.brk){ const th=Math.min(1.85,e.bt*2.5),k_=smooth(0,.4,e.bt),W_=e.w0+(e.v+25+55*Math.min(1,e.bt*1.5)-e.w0)*k_;e.bt+=dt;q+=e.side*W_*Math.sin(th)*dt;vs=-W_*Math.cos(th);h1=e.h+clamp((e.bt-.2)*300,0,130)*dt; }
   else if(e.to!==undefined){ q+=clamp(e.to-q,-16*dt,16*dt); }
   else if(e.move==='snake'){ const L=115,a=Math.min(e.amp,qRoom(e.s,e.sc));q=e.q0+a*Math.sin((e.s-e.s0)*6.2832/L); }
-  else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;if(y>LOOP.at){e.phase=1;e.lt=0;} }
-  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+LOOP.flat*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=[900];} }
-  else if(e.phase===2){ e.rt+=dt;vs=-LOOP.v1;h1=sink(e,dt);if(e.rt>=LOOP.roll)e.phase=3; }
-  else if(e.phase===3){ vs=-LOOP.v1;h1=sink(e,dt); }
+  else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;const big=e.role==='heavy';
+    // at the foot of the loop a scout picks the lane it will charge down, the ship's, and a mark shows it until it has come
+    if(y>(big?LOOP.at:LOOP.near+clamp(h.y,0,80))){e.phase=1;e.lt=0;if(!big){e.charge=true;e.u=clamp(shipU(),-24,24);announce('top',{u:e.u,y,ram:true},LOOP.time+.7);}} }
+  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+(e.charge?LOOP.low:LOOP.flat)*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=e.charge?[]:[900];} }
+  else if(e.phase===2){ e.rt+=dt;vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt);if(e.rt>=(e.charge?LOOP.snap:LOOP.roll))e.phase=3; }
+  else if(e.phase===3){ vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt); }
   // a diver, and a craft on its way past, hold to their lane on the picture (the camera's own line), where the mark showed them: the canyon bends under them
-  if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&e.phase===0)){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/.2)); }
-  // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does a craft that has made its flip
-  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
+  if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&(e.phase===0||e.charge))){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/(e.phase===1?.4:.2))); }
+  // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does the heavy after its flip (a charge goes on)
+  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&!e.charge&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
   if(!e.brk&&e.phase===undefined){ const m=qRoom(e.s,e.sc);if(Math.abs(q)>m)q+=(Math.sign(q)*m-q)*Math.min(1,dt*3); }      // the canyon narrows: in it comes
   const s=e.s+vs*dt,x=canyonAt(s).c+q;
   if(e.brk&&e.h<80){ const at=topZ(s-TS()),ahead=e.side*(e.v+40),low=Math.max(...[0,.12,.25,.5,.8].map(t=>floorH(x+ahead*t,s+vs*t)))+6-at;                  // over the rock, not through it: seen coming most of a second off, and climbed to without a snatch
     e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.1*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.36));h1=e.h+e.vd*dt; }
   const vx=(x-e.x)/dt,vh=(h1-e.h)/dt,was=e.yaw;e.x=x;e.s=s;e.h=h1;e.vx=vx;e.vs=vs;e.vh=vh;e.y=s-TS();
   if(e.phase===1||e.phase===2){                                                  // in the loop and the roll it lies along its path: the nose runs from level, up, to over on its back, and then it rolls upright
-    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,LOOP.roll,e.rt):0; }
+    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,e.charge?LOOP.snap:LOOP.roll,e.rt):0; }
   else{ e.yaw=Math.atan2(vx,vs)*57.2958;e.pitch=Math.atan2(vh,Math.hypot(vx,vs))*57.2958;
     let turn=((e.yaw-was+540)%360-180)/dt;if(e.first||e.phase===3&&!e.levelled){turn=0;e.roll=0;e.levelled=e.phase===3;}
     const bank=clamp(Math.atan(Math.hypot(vx,vs)*turn*.0174533/55)*57.2958,-68,68);e.roll+=(bank-e.roll)*(1-Math.exp(-dt/.1)); }
@@ -1452,6 +1457,8 @@ function topStruck(what,p){ const h=G.hero;if(!h.alive||G.inv>0)return;G.nHits++
   if(G.shield>0){ G.shield--;G.inv=.6;G.shFl=.55;Snd.shield(G.shield===0);G.dmg={head:G.shield?'SHIELD HIT':'SHIELD DOWN',why:G.shield?what+': '+G.shield+(G.shield===1?' cell left':' cells left'):what+': the next hit reaches the hull',st:0,t:1.2};return; }
   const dx=p[1]-h.x,dy=p[2]-h.y,k=Math.abs(dx)>2.6?(dx<0?'L':'R'):dy<-3?'E':'H';G.inv=.9;G.hull--;if(G.pow>1)G.pow--;Music.muffle(G.hull<=1);setPart(k,1,what);grit(p,14,k==='L'?-1:k==='R'?1:0);
   if(G.hull<=0)crash('Hull gone: '+what+'.'); }
+// TB9: a charge that gets home: the craft is destroyed, the ship takes one hit (none while it still flashes from the last), and the HUD says so
+function rammed(e,h){ const free=G.inv<=0;if(free){ topStruck('a charging scout',['H',(h.x+e.x)/2,(h.y+e.s-TS())/2,h.z]);const d=G.dmg;if(d){ if(!/^SHIELD/.test(d.head))d.why=d.head.toLowerCase();d.head='RAMMED'; } } topDown(e); }
 // TB7: would these bolts, with those already in the air, still leave a lane two ships wide at the ship's row?
 function laneLeft(list){ const h=G.hero,x=h.x,y=h.y,z=h.z,O=topHull();Object.assign(h,{x,y,z});shipPose();const w=topWall(O,x,y),
     pc=camPt(h.x,h.y,h.z),ex=camPt(h.x+1,h.y,h.z).X-pc.X,half=6.6,mid=laneX(h.y),lo=Math.max(w[0]-mid,h.x-mid+(TOP.side*W+half*ex-pc.X)/ex)-half,hi=Math.min(w[1]-mid,h.x-mid+(W-TOP.side*W-half*ex-pc.X)/ex)+half;
@@ -1478,21 +1485,25 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
     if(e.fires.length&&y<e.fires[0]){e.fires.shift();if(on&&!e.brk)volley.push(e);}
     if(e.hurt!==1&&e.hp<=e.max*.5&&e.role==='heavy')e.hurt=1;if(e.hurt===1&&rnd()<dt*30)spark(e.x+R(-6,6),y+R(-4,4),topZ(y)+e.h+2,R(-8,8),R(-SCROLL,-60),R(0,12),R(.4,.9),.4,1,.5,.2,2.2);
     // flown into
-    if(h.alive&&Math.abs(e.h)<CR.near){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
+    if(h.alive&&Math.abs(e.h)<CR.near){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(e.charge){rammed(e,h);continue;} if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
     // gone: over a wall, or past the ship
     if(e.seen&&(!on&&(p.Y>H+50||p.X<-50||p.X>W+50||e.h>=TOP.up-20)||y<-90)||e.t>12){ if(e.move==='heavy'&&e.pass<3){heavyAgain(e);continue;} G.tf.splice(i,1);leftFlight(e,true); } }
   shoot(volley);enemyBolts(dt);capsules(dt); }
+// where the heavy comes up from behind: beside the ship, on the side where the canyon leaves it more room past the ship's row (it is too wide to be squeezed back onto the ship)
+function heavyLane(sc){ const me=shipU(),at=u=>Math.min(...[-45,-20,0,25].map(y=>{const s=TS()+y,c=canyonAt(s).c,m=qRoom(s,sc);return Math.abs(clamp(laneX(y)+u-c,-m,m)+c-laneX(y)-me);}));
+  const a=clamp(me+23,-30,30),b=clamp(me-23,-30,30);return at(a)>=at(b)?a:b; }
 // the heavy goes round again: out of the picture, its next pass announced a second before it comes
 function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.back=G.t+1.1;
-  const up=e.pass===2,u=up?clamp(shipU()+(shipU()>0?-21:21),-24,24):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
+  const up=e.pass===2,u=up?heavyLane(e.sc):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
   e.back2=()=>{ const y=up?-66:600,s=TS()+y,x=up?laneX(y)+u:canyonAt(s).c+q;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x,u:up?u:undefined,side:(up?u:q)<0?-1:1});
     if(up)Object.assign(e,{move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,fires:[],levelled:false});else Object.assign(e,{move:'heavy',phase:undefined,v:60,vs:-60,yaw:180,fires:[470,370]}); }; }
 
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
 // metres between places: close enough that the whole flight is within reach of the ship's guns, which can go some 27 m either side of the middle
-// abreast there is no depth between neighbours, so a line is spaced wider than a wing's reach (drones 13.6 m across, scouts 16), and a line of scouts is three, so that all of it stays in the guns' reach
-const GAP_={V:10,line:16.4,echelon:11,ambush:11};
+// Where a craft first shows, at the far top of the picture, it is drawn no narrower than CR.px (some 19 m there) and depth is foreshortened to a quarter: so neighbours abreast stand 22 m apart (a line of three, to stay in the
+// guns' reach), and ranks in a V, an echelon or a file stand 42 m or more behind one another, so that no two ever look joined
+const GAP_={V:10,line:22,echelon:11,ambush:11};
 const drones=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'ambush',form,n,q,gap:GAP_[form],role:'drone',cap},o));
 const passes=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'pass',form,n,q,gap:GAP_[form],lead:'leader',fire:[460,340],who:[0],cap},o));              // who: the places that fire
 const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2],cap}),diver=t=>C_(t,{move:'diver',lead:'scout',fire:[470,360]}),overtake=t=>C_(t,{move:'overtake',lead:'leader'});
@@ -1500,28 +1511,37 @@ const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who
 const pincer=(t,sd,cap)=>C_(t,{move:'pass',form:'astern',n:2,q:sd*40,to:sd*6,lead:'leader',fire:[440,330],who:[0],cap});
 const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
-  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-7,'S',{gap:14}),drones(8.7,'V',5,5,'R'),
+  drones(4.0,'V',5,0,'P'),drones(6.4,'V',4,-7,'S'),drones(8.7,'V',5,5,'R'),
   // 12 to 24 s, the build: passes that fire, a snake, the first diver
-  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-15,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
+  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-2,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
   // 24 to 34 s: the heavy (announced a second before it is there)
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
-  C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-8,'S'),snake(38.7,'P'),overtake(40.2),
+  C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-3,'S'),snake(38.7,'P'),overtake(40.2),
   pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',3,0,'P'),passes(48.2,'V',3,7,'S'),
   // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
   [50.4,()=>capsule('H',0,600),0]];
 const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
+// TH3: the one banner of this version, at the very top between the score and the pause button, above where the fight is, and clear enough to see through.
+// What broke comes first, then a call, then what a capsule gave: never two at once
+function topNote(x,k,font,ink,ls){ const d=G.dmg,c=G.lab;let n=null;
+  if(d)n={head:d.head,why:d.why,col:PCOL[d.st][0],al:clamp(Math.min(d.t*8,G.hero.alive?(3.2-d.t)*2:1),0,1)};
+  else if(G.banT>0&&G.ban)n={head:G.ban,why:'',col:ink(.96),al:clamp(Math.min(G.banT,1.8-G.banT)*3,0,1)};
+  else if(G.labT>0&&c)n={head:c[0],why:c[1],col:'rgb('+c[2].map(v=>Math.round(v*255)).join()+')',al:clamp(G.labT*3,0,1)};
+  if(!n)return;
+  // the pause button is 44 px wide and 14 px in from the right, whatever the picture's size
+  x.font=font(600,21);ls(.5);const l=18*k+Math.max(60*k,x.measureText(G.score.toLocaleString('en-US')).width)+10*k,r=W-66,cx=(l+r)/2,bw=Math.min(300*k,r-l),
+    by=H*.012,bh=Math.min(46*k,H*.088-by),m=bh/46;
+  const line=(t,w,px,y,col,sp)=>{ls(sp);do{x.font=font(w,px*m/k);}while(x.measureText(t).width>bw-10&&(px-=.5)>7);x.fillStyle=col;x.fillText(t,cx,by+y*m); };
+  x.globalAlpha=n.al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.42)';x.fillRect(cx-bw/2,by,bw,bh);x.fillStyle=n.col;x.fillRect(cx-bw/2,by,bw,2.5*m);
+  x.shadowColor='rgba(0,0,0,.85)';x.textAlign='center';line(n.head,800,16,n.why?21:30,n.col,1.4);if(n.why)line(n.why,500,12,38,ink(.96),.2);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
 // The instruments of this version.  Between 20% and 86% of the way down only the aim line is drawn here (and the small numbers of a score): notices go above, the instruments below.
 function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
   // the aim line: on the ground ahead, under the bolts' way, as far as they would get
   if(h.alive){ const a=G.tc.yaw*.0174533,ux=Math.sin(a),uy=Math.cos(a),nose=camPt(h.x+ux*7,h.y+uy*7,h.z).Y-12*k;let on=false;x.shadowColor='transparent';x.beginPath();
     for(let d=8;d<=TOP.reach;d+=d<150?5:20){ const px=h.x+ux*d,py=h.y+uy*d,g=floorH(px,s+py);if(g>topZ(py))break;const q=camPt(px,py,g+.2);if(q.Y>nose)continue;on?x.lineTo(q.X,q.Y):x.moveTo(q.X,q.Y);on=true; }
     if(on){x.strokeStyle='rgba(70,165,255,.55)';x.lineWidth=1.5*k;x.setLineDash([11*k,8*k]);x.stroke();x.setLineDash([]);} x.shadowColor='rgba(0,0,0,.6)'; }
-  // what broke, and what broke it: above the fight
-  if(G.dmg){ const d=G.dmg,al=clamp(Math.min(d.t*8,h.alive?(3.2-d.t)*2:1),0,1),by=Math.min(96*k,H*.2-50*k),tight=by<62,bw=Math.min(300*k,tight?W-72:W-24),cx=tight?(W-64)/2:W/2,col=PCOL[d.st][0];
-    const fit=(t,w,px)=>{do{x.font=font(w,px);}while(x.measureText(t).width>bw-10&&(px-=.5)>8);};
-    x.globalAlpha=al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(cx-bw/2,by,bw,46*k);x.fillStyle=col;x.fillRect(cx-bw/2,by,bw,2.5*k);
-    x.textAlign='center';ls(1.4);fit(d.head,800,16);x.fillText(d.head,cx,by+21*k);x.fillStyle=ink(.94);ls(.2);fit(d.why,500,12);x.fillText(d.why,cx,by+38*k);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
+  topNote(x,k,font,ink,ls);
   // dark plates, so that the rows and the hull picture read over pale ground
   x.shadowColor='transparent';x.fillStyle='rgba(8,10,16,.42)';x.fillRect(10*k,bot-63*k,118*k,64*k);x.beginPath();x.arc(W-40*k,H-60*k,27*k,0,6.2832);x.fill();x.shadowColor='rgba(0,0,0,.6)';
   x.textAlign='left';x.fillStyle=ink(.80);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
@@ -1540,11 +1560,9 @@ function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
 // what the battle puts over the picture: the marks that announce, the capsules' letters, and their bolts, which are drawn over everything (TB6)
 function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
   if(G.chain>1){ x.textAlign='left';x.fillStyle='rgba(255,214,120,.98)';x.font=font(700,12);ls(1.2);x.fillText('CHAIN \u00d7'+G.chain,18*k,30*k+44*k); }
-  for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
+  for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*(m.ram?.11:.185):H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
     x.shadowColor='transparent';x.beginPath();x.moveTo(X-14*k,Y-8*k*d);x.lineTo(X,Y+9*k*d);x.lineTo(X+14*k,Y-8*k*d);x.lineTo(X,Y-2*k*d);x.closePath();x.lineJoin='round';x.lineWidth=4*k;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.fillStyle=on?'rgba(255,70,50,.98)':'rgba(255,170,60,.98)';x.fill(); }
   for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k==='H'?'+':p.k,q.X,q.Y+4.6*k); }
-  if(G.labT>0&&G.lab&&!G.dmg){ const c=G.lab[2],by=Math.min(96*k,H*.2-50*k);x.globalAlpha=clamp(G.labT*3,0,1);x.fillStyle='rgba(6,8,12,.66)';x.fillRect(W/2-110*k,by,220*k,42*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.fillRect(W/2-110*k,by,220*k,2.5*k);
-    x.textAlign='center';x.font=font(800,15);ls(2);x.fillText(G.lab[0],W/2,by+19*k);x.fillStyle=ink(.92);x.font=font(500,11);ls(.2);x.fillText(G.lab[1],W/2,by+34*k);x.globalAlpha=1; }
   // their bolts: a white core in bright green with a dark edge, from tail to head along the way they are going
   x.shadowColor='transparent';x.lineCap='round';for(const b of G.tb){ const sp=Math.hypot(b.vu,b.vy),ty=b.y-b.vy/sp*EB.len,tu=b.u-b.vu/sp*EB.len,a=camPt(laneX(b.y)+b.u,b.y,topZ(b.y)),c=camPt(laneX(ty)+tu,ty,topZ(ty)),w=clamp(a.F/178,.6,1.15);
     for(const [wd,col] of [[10,'rgba(0,40,8,.55)'],[6.4,'rgb(60,255,90)'],[2.4,'rgb(225,255,225)']]){x.lineWidth=wd*w*k;x.strokeStyle=col;x.beginPath();x.moveTo(c.X,c.Y);x.lineTo(a.X,a.Y);x.stroke();}
@@ -1706,7 +1724,7 @@ function drawHud(){
   { const put=[],band=Math.max(66,(G.fly&&RV.show>.02?RV.top+RV.h+6:110)*k);                              // below the score, the picture of the hull and the mirror; two at once stand one under the other
   for(const p of G.pops){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const a=clamp(1.2-p.t,0,1);
     x.globalAlpha=a;x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,p.beside>1?26:p.beside?13.5:p.big?20:13.5);ls(.5);{const h_=(p.beside>1?26:p.beside?13.5:p.big?20:13.5)*k,rg=G.hero.ring||[W/2,H/2],bs=p.beside?(p.sd||(p.sd=q[0]<rg[0]?-1:1))*(46*k+x.measureText(p.text).width/2):0;let [a_,b_]=keepIn(x,p.text,p.beside?q[0]+bs:q[0],Math.max(band+h_,q[1]-p.t*34*k),h_,k);if(p.beside&&Math.hypot(a_-rg[0],(b_-rg[1])*2)<70*k)b_-=44*k;if(G.top){const c_=camPt(G.hero.x,G.hero.y,G.hero.z);if(Math.abs(a_-c_.X)<62*k&&Math.abs(b_-c_.Y)<56*k)b_=c_.Y-58*k;}const w_=x.measureText(p.text).width;for(const u of put)if(Math.abs(u[1]-b_)<h_+2*k&&Math.abs(u[0]-a_)<(u[2]+w_)/2)b_=u[1]+h_+4*k;put.push([a_,b_,w_]);x.fillText(p.text,a_,b_);}x.globalAlpha=1; } }
-  if(G.banT>0&&G.ban){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
+  if(G.banT>0&&G.ban&&!G.top){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
     x.fillRect(W/2-34*k,H*.36+10*k,68*k,1.5*k);x.globalAlpha=1; }
   if(G.top){hudTop(x,k,font,ink,ls);return;}
   if(G.fly){hudFly(x,k,font,ink,ls);return;}
@@ -1804,7 +1822,8 @@ function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ G.top=mode?mode==='top':G.top;G.fly=mode==='fly'||mode==='top'?true:mode==='raised'?false:G.fly;if(G.top)G.view=null;else if(G.fly){const q=/view=(R4|LEVEL|HIGH|[ABC])/.exec(location.hash),n=q?q[1]:G.look||'LEVEL';G.view=n==='LEVEL'?'chase':'chase'+n;}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
   Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();if(G.top){topReset();topJump();}dress(G.top);G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
 // #at=24 in the address starts the level 24 s in, a way to one battle without flying to it: what the script sent before then is left out, and standing rock just there is taken as already down
-function topJump(){ const m=/[#&]at=(\d+)/.exec(location.hash);if(!m)return;const t=Math.min(+m[1],LEVEL/SCROLL-2);G.t=t;G.scroll=G.s0+t*SCROLL;while(G.ti<LEVEL_ONE.length&&LEVEL_ONE[G.ti][0]<t)G.ti++;
+function topJump(){ const m=/[#&]at=(\d+)/.exec(location.hash);if(!m||/gpucheck/.test(location.hash))return;        // (with #gpucheck, at= is the list of moments to scan)
+  const t=Math.min(+m[1],LEVEL/SCROLL-2);G.t=t;G.scroll=G.s0+t*SCROLL;while(G.ti<LEVEL_ONE.length&&LEVEL_ONE[G.ti][0]<t)G.ti++;
   for(const k of STACKS)if(k[11]&&!k[5]&&k[0]>t*SCROLL-60&&k[0]<t*SCROLL+450){k[5]=1;patchStack(k);}G.tc.on=0;topCam(0); }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
@@ -1872,15 +1891,23 @@ function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio|
   DPR=Math.min(d,window.__hudMax||(P?P.st.hud:3));const w=Math.round(W*DPR),h=Math.round(H*DPR);if(hudC.width!==w||hudC.height!==h){hudC.width=w;hudC.height=h;}
   // blurred shadows behind the HUD's letters cost 3 to 5 ms a frame on an Apple M2, as much as the whole scene, so they are sharp
   if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
-  if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
+  if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale);
+  asked=[vw,vh];sized(); }
 // A phone turned in flight (from above): the ship's place is a share of the picture, so it now lands somewhere else.  Stop, and on the next step put it in the nearest free place.
-function sized(was){ if(G.top&&G.mode==='play'&&G.hero.alive&&(Math.abs(W-was[0])>1||Math.abs(H-was[1])>1)){G.placed=1;if(!G.paused)pause(true);} }
-let turned=false;addEventListener('resize',()=>{const was=[W,H];layout();sized(was);turned=true;});                                                 // a new size wipes the picture: while paused it is drawn once more
+// The size is compared here, inside layout(), with the one the flight was last drawn at: whoever lays the picture out first (the resize event, the pacer changing quality, a restored
+// graphics chip) the change is seen, and the loop lays it out itself if no event has come.  asked: the window's size at the last layout
+let turned=false,flown=null,asked=null;
+function sized(){ if(flown&&Math.abs(W-flown[0])<=1&&Math.abs(H-flown[1])<=1)return;const first=!flown;flown=[W,H];
+  if(!first&&G.top&&G.mode==='play'&&G.hero.alive){G.placed=1;if(!G.paused)pause(true);} }
+addEventListener('resize',()=>{layout();turned=true;});                                                                                            // a new size wipes the picture: while paused it is drawn once more
 
 let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
+  if(asked&&(asked[0]!==innerWidth||asked[1]!==innerHeight)){layout();turned=true;}
   if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
+  // the pacer's new quality lays the picture out, and that may be what stops the flight
+  if(G.paused){last=0;draw();return;}
   if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){if(!(G.top&&G.mode==='title'&&TS()>LEVEL-300))G.scroll+=SCROLL*dt;G.t+=dt;if(G.top)topCoast(dt);for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
   const o=+$('hurt').style.opacity||0;if(o>0&&!(G.top&&G.mode==='play'))$('hurt').style.opacity=Math.max(0,o-dt*2.2);
@@ -1928,8 +1955,8 @@ window.__send=o=>{G.ti=LEVEL_ONE.length;if(o.move==='heavy')heavyComes(o);else f
 // what a test's thumb may look at: metres from the camera's line of sight (u) and ahead of the home point (y), and how many picture px a metre is beside the ship
 window.__topSee=()=>{const h=G.hero,s=TS(),p=camPt(h.x,h.y,topZ(h.y)),a=camPt(h.x+1,h.y,topZ(h.y)),b=camPt(h.x,h.y+1,topZ(h.y+1)),u=(x,y)=>x-laneX(y),c=canyonAt(s+h.y),rk=STACKS.find(k=>k[11]&&!k[5]&&k[0]-s>h.y-12&&k[0]-s<h.y+600);
   return {t:G.t,over:G.mode!=='play'||!h.alive,ship:{u:u(h.x,h.y),y:h.y,q:h.x-c.c},ppm:{x:a.X-p.X,y:p.Y-b.Y},px:p.X,W,H,mid:c.c-laneX(h.y),room:c.w,
-    foes:G.tf.filter(e=>!e.away&&e.seen>0).map(e=>{const [x,y,t]=shadowed(e);return {id:e.fl.id+':'+e.fl.all.indexOf(e),u:u(x,y),y,vu:e.vx-(canyonAt(e.s).c-canyonAt(e.s-1).c)*SCROLL,vy:e.vs-SCROLL,h:e.h,role:e.role,hp:e.hp,half:CR.half*drawnSc(e)*t,brk:!!e.brk,move:e.move};}),
-    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(markX(m),m.y)})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
+    foes:G.tf.filter(e=>!e.away&&e.seen>0).map(e=>{const [x,y,t]=shadowed(e);return {id:e.fl.id+':'+e.fl.all.indexOf(e),u:u(x,y),y,vu:e.vx-(canyonAt(e.s).c-canyonAt(e.s-1).c)*SCROLL,vy:e.vs-SCROLL,h:e.h,role:e.role,hp:e.hp,half:CR.half*drawnSc(e)*t,brk:!!e.brk,move:e.move,ram:!!e.charge};}),
+    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(markX(m),m.y),ram:!!m.ram})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
 // how a flight went, for the thumb table
 window.__tally=()=>({mode:G.mode,alive:G.hero.alive,t:G.t,downed:G.stat.downed,total:LEVEL_COUNT,hits:G.nHits,hull:G.hull,shield:G.shield,best:G.stat.best,whole:G.stat.whole,caps:G.stat.caps,score:G.score,why:G.why});
 window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;};

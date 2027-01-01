@@ -1,19 +1,37 @@
 // Checks a packed page opened straight from disk: from its start card every level plays its own solution ("Show me") to all ten home,
 // also with the speed button at 4x (which does not change the demo's pace), rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
 // errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
-// Usage: node tests/check_packed.mjs <packed folder>
-import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL, fileURLToPath} from 'node:url'; import fs from 'node:fs';
-const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+// Usage: node tests/check_packed.mjs <packed folder> [--http]
+// --http serves the folder from inside the test and opens that address; without it the page is opened from disk (with
+// TAPS 2.6 a level's pictures are fetched from files beside the page, LD3, which a page from disk may not be allowed to do).
+import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL, fileURLToPath} from 'node:url'; import fs from 'node:fs'; import http from 'node:http';
+// the level list is the build's own (the pack writes it into index.html); the order is judged against A6 below
+const listed = /\bnames = (\[[^\]]*\]);/.exec(fs.readFileSync(path.resolve(process.argv[2], 'index.html'), 'utf8'));
+if (!listed) { console.error('no level list found in the build\'s index.html'); process.exit(2); }
+const LEVELS = JSON.parse(listed[1]);
+const A6 = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
 const TEXT = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../levels', n, 'level.json'), 'utf8')).text]));
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
-const base = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href, url = base + '?qa=1';
+// --http: the build served from inside this test instead of opened from disk (with TAPS 2.6 a level's pictures are fetched
+// from files beside the page, LD3, which a page opened from disk may not be allowed to do)
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream'};
+async function serve(dir) {
+  const server = http.createServer((q, r) => { let f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html';
+    if (!f.startsWith(dir) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, {'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size}); fs.createReadStream(f).pipe(r); });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); server.unref();
+  return {server, url: 'http://127.0.0.1:' + server.address().port + '/index.html'};
+}
+const DIR = path.resolve(process.argv[2]), SERVED = process.argv.includes('--http') ? await serve(DIR) : null;
+const base = SERVED ? SERVED.url : pathToFileURL(path.join(DIR, 'index.html')).href, url = base + '?qa=1';
 const b = await (puppeteer.default ?? puppeteer).launch({executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'], protocolTimeout: 900000});
 const p = await b.newPage(); await p.setViewport({width: 390, height: 845, deviceScaleFactor: 1, hasTouch: true});
 const errs = [], font = (s) => s.includes('fonts.googleapis.com'); let bad = 0;
 p.on('console', (m) => { if (m.type() === 'error' && !font(m.location().url || '')) errs.push(m.text() + ' ' + (m.location().url || '')); }); p.on('pageerror', (e) => errs.push('PAGE ' + e.message));
-await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):/.test(r.url()) ? r.continue() : r.abort()));
+await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):/.test(r.url()) || (SERVED && r.url().startsWith(new URL('.', base).href)) ? r.continue() : r.abort()));
 const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what); if (!ok) bad++; };
-const idle = 'getComputedStyle(document.getElementById("loading")).display === "none"';
+// (and, with TAPS 2.6, until the level's picture is here: before that Play does nothing, LD3)
+const idle = 'getComputedStyle(document.getElementById("loading")).display === "none" && (!window.__demo?.loading || window.__demo.loading.level === "here")';
 const ready = () => p.waitForFunction('window.__demo && window.__demo.view && ' + idle, {timeout: 60000});
 const at = (name) => p.waitForFunction('window.__demo.level?.text.name === ' + JSON.stringify(name) + ' && ' + idle, {timeout: 60000});
 const state = () => p.evaluate(() => { const G = window.__demo; return {name: G.level.text.name, card: G.card?.kind ?? null, time: G.time, home: G.home, lost: G.lost, lems: G.lems.length, parts: G.parts.length + G.clouds.length + G.rings.length, auto: G.auto, paused: G.paused, over: G.over, total: G.level.total}; });
@@ -21,7 +39,7 @@ const press = (sel) => p.click(sel);
 const step = (s) => p.evaluate((s) => window.__qaStep(s), s);
 // "Show me" on the start card, then the demo to its end: at most five minutes of page time
 const play = async (faster) => {
-  await press('#cardB');
+  await p.evaluate(() => window.__showMe());
   if (faster) { await step(3); await press('#fast'); await press('#fast'); }
   const r = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 600 && !G.over; i++) window.__qaStep(0.5); return {name: G.level.text.name, card: G.card?.kind, over: G.over, home: G.home, lost: G.lost, total: G.level.total, words: document.getElementById('cardText').textContent}; });
   return r;
@@ -55,15 +73,15 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
   if (s.name === names[0]) break;
   names.push(s.name);
 }
-if (names.length === 5) check(names.join() === 'Dig Down,Stand Guard,Soft Landing,Turn Back,First Snow', 'level order: ' + names.join(', '));
+check(names.join() === A6.join(), 'ten levels in the order of A6: ' + names.join(', '));
 // the demo keeps its own pace whatever the speed button says
-const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await press('#cardB'); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
+const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await p.evaluate(() => window.__showMe()); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
 const paces = [await pace(0), await pace(1), await pace(2)];
 check(paces.every((t) => Math.abs(t - paces[0]) < 1e-9 && t > 0), 'demo pace with the speed button at 1x, 2x, 4x: ' + paces.map((t) => t.toFixed(2)).join(' / '));
 await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]);
 // five switches one after another, each in the middle of the demo, then as many more as it takes to be back on the first level
 let i = 0;
-const busy = async () => { await press('#cardB'); await step(8); };
+const busy = async () => { await p.evaluate(() => window.__showMe()); await step(8); };
 for (const id of ['next', 'next', 'prev', 'next', 'next']) {
   await busy(); await press('#' + id); i = (i + (id === 'next' ? 1 : -1) + names.length) % names.length; await at(names[i]);
 }
@@ -90,4 +108,4 @@ await p.goto(base + '?level=dig-down&film=1', {waitUntil: 'load'}); await p.wait
 const f = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 9000 && !G.over; i++) window.__film(1 / 30); return {home: G.home, total: G.level.total, over: G.over}; });
 check(f.over && f.home === f.total, 'film mode plays the demo: home ' + f.home + ' of ' + f.total);
 check(!errs.length, 'console errors: ' + (errs.length ? errs.join(' | ') : 'none'));
-await b.close(); process.exit(bad ? 1 : 0);
+await b.close(); SERVED?.server.close(); process.exit(bad ? 1 : 0);

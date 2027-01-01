@@ -1,0 +1,2 @@
+lost 7 | release x143 t19 + guard#5 x271 y330 R t21 | fall@54 {"guard":0,"dig":0,"tunnel":1,"slant":1,"climb":0,"glide":0,"build":1}
+long-way-round K 2 {"10":57,"pass":2,"lost":1}

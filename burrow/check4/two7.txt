@@ -1,0 +1,10 @@
+lost 2 | guard#0 x258 y438 R t3 + release x193 t12 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":1}
+lost 1 | guard#1 x247 y440 R t3 + guard#2 x229 y440 L t4 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":1}
+lost 0 | build#0 x220 y440 R t1 + guard#8 x304 y413 R t12 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+lost 0 | guard#3 x212 y440 R t4 + guard#0 x286 y441 R t4 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":2}
+lost 0 | build#1 x214 y440 R t2 + guard#7 x280 y419 R t11 (lost 1) | water@358 fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+lost 5 | guard#3 x277 y438 R t6 + release x198 t14 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":1}
+lost 0 | guard#0 x262 y438 R t3 + guard#2 x254 y438 R t4 | fall@56 {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":2}
+lost 0 | build#0 x234 y440 R t2 + build#5 x218 y440 R t6 | water@361 {"guard":1,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+lost 0 | build#1 x245 y439 R t3 | water@358 water@372 {"guard":1,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+hold-the-line K 2 {"10":49,"lost":9,"pass":22}

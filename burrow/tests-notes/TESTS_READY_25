@@ -1,0 +1,32 @@
+Tests at TAPS 2.5 and ten levels (step 5, part 1). Shaken down on /home/claude/work/out/preview_ten at 390x844 with home=1.
+All from /home/claude/work/critter. At most two long runs at a time. B = the FINISHED build (pack it again first: the levels
+for hold-the-line, long-way-round and home-before-dark changed after preview_ten was packed, 31 Dec).
+  B=/home/claude/work/out/<finished>; F=/home/claude/work/out/messy/final25; mkdir -p $F/clips
+Times are from this machine at load 4 to 8 on 2 cores. Start each long one with: setsid nohup ... &
+
+1 scenarios, live-site case (about 50 min: measured 3011 s, 709 checks; includes the ten real-tap wins, tag WIN)
+  node tests/scenarios.mjs --build $B --size 390x844 --home --json $F/sc390_home.json > $F/sc390_home.out 2>&1
+2 scenarios, no home (about 45 min, estimate; includes the ten real-tap wins at 360)
+  node tests/scenarios.mjs --build $B --size 360x640 --json $F/sc360.json > $F/sc360.out 2>&1
+3 random taps, 20 a level (about 2 h: 35 s a game measured), new seeds
+  node tests/messy_taps.mjs --build $B --size 390x844 --home --games 20 --seed 12001 --log $F/m390.log > $F/m390.out 2>&1
+4 random taps, 10 a level, no home (about 1 h)
+  node tests/messy_taps.mjs --build $B --size 360x640 --games 10 --seed 13001 --log $F/m360.log > $F/m360.out 2>&1
+  replay a flag: node tests/messy_taps.mjs --replay SEED --build $B --size WxH [--home] --out $F
+5 real-time checks, alone, nothing else loading the machine (about 3 min)
+  node tests/scenarios.mjs --build $B --size 390x844 --home --only P3,A5,LD1,J6,P4c > $F/sc390_rt.out 2>&1
+6 clips of the five new levels and the 2.5 changes (40 s)
+  node tests/lib/messy_clips.mjs --build $B --out $F/clips --only c25
+7 packed check, level list taken from the build (3 min: 62 ok on preview_ten)
+  node tests/check_packed.mjs $B > $F/packed.out 2>&1
+8 real-tap wins, ten levels, both sizes: already in 1 and 2 (--only WIN). A second, wall-clock way (about 25 min a size):
+  node tests/phone_qa.mjs fix 390 --build $B --out $F/qa > $F/qa390.out 2>&1
+  node tests/phone_qa.mjs fix 360 --build $B --out $F/qa > $F/qa360.out 2>&1
+
+Never run: scenarios at 360x640 or without home at 2.5/ten levels; the home-only and no-home sets; 430x932 as a size of its
+own; random taps at 360x640 and at 20 a level; phone_qa at 360 and its other parts; the c24 and a7 clip sheets since the
+level list grew; sim/solver/rules_fair/fuzz (not this step's); any real phone.
+Set by the test itself, not reached by play (say so if quoting them): A6b wins (all ten put home), R1d (a builder put "on
+its way" to a spot with no room), R3m (the drop: state set to fall).
+The one scenario run in full predates five mends to the checks (L8, R3m, S1 line, R1c, G4); those were rerun alone with
+--only A7n,P4b,R3m,G4,J6,R1c,R1d and passed.

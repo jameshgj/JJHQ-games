@@ -1,0 +1,34 @@
+hold-the-line: need 8 of 10, jobs guard 2, build 2; the demo: all (10 home)
+
+build (build): 16 tries
+  right  x 215-280  y 440..442  all
+  total: all 16
+
+guard (guard): 127 tries
+  right  x 335-335  y 407       stuck 1 home [spare demo]
+  right  x 344-345  y 407       stuck 0 home [spare 0]
+  right  x 250-330  y 434..410  stuck 1 home [spare 0]
+  right  x 350-350  y 437       stuck 2 home [spare demo]
+  right  x 356-415  y 437..440  stuck 0 home [spare demo]
+  right  x 215-221  y 440       stuck 1 home [spare ok]
+  right  x 215-230  y 440       early stuck 0 home [spare 0]
+  right  x 216-216  y 440       stuck 1 home [spare 0]
+  right  x 225-225  y 440       stuck 1 home [spare demo]
+  right  x 230-246  y 440..434  stuck 1 home [spare ok]
+  right  x 26-105   y 462       stuck 7 home [spare demo]
+  right  x 111-116  y 462       pass 8 home
+  left   x 299-316  y 419..413  stuck 1 home [spare 0]
+  left   x 294-294  y 422       stuck 2 home [spare ok]
+  left   x 274-285  y 428..422  stuck 1 home [spare 0]
+  left   x 260-260  y 431       stuck 2 home [spare ok]
+  left   x 264-270  y 431..428  stuck 2 home [spare 0]
+  left   x 254-254  y 434       stuck 2 home [spare 0]
+  left   x 244-245  y 437..434  stuck 1 home [spare 0]
+  left   x 214-219  y 440       stuck 2 home [spare ok]
+  left   x 225-225  y 440       stuck 2 home [spare demo]
+  left   x 230-240  y 440..437  stuck 1 home [spare ok]
+  left   x 119-210  y 443..440  all
+  left   x 30-105   y 462       stuck 7 home [spare demo]
+  left   x 110-115  y 462       pass 9 home
+  total: stuck 103, pass 5, all 19
+589.5 s

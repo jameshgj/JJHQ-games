@@ -240,6 +240,71 @@ async TH(){ for(const [w,h] of [[390,844],[375,667],[430,932],[844,390]]){ await
     say(`TH3 ${w}x${h} between 20% and 86% down only the aim line and small numbers clear of the ship; the banner above`,r.bad.length===0&&r.popOnShip===0&&r.seen.aim>50&&r.seen.banner>0,{frames:r.frames,others:r.bad,seen:r.seen,popOnShip:r.popOnShip});
     say(`TH1 ${w}x${h} no height bar and no ALT line`,!r.texts.some(t=>/ALT|HEIGHT|^\d+ m$/.test(t))&&r.texts.includes('SPD'),{texts:r.texts});
     const b=r.hullBox;say(`TH2 ${w}x${h} the hull picture low, to one side, clear of the box; HULL pips too`,!!b&&b[1]>=r.boxBottom&&b[0]>r.W*.7&&b[2]<=r.W&&b[3]<=r.H&&b[2]-b[0]>=38*Math.min(1,r.W/390)&&r.texts.includes('HULL'),{hull:b&&b.map(Math.round),boxBottom:Math.round(r.boxBottom),W:Math.round(r.W),H:r.H}); } },
+// round 2, 1: one banner, at the very top between the score and the pause button, clear enough to see through
+async BN(){ const out=[];for(const [w,h] of [[390,844],[375,667],[430,932],[844,390]]){ await view(w,h);await load();await p.evaluate(hudlog);
+    out.push(await p.evaluate(()=>{const G=__game;__flyTop(12,'casual',3);__layout();G.score=188800;const H=innerHeight,c=document.querySelector('#pause').getBoundingClientRect(),o=document.querySelector('#hud').getBoundingClientRect(),stop=c.left-o.left,ok=[];
+      const what={dmg:()=>{G.dmg={head:'LEFT WING DAMAGED',why:'you flew into a standing rock',st:1,t:1};G.ban='GLASS SKULL';G.banT=1;G.lab=['POWER UP','guns at 2 of 4',[1,.8,.3]];G.labT=2;},ban:()=>{G.dmg=null;},lab:()=>{G.banT=0;}},want={dmg:'LEFT WING DAMAGED',ban:'GLASS SKULL',lab:'POWER UP'};
+      for(const k of ['dmg','ban','lab']){ what[k]();const L=__hud(),plate=L.filter(q=>q.op==='rect'&&/8, 8, 10, 0\.42/.test(q.style)),score=L.find(q=>q.text==='188,800'),texts=L.filter(q=>q.op==='text'&&plate[0]&&q.box[0]>=plate[0].box[0]-1&&q.box[2]<=plate[0].box[2]+1&&q.box[1]<plate[0].box[3]).map(q=>q.text),
+          others=Object.values(want).filter(t=>t!==want[k]&&L.some(q=>q.text===t)),b=plate[0]&&plate[0].box;
+        ok.push({k,good:plate.length===1&&texts.includes(want[k])&&others.length===0&&b[3]<=.09*H&&b[0]>=score.box[2]&&b[2]<=stop,box:b&&b.map(Math.round),limit:Math.round(.09*H),score:Math.round(score.box[2]),pause:Math.round(stop)}); }
+      return ok;}));}
+  await view(390,844);const all=out.flat();say('BN one banner at a time, above 9% of the height between the score and the pause button, see-through',all.length===12&&all.every(q=>q.good),all.filter(q=>!q.good).concat(all.slice(0,3))); },
+// round 2, 2 (TB9): the flip is seen (near, 36 px or more, on its back), then the charge: stand in its lane and be rammed, or step aside, or shoot it
+async RM(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    for(const c of [{n:'stands',v:.775},{n:'stands high in the box',v:.45},{n:'stands, no shield',v:.775,bare:1},{n:'steps aside',v:.775,aside:1},{n:'shoots',v:.775,guns:1}]){
+      __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.tp.v=c.v;__simSkip(1.5);if(c.bare)G.shield=0;__send({move:'overtake',n:1,lead:'leader'});
+      const o={n:c.n,apex:null,minPx:1e9,topPitch:0,mark:false,bolts:0,hits:0,head:null,why:null,downed:0,warned:0};let looped=null,gone=false,top=1e9;
+      for(let i=0;i<60*7;i++){ if(!c.guns)G.hero.fire=1e9;G.hull=Math.max(G.hull,2);__simSkip(1/60-1e-9);if(G.nHits&&!o.hits){o.hits=G.nHits;o.head=G.dmg&&G.dmg.head;o.why=G.dmg&&G.dmg.why;o.warned=+(G.t-looped).toFixed(2);}const e=G.tf[0];if(!e){if(looped!==null)break;continue;}
+        const v=__topSee(),f=v.foes[0];
+        if(e.phase===1){ if(looped===null){looped=G.t;o.mark=v.marks.some(m=>m.edge==='top'&&m.ram);
+              if(c.aside){const to=v.ship.u>0?-18:18;G.hero.pxX+=to*v.ppm.x;} }
+          const d=y=>.819*y+178.3,px=f?2*f.half*v.ppm.x*d(v.ship.y)/d(f.y)*390/v.W:0;if(f)o.minPx=Math.min(o.minPx,Math.round(px));
+          if(e.lt>.6&&e.lt<.67){o.apex=Math.round(e.y-v.ship.y);}if(e.lt>1.15)o.topPitch=Math.round(Math.abs(e.pitch)); }
+        o.bolts+=G.tb.length;
+ }
+      o.hits=G.nHits;o.downed=G.stat.downed;o.left=G.tf.length;out.push(o); }
+    return out;});
+  const by=n=>r.find(o=>o.n===n),seen=r.every(o=>o.mark&&o.topPitch>=150&&o.minPx>=36&&o.apex>150&&o.apex<290&&o.bolts===0);
+  say('RM the flip is near: 36 px or more through the loop, on its back at the top of it, a mark for the charge, no bolt',seen,r.map(o=>({n:o.n,apex:o.apex,minPx:o.minPx,topPitch:o.topPitch,mark:o.mark,bolts:o.bolts})));
+  say('RM the charge: standing in its lane is one hit, RAMMED, and the craft is destroyed; stepping aside or shooting it is none',
+    ['stands','stands high in the box','stands, no shield'].every(n=>by(n).hits===1&&by(n).head==='RAMMED'&&by(n).downed===1&&by(n).warned>=1.2)&&by('steps aside').hits===0&&by('shoots').hits===0&&by('shoots').downed===1,r); },
+// round 2, 3: in every formation the level flies, no two craft look joined at the moment both first show (boxes on a 390 picture, depth foreshortened as the camera sees it there)
+async LN(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,H=844,F=H/2/Math.tan(24*Math.PI/180),c=Math.cos(35*Math.PI/180),s=Math.sin(35*Math.PI/180),out=[];
+    const L=[['V of 5 drones',{move:'ambush',form:'V',n:5,gap:10,role:'drone'}],['V of 4 drones',{move:'ambush',form:'V',n:4,q:-7,gap:10,role:'drone'}],['line of 3',{move:'ambush',form:'line',n:3,gap:22}],['line of 3 passing',{move:'pass',form:'line',n:3,q:8,gap:22,lead:'leader'}],
+      ['V of 3 passing',{move:'pass',form:'V',n:3,q:-14,gap:10,lead:'leader'}],['echelon',{move:'pass',form:'echelon',n:3,q:14,gap:11,lead:'leader'}],['snake',{move:'snake',form:'astern',n:5}],['pincer',{move:'pass',form:'astern',n:2,q:40,to:6,lead:'leader'}]];
+    for(const [name,o] of L){ __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.hullMax=G.hull=999;__simSkip(1.5);__send(o);const seen={};
+      for(let i=0;i<60*6;i++){ G.hero.fire=1e9;G.hull=999;__simSkip(1/60-1e-9);const v=__topSee(),f=v.foes.map(f=>{const d=(f.y+121)*c+138*s,ppm=F/d,a=Math.atan2(138,f.y+121),w=f.half*ppm;return {id:f.id,X:195+f.u*ppm,Y:H/2-F*((f.y+121)*s-138*c)/d,w,h:w*(12.4*Math.sin(a)+3*Math.cos(a))/11.8};}).filter(q=>q.Y>0&&q.Y<H);
+        for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){const a=f[i],q=f[j],k=a.id+'/'+q.id;if(!(k in seen))seen[k]=Math.max(Math.abs(a.X-q.X)-a.w-q.w,Math.abs(a.Y-q.Y)-a.h-q.h);} }
+      const g=Object.values(seen);out.push({name,pairs:g.length,leastPx:g.length?+Math.min(...g).toFixed(1):null}); }
+    return out;});
+  say('LN no two craft of a formation look joined when they first come into the picture',r.every(q=>q.pairs>0&&q.leastPx>=1),r); },
+// round 2, 4: 200 changes of the picture's size at random moments, the flight running: in plain flight, with a finger down, straight after a restart, two in a row, with a hit flash and a banner up,
+// with the page's resize event swallowed (late or lost), and with something else laying the picture out before the game hears of it (the pacer can).  Each must pause the game
+async SZ(){ await view(390,844);
+  // registered before the page's own scripts, so that it runs ahead of the game's listener
+  const early=await p.evaluateOnNewDocument(()=>{window.__how='';addEventListener('resize',e=>{if(window.__how==='muted'){window.__swallowed=(window.__swallowed||0)+1;e.stopImmediatePropagation();}else if(window.__how==='raced'&&window.__layout)__layout();},true);});
+  await load();await p.removeScriptToEvaluateOnNewDocument(early.identifier);
+  const sizes=[[390,844],[844,390],[375,667],[390,760],[430,932],[360,640],[390,845],[667,375]],pic=([w,h])=>[Math.round(Math.min(w,h*.62)),h],far=(a,b)=>{const x=pic(a),y=pic(b);return Math.abs(x[0]-y[0])>1||Math.abs(x[1]-y[1])>1;};
+  let seed=12345;const rnd=n=>(seed=(seed*48271)%2147483647)%n,pick=not=>{let s;do{s=sizes[rnd(sizes.length)];}while(!not.every(a=>far(a,s)));return s;};
+  const kinds=['plain','touch','restart','twice','flash','muted','raced'],seen={},missed=[];let now=[390,844],n=0;
+  for(let i=0;n<200;i++){ const how=kinds[i%kinds.length],to=pick([now]);
+    await p.evaluate((how,i)=>{const G=__game;__how=how==='muted'||how==='raced'?how:'';if(how==='restart'||i%4===0||!G.hero.alive||G.mode!=='play'){__flyTop(0,'still',1+i%5);G.scroll=G.s0+[700,1500,2150,2950,3750,4500,5750][i%7];}
+      G.hullMax=G.hull=999;G.paused=false;document.querySelector('#paused').classList.add('hide');
+      if(how==='flash'){document.querySelector('#hurt').style.opacity=.8;G.shFl=.5;G.ban='GLASS SKULL';G.banT=1.5;G.lab=['POWER UP','guns at 2 of 4',[1,.8,.3]];G.labT=2;}},how,i);
+    if(how!=='restart')await new Promise(z=>setTimeout(z,rnd(150)));
+    const before=await p.evaluate(()=>!__game.paused&&__game.mode==='play'&&__game.hero.alive);if(!before)continue;
+    if(how==='touch')await p.touchscreen.touchStart(now[0]/2,now[1]*.6);
+    let end=to;if(how==='twice'){const first=view(...to);end=pick([now,to]);await first;await view(...end);}else await view(...to);
+    await frames(3);const r=await p.evaluate(()=>[!!__game.paused,__game.hero.alive]);
+    if(how==='touch')await p.touchscreen.touchEnd();
+    n++;seen[how]=(seen[how]||0)+1;if(r[1]&&!r[0])missed.push([i,how,now,end]);now=end; }
+  await p.evaluate(()=>{__how='';});await view(390,844);
+  say('SZ 200 changes of size at random moments, every one pauses the game',n===200&&missed.length===0,{changes:n,kinds:seen,missed:missed.length,swallowed:await p.evaluate(()=>window.__swallowed||0),byKind:missed.reduce((o,m)=>(o[m[1]]=(o[m[1]]||0)+1,o),{}),first:missed.slice(0,4)});
+  // a change that leaves the picture as it was (1 px) does not
+  await frames(3);await p.evaluate(()=>{__flyTop(0,'still');__game.paused=false;});await view(390,845);await frames(3);const one=await p.evaluate(()=>!!__game.paused);await view(390,844);
+  say('SZ one pixel more does not pause',!one,{paused:one}); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');
