@@ -638,7 +638,7 @@ if (PART === 'fix') {
           cancelAnimationFrame(window.__raf); window.__raf = requestAnimationFrame(f);
         });
         const shots = ORDER === 'job' && id === 'level1' && (w === 390 || w === 360) ? (w === 390 ? Object.keys(MOMENTS) : ['build']) : [];
-        const used = [], taps = [], taken = []; let fails = 0;
+        const used = [], taps = [], taken = [], missed = []; let fails = 0;
         for (;;) {
           let due = await p.waitForFunction((used, shots, taken, MOMENTS, DUE) => { const G = window.__demo; if (G.over || G.time > 420) return {stop: true};
             const d = eval(DUE)(used); if (d) return d;
@@ -669,13 +669,18 @@ if (PART === 'fix') {
               if (++fails > 60) break; await wait(120); continue; }
             await tap(p, jobSel(due.job));
           }
-          const s = await state(p), ok = s.counts[due.job] < left && s.sel === due.id;
-          const elsewhere = !ok && s.counts[due.job] < left && due.job === 'glide';       // a neighbour took the glider: this one is still due
-          const seen = taps.find((t) => t.key === due.key);
-          if (!seen) taps.push({key: due.key, job: due.job, id: due.id, t: +s.time.toFixed(1), x: Math.round(at.x), y: Math.round(at.y), covered, where: at.at, on: at.on, taken: ok}); else seen.takenLater = ok;
-          if (elsewhere) continue;
+          const s = await state(p), spent = s.counts[due.job] < left, ok = spent && s.sel === due.id;
+          const elsewhere = !ok && spent && due.job === 'glide';       // a neighbour took the glider: this one is still due
+          // L1: a walker nearer the finger may take any job. With one to spare (more left than the steps still to come need) the step
+          // stays due, as a player would tap again when the moment comes round
+          const again = !ok && spent && !elsewhere && !s.over && s.counts[due.job] > await p.evaluate((job, key, used) => window.__sol.filter((x) => x.job === job && x.key !== key && !used.includes(x.key)).length, due.job, due.key, used);
+          const seen = taps.find((t) => t.key === due.key), got = spent && !ok ? {got: s.sel} : {};       // who took it instead
+          if (!seen) taps.push({key: due.key, job: due.job, id: due.id, t: +s.time.toFixed(1), x: Math.round(at.x), y: Math.round(at.y), covered, where: at.at, on: at.on, taken: ok, ...got}); else Object.assign(seen, {takenLater: ok}, got);
+          if (again) missed.push(due.key);
+          if (elsewhere || again) continue;
           if (ok || s.counts[due.job] < left) used.push(due.key); else { if (++fails > 60) break; await wait(120); }
         }
+        for (const k of missed) if (!used.includes(k)) used.push(k);       // never came round again: the job is spent, as before
         const s = await state(p), r = await p.evaluate(() => { cancelAnimationFrame(window.__raf); return {hid: window.__hid, cam: window.__cam}; });
         for (const k of Object.keys(r.hid)) r.hid[k] = +r.hid[k].toFixed(1);
         const res = {won: s.over && s.home === s.total && s.endTitle === 'All ten home!', endTitle: s.endTitle, home: s.home, need: s.need, lost: s.lost, taps: taps.length, coveredTaps: taps.filter((t) => t.covered), untaken: taps.filter((t) => !t.taken && !t.takenLater && used.indexOf(t.key) < 0).map((t) => t.key), secondsUnder: r.hid, maxViewStepCssPx: +r.cam.max.toFixed(1), gameTime: +s.time.toFixed(1)};
