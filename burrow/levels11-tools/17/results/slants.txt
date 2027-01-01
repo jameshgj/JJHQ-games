@@ -1,0 +1,13 @@
+right 93.1..145.2 (53) home 10 lost 0 | stop hard 
+right 146.8..206.2 (61) Ice and stone cannot be dug.
+left  93.5..99.2 (7) Ice and stone cannot be dug.
+left  100.9..152.9 (53) home 10 lost 0 | stop hard 
+left  153.7..206.0 (54) Ice and stone cannot be dug.
+
+fine, by tenths:
+right 143.6..145.2 (22) home 10 lost 0 | stop hard 
+right 146.0..148.4 (29) Ice and stone cannot be dug.
+left  98.4..99.2 (12) Ice and stone cannot be dug.
+left  100.1..104.1 (49) home 10 lost 0 | stop hard 
+left  150.5..152.9 (29) home 10 lost 0 | stop hard 
+left  153.7..155.4 (22) Ice and stone cannot be dug.

@@ -16,7 +16,7 @@ for (const id of [0, 1, 2, 3]) {
 // the first tap of all at 8 s
 { const s = fresh(); while (s.time < t0 + 8) R.step(s, F); const b = s.lems[0]; console.log('c  first tap 8 s after the first is out: lemming 1 at x', b.x.toFixed(0), R.give(s, b, 'guard') ? 'taken' : 'refused', '->', (carryOn(s), end(s))); }
 // d. the Build on the balcony, late by so many seconds after the front walker first could take it (right at the brink where it must)
-const base = (react, from) => { const s = fresh(); let open = null, out = null; carryOn(s, {guardAt: 214, onStep: (q) => { if (open === null && !R.isSolid(q, XC - 1, S - 6)) open = q.time; if (out === null && q.lems.some((b) => b.alive && b.x >= XO - 3 && Math.abs(b.y - S) < 6)) out = q.time; }}); return {s, open, out}; };
+const base = (react, from) => { const s = fresh(); let open = null, out = null; carryOn(s, {guardAt: 214, onStep: (q) => { if (open === null && [8, 16, 24, 32, 40, 48, 56].some((k) => !R.isSolid(q, XC - 2, S - k))) open = q.time; if (out === null && q.lems.some((b) => b.alive && b.x >= XO - 3 && Math.abs(b.y - S) < 6)) out = q.time; }}); return {s, open, out}; };
 { const {s, open, out} = base(); console.log('d  the tunnel opens at', open.toFixed(1), 's; the first walker reaches the balcony', (out - open).toFixed(1), 's later; from there', ((XW - XO + 3) / 24).toFixed(1), 's to the brink'); }
 for (const late of [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15]) {
   const s = fresh(); let out = null, done = false;

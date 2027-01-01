@@ -25,7 +25,7 @@ export function carryOn(s, {guardAt = 214, slant = [104, 150], end = 300, patien
       const can = (b) => b.alive && b.state === 'walk' && !b.aim && b.dir < 0 && b.y < Y0 + 30 && b.x + b.y - Y0 > slant[0] && b.x + b.y - Y0 < slant[1] + 6;      // (its slope passes the stone's tip)
       const b = L.find(can); if (due('slant', b)) for (const o of L) if (can(o) && R.give(s, o, 'slant')) break;
     }
-    const open = [8, 16, 24, 32, 40].some((k) => !sol(XC - 2, S - k)), busy = L.some((b) => b.alive && (b.state === 'slant' && patient || b.state === 'tunnel' || b.aim?.job === 'tunnel'));
+    const open = [8, 16, 24, 32, 40, 48, 56].some((k) => !sol(XC - 2, S - k)), busy = L.some((b) => b.alive && (b.state === 'slant' && patient || b.state === 'tunnel' || b.aim?.job === 'tunnel'));
     if (down && !open && !busy && c.tunnel > 0) {
       const b = L.find((b) => on(b, b.y) && b.dir > 0 && b.x < XC - 6 && b.y > LOW + 2);
       if (due('tunnel', b)) { const o = L.find((b) => on(b, b.y) && b.dir > 0 && b.x < XC - 6 && b.y > LOW + 2); if (o) R.give(s, o, 'tunnel'); }
