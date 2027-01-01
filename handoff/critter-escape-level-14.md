@@ -1,5 +1,5 @@
 # Critter Escape: Level 14, "The Scout" (`the-scout`), queue job L14
-NOT READY yet (1 Jan, 14:50 Pacific: everything is built, measured and mended; one last search is running and the checker is looking once more at the mended start)
+NOT READY yet (1 Jan, 15:10 Pacific: the burrow end was made simpler after the checker's second look; every proof is running again on that ground, and the numbers below are still those of the ground before it)
 
 ## Changed from the table's row (read first)
 - **Guard 2, not 1** (one spare). With one Guard, point d of the standard cannot hold: a Guard tapped on the FIRST lemming, the likeliest first try

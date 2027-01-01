@@ -4,9 +4,8 @@ import json, math, os, sys
 P = dict(
     S=400,                # the run: its floor (feet at y = S)
     sx=86,                # spawn and burrow hole
-    up=11, ch=50,         # the burrow's small chamber stands this much above the run (nobody steps back up on to it), and is so high
+    xw=34,                # the run's left end, behind the burrow hole: the band that is turned back walks past the hole
     gap=20,               # the run's roof above its floor: a lemming walks under it (17), a stair does not fit (21)
-    mouth=8,              # the first bit of the run, where the roof is `up` higher (the chamber's floor is)
     L=286,                # the lip: the first column with no floor. The band falls down this column
     over=5,               # the roof reaches this far past the lip, so that a Build at the lip is refused too
     u=3,                  # the lip stands this far out over the gallery's edge (E = L - u)
@@ -40,9 +39,8 @@ def poly(m, pts, crisp=True):
     if crisp: s["crisp"] = True
     return s
 yt = C - h1 - slope * (W - n1)          # the top of the scree, at the wall
-cx1 = sx + 17                           # where the burrow's ledge ends
 # the roof hangs 18.5 to 20 above the run's floor: uneven to look at, and low enough everywhere that no stair fits
-roof = [(cx1 + mouth, 0), (cx1 + mouth + 7, 1.2)] + [(x, 0.7 + 0.8 * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(cx1 + mouth + 14, L - 12, 7)] + [(L - 8, 1.1), (L + over, 0)]
+roof = [(xw, 0), (xw + 7, 1.2)] + [(x, 0.7 + 0.8 * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(xw + 14, L - 12, 7)] + [(L - 8, 1.1), (L + over, 0)]
 shapes = [
     {"mat": "snow", "band": [0, 480], "top": top, "bottom": 790},
     {"mat": "soil", "band": [0, 480], "top": 720, "bottom": 1040, "wobble": [7, 0]},
@@ -53,25 +51,18 @@ shapes = [
     poly("air", [[E + 4, S + thick], [E - 44, S + thick], [plug1 + 24, F0 - gallery - 2], [plug1, F0 - gallery + 10], [plug1, F0], [E + 4, F0]], False),
     # the door's room
     poly("air", [[dx0, F0 - gallery + 12], [dx0 + 14, F0 - gallery], [plug0 - 14, F0 - gallery], [plug0, F0 - gallery + 12], [plug0, F0], [dx0, F0]], False),
-    # a small dome over the burrow hole
-    poly("air", [[sx - 24, S - up - 27], [sx - 20, S - up - ch + 10], [sx - 8, S - up - ch], [cx1 - 8, S - up - ch], [cx1, S - up - ch + 12], [cx1, S - up], [sx, S - up], [sx, S - up - 27]], False),
     # the rock: a wall on the right that goes down to the bed of the picture (painted after the air, so that the cleft's
     # back wall stays snow). Kept 6 units off the cleft; the exact edge is drawn below
     poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E + 24, C + 90], [E + 2, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
     # --- what play hangs on, drawn exactly
-    # the run's roof is ice: a tunnel is as tall as 21 and would clip it, so on the run every Tunnel is refused and kept
-    poly("ice", [[cx1 - 4, S - gap - up - 12], [cx1 + 40, S - gap - up - 9], [L - 60, S - gap - 17], [L + over - 2, S - gap - 15], [L + over - 2, S - gap - 3], [cx1, S - gap - 3]], False),
-    rect("ice", cx1, S - gap - up - 6, cx1 + mouth + 6, S - gap),
-    rect("ice", cx1 + mouth, S - gap - 7, L + over, S - gap),
-    rect("air", cx1, S - gap - up, cx1 + mouth, S - gap),
-    rect("air", cx1, S - gap, L + over, S),                              # the run
-    poly("ice", [[cx1 + mouth, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
-    # right behind the hole stands a bank (ice at its face, snow behind): the burrow's own picture hides it. Nobody can walk
-    # back past the hole, so every spot on the ledge is within a twig's reach of the bank or the run's roof: no Build there
-    rect("ice", sx - 7, S - up - 25, sx, S - up + 2),
-    rect("ice", sx - 7, S - up, cx1, S + 12),                            # the ledge: no tunnel back
-    rect("air", sx, S - up - 30, cx1, S - up),                           # where they come out, exact
-    rect("snow", cx1, S, L, S + 12),                                     # the run's floor
+    # the run: as low as a dug tunnel from end to end, also behind the burrow hole. A stair does not fit, so every Build up here is
+    # refused and kept. Its roof is ice: a tunnel is 21 tall and would clip it, so every Tunnel is refused and kept too
+    poly("ice", [[xw - 9, S - gap - 15], [xw + 60, S - gap - 19], [L - 110, S - gap - 15], [L - 60, S - gap - 17], [L + over - 2, S - gap - 15], [L + over - 2, S - gap - 3], [xw - 9, S - gap - 3]], False),
+    rect("ice", xw - 8, S - gap - 7, L + over, S - gap),
+    rect("ice", xw - 8, S - gap - 7, xw, S + 9),                         # its end wall
+    rect("air", xw, S - gap, L + over, S),
+    poly("ice", [[xw, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
+    rect("snow", xw, S, L, S + 12),                                     # the run's floor
     poly("snow", [[L - 40, S + 12], [L, S + 12], [L, S + thick - 16], [L - 5, S + thick - 6], [L - 15, S + thick - 1], [L - 27, S + thick - 3], [L - 40, S + thick - 9]]),  # the shelf's front
     rect("air", L, S - gap, L + 34, S + thick),
     rect("air", E, S + thick, L + 34, F0),                               # the fall
@@ -93,8 +84,8 @@ bp = {
     "lostHint": "One goes down first. The others wait until the landing is ready.",
     "total": 10, "need": 8,
     "jobs": {"guard": guard, "glide": glide, "tunnel": tunnel, "build": build},
-    "spawn": {"x": sx, "y": S - up, "dir": 1, "first": first, "every": every},
-    "burrow": {"x": sx, "y": S - up, "flip": False},
+    "spawn": {"x": sx, "y": S, "dir": 1, "first": first, "every": every},
+    "burrow": {"x": sx, "y": S, "flip": False},
     "door": {"x": door, "y": F0},
     "teaches": "One goes ahead and makes the way safe for the rest.",
     "solution": [

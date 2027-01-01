@@ -17,3 +17,14 @@ tunnel 12000 best 0 wins 0
 tunnel 14000 best 0 wins 0
 tunnel 16000 best 0 wins 0
 tunnel 18000 best 0 wins 0
+tunnel 20000 best 0 wins 0
+guard 2000 best 2 wins 0
+guard 4000 best 2 wins 0
+guard 6000 best 2 wins 0
+guard 8000 best 2 wins 0
+guard 10000 best 2 wins 0
+guard 12000 best 2 wins 0
+guard 14000 best 2 wins 0
+guard 16000 best 2 wins 0
+guard 18000 best 2 wins 0
+guard 20000 best 2 wins 0
