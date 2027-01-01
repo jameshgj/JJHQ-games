@@ -66,10 +66,13 @@ shapes = [
     rect("air", cx1, S - gap - up, cx1 + mouth, S - gap),
     rect("air", cx1, S - gap, L + over, S),                              # the run
     poly("ice", [[cx1 + mouth, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
-    rect("air", cx1 - 14, S - up - 30, cx1, S - up),                     # the chamber's side of the ledge
-    rect("ice", cx0 - 12, S - up, cx1, S + 12),                          # the chamber's floor and its ledge: no tunnel back
+    # right behind the hole stands a bank (ice at its face, snow behind): the burrow's own picture hides it. Nobody can walk
+    # back past the hole, so every spot on the ledge is within a twig's reach of the bank or the run's roof: no Build there
+    poly("snow", [[cx0 - 6, S - up + 4], [cx0 - 6, S - up - 19], [cx0 + 14, S - up - 25], [sx - 4, S - up - 26], [sx - 4, S - up + 4]], False),
+    rect("ice", sx - 7, S - up - 25, sx, S - up + 2),
+    rect("ice", sx - 7, S - up, cx1, S + 12),                            # the ledge: no tunnel back
+    rect("air", sx, S - up - 30, cx1, S - up),                           # where they come out, exact
     rect("snow", cx1, S, L, S + 12),                                     # the run's floor
-    rect("ice", cx0 - 12, S - up - 34, cx0, S),                          # the chamber's back wall
     poly("snow", [[L - 40, S + 12], [L, S + 12], [L, S + thick - 16], [L - 5, S + thick - 6], [L - 15, S + thick - 1], [L - 27, S + thick - 3], [L - 40, S + thick - 9]]),  # the shelf's front
     rect("air", L, S - gap, L + 34, S + thick),
     rect("air", E, S + thick, L + 34, F0),                               # the fall
