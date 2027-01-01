@@ -1,0 +1,3 @@
+mode A, seed 41, games 2500, eight or more in the last room in 546, by number home: 0:2500
+mode C, seed 41, games 2500, eight or more in the last room in 357, by number home: 0:2500
+mode B, seed 41, games 2500, eight or more in the last room in 0, by number home: 0:2500

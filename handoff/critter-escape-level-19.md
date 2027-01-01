@@ -1,5 +1,5 @@
 # Critter Escape: Level 19, "The Long Winter" (`long-winter`)
-NOT READY (the ground is final and proved; the solver and the last search for a way round are still running on it)
+READY (ten home in 108.6 s; the idea cannot be skipped; checked twice by helpers who built none of it, and the whole proof run again on the final ground. Two things differ from the table: read the first section)
 
 ## Read first: two things differ from the table
 1. **Tunnel 2, not 1 (one spare).** Tray: Guard 1, Dig 2 (spare 1), Tunnel 2 (spare 1), Slant 1, Glide 1, Build 2 (spare 1). With one Tunnel two natural
@@ -71,9 +71,10 @@ On the final ground (`mask.bin` sha256 9500384bf7ad747c...), by the worker chat;
   digging; the spare Dig in the tunnel's floor while the band walks out (a second pit: the spare Tunnel empties it); a Build in the door's niche after the guard was
   sent walking (he turns those behind him: 8 or 9 home).
 - **Fuzz**: 1,000 games each on seeds 13, 59, 17 and 71: 0 failed.
-- **Solver** (`node tests/solve.mjs long-winter report --sims 20000`): PENDING. On the ground before the last mend (the low way's floor 4 units higher): 957 winning
-  plays, 11 sets of jobs, every one with the pit and the Guard below, none with fewer jobs than the solution's six.
-- **Aimed search for a way round** (`skip.mjs`): PENDING.
+- **Solver** (`node tests/solve.mjs long-winter report --sims 20000`): 20,000 games, 2,474 winning plays in 14 sets of jobs, at most 9 home (it sends no guard walking).
+  No win skips the idea: in every one the lemming behind the scout digs the pit and the Guard is made in the last passage. None has fewer jobs than the solution's six.
+- **Aimed search for a way round** (`skip.mjs`, `results/skip.txt`), 2,500 games each: the Guard at the top and no pit; the pit and no Guard below; no hold at the top. Nobody
+  got home in any of the 7,500, though in 903 of them eight or more came down to the last room.
 - **First Opus checker** (built none of it, own scripts; `check/REPORT.md`): a, b, e, h PASS (27,395 games: no way round); c and d MISS in corners; f PASS for two
   pits, narrow for the first slip. Two faults led to changes: a sheer step where the floating scout was overtaken, so that a Guard at the lip locked him in and
   sending the guard on killed nine (now the chute: the scout leads all the way, by 2.8 units at the least, at 15 to 60 frames); and a 0.2 s crouch where they
