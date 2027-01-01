@@ -1,0 +1,130 @@
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -3,7 +3,7 @@
+ 
+     python3 tools/render_level.py <level name or folder> [--width 1075] [--spp 22] [--out file.png]
+             [--door closed|ajar|open] [--view x,y,w,h] [--mesh 1.0] [--camy Y] [--no-check] [--check-only] [--shade D] [--lining T]
+-            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M]
++            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z]
+ 
+ The look (materials, sky, sun, fill, colour settings, depth of the cut, stones, roots, grass, door) is copied from
+ work/blend/terrain2.py, which stays as it is. What differs: the geometry comes from the blueprint's material grid
+@@ -23,7 +23,7 @@
+ from PIL import Image
+ from skimage import measure
+ from scipy.ndimage import (distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter,
+-                           maximum_filter1d, minimum_filter1d, label, binary_closing, binary_dilation)
++                           maximum_filter1d, minimum_filter1d, label, binary_closing, binary_dilation, binary_opening)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(0, HERE)
+@@ -43,6 +43,8 @@
+ ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption, for water walled in ice, which the setting for pools in snow turns nearly black")
+ ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
+ ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark ice back wall and reads as a black box. 0 leaves the water clear")
++ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
++ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
+ A = ap.parse_args()
+ FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
+ NAME = os.path.basename(os.path.abspath(FOLDER))
+@@ -88,6 +90,13 @@
+ for i in np.where(open_top)[0]:
+     j = int(top_row[i]); air2[max(0, j - 90):j, i] = True
+ 
++if A.fine:                                                                            # threads of ground under 2 units thick hanging in the open (crumbs of the blueprint's shapes) are left out: no picture can show them, and each would push a pale bump out of the wall behind it
++    grd_ = ~(air2 | sky); lb_, n_ = label(grd_ & ~binary_opening(np.pad(grd_, 8, mode='edge'), structure=np.ones((4, 4), bool))[8:-8, 8:-8])
++    for v_ in range(1, n_ + 1):
++        jj_, ii_ = np.nonzero(lb_ == v_)
++        if max(np.ptp(jj_), np.ptp(ii_)) + 1 >= 6:
++            air2[jj_, ii_] = True; print("left out a thread of ground: x %.1f to %.1f, y %.1f to %.1f" % (ii_.min() / 2, (ii_.max() + 1) / 2, jj_.min() / 2, (jj_.max() + 1) / 2))
++    del grd_, lb_
+ S2 = gaussian_filter(sd(air2), 2.2)                                                  # + in tunnels, - in ground
+ hard = (back == BP.ICE) | (back == BP.STONE)
+ SNOWED = np.zeros((GH, GW), np.float32)                                              # 1 on the floor of a hollow lined with ice, and at its foot, with --lining
+@@ -156,6 +165,26 @@
+ RL2 = gaussian_filter(maximum_filter(S2, size=81), 8.0)                              # roughly the radius of the tunnel nearby
+ # how far into a big cavern a point is, 0 at its walls and in ordinary tunnels: the back wall is darkened by it
+ HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
++# --door-wall: the low part of the cave round the door, from the door out to where the roof is 48 units up or more
++NOOK = np.zeros((GH, GW), np.float32)
++if A.door_wall > 0:
++    open_ = air2 & ~sky; dj_ = int((bpj["door"]["y"] - 8) * 2); di_ = int(bpj["door"]["x"] * 2)
++    def room_(i):
++        """top and bottom row of the open column through the door's height at i, or None"""
++        if not (0 <= i < GW) or not open_[dj_, i]: return None
++        t = dj_; b = dj_
++        while t > 0 and open_[t - 1, i]: t -= 1
++        while b < GH - 1 and open_[b + 1, i]: b += 1
++        return t, b
++    low_ = lambda i: room_(i) is not None and (room_(i)[1] - room_(i)[0] + 1) * 0.5 < 48.0
++    if low_(di_):
++        i0_ = i1_ = di_
++        while low_(i0_ - 1): i0_ -= 1
++        while low_(i1_ + 1): i1_ += 1
++        t_, b_ = room_(di_); NOOK[max(0, t_ - 30):b_ + 31, max(0, i0_ - 40):i1_ + 1] = 1.0
++        NOOK = gaussian_filter(NOOK, (3.0, 10.0))                                    # sideways the wall slopes back over some 15 units, without an edge
++        print("door wall forward: x %.0f to %.0f, roof %.0f, floor %.0f" % (i0_ / 2, (i1_ + 1) / 2, t_ / 2, (b_ + 1) / 2))
++    del open_
+ _gy, _gx = np.gradient(gaussian_filter(S2, 2.0)); FLR2 = smooth(0.35, 0.8, -_gy / np.maximum(np.hypot(_gx, _gy), 1e-6)).astype(np.float32)   # 1 on floors
+ # --deep: how far into a fatal drop a point is, 0 to 1. A column of open cave longer than 200 units (a lemming survives 175,
+ # engine/rules.js) darkens from 30 units below its top to 41 short of the drop's whole length, which is the median over the
+@@ -228,8 +257,10 @@
+     lip = 1.7 * samp(FLR2, x, y) * np.exp(-(np.minimum(S, 0.0) / 2.4) ** 2) * (S < 0.5)
+     hump = HUMP * samp(MOUND, x, y) * np.sqrt(np.clip(1 - (1 - np.clip(samp(MOUND_IN, x, y), 0, 30.0) / 30.0) ** 2, 0, 1))
+     front = (snowm * rel_snow + (1 - snowm) * rel_soil) * (1 - inrock) - bulge - lip - hump
++    D = 40.0 + 9.0 * vn(x, y, 60, 3)
++    if A.door_wall > 0: D = D + (A.door_wall + 1.5 * vn(x, y, 30, 3) - D) * samp(NOOK, x, y)
+     return dict(S=S, R=R, gd=gd, bedm=bedm, rkm=rkm, icem=icem, snowm=snowm, hard=hard_, crust=np.minimum(crust, 1), front=front, blk=blk, jnt=jnt, iced=dome(16.0),
+-                D=40.0 + 9.0 * vn(x, y, 60, 3), tap=0.36 * np.clip(samp(RL2, x, y), 5, 36), lump=(0.7 * snowm + 1.6 * (1 - snowm)) * (1 - 0.9 * samp(FLR2, x, y)))
++                D=D, tap=0.36 * np.clip(samp(RL2, x, y), 5, 36), lump=(0.7 * snowm + 1.6 * (1 - snowm)) * (1 - 0.9 * samp(FLR2, x, y)))
+ def cavity(X, Y, z, f):
+     """> 0 inside a tunnel at depth z"""
+     lump = 1.6 * vn(X + 0.7 * z, Y + 0.4 * z, 28, 6) + 0.8 * vn(X - 0.5 * z, Y + 0.9 * z, 11, 7)
+@@ -679,17 +710,27 @@
+ # or a pool; light that would reach a wall, or still be in the open D units back, is stopped.
+ if A.shade > 0:
+     SHADE_Z = 4.0                                                                    # behind every point of the cut face, so the face itself is never shaded
+-    cave = air2 & ~water & ~sky
++    cave = air2 & ~water & ~sky; earth_ = np.zeros_like(cave)
++    if A.fine:
++        cl_, cn_ = label(cave)
++        for v_ in range(1, cn_ + 1):
++            c_ = cl_ == v_
++            if (ground[c_] == BP.SOIL).mean() > 0.5: earth_ |= c_
++        cave &= ~earth_; del cl_
+     sun_x, sun_y = SUND.x / SUND.y, -SUND.z / SUND.y                                 # across and down, in level units, for each unit the light goes back
+     rj, ri = np.mgrid[0:GH, 0:GW]
+     flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
+     for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
+         gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
++        if A.door_wall > 0 and back_ + SHADE_Z > A.door_wall:                        # light that strikes the wall brought forward falls on the door, not on the snow beside it
++            wall_ = flying & cave[gj, gi] & (NOOK[gj, gi] > 0.5)
++            landed |= wall_ & (np.abs(gi * 0.5 - bpj["door"]["x"]) < 13.0); flying &= ~wall_
+         hit = flying & ~cave[gj, gi]
+         landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
+         flying &= ~hit
+     del rj, ri, gj, gi
+     if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
++    if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short
+     patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there
+     for k_ in range(1, n_ + 1):
+         here_ = patch_ == k_; rows_ = np.where(here_.any(1))[0]; cols_ = np.where(here_.any(0))[0]
+@@ -701,7 +742,8 @@
+         print("sun shade: no sun on a patch at x %.1f to %.1f, y %.1f to %.1f, widest row %.1f, %.1f square units" % (cols_[0] * 0.5, (cols_[-1] + 1) * 0.5, rows_[0] * 0.5, (rows_[-1] + 1) * 0.5, wide_ * 0.5, here_.sum() * 0.25))
+     if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
+     core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
+-    shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky            # 3 units into the ground all round, so that no sun slips past its edge
++    if A.fine: core = binary_opening(core, structure=np.ones((4, 4), bool))          # no slivers of shade under 2 units wide
++    shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky & ~earth_            # 3 units into the ground all round, so that no sun slips past its edge
+     Vp, Fp = [], []
+     for row_ in np.where(shade_.any(1))[0]:
+         step_ = np.diff(np.concatenate([[0], shade_[row_].astype(np.int8), [0]]))
+@@ -798,7 +840,7 @@
+         em = nt.nodes.new("ShaderNodeEmission"); at_ = nt.nodes.new("ShaderNodeAttribute"); at_.attribute_name = "cav"
+         nt.links.new(at_.outputs["Color"], em.inputs["Color"])
+         nt.links.new(em.outputs[0], [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0].inputs["Surface"])
+-    for ob in sc.collection.objects:
++    for ob in bpy.data.objects:                          # also the door's knob, which lies in another collection and would be counted as ground
+         if ob.type != 'CAMERA' and ob not in (slab_ob, field_ob): ob.hide_render = True
+     PPU = 2.0
+     frame(PPU)
