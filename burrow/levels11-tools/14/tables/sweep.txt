@@ -8,8 +8,8 @@ guard (guard): 75 tries
   right  x 87-100   y 389       lost 0 home (3 fall) [spare demo]  first: 3 fall at 286,594
   right  x 87-100   y 389       early stuck 0 home [spare 0]
   right  x 103-125  y 400       pass 8 home (2 fall)  first: 2 fall at 286,594
-  right  x 103-110  y 400       early stuck 0 home [spare demo]
-  right  x 115-200  y 400       early stuck 0 home [spare 0]
+  right  x 103-106  y 400       early stuck 0 home [spare demo]
+  right  x 110-200  y 400       early stuck 0 home [spare 0]
   right  x 135-170  y 400       pass 9 home (1 fall)  first: 1 fall at 286,594
   right  x 175-195  y 400       all
   right  x 201-285  y 400       stuck 0 home [spare 0]
@@ -75,4 +75,4 @@ tunnel (tunnel): 242 tries
   left   x 345-349  y 543..540  refused: Ice and stone cannot be dug.
   left   x 155-218  y 562       all
   total: refused 205, all 14, not reached 23
-241.3 s
+223.1 s

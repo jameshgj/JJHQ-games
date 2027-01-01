@@ -1,0 +1,51 @@
+== builds at 0.0166667
+the scout lands at 13.82 s; builds played out: 919
+going right
+going left
+  x 377.6 .. 295.1  t 17.93-21.77  (231)  taken: 10 home longest fall ok
+  x 377.6 .. 295.1  t 26.7-30.53  (231)  taken: 10 home longest fall ok
+  x 377.6 .. 295.1  t 35.47-39.3  (231)  taken: 10 home longest fall ok
+  x 377.6 .. 296.9  t 44.23-47.98  (226)  taken: 10 home longest fall ok
+longest fall survived, over all taken builds: 94.5 to 169.5
+up on the run:
+  right refused: No room to build here.  n 5555  x 86.4..285.4
+  left  refused: No room to build here.  n 4286  x 103.1..238.2
+== builds at 0.05
+the scout lands at 13.80 s; builds played out: 308
+going right
+going left
+  x 377.6 .. 295.8  t 17.9-21.7  (77)  taken: 10 home longest fall ok
+  x 377.6 .. 295.1  t 26.7-30.5  (77)  taken: 10 home longest fall ok
+  x 377.6 .. 295.4  t 35.45-39.25  (77)  taken: 10 home longest fall ok
+  x 377.6 .. 295.8  t 44.2-48  (77)  taken: 10 home longest fall ok
+longest fall survived, over all taken builds: 94.5 to 169.5
+up on the run:
+  right refused: No room to build here.  n 1854  x 87.1..283.9
+  left  refused: No room to build here.  n 1430  x 103.3..238.2
+== claims at 0.0166667
+2c guard on number 2 x:home 87-285:10
+2c guard on number 3 x:home 87-285:9
+2c guard on number 4 x:home 87-285:8
+2c guard on number 5 x:home 87-285:0
+2c glider on number 1 x:home 87-285:10
+2c glider on number 2 x:home 87-285:9
+2c glider on number 3 x:home 87-285:8
+2c glider on number 4 x:home 87-285:0
+2d home -> tries {"0":20,"10":440} not ten: 20
+   beyond x 99: 0 
+   near the burrow: glide,guard first at 87 wait 0.5/0.5 second at -: 0 ; glide,guard first at 87 wait 0.5/1.5 second at -: 0 ; glide,guard first at 87 wait 1/0.5 second 
+== claims at 0.05
+2c guard on number 2 x:home 87-285:10
+2c guard on number 3 x:home 87-285:9
+2c guard on number 4 x:home 87-285:8
+2c guard on number 5 x:home 87-285:0
+2c glider on number 1 x:home 87-285:10
+2c glider on number 2 x:home 87-285:9
+2c glider on number 3 x:home 87-285:8
+2c glider on number 4 x:home 87-285:0
+2d home -> tries {"0":20,"10":440} not ten: 20
+   beyond x 99: 0 
+   near the burrow: glide,guard first at 87 wait 0.5/0.5 second at -: 0 ; glide,guard first at 87 wait 0.5/1.5 second at -: 0 ; glide,guard first at 87 wait 1/0.5 second 
+demo at step 0.0333 10 home, 0 lost, 0 out, t 66.7 over last home at 66.73 entries used 5 of 5
+demo at step 0.0167 10 home, 0 lost, 0 out, t 66.7 over last home at 66.73 entries used 5 of 5
+demo at step 0.0500 10 home, 0 lost, 0 out, t 66.7 over last home at 66.75 entries used 5 of 5

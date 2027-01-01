@@ -1,0 +1,2 @@
+any walker, any job                      games 300 won 12 home -> games {"0":286,"2":1,"6":1,"8":9,"9":2,"10":1}
+the foremost of the band or the scout    games 300 won 2 home -> games {"0":298,"9":2}
