@@ -305,6 +305,21 @@ async SZ(){ await view(390,844);
   // a change that leaves the picture as it was (1 px) does not
   await frames(3);await p.evaluate(()=>{__flyTop(0,'still');__game.paused=false;});await view(390,845);await frames(3);const one=await p.evaluate(()=>!!__game.paused);await view(390,844);
   say('SZ one pixel more does not pause',!one,{paused:one}); },
+// fix round 2, 1 (TB9): on its way up from behind, before it has flipped, a craft never costs the player anything: 12 casual flights of the whole level and a still ship at 45, 60 and 77% down, the ship kept whole
+async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    const runs=[];for(let s=1;s<=12;s++)runs.push(['casual',s]);for(const v of [.45,.6,.77])runs.push(['still',1,v]);
+    for(const [who,seed,v] of runs){ __flyTop(0,'still',seed);const step=__thumb(who,seed);if(v)G.tp.v=v;G.hullMax=G.hull=999;const o={who,seed,v:v||null,strikes:0,behind:0,near:[],over:0};const seen=new Set();
+      for(let i=0;i<60*70&&G.mode==='play';i++){ G.hull=999;G.shield=G.shieldMax;step(1/60);
+        // a still ship is still but for a standing rock, which it steps round and comes back
+        if(v){const q=__topSee(),k=q.rock,to=k&&k.y-q.ship.y<220&&k.y-q.ship.y>-40?k.u+(k.u>0?-1:1)*(k.half+12):0;G.hero.pxX+=Math.max(-8,Math.min(8,(to-q.ship.u)*q.ppm.x));}
+        // who is close, and has not flipped, as this step begins
+        const h=G.hero,up=G.tf.filter(e=>!e.away&&e.move==='overtake'&&e.phase<2&&Math.abs(e.x-h.x)<24&&Math.abs(e.y-h.y)<24),was=G.nHits,flying=G.tf.length;
+        __simSkip(1/60-1e-9);for(const e of up){seen.add(e);if(Math.abs(e.h)>=12)o.over++;}
+        if(G.nHits>was&&up.length&&G.dmg&&/flew into|charging/.test(G.dmg.why)){o.strikes++;o.near.push([+G.t.toFixed(1),G.dmg.why]);} }
+      o.behind=seen.size;o.alive=G.hero.alive;o.why=G.why;o.t=Math.round(G.t);out.push(o); }
+    return out;});
+  say('FB no craft that has not flipped strikes the ship',r.every(o=>o.strikes===0&&o.alive&&o.t>=60)&&r.some(o=>o.behind>0),{flights:r.length,strikes:r.reduce((a,o)=>a+o.strikes,0),behind:r.reduce((a,o)=>a+o.behind,0),framesOver:r.reduce((a,o)=>a+o.over,0),bad:r.filter(o=>o.strikes||!o.alive||o.t<60).slice(0,4)}); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');

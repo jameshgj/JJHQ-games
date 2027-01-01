@@ -1389,7 +1389,7 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.7
   const fl=newFlight(o),P=places(o.form||'V',o.n,o.gap);
   P.forEach((p,i)=>{ const role=i===0&&o.lead?o.lead:o.role||'scout',y=610+p[1],q=(o.q||0)+p[0],side=p[0]<0?-1:p[0]>0?1:(o.q<0?-1:1);
     craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?46:50):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
-// the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
+// the heavy: two passes.  Down one side with a scout on each wing, then up from behind, a half loop and a volley on the way back
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',690,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
 // an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon.
@@ -1405,6 +1405,9 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   else if(e.to!==undefined){ q+=clamp(e.to-q,-16*dt,16*dt); }
   else if(e.move==='snake'){ const L=115,a=Math.min(e.amp,qRoom(e.s,e.sc));q=e.q0+a*Math.sin((e.s-e.s0)*6.2832/L); }
   else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;const big=e.role==='heavy';
+    // TB9: on its way up from behind it costs the player nothing.  Where its lane would bring it within reach of the ship (the canyon squeezes the lane) it goes over, its shadow under it
+    if(y<h.y+25){ const at=canyonAt(TS()+h.y).c,m=qRoom(TS()+h.y,e.sc),gx=at+clamp(laneX(h.y)+e.u-at,-m,m),reach=CR.half*e.sc*.55+9.6;if(Math.abs(gx-h.x)<reach||Math.abs(e.x-h.x)<reach)e.over=1; }else e.over=0;
+    h1=e.h+((e.over?30:0)-e.h)*(1-Math.exp(-dt/.12));
     // at the foot of the loop a scout picks the lane it will charge down, the ship's, and a mark shows it until it has come
     if(y>(big?LOOP.at:LOOP.near+clamp(h.y,0,80))){e.phase=1;e.lt=0;if(!big){e.charge=true;e.u=clamp(shipU(),-24,24);announce('top',{u:e.u,y,ram:true},LOOP.time+.7);}} }
   else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+(e.charge?LOOP.low:LOOP.flat)*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=e.charge?[]:[900];} }
@@ -1485,18 +1488,16 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
     if(e.fires.length&&y<e.fires[0]){e.fires.shift();if(on&&!e.brk)volley.push(e);}
     if(e.hurt!==1&&e.hp<=e.max*.5&&e.role==='heavy')e.hurt=1;if(e.hurt===1&&rnd()<dt*30)spark(e.x+R(-6,6),y+R(-4,4),topZ(y)+e.h+2,R(-8,8),R(-SCROLL,-60),R(0,12),R(.4,.9),.4,1,.5,.2,2.2);
     // flown into
-    if(h.alive&&Math.abs(e.h)<CR.near){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(e.charge){rammed(e,h);continue;} if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
+    if(h.alive&&Math.abs(e.h)<CR.near&&!(e.move==='overtake'&&e.phase<2)){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(e.charge){rammed(e,h);continue;} if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
     // gone: over a wall, or past the ship
-    if(e.seen&&(!on&&(p.Y>H+50||p.X<-50||p.X>W+50||e.h>=TOP.up-20)||y<-90)||e.t>12){ if(e.move==='heavy'&&e.pass<3){heavyAgain(e);continue;} G.tf.splice(i,1);leftFlight(e,true); } }
+    if(e.seen&&(!on&&(p.Y>H+50||p.X<-50||p.X>W+50||e.h>=TOP.up-20)||y<-90)||e.t>12){ if(e.move==='heavy'){heavyAgain(e);continue;} G.tf.splice(i,1);leftFlight(e,true); } }
   shoot(volley);enemyBolts(dt);capsules(dt); }
 // where the heavy comes up from behind: beside the ship, on the side where the canyon leaves it more room past the ship's row (it is too wide to be squeezed back onto the ship)
 function heavyLane(sc){ const me=shipU(),at=u=>Math.min(...[-45,-20,0,25].map(y=>{const s=TS()+y,c=canyonAt(s).c,m=qRoom(s,sc);return Math.abs(clamp(laneX(y)+u-c,-m,m)+c-laneX(y)-me);}));
   const a=clamp(me+23,-30,30),b=clamp(me-23,-30,30);return at(a)>=at(b)?a:b; }
-// the heavy goes round again: out of the picture, its next pass announced a second before it comes
-function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.back=G.t+1.1;
-  const up=e.pass===2,u=up?heavyLane(e.sc):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
-  e.back2=()=>{ const y=up?-66:600,s=TS()+y,x=up?laneX(y)+u:canyonAt(s).c+q;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x,u:up?u:undefined,side:(up?u:q)<0?-1:1});
-    if(up)Object.assign(e,{move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,fires:[],levelled:false});else Object.assign(e,{move:'heavy',phase:undefined,v:60,vs:-60,yaw:180,fires:[470,370]}); }; }
+// the heavy's second and last pass (it comes as move 'heavy' once; after this one it leaves like any craft): out of the picture, then up from behind, announced a second before it is there
+function heavyAgain(e){ e.away=true;e.pass=2;e.back=G.t+1.1;const u=heavyLane(e.sc);announce('bottom',{u},1.15);
+  e.back2=()=>{ const y=-66,s=TS()+y;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x:laneX(y)+u,u,side:u<0?-1:1,move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,over:0,fires:[],levelled:false}); }; }
 
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
