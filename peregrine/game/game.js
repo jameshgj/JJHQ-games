@@ -1544,6 +1544,7 @@ const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
 // What broke comes first, then a call, then what a capsule gave: never two at once
 function topNote(x,k,font,ink,ls){ const d=G.dmg,c=G.lab;let n=null;
   if(d)n={head:d.head,why:d.why,col:PCOL[d.st][0],al:clamp(Math.min(d.t*8,G.hero.alive?(3.2-d.t)*2:1),0,1)};
+  else if(G.sk&&!G.sk.on&&G.skCall>0)n={head:'GLASS SKULL INBOUND',why:'',col:'rgb(255,92,72)',al:G.skCall};
   else if(G.banT>0&&G.ban)n={head:G.ban,why:'',col:ink(.96),al:clamp(Math.min(G.banT,1.8-G.banT)*3,0,1)};
   else if(G.labT>0&&c)n={head:c[0],why:c[1],col:'rgb('+c[2].map(v=>Math.round(v*255)).join()+')',al:clamp(G.labT*3,0,1)};
   if(!n)return;
@@ -1908,13 +1909,10 @@ function skullOut(){ const k=G.sk;G.skJ=1;if(!k)return;if(k.on){G.top=G.fly=true
 function skullSized(){ const k=G.sk;if(!k||!k.on||lost||Math.abs(W-k.size[0])<=1&&Math.abs(H-k.size[1])<=1)return;skullPlace();if(G.mode==='play'&&G.hero.alive&&!G.paused)pause(true); }
 function skullPlace(){ const k=G.sk;k.size=[W,H];if(G.mode!=='play'||!G.hero.alive)return;draw();const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1]; }
 // the instruments: the game's own up to the cut; the banner over them at the very top, between the score and the pause button (TH3)
-function skullHud(){ const k=G.sk;if(!k){drawHud();return;}
+function skullHud(){ const k=G.sk;G.skCall=0;if(!k){drawHud();return;}
   skullWhite();if(k.on){skullFightHud();return;}
-  drawHud();if(k.ph!=='wait'&&!k.lost)skullBanner(1-skW.style.opacity); }
-function skullBanner(al){ if(G.mode!=='play'||al<=0)return;const x=hx,k=W/390;x.save();x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=al;x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=6;x.shadowOffsetY=1;
-  x.fillStyle='rgba(255,92,72,1)';x.font=`800 ${Math.round(16*k*10)/10}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;try{x.letterSpacing=(3*k)+'px';}catch(e){}
-  x.fillText('GLASS SKULL',W/2+1.5*k,30*k);x.fillText('INBOUND',W/2+1.5*k,50*k);x.restore(); }
-// in the fight: score, the skull's bar, score pops, the old banner and notices, and the instruments of the view from above (as hudTop draws them)
+  if(k.ph!=='wait'&&!k.lost&&G.mode==='play')G.skCall=1-skW.style.opacity;drawHud(); }      // the call is one of the banners at the top (topNote)
+// in the fight: score, the skull's bar, score pops, the banner at the top (topNote) and notices, and the instruments of the view from above (as hudTop draws them)
 function skullFightHud(){ $('pause').style.visibility=G.mode==='play'&&G.hero.alive?'':'hidden';
   const x=hx,k=W/390,bot=H-22*k,play=G.mode==='play';x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);
   const font=(w,s)=>`${w} ${Math.round(s*k*10)/10}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`,ink=a=>`rgba(255,255,255,${a})`;
@@ -1928,7 +1926,7 @@ function skullFightHud(){ $('pause').style.visibility=G.mode==='play'&&G.hero.al
     x.fillStyle='rgba(0,0,0,.85)';x.fillRect(bx+bw/3-1,by-1,2,3*k+2);x.fillRect(bx+bw*2/3-1,by-1,2,3*k+2); }
   if(play)for(const p of G.pops){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const sz=p.big?20:13.5;x.globalAlpha=clamp(1.2-p.t,0,1);x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,sz);ls(.5);
     const [a,b]=keepIn(x,p.text,q[0],Math.max(130*k,q[1]-p.t*34*k),sz*k,k);x.fillText(p.text,a,b);x.globalAlpha=1; }
-  if(play&&G.banT>0&&G.ban){ x.globalAlpha=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);x.fillRect(W/2-34*k,H*.36+10*k,68*k,1.5*k);x.globalAlpha=1; }
+  if(play)topNote(x,k,font,ink,ls);                  // damage, the old banner, a capsule: the one banner at the top, as before the cut
   if(play&&G.toastT>0&&G.toast){ x.globalAlpha=clamp(Math.min(G.toastT,1)*1.5,0,1);x.textAlign='center';x.font=font(600,11.5);ls(.3);
     const lines=[];let cur='';for(const w of G.toast.split(' ')){ const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-70*k&&cur){lines.push(cur);cur=w;}else cur=t; }lines.push(cur);
     const lh=16*k,by=124*k;x.shadowColor='transparent';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(24*k,by,W-48*k,lines.length*lh+14*k);x.fillStyle=ink(.96);lines.forEach((l,i)=>x.fillText(l,W/2,by+19*k+i*lh));x.globalAlpha=1; }
