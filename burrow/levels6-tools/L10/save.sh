@@ -37,6 +37,10 @@ bad=$(git diff --cached --name-only | grep -v -e '^burrow/game/levels/home-befor
 git commit -q -m "Critter Escape: Level 10: $MSG
 
 Co-Authored-By: ${COAUTHOR:-Claude Sonnet 5.6} <noreply@anthropic.com>"
+# WORKERS.md: no link to a chat in a commit message (this repository is public). Nothing is pushed if one is found.
+if [ "$(git log 8d29ac9..HEAD --format=%B | grep -c 'Claude-Session' || true)" != "0" ]; then
+  echo "save.sh: a commit message holds a Claude-Session line; NOT pushed. Write the message again without it."; exit 1
+fi
 for try in 1 2 3; do
   if git push -q origin "$BRANCH"; then echo "save.sh: saved and pushed: $(git log --format='%h %s' -1)"; exit 0; fi
   echo "save.sh: push failed, try $try of 3"; sleep 5
