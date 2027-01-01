@@ -11,12 +11,18 @@ const f1=v=>Math.round(v*10)/10,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
 const view=async(w,h)=>p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});
 // Every section but the battles' own flies in peace (__peace): no craft, so that rock, the picture and the instruments are measured alone.
-const load=async(hash,war)=>{await p.goto('about:blank');await p.goto(URL0+(hash==null?SMALL:hash));await p.waitForFunction('window.__ready===true',{timeout:300000});if(!war)await p.evaluate(()=>window.__peace&&__peace(true));};
+const load=async(hash,war)=>{await jumps();await p.goto('about:blank');await p.goto(URL0+(hash==null?SMALL:hash));await p.waitForFunction('window.__ready===true',{timeout:300000});if(!war)await p.evaluate(()=>window.__peace&&__peace(true));await p.evaluate(watchJumps);};
+// A test that jumps along the level (sets __game.scroll) can put the ship into rock, where it is lost some frames before the card shows: every jump is checked at the first step or frame after
+// it, and a lost ship after any jump fails the run
+const lostJumps=[];
+const watchJumps=()=>{const G=__game;let v=G.scroll,from=null;Object.defineProperty(G,'scroll',{configurable:true,enumerable:true,get:()=>v,set:x=>{if(Math.abs(x-v)>100)from=[Math.round(v-G.s0),Math.round(x-G.s0)];v=x;}});
+  window.__lostAfterJump=[];const check=()=>{if(from&&!G.hero.alive)window.__lostAfterJump.push(from);from=null;};const sim=window.__simSkip;window.__simSkip=(...a)=>{const r=sim(...a);check();return r;};window.__jumpCheck=check;};
+const jumps=async()=>lostJumps.push(...await p.evaluate(()=>{if(window.__jumpCheck)__jumpCheck();return (window.__lostAfterJump||[]).splice(0);}).catch(()=>[]));
 const frames=(n=2)=>p.evaluate(n=>new Promise(r=>{const f=()=>n--?requestAnimationFrame(f):r();f();}),n);
 const top=()=>p.evaluate(()=>__top());
 // a new flight by a real tap on START, then the run is put at s metres.  still: the level stands (spd 0), so that a place can be measured
 const flight=async(s,still)=>{await view(390,844);await load();await p.tap('#start');await p.waitForFunction('__game.mode==="play"');
-  await p.evaluate((s,still)=>{const G=__game;if(s!=null)G.scroll=G.s0+s;G.tc.on=0;if(still)G.spd=0;},s,still);await frames(3);};
+  await p.evaluate((s,still)=>{const G=__game;if(s!=null)G.scroll=G.s0+s;G.tc.on=0;if(still)G.spd=0;},s,still);await frames(3);await jumps();};
 const overlaps=`window.__over=()=>{const T=__terrain,s=T.TS(),h=__game.hero,k=[h.roll,h.pitch];h.roll=h.pitch=0;let n=0;for(const q of __ship.points())if(T.floorH(q[1],s+q[2])>q[3])n++;h.roll=k[0];h.pitch=k[1];__ship.pose();return n;}`;      // the chase game's own judgement: every point of the true outline against the true shapes
 const touch=async(x,y)=>p.touchscreen.touchStart(x,y);
 // move a finger to (x,y) in steps of at most `step` px, a frame or two apart, noting how far the ship is behind it and overlaps
@@ -305,6 +311,62 @@ async SZ(){ await view(390,844);
   // a change that leaves the picture as it was (1 px) does not
   await frames(3);await p.evaluate(()=>{__flyTop(0,'still');__game.paused=false;});await view(390,845);await frames(3);const one=await p.evaluate(()=>!!__game.paused);await view(390,844);
   say('SZ one pixel more does not pause',!one,{paused:one}); },
+// fix round 2, 1 (TB9): on its way up from behind, before it has flipped, a craft never costs the player anything: 12 casual flights of the whole level and a still ship at 45, 60 and 77% down, the ship kept whole
+// a new size while flying: the paused picture is drawn, and drawn once more two frames later (WebKit can leave the first off the screen; Chrome cannot show that, so the draws are counted); the ship is already whole in the new box
+async TD(){ await flight(1500);await p.evaluate(()=>{window.__at=[];let was=__game.draws,n=0;const f=()=>{n++;if(__game.draws!==was)__at.push([n,__game.draws-was]);was=__game.draws;if(window.__at)requestAnimationFrame(f);};requestAnimationFrame(f);});
+  await view(844,390);await frames(20);const r=await p.evaluate(()=>{const q=__top();return {at:__at.slice(-2),paused:__game.paused,x:q.x,box:q.box,y:q.y};});
+  say('TD a new size: paused, drawn, and drawn once more two frames later; the ship is in the new box',r.paused&&r.at.length===2&&r.at[1][0]-r.at[0][0]===2&&r.at.every(a=>a[1]===1)&&r.x>=r.box.x0-1&&r.x<=r.box.x1+1&&r.y>=r.box.y0-1&&r.y<=r.box.y1+1,r);await view(390,844); },
+async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    const runs=[];for(let s=1;s<=12;s++)runs.push(['casual',s]);for(const v of [.45,.6,.77])runs.push(['still',1,v]);
+    for(const [who,seed,v] of runs){ __flyTop(0,'still',seed);const step=__thumb(who,seed);if(v)G.tp.v=v;G.hullMax=G.hull=999;const o={who,seed,v:v||null,strikes:0,behind:0,near:[],over:0};const seen=new Set();
+      for(let i=0;i<60*70&&G.mode==='play';i++){ G.hull=999;G.shield=G.shieldMax;step(1/60);
+        // a still ship is quite still: the standing rock, which is not under test here and takes a still ship when craft are eating its bolts, is taken out of its way
+        if(v)__terrain.ROCKS.stand.clear();
+        // who is close, and has not flipped, as this step begins
+        const h=G.hero,up=G.tf.filter(e=>!e.away&&e.move==='overtake'&&e.phase<2&&Math.abs(e.x-h.x)<24&&Math.abs(e.y-h.y)<24),was=G.nHits,flying=G.tf.length;
+        __simSkip(1/60-1e-9);for(const e of up){seen.add(e);if(Math.abs(e.h)>=12)o.over++;}
+        if(G.nHits>was&&up.length&&G.dmg&&/flew into|charging/.test(G.dmg.why)){o.strikes++;o.near.push([+G.t.toFixed(1),G.dmg.why]);} }
+      o.behind=seen.size;o.alive=G.hero.alive;o.why=G.why;o.t=Math.round(G.t);out.push(o); }
+    return out;});
+  say('FB no craft that has not flipped strikes the ship',r.every(o=>o.strikes===0&&o.alive&&o.t>=60)&&r.some(o=>o.behind>0),{flights:r.length,strikes:r.reduce((a,o)=>a+o.strikes,0),behind:r.reduce((a,o)=>a+o.behind,0),framesOver:r.reduce((a,o)=>a+o.over,0),bad:r.filter(o=>o.strikes||!o.alive||o.t<60).slice(0,4)}); },
+// fix round 2, 3 (TB6, TB9): the heavy's volley after its flip is fired wherever the ship sits that TB6 allows, from its nose, and its loop stays in the picture
+async HV(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,F=422/Math.tan(24*Math.PI/180),c=Math.cos(35*Math.PI/180),s=Math.sin(35*Math.PI/180),out=[];
+    for(const v of [.38,.4,.5,.65,.77,.86]){ __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.tp.v=v;G.hullMax=G.hull=999;__simSkip(1.5);__send({move:'heavy'});const o={v,row:0,room:null,fired:0,soonest:null,offNose:null,topPx:1e9};const seen=new Set();let was=0;
+      for(let i=0;i<60*22;i++){ G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;__simSkip(1/60-1e-9);const e=G.tf.find(e=>e.role==='heavy');if(!e){if(was)break;continue;}
+        if(e.away||e.pass!==2||e.phase<1)continue;was=1;const h=G.hero,a=Math.atan2(e.vx,e.vs),nx=e.x+Math.sin(a)*6.2*2.6,ny=e.y+Math.cos(a)*6.2*2.6;
+        if(e.phase===1){ const vv=(e.y+121)*s-(138-e.h)*c,d=(e.y+121)*c+(138-e.h)*s;o.topPx=Math.min(o.topPx,Math.round(422-F*vv/d-6.2*2.6*F/d)); }
+        if(e.phase===2&&o.room===null){o.room=Math.round(ny-h.y);o.row=Math.round(h.y);}
+        for(const b of G.tb){ if(b.role!=='heavy'||seen.has(b))continue;seen.add(b);const ox=b.x-b.vu*b.t,oy=b.y-b.vy*b.t,T=(oy-h.y)/-b.vy;o.fired++;o.soonest=+Math.min(o.soonest??99,T).toFixed(2);o.offNose=+Math.max(o.offNose??0,Math.hypot(ox-nx,oy-ny)).toFixed(1); } }
+      out.push(o); }
+    return out;});
+  say('HV the heavy fires back wherever TB6 allows (150 m/s for 1.55 s: 233 m from its nose to the ship), from its nose, no bolt at the ship in under 1.5 s, the loop in the picture',
+    r.every(o=>o.room!==null&&(o.room>=234?o.fired>0:true)&&(!o.fired||o.soonest>=1.5&&o.offNose<=3)&&o.topPx>=10),r); },
+// fix round 2, 4: a ship high in its box is fired at as much as one at home.  Guns off, the ship kept whole and still (but for stepping round a standing rock), the whole level: bolts fired
+async FV(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    for(const v of [.86,.77,.65,.5,.4]){ let n=0;for(const seed of [1,2]){ __flyTop(0,'still',seed);G.tp.v=v;G.hullMax=G.hull=999;
+        // the standing rocks are taken away, as far as the ship is concerned
+        __terrain.ROCKS.stand.clear();const seen=new Set();
+        for(let i=0;i<60*70&&G.mode==='play'&&G.hero.alive;i++){ G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;
+          __simSkip(1/60-1e-9);for(const b of G.tb)seen.add(b); }
+        n+=seen.size;if(!G.hero.alive||G.t<60)return {lost:v,why:G.why,t:G.t}; }
+      out.push({v,bolts:n/2}); }
+    return out;});
+  const n=Array.isArray(r)?r.map(o=>o.bolts):[];say('FV the bolts fired in a flight at 86, 77, 65, 50 and 40% down differ by no more than a fifth',n.length===5&&Math.min(...n)>=.8*Math.max(...n),r); },
+// fix round 2, 5: no craft's middle is ever inside a standing rock or a wall.  Three flights of the whole level, guns held so that nothing dies, the ship kept whole
+async CR5(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
+  const seeds=(process.env.CRSEEDS||'1,2,3').split(',').map(Number);
+  const r=await p.evaluate(seeds=>{const G=__game,T=__terrain,out={frames:0,inside:0,where:[]};
+    for(const seed of seeds){ __flyTop(0,'still',seed);const step=__thumb('casual',seed);G.hullMax=G.hull=999;const done=new Set();
+      // the standing rocks are taken away as far as the ship is concerned; they stay in the height map the craft are held against
+      T.ROCKS.stand.clear();
+      for(let i=0;i<60*70&&G.mode==='play'&&G.hero.alive;i++){ step(1/60);G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;__simSkip(1/60-1e-9);
+        for(const e of G.tf){ if(e.away||!e.seen)continue;out.frames++;const d=T.floorH(e.x,e.s)-(T.baseAt(e.s)+25+e.h);if(d>0){out.inside++;const k=e.fl;if(!done.has(k)){done.add(k);out.where.push({seed,t:+G.t.toFixed(1),move:e.move,role:e.role,s:Math.round(e.s),y:Math.round(e.y),brk:!!e.brk,deep:+d.toFixed(1),i:e.fl.all.indexOf(e)});}} } }
+      if(!G.hero.alive||G.t<60){out.lost={seed,t:G.t,why:G.why};break;} }
+    return out;},seeds);
+  say('CR5 no craft flies through standing rock or a wall',r.inside===0&&!r.lost&&r.frames>1000*seeds.length,{frames:r.frames,inside:r.inside,lost:r.lost,where:r.where.slice(0,14)}); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');
@@ -325,7 +387,8 @@ async TBwatch(){ await view(390,844);await load(SMALL,true);await p.addScriptTag
       for(const e of G.tf){ if(e.away){const q=seen.get(e);if(q)q.gone=true;continue;}let q=seen.get(e);if(!q||q.gone){q={was:null,hist:[],run:0,first:true};seen.set(e,q);out.craft++;}
         const y=e.s-s,[X,Y]=__cam(e.x,y,e.h),on=X>0&&X<W&&Y>0&&Y<H&&e.h<118,n=nose(e);
         if(on&&q.was){ const v=[(e.x-q.was[0])/dt,(e.s-q.was[1])/dt,(e.h-q.was[2])/dt];
-          if(Math.hypot(...v)>3)out.noseErr=Math.max(out.noseErr,ang(v,n));
+          /* TB1 is over the ground: the heavy's short loop is nearly flat and its nose goes round at an even rate so that the flip is seen, so there only the ground headings are compared */
+          const flat=e.role==='heavy'&&e.phase===1,g=a=>flat?[a[0],a[1],0]:a;if(Math.hypot(...v)>3&&(!flat||Math.hypot(n[0],n[1])>.2))out.noseErr=Math.max(out.noseErr,ang(g(v),g(n)));
           q.hist.push(n);if(q.hist.length>12)out.turn02=Math.max(out.turn02,ang(q.hist.shift(),n));
           if(v[1]>3&&!(e.move==='overtake'&&e.phase<2)&&!e.brk&&out.backward.length<4)out.backward.push([e.role,e.move,e.phase,Math.round(v[1]),+t.toFixed(1)]); }
         if(on&&q.first){ q.first=false;const edge=Y<60?'top':Y>H-60?'bottom':X<40||X>W-40?'side':'middle';
@@ -385,6 +448,7 @@ async speed(){ const q=await b.newPage();q.on('pageerror',e=>errs.push(e.message
   await q.close();say('TK/TV the title times the scene of the version that will be flown',r.plain.first[0]===true&&r.plain.first[1]===true&&r.chase.first[0]===false&&r.chase.first[1]===true,r); }
 };
 try{ for(const [name,run] of Object.entries(sections)){ if(ONLY&&!ONLY.includes(name))continue;try{await run();}catch(e){say(name+' did not run',false,String(e&&e.message||e));} }
+  await jumps();say('no jump along the level left a lost ship',lostJumps.length===0,lostJumps.slice(0,8));
   say('no page errors',errs.length===0,errs.slice(0,5)); }
 finally{ await b.close(); }
 process.exit(ok?0:1);
