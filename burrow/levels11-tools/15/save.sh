@@ -2,7 +2,7 @@
 # save.sh "what was finished"   copies this level's files and this folder into the clone, commits them on the work branch, pushes.
 # The co-author line names the model that did the work: COAUTHOR="Claude Sonnet 5.6" save.sh "..." for a Sonnet helper.
 # Not copied: try/, run/, *.log, files over 3 MB. Never touches any other branch or file.
-set -euo pipefail
+set -euo pipefail; exec 9>/tmp/claude-0/save15.lock; flock 9      # one save at a time
 MSG="${1:?usage: save.sh \"what was finished\"}"; B=work/critter-escape-level-15; C=/home/claude/studio; W=/home/claude/work/out/L15/tools; L=/home/claude/work/critter/levels/waiting-pit
 cd "$C"; [ "$(git rev-parse --abbrev-ref HEAD)" = "$B" ] || { echo "the clone is not on $B; nothing saved"; exit 1; }
 mkdir -p burrow/game/levels/waiting-pit burrow/levels11-tools/15

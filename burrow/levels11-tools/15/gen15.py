@@ -93,12 +93,11 @@ bp = {
     "spawn": {"x": SX, "y": H, "dir": 1, "first": first, "every": every}, "door": {"x": DX, "y": T},
     "teaches": "There is no guard: a pit dug down on to stone holds the band until the way is ready.",
     "solution": [
-        {"text": "Build over the first water. The others turn back.", "at": [W1 - 30, S - 26]},
-        {"text": "Dig in the snow on the stone. They fall in, and wait.", "at": [(PL + PR) // 2, H - 26]},
-        {"text": "Build over the gap in the cellar.", "at": [W2 + 34, T - 26]},
-        {"text": "Tunnel out of the pit, under the burrow.", "at": [PR + 24, H + 46]},
-        {"text": "Out under the ice, over both stairs and home.", "at": [P + 22, S - 26]}],
-    "labels": {"water": [W1 + 22, S + 50], "stone": [110, H + 96], "snow": [60, 660], "ice": [400, T + 24]},
+        {"text": "Build over the water. The ones behind turn back.", "at": [W1 - 26, S - 30]},
+        {"text": "The first to come back digs in the snow on the stone. The others fall in, and wait.", "at": [(PL + PR) // 2, H - 24]},
+        {"text": "The builder goes on, and builds over the gap.", "at": [W2 + 36, T - 30]},
+        {"text": "Tunnel out of the pit. Under the ice, over both stairs, and home.", "at": [PR + 30, H + 46]}],
+    "labels": {"water": [W1 + 22, S + 54], "stone": [172, H + 122], "snow": [60, 668], "ice": [396, T + 26]},
     "burrow": {"x": SX, "y": H, "flip": False}, "shapes": shapes,
     "geometry": dict(H=H, S=S, L2=L2, T=T, PL=PL, PR=PR, P=P, W1=W1, w1=w1, HX=HX, RW=RW, FX=FX, W2=W2, w2=w2, DX=DX, L=L, CM=CM, RS=RS, SX=SX)}      # for the scripts beside this file; the tools do not read it
 os.makedirs(sys.argv[1], exist_ok=True)

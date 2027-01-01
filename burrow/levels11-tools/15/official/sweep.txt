@@ -1,0 +1,27 @@
+waiting-pit: need 8 of 10, jobs dig 1, tunnel 1, build 2; the demo: all (10 home)
+
+build1 (build): 43 tries
+  right  x 199-316  y 330..384  refused: No room to build here.
+  right  x 319-380  y 395..397  all
+  total: refused 29, all 14
+
+dig (dig): 230 tries
+  right  x 199-365  y 330..386  refused: Ice and stone cannot be dug.
+  right  x 205-215  y 330       early refused: Ice and stone cannot be dug.
+  right  x 226-226  y 332       early refused: Ice and stone cannot be dug.
+  right  x 246-246  y 343       early refused: Ice and stone cannot be dug.
+  right  x 266-266  y 354       early refused: Ice and stone cannot be dug.
+  right  x 275-281  y 360..363  early refused: Ice and stone cannot be dug.
+  right  x 301-301  y 374       early refused: Ice and stone cannot be dug.
+  right  x 316-336  y 384..395  early refused: Ice and stone cannot be dug.
+  right  x 371-445  y 386..365  refused: There is nothing there to dig.
+  right  x 448-460  y 505       refused: Ice and stone cannot be dug.
+  right  x 268-268  y 555       refused: There is nothing there to dig.
+  right  x 318-421  y 570..517  refused: Ice and stone cannot be dug.
+  left   x 54-94    y 330       refused: Ice and stone cannot be dug.
+  left   x 99-135   y 330       all
+  left   x 140-365  y 330..386  refused: Ice and stone cannot be dug.
+  left   x 369-403  y 386..377  refused: There is nothing there to dig.
+  left   x 269-280  y 555..561  refused: There is nothing there to dig.
+  left   x 284-462  y 561..505  refused: Ice and stone cannot be dug.
+  total: refused 222, all 8

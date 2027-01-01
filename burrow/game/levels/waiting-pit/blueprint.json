@@ -25,57 +25,50 @@
  "teaches": "There is no guard: a pit dug down on to stone holds the band until the way is ready.",
  "solution": [
   {
-   "text": "Build over the first water. The others turn back.",
+   "text": "Build over the water. The ones behind turn back.",
    "at": [
-    348,
-    369
+    352,
+    365
    ]
   },
   {
-   "text": "Dig in the snow on the stone. They fall in, and wait.",
+   "text": "The first to come back digs in the snow on the stone. The others fall in, and wait.",
    "at": [
     116,
-    304
+    306
    ]
   },
   {
-   "text": "Build over the gap in the cellar.",
+   "text": "The builder goes on, and builds over the gap.",
    "at": [
-    304,
-    544
+    306,
+    540
    ]
   },
   {
-   "text": "Tunnel out of the pit, under the burrow.",
+   "text": "Tunnel out of the pit. Under the ice, over both stairs, and home.",
    "at": [
-    160,
+    166,
     376
-   ]
-  },
-  {
-   "text": "Out under the ice, over both stairs and home.",
-   "at": [
-    340,
-    369
    ]
   }
  ],
  "labels": {
   "water": [
    400,
-   445
+   449
   ],
   "stone": [
-   110,
-   426
+   70,
+   458
   ],
   "snow": [
    60,
-   660
+   668
   ],
   "ice": [
-   400,
-   594
+   396,
+   596
   ]
  },
  "burrow": {
