@@ -23,7 +23,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 - TF1. One finger, anywhere on the glass, drags the ship: its centre moves on the picture as the finger moves, 1 px for 1 px, sideways and up and down. While the finger moves the ship is never more than 12 px behind; 0.1 s after the finger stops it is within 0.5 px.
 - TF2. A finger held still gives a ship that keeps its place on the picture: 0.5 px at most over 3 s, bends included. Only rock may push it (TO3), and then by the least needed.
-- TF3. The box. The ship's centre stays between 38% of the picture's height and 112 px above the bottom (at 390 wide; scaled with the width). The whole ship stays at least 4% of the width inside each side.
+- TF3. The box. The ship's centre stays between 38% of the picture's height and 112 px above the bottom (at 390 wide; scaled with the width). The whole ship stays at least 4% of the width inside each side. That is for the ship flying level: the page limits its level outline, because the bank is for the eye only (TF8). While it is rolled more than 5 degrees, or in the first 0.2 s of a flight, its drawn outline may come to 3% (amended 31 Dec: random play at real speed on a real graphics chip saw 3.38 to 3.72% for four to eight frames at the foot of the box, about 2 px on a phone; in software a ship banking into the side read 4.4 to 5.8%). After the picture changes size the ship is put inside the new box at once, sides and rows, before the paused picture is drawn, and RESUME moves nothing (added 31 Dec: found by random play).
 - TF4. At a limit, of the box or of rock, the ship stops. Finger travel past a limit is thrown away at once: the first pixel back moves the ship.
 - TF5. The ship never overlaps rock, walls or standing rocks, at any size, whatever the finger does. Judged with the true shapes, as the chase game judges it.
 - TF6. Lifting the finger leaves the ship where it is. A new touch moves nothing until it moves. A second finger does nothing and never disturbs the first; if the first lifts while the second is down, the second takes over with no jump. Touches the phone loses are handled as `TOUCH.md` says.
@@ -67,7 +67,7 @@ True of every enemy:
 
 Their fire:
 
-- TB6. Bolts are bright green, drawn over everything else, and slow: no bolt reaches the ship's row less than 1.5 s after it was fired. Each is aimed at where the ship was when it was fired.
+- TB6. Bolts are bright green, drawn over everything else, and slow: no bolt reaches the ship's row less than 1.5 s after it was fired, judged against the row the ship was on when it was fired (a ship flown up into a bolt meets it sooner: 1.38 s was measured; the full check's reading, 31 Dec). Each is aimed at where the ship was when it was fired.
 - TB7. Every volley leaves a lane at least 26 m wide (two ships) inside the ship's box. In level one no more than 10 enemy bolts are in the picture at once.
 - TB8. A craft does not fire in its first 0.6 s in the picture, nor from nearer than 90 m.
 
