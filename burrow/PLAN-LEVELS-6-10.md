@@ -622,7 +622,7 @@ worker owns.
   Level 7 the coordinator accepted that on 31 Dec: a second way through is not a fault). Left.
   NEXT: row P10 (Level 10's picture) is ready and the queue task is run once for it; its brief now tells it to take
   Level 7's chat's way of drawing water in ice and a deadly drop (the patch applies to the tool on `studio`: tried).
-- 17:08, THREE OF THE RULES CHAT'S CHANGES TAKEN AHEAD, AND THE LAST RULES PASS STARTED BESIDE IT. Job R8b (on Opus since
+- 17:05, THREE OF THE RULES CHAT'S CHANGES TAKEN AHEAD, AND THE LAST RULES PASS STARTED BESIDE IT. Job R8b (on Opus since
   13:02) has three changes built, each its own commit with its own checks, and is still building two more (the Tunnel
   at the wall a stair leads to; a job that ends having taken nothing is given back), with its proofs and its Opus check
   to come after. Waiting for all of that would hold the whole build, so the coordinator took the three files as they

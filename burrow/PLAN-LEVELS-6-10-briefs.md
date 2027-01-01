@@ -1094,7 +1094,7 @@ stop and report at 200,000.
 
 ## Step 2f: the last rules pass of this build, and the ten levels proved on the final rules (helper in the lead chat, Sonnet, high; an Opus helper checks after). Folder `/home/claude/work/out/rules2f/`
 
-WHEN. Started 31 Dec, 17:10. The lead has joined THREE finished changes of job R8b into `/home/claude/work/critter/`
+WHEN. Started 31 Dec, 17:05. The lead has joined THREE finished changes of job R8b into `/home/claude/work/critter/`
 (`engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs`; the files as they were before are in
 `/home/claude/work/out/rules_before_r8b/`): (1) the fuzz check charges a cut to the lemming whose cut it was; (2) a
 stair, or a thin floor, is a floor to a tunneller (`floored()`); (3) a stair begun at the brink joins the ground its
