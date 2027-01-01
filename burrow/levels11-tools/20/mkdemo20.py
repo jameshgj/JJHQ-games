@@ -10,18 +10,21 @@ way = ('// the band sets off to the left: `at` and `way` count from the burrow\'
        '// `at` and `way` count from the burrow\'s side\nconst at = (b) => b.x, way = (b) => b.dir;\n')
 body = f'''const walks = (b, y0, y1) => b.state === 'walk' && !b.aim && b.y > y0 && b.y <= y1;
 const last = (state) => state.spawned >= state.level.total;
+// coming back down the rocks, in the scout's room or in the shaft
+const onRocks = (b) => way(b) < 0 && ((walks(b, {G.S + 60}, {G.F1}) && at(b) > {G.E1 + 14} && at(b) < {G.X1 - 8}) ||
+  (walks(b, {G.yb}, {G.F2}) && at(b) > {G.E2 + 14} && at(b) < {G.X2 - 8}));
 // both stairs stand and the first guard is at its place
 const ready = (state) => state.counts.build === 0 && state.counts.guard < 2 && state.lems.every((l) => l.state !== 'build');
 
 export default [
   {{key: 'glide', job: 'glide', when: (b) => b.id === 0 && walks(b, {G.S - 4}, {G.S}) && at(b) >= {G.p1}}},
   {{key: 'dig', job: 'dig', when: (b) => walks(b, {G.S - 4}, {G.S}) && b.id > 0 && way(b) > 0 && at(b) >= {G.p0 + 18} && at(b) < {G.p1 - 7}}},
-  {{key: 'build', job: 'build', when: (b) => walks(b, {G.S + 60}, {G.F1}) && at(b) > {G.E1 + 14} && at(b) < {G.X1 - 8} && way(b) < 0}},
-  {{key: 'tunnel', job: 'tunnel', when: (b) => walks(b, {G.yb - 1}, {G.yb}) && at(b) > {G.X2} && at(b) < {G.B1} && way(b) < 0}},
-  {{key: 'build2', job: 'build', when: (b) => walks(b, {G.yb}, {G.F2}) && at(b) > {G.E2 + 14} && at(b) < {G.X2 - 8} && way(b) < 0}},
+  {{key: 'build', job: 'build', when: onRocks}},
+  {{key: 'tunnel', job: 'tunnel', when: (b) => walks(b, {G.yb - 1}, {G.yb}) && at(b) > {G.B0} && at(b) < {G.B1} && way(b) < 0}},
+  {{key: 'build2', job: 'build', when: onRocks}},
   {{key: 'guard', job: 'guard', when: (b) => walks(b, {G.C - 2}, {G.C}) && way(b) < 0 && at(b) < {G.a1 + 50}}},
-  {{key: 'tunnel2', job: 'tunnel', when: (b, state) => last(state) && walks(b, {G.H - 1}, {G.H}) && way(b) > 0 && ready(state)}},
-  {{key: 'slant', job: 'slant', when: (b) => walks(b, {G.C - G.bh - 1}, {G.C}) && way(b) > 0 && at(b) > {G.E2 - G.k - G.bank + 8}}},
+  {{key: 'tunnel2', job: 'tunnel', when: (b, state) => last(state) && walks(b, {G.H - 1}, {G.H}) && way(b) > 0 && at(b) > {G.p0} && ready(state)}},
+  {{key: 'slant', job: 'slant', when: (b) => walks(b, {G.ytop - 1}, {G.C}) && way(b) > 0 && at(b) > {G.K0 + 6} && at(b) < {G.K1}}},
   {{key: 'guard2', job: 'guard', when: (b) => walks(b, {G.D - 2}, {G.D}) && way(b) > 0 && at(b) > {G.b0 - 50}}},
   {{key: 'release', release: true, when: (b, state) => last(state) && b.y < {G.D - 20} && state.lems.every((l) => !l.alive || l === b || l.y > {G.D - 20})}},
   {{key: 'release2', release: true, when: (b, state) => last(state) && state.lems.every((l) => !l.alive || l === b || l.state === 'exit')}}
