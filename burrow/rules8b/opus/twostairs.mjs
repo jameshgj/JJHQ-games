@@ -1,0 +1,10 @@
+// The deadly shaft on the left of Levels 9 and 10: one stair or two over it, a Tunnel tapped at every unit of them, on the ground before them, and on a lemming coming back the other way. Is any taken into the outer wall?
+import {N,O,load,make,clone,empty,lem,any,ground,twig} from './h.mjs';
+for(const [name,y0,lip] of [['long-way-round',360,54],['home-before-dark',300,54]]){const L=load(name,{build:9,tunnel:9});const H={now:{},before:{}};let n=0,left=0;const T0=Date.now();
+  for(let X=lip+0.3;X<=150;X+=1.3)for(const second of [0,1,2,3]){if(Date.now()-T0>32000)break;const s=empty(N,L,[lem(0,X,y0,-1)]);const b=s.lems[0];for(let r=-9;r<=9;r++)if(any(s,Math.floor(X),y0+r)&&!any(s,Math.floor(X),y0+r-1)){b.y=y0+r;break;}if(!N.give(s,b,'build'))continue;let k=0;while(b.state==='build'&&k++<1500)N.step(s,1/20);
+    if(second){ // a second stair from 0, 6 or 20 back from the first one's top
+      b.x+=[0,0,6,20][second];let y=null;for(let r=-12;r<=12;r++)if(any(s,Math.floor(b.x),b.y+r)&&!any(s,Math.floor(b.x),b.y+r-1)){y=b.y+r;break;}if(y===null)continue;b.y=y;b.state='walk';if(!N.give(s,b,'build')){continue;}k=0;while(b.state==='build'&&k++<1500)N.step(s,1/20);}
+    const P=s.ev.steps;const lo=Math.min(...P.map(p=>p.i0));n++;
+    for(let px=lo+0.5;px<X+40;px+=2)for(const dir of [-1,1]){let y=null;for(let r=y0-60;r<=y0+12;r++)if(any(s,Math.floor(px),r)&&!any(s,Math.floor(px),r-1)){let room=true;for(let q=1;q<=17;q++)if(ground(s,Math.floor(px),r-q))room=false;if(room){y=r;break;}}if(y===null)continue;
+      for(const [tag,R] of [['now',N],['before',O]]){const c=clone(s);c.lems=[lem(1,px,y,dir)];const q=c.lems[0];if(!R.give(c,q,'tunnel')){const k=dir<0?'left: refused '+c.refusal.code:'right: refused '+c.refusal.code;H[tag][k]=(H[tag][k]||0)+1;continue;}let m=0,st=null;while(m++<1200&&(q.aim||q.state==='tunnel'||m<3)){R.step(c,1/20);if(!st&&q.state==='tunnel')st=q.x;}const k=(dir<0?'left':'right')+': taken, '+(st!==null&&st<40?'INTO THE OUTER WALL':'elsewhere');H[tag][k]=(H[tag][k]||0)+1;}}}
+  console.log(name,'stairs',n,'now',JSON.stringify(H.now),'| before',JSON.stringify(H.before));}

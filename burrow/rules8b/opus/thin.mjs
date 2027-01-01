@@ -1,0 +1,8 @@
+// Which Tunnels from a stair's top do the rules now still take though the level's side is within 24 behind the first ground? Where, and is the tunneller then on the stair or off it?
+import {N,load,make,empty,lem,ground,any,twig,draw} from './h.mjs';import {floors} from './places.mjs';
+for(const name of process.argv[2].split(',')){const L=load(name,{build:20,tunnel:20});const base=make(N,L);const W=L.level.size.w,F=floors(base,{x0:5,x1:W-6});const m={};const T0=Date.now();let ex=null;
+  for(const [i,j] of F)for(const dir of [1,-1]){if(Date.now()-T0>25000)break;const s=empty(N,L,[lem(0,i+0.5,j,dir)]);const b=s.lems[0];if(!N.give(s,b,'build'))continue;let k=0;while((b.state==='build'||b.aim)&&k++<1500)N.step(s,1/20);if(s.ev.steps.length<1)continue;
+    let f=null;const y0=b.y;for(let d=0;d<60;d++){const c=Math.floor(b.x)+dir*d;if(c<0||c>=W)break;for(let r=0;r<=9;r++)if(ground(s,c,y0+r))f??=c;if(f!==null)break;}
+    if(f===null)continue;const t=dir>0?W-f:f+1;if(t>24)continue;const before=s.ev.steps.length;if(!N.give(s,b,'tunnel'))continue;const way=b.aim?'walks on to '+b.aim.x.toFixed(0)+','+b.aim.y:'starts at '+b.x.toFixed(0)+','+b.y;k=0;let on=null,wall=null;while(k++<3000&&(b.aim||b.state==='tunnel'||k<2)){if(on===null&&b.state==='tunnel'){on=twig(s,Math.floor(b.x),Math.floor(b.y+.5));wall=[Math.round(b.x),b.y];}N.step(s,1/30);}
+    const key=(dir>0?'right':'left')+' side, '+(on?'FROM THE STAIR':'from the ground beyond the stair')+', wall '+Math.floor(wall[0]/10)*10+'s, row '+Math.floor(wall[1]/10)*10+'s, twigs '+(s.ev.steps.length-before);m[key]=(m[key]||0)+1;if(on&&!ex)ex=[i+.5,j,dir,way,t,f,wall];}
+  console.log(name,JSON.stringify(m,null,1),ex?JSON.stringify(ex):'');}

@@ -1,0 +1,94 @@
+== level1
+rows 2531 -> 2531
+   build all                             12 ->    12 
+   build lost                           308 ->   307    *
+   build refused                        109 ->   109 
+   build stuck                           14 ->    15    *
+   dig all                               79 ->    79 
+   dig refused                            5 ->     5 
+   dig stuck                            115 ->   115 
+   g0 all                                93 ->    93 
+   g0 refused                            72 ->    72 
+   g1 all                                74 ->    74 
+   g1 demo could not go on               31 ->    31 
+   g1 refused                            70 ->    70 
+   g2 all                                 5 ->     5 
+   g2 demo could not go on               32 ->    32 
+   g2 refused                           146 ->   146 
+   g3 all                                 2 ->     2 
+   g3 demo could not go on               38 ->    38 
+   g3 refused                           148 ->   148 
+   g4 all                                 5 ->     5 
+   g4 demo could not go on               34 ->    34 
+   g4 refused                           152 ->   152 
+   g5 all                                 5 ->     5 
+   g5 demo could not go on               34 ->    34 
+   g5 refused                           155 ->   155 
+   g6 all                                 2 ->     2 
+   g6 demo could not go on               34 ->    34 
+   g6 refused                           158 ->   158 
+   g7 all                                 5 ->     5 
+   g7 demo could not go on               34 ->    34 
+   g7 refused                           161 ->   161 
+   g8 all                                 2 ->     2 
+   g8 demo could not go on               26 ->    26 
+   g8 refused                           168 ->   168 
+   g9 all                                 5 ->     5 
+   g9 demo could not go on               24 ->    24 
+   g9 refused                           174 ->   174 
+  the same row for row 2530 ; changed:
+     1 build: lost [spare demo] 0 -> stuck [spare 0] 0  e.g. turn 155,506<
+== up-and-over
+rows 51 -> 51
+   build all                             21 ->    21 
+   build refused                          5 ->     5 
+   build stuck                           25 ->    25 
+  the same row for row 51 ; changed:
+== hold-the-line
+rows 174 -> 174
+   build all                             15 ->    15 
+   build lost                            17 ->    17 
+   guard all                             32 ->    32 
+   guard lost                           106 ->   106 
+   guard pass                             4 ->     4 
+  the same row for row 174 ; changed:
+== long-way-round
+rows 453 -> 453
+   build all                             16 ->    17    *
+   build lost                             1 ->     0    *
+   guard all                             23 ->    23 
+   guard lost                            79 ->    79 
+   slant all                             26 ->    26 
+   slant not reached                      1 ->     1 
+   slant refused                        152 ->   152 
+   slant stuck                           41 ->    41 
+   tunnel all                            13 ->    13 
+   tunnel not reached                     1 ->     1 
+   tunnel refused                       100 ->   100 
+  the same row for row 447 ; changed:
+     5 tunnel: refused: There is nothing there to dig. 0 -> refused: No wall ahead to tunnel. 0  e.g. turn 201,357>; early 200,357>; early 210,354>; turn 220,351>; turn 220,351>
+     1 build: lost [spare demo] 0 -> all 10  e.g. turn 240,362>
+== home-before-dark
+rows 1301 -> 1301
+   build all                             16 ->    17    *
+   build lost                             1 ->     0    *
+   dig1 all                              39 ->    39 
+   dig1 not reached                       1 ->     1 
+   dig1 refused                         114 ->   114 
+   dig2 all                              38 ->    38 
+   dig2 not reached                      54 ->    54 
+   dig2 refused                         227 ->   227 
+   dig2 stuck                            44 ->    44 
+   dig3 all                              37 ->    37 
+   dig3 not reached                      73 ->    73 
+   dig3 refused                         238 ->   238 
+   dig3 stuck                            88 ->    88 
+   guard all                             23 ->    23 
+   guard lost                            85 ->    85 
+   tunnel all                            25 ->    25 
+   tunnel not reached                     1 ->     1 
+   tunnel refused                       116 ->   116 
+   tunnel stuck                          81 ->    81 
+  the same row for row 1294 ; changed:
+     6 tunnel: refused: There is nothing there to dig. 0 -> refused: No wall ahead to tunnel. 0  e.g. turn 201,297>; early 200,297>; turn 211,294>; early 210,294>; turn 220,291>; turn 220,291>
+     1 build: lost [no spare] 0 -> all 10  e.g. turn 240,302>

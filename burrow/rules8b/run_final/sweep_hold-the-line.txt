@@ -1,0 +1,49 @@
+hold-the-line: need 8 of 10, jobs guard 2, build 2; the demo: all (10 home)
+
+build (build): 32 tries
+  right  x 241-281  y 439       lost 0 home (4 water) [spare 0]  first: 4 water at 368,448
+  right  x 211-211  y 440       lost 0 home (4 water) [spare ok]  first: 4 water at 358,449
+  right  x 215-226  y 440       lost 0 home (3 water) [spare ok]  first: 3 water at 358,449
+  right  x 230-235  y 440       lost 0 home (3 water) [spare 0]  first: 3 water at 358,449
+  right  x 285-355  y 441..440  all
+  total: lost 17, all 15
+
+guard (guard): 142 tries
+  right  x 414-416  y 414       lost 0 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  right  x 365-365  y 426       lost 1 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  right  x 370-405  y 426..414  lost 1 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  right  x 355-355  y 429       lost 1 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  right  x 361-361  y 429       lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  right  x 420-435  y 436..440  lost 0 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  right  x 271-275  y 438       lost 1 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  right  x 250-265  y 439..438  lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  right  x 280-290  y 439..443  lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  right  x 211-215  y 440       lost 1 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  right  x 211-310  y 440..444  early lost 0 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  right  x 224-225  y 440       lost 1 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  right  x 231-231  y 440       lost 1 home (4 fall) [spare demo]  first: 4 fall at 56,740
+  right  x 235-245  y 440       lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  right  x 299-350  y 442..432  lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 370-370  y 426       lost 2 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  left   x 375-385  y 426..420  lost 1 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  left   x 365-365  y 429       lost 3 home (3 fall) [spare 0]  first: 3 fall at 56,740
+  left   x 355-355  y 432..429  lost 1 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  left   x 345-350  y 435..432  lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 258-265  y 437..438  lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  left   x 254-254  y 438..437  lost 2 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 270-270  y 438       lost 2 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  left   x 275-275  y 438       lost 2 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 330-330  y 438       lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  left   x 334-336  y 438..435  lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 249-249  y 439       lost 2 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  left   x 280-280  y 439       lost 3 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 214-219  y 440       pass 9 home (1 fall)  first: 1 fall at 56,740
+  left   x 224-230  y 440       pass 8 home (2 fall)  first: 2 fall at 56,740
+  left   x 235-245  y 440..439  lost 3 home (3 fall) [spare demo]  first: 3 fall at 56,740
+  left   x 324-324  y 440       lost 2 home (4 fall) [spare demo]  first: 4 fall at 56,740
+  left   x 60-210   y 441..440  all
+  left   x 284-289  y 441..443  lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  left   x 320-320  y 441       lost 2 home (4 fall) [spare ok]  first: 4 fall at 56,740
+  left   x 295-304  y 443       lost 1 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  left   x 310-314  y 444..443  lost 3 home (3 fall) [spare ok]  first: 3 fall at 56,740
+  total: all 32, pass 4, lost 106

@@ -1,0 +1,10 @@
+dig-down home 10 lost 0 time 78.809 pieces 0 stair cells 0 hash e3b0c44298fc1c14
+stand-guard home 10 lost 0 time 70.366 pieces 0 stair cells 0 hash e3b0c44298fc1c14
+soft-landing home 10 lost 0 time 50.292 pieces 0 stair cells 0 hash e3b0c44298fc1c14
+turn-back home 10 lost 0 time 58.182 pieces 0 stair cells 0 hash e3b0c44298fc1c14
+level1 home 10 lost 0 time 87.947 pieces 12 stair cells 999 hash b268ee35d801e80c
+up-and-over home 10 lost 0 time 34.609 pieces 12 stair cells 760 hash f2c644a0e502b9ae
+hold-the-line home 10 lost 0 time 44.753 pieces 9 stair cells 532 hash 0ec34a8a224febca
+two-ways-down home 10 lost 0 time 83.909 pieces 0 stair cells 0 hash e3b0c44298fc1c14
+long-way-round home 10 lost 0 time 79.829 pieces 12 stair cells 759 hash a0c11b1f6913f8aa
+home-before-dark home 10 lost 0 time 103.204 pieces 12 stair cells 760 hash a1a06e7e4cbbbeeb

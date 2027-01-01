@@ -1,0 +1,16 @@
+// Claim 2 on made places: thin shelves (1 to 14 thick) over the air, cracks and steps in them, a wall at the end. Old and new. Does a tunnel end with a floor under it and soft ground ahead?
+import {N,O,empty,lem,clone,any,ground,hardc,rng,hash,draw} from './h.mjs';
+function level(seed){const r=rng(seed*7919+3),W=300,HH=200,c=new Uint8Array(W*HH);const set=(i,j,v)=>{if(i>=0&&i<W&&j>=0&&j<HH)c[j*W+i]=v;};
+  const th=1+Math.floor(r()*14),X=150+Math.floor(r()*60),F=100;let y=F;const cr=r()<0.4?X-20+Math.floor(r()*30):-1,cw=1+Math.floor(r()*4);const stepAt=r()<0.5?X-30+Math.floor(r()*50):-1,stepBy=Math.round((r()-0.5)*16);
+  for(let i=0;i<W;i++){if(i===stepAt)y+=stepBy;if(cr>=0&&i>=cr&&i<cr+cw)continue;for(let j=y;j<y+th;j++)set(i,j,1);}
+  const len=r()<0.3?8+Math.floor(r()*30):W,low=r()<0.5?0:Math.floor(r()*8);for(let i=X;i<Math.min(W,X+len);i++)for(let j=30;j<F-low;j++)set(i,j,1|((r()<0.0)?2:0));
+  for(let i=0;i<W;i++)for(let j=HH-10;j<HH;j++)set(i,j,1);
+  return {name:'shelf'+seed,X,th,cr,cw,stepAt,stepBy,cells:c,level:{size:{w:W,h:HH},total:10,need:8,jobs:{tunnel:9,guard:9,dig:9,slant:9,build:9,glide:9,climb:0},spawn:{first:.6,every:1,x:20,y:F,dir:1},door:{x:-500,y:20},backLimit:-900,seed:1,text:{start:'',allHome:''}}};}
+const nG=(s)=>{let n=0;for(let c=0;c<s.grid.solid.length;c++)if(s.grid.solid[c]&&!s.grid.stair[c])n++;return n;};
+const H={},ex={};const put=(k,s)=>{H[k]=(H[k]||0)+1;(ex[k]??=[]).push(s);};
+for(let seed=0;seed<(+process.argv[2]||1500);seed++){const L=level(seed);const rnd=rng(seed+5);for(let m=0;m<2;m++){const px=L.X-1-rnd()*60;const res=[];for(const R of [N,O]){const s=empty(R,L,[lem(1,px,100,1)]);let y=null;for(let j=85;j<115;j++)if(any(s,Math.floor(px),j)&&!any(s,Math.floor(px),j-1)&&(y===null))y=j;if(y===null){res.push(null);continue;}const b=s.lems[0];b.y=y;const g0=nG(s),n0=s.counts.tunnel;if(!R.give(s,b,'tunnel')){res.push({k:'refused '+s.refusal.code});continue;}let n=0;let last=null;while(n++<4000&&(b.aim||b.state==='tunnel'||n<2)){if(b.state==='tunnel')last=[b.x,b.y];R.step(s,1/60);}
+    const dug=g0-nG(s);let floor=false;const ex2=Math.floor(b.x),ey=last?last[1]:b.y;for(let k=0;k<=10;k++)if(any(s,ex2,ey+k))floor=true;let soft=false;for(let d=1;d<=8;d++)if(ground(s,ex2+d,ey-11))soft=true;res.push({k:s.counts.tunnel===n0?'back':'dug',dug,short:floor&&soft&&ex2<288,end:b.state+'@'+b.x.toFixed(1)+','+b.y,h:hash(s),say:s.say});}
+    const [a,o]=res;if(!a)continue;const at='seed '+seed+' shelf '+L.th+' thick, wall '+L.X+', crack '+L.cr+'x'+L.cw+', step '+L.stepAt+':'+L.stepBy+' given '+px.toFixed(1)+' new '+JSON.stringify(a)+' old '+JSON.stringify(o);
+    put('new: '+(a.k.startsWith('refused')?a.k:a.k==='back'?'given back':a.short?'STOPPED SHORT':a.dug<60?'SLIVER':'full'),at);put('old: '+(o.k.startsWith('refused')?o.k:o.k==='back'?'given back':o.short?'stopped short':o.dug<60?'sliver':'full'),at);
+    if(!o.short&&o.k==='dug'&&(a.k!=='dug'||a.h!==o.h))put('OLD WAS WHOLE AND NEW DIFFERS',at);if(o.k.startsWith('refused')!==a.k.startsWith('refused')||(a.k.startsWith('refused')&&a.k!==o.k))put('ANSWER DIFFERS',at);}}
+console.log(JSON.stringify(H,null,1));for(const k in ex)if(/^[A-Z]|[A-Z]{4}/.test(k)){console.log('##',k,ex[k].length);for(const e of ex[k].slice(0,4))console.log('   ',e);}

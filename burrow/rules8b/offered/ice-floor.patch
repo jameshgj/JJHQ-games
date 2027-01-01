@@ -1,0 +1,32 @@
+--- a/burrow/game/engine/rules.js
++++ b/burrow/game/engine/rules.js
+@@ -645,10 +645,8 @@
+   const onStair = isStair(state, b.x, b.y + 0.5), here = tunnelBite(state, b);
+   // (on a stair, not before ice or stone: a lump hanging in front of it would be all that the tunnel got, a sliver)
+   const startsHere = () => { const wall = here === 'cut' ? atHand(state, b) : null; return onStair ? wall === 'soft' : wall !== null; };
+-  if (!onStair) {
+-    if (here === 'hard') return 'hard';
+-    if (startsHere()) { boreFrom(state, b); return null; }
+-  }
++  // (ice or stone in reach from here may be no more than a row by which an icy floor rises: the walk tells, below)
++  if (!onStair && startsHere()) { boreFrom(state, b); return null; }
+   const wall = wallAhead(state, b), there = wall && tunnelBite(state, b, wall.x, wall.y);
+   if (onStair && startsHere() && (there !== 'cut' || thereAlready(state, b, wall))) { boreFrom(state, b); return null; }
+   if (there === 'cut') {
+--- a/burrow/game/tests/rules_fair.mjs
++++ b/burrow/game/tests/rules_fair.mjs
+@@ -2023,5 +2023,14 @@
+   }
+ }
+ 
++// ------------------------------------------------------------------ R3: an icy floor that rises a row on the way is not the wall
++for (const dir of [1, -1]) {
++  const s = empty(), at = (x0, x1, y0, y1, v) => box(s, dir > 0 ? x0 : 320 - x1, y0, dir > 0 ? x1 : 320 - x0, y1, v);
++  at(4, 316, 100, 140, 3); at(120, 316, 99, 100, 3); at(200, 230, 40, 99, 1);
++  const b = put(s, dir > 0 ? 116 : 204, dir), n = s.counts.tunnel, ok = give(s, b, 'tunnel');
++  until(s, () => !b.aim && b.state !== 'tunnel', 30);
++  check(ok && s.counts.tunnel === n - 1 && b.alive && (dir > 0 ? b.x > 225 : b.x < 95), 'R3 heading ' + dir + ', given just before a row of ice by which the floor rises: it walks on to the snow wall and goes through, got ' + (ok ? 'x ' + b.x.toFixed(0) : s.refusal.code));
++}
++
+ console.log(passed + ' checks passed, ' + failed + ' failed');
+ process.exit(failed ? 1 : 0);

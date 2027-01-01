@@ -1,0 +1,39 @@
+PASS R1   Build with no room (job button then lemming): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (job button then lemming): the line says "No room to build here."
+PASS R1   Build with no room (lemming then job button): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (lemming then job button): the line says "No room to build here."
+PASS R1   a Build that cannot lay where it walked to is given back: the count returns, nothing is being built
+PASS W1   and the line says so, as for a dig that never reached its spot
+PASS R3   set up a lemming on its way to tunnel
+PASS R3   the mark of a pending job is drawn over its head while it walks
+PASS R3   the mark of a pending job is drawn over its head while it drops
+PASS R2   a stair built the wrong way at x 344 turns nobody round: walkers turn only where they did before
+NOTE R1e: checked on First Snow, dig on a stair over nothing at 314,814
+PASS R1   First Snow, dig on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, dig on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, slant on a stair over nothing at 314,814
+PASS R1   First Snow, slant on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, slant on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, tunnel on a stair over nothing at 314,814
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: the line says "There is nothing there to dig." or "No wall ahead to tunnel." and the job stays in hand
+NOTE R1e: the line for the Tunnel on the stair was "No wall ahead to tunnel."
+PASS R1   First Snow, a second after the refusals: the stair is still whole
+PASS R1   First Snow, a second after the refusals: the walker walks on over it
+PASS R1   Dig given on ice: refused, the count unchanged
+PASS R1   the line says "Ice and stone cannot be dug."
+PASS R1   the same by lemming first: refused, not spent, stays chosen
+PASS R1   Slant given on ice or stone: refused, the count unchanged, the line
+PASS R3   no wall ahead: refused, not spent, "No wall ahead to tunnel."
+PASS R3   a wall further on: taken and spent, it walks on
+PASS R3   another job tapped onto it: "It is on its way to tunnel.", nothing spent
+PASS R3   the same for a Guard, lemming first
+PASS R3   and starts when it gets to the wall
+
+390x844  /home/claude/work/out/rules8/pack_final  with home=1
+27 checks, 27 pass, 0 fail; rules touched: R1 R2 R3 W1
+failing rules: none; took 51 s
+
+real	0m51.932s
+user	0m2.471s
+sys	0m0.801s

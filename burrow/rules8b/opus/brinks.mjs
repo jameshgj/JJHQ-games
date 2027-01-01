@@ -1,0 +1,2 @@
+import {N,load,make} from './h.mjs';import {brinks,floors} from './places.mjs';
+for(const n of ['level1','up-and-over','hold-the-line','long-way-round','home-before-dark','two-ways-down']){const L=load(n);const s=make(N,L);const b=brinks(s);console.log(n,'floors',floors(s).length,'brinks',b.length);for(const q of b)console.log('   ',q.dir>0?'>':'<','column',q.i,'row',q.j,q.wet?'WATER':'drop',q.drop);}

@@ -1,0 +1,4 @@
+import {N,O,load,make,empty,lem,draw,DT} from './h.mjs';
+const L=load('two-ways-down');const s=make(N,L);console.log(draw(s,322,356,556,586));
+for(const [tag,R] of [['new',N],['old',O]]){const r=[];for(let x=252;x<349;x+=1){const e=empty(R,L,[]);let y=null;const {w}=L.level.size;for(let j=560;j<590;j++)if(e.grid.solid[j*w+x]&&!e.grid.solid[(j-1)*w+x]){y=j;}if(y===null)continue;const b=lem(1,x+.5,y,1);e.lems=[b];const n0=e.counts.tunnel,g=()=>{let n=0;for(const v of e.grid.solid)n+=v;return n;},g0=g();if(!R.give(e,b,'tunnel')){r.push(x+':'+e.refusal.code);continue;}let n=0;while(n++<3000&&(b.aim||b.state==='tunnel'||n<2))R.step(e,DT);r.push(x+':'+(e.counts.tunnel===n0?'back':'spent on '+(g0-g())));}
+  const runs=[];for(const q of r){const [x,k]=[+q.split(':')[0],q.split(':')[1]];const l=runs.at(-1);if(l&&l[2]===k&&l[1]===x-1)l[1]=x;else runs.push([x,x,k]);}console.log(tag,runs.map(q=>q[0]+'-'+q[1]+' '+q[2]).join('; '));}

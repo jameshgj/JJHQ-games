@@ -1,0 +1,7 @@
+// The pictured stair of First Snow: every job at every half unit on it, old and new; and the demo's stair cells
+import {N,O,load,make,clone,lem,hash,DT,any,twig} from './h.mjs';
+const L=load('level1',{build:3,tunnel:3,dig:3,slant:3});const H={},ex=[];
+const base={};for(const [t,R] of [['new',N],['old',O]]){const s=make(R,L);s.spawned=10;s.nextSpawn=1e9;const b=lem(1,180,855,1);for(let j=840;j<870;j++)if(any(s,180,j)&&!any(s,180,j-1)){b.y=j;break;}s.lems=[b];console.log(t,'build',R.give(s,b,'build'));let n=0;while(n++<2000&&b.state==='build')R.step(s,DT);console.log(t,'pieces',s.ev.steps.length,'baked',s.ev.steps[0].baked,'hash',hash(s),'builder',b.x,b.y);base[t]=s;}
+for(let x=184;x<=340;x+=0.5)for(const d of [1,-1])for(const job of ['build','tunnel','dig','slant']){const r=[];for(const [t,R] of [['new',N],['old',O]]){const s=clone(base.new);let y=null;for(let j=800;j<866&&y===null;j++)if(any(s,Math.floor(x),j)&&!any(s,Math.floor(x),j-1))y=j;const b=lem(2,x,y,d);s.lems=[b];if(!R.give(s,b,job)){r.push('refused '+s.refusal.code);continue;}let n=0;while(n++<2500&&(b.aim||b.state===job||n<2)&&!s.over)R.step(s,DT);r.push([s.counts[job],b.state,b.x.toFixed(1),b.y.toFixed(0),hash(s)].join());}
+  const k=job+': '+(r[0]===r[1]?(r[0].startsWith('refused')?r[0]:'same'):'DIFFERENT');H[k]=(H[k]||0)+1;if(r[0]!==r[1])ex.push([job,x,d,'new',r[0],'old',r[1]].join(' '));}
+console.log(JSON.stringify(H,null,1));for(const e of ex.filter((_,i)=>i%Math.ceil(ex.length/10)===0))console.log('  ',e);

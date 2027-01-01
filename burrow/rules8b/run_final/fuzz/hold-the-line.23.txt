@@ -1,0 +1,2 @@
+hold-the-line: 1000 games, won 205, lost 702, stuck at 400 s 93 (passed 212, finish() 5); 19083 actions (2485 jobs taken, 1126 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: gone 576, over 907, building 389, none 8549, climb 270, falling 39, guard 353, nobody 313, job 59, noRoom 4, leaving 5

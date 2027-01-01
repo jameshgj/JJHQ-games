@@ -1,0 +1,7 @@
+// First Snow's open left edge, and its own shaft and stair: every job at every half unit, old and new, same answer, same cells, same end?
+import {N,O,load,make,clone,lem,hash,DT,any} from './h.mjs';
+const L=load('level1',{build:3,tunnel:3,dig:3,slant:3});const H={},ex=[];
+const spots=[];for(let x=-12;x<=8;x+=0.5)for(const d of [1,-1])spots.push([x,null,d,'left edge']);for(let x=195;x<=285;x+=0.5)for(const d of [1,-1])spots.push([x,300,d,'the shaft']);for(let x=145;x<=340;x+=0.5)for(const d of [1,-1])spots.push([x,852,d,'the pool']);
+for(const [x,yy,d,where] of spots)for(const job of ['build','tunnel','dig','slant']){const r=[];for(const R of [N,O]){const s=make(R,L);s.spawned=10;s.nextSpawn=1e9;let y=null;const {w}=L.level.size;if(x<0)y=172;else for(let j=(yy??172)-16;j<=(yy??172)+16&&y===null;j++)if(any(s,Math.floor(x),j)&&!any(s,Math.floor(x),j-1))y=j;if(y===null){r.push('no floor');continue;}const b=lem(1,x,y,d);s.lems=[b];if(!R.give(s,b,job)){r.push('refused '+s.refusal.code);continue;}let n=0;while(n++<2000&&(b.aim||b.state===job||n<2)&&!s.over)R.step(s,DT);r.push([s.counts[job],b.state,b.x.toFixed(1),b.y.toFixed(0),hash(s)].join());}
+  const k=where+' '+job+': '+(r[0]===r[1]?(r[0].startsWith('refused')?'refused alike':r[0]==='no floor'?'no floor':'same'):'DIFFERENT');H[k]=(H[k]||0)+1;if(r[0]!==r[1])ex.push([where,job,x,d,'new',r[0],'old',r[1]].join(' '));}
+console.log(JSON.stringify(H,null,1));for(const e of ex.slice(0,12))console.log('  ',e);
