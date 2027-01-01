@@ -1160,3 +1160,59 @@ as tables; every sweep row that changed; the sentences TAPS needs (changed rules
 what you did not run. Keep `PROGRESS.md` current after every step (this server has restarted several times today: a
 resumed helper must be able to see where it was), and `DONE` at the end. Budget: aim under 250,000 tokens; at 300,000
 stop, write where you are, and report.
+
+## Step 6c: independent check of the five rules changes of 31 Dec (helper in the lead chat, Opus, medium). Folder `/home/claude/work/out/check5/`
+
+YOU BUILT NONE OF THIS. Five small changes were made today to the game's rules (`/home/claude/work/critter/engine/rules.js`,
+one file, no browser in it). Your job is to try to break them with probes of your own, and to say of each: PASS, PASS
+with advice, or MISS with a reproduction. You change nothing in the game: your scripts and notes live in your folder.
+
+THE FIVE, and where each is described by its builder:
+1. The fuzz check's bookkeeping (a test-only change in `tests/fuzz_rules.mjs`: a cut is charged to the lemming whose cut
+   it was).
+2. A stair, or a thin floor, is a floor to a tunneller (`floored()`; TAPS R3 and R2). Builder's brief and notes:
+   `/home/claude/work/out/rules8b_branch/BRIEF-A-tunnel.md`, `wip/A_PROGRESS.md`.
+3. A stair begun at the brink joins the ground its builder stands on (`reachBack()`, `roomAtFoot()`, `nextPiece()`,
+   the piece laid in `build`; TAPS R2). `BRIEF-B-brink.md`, `wip/B_PROGRESS.md`, `brink.mjs`.
+4. A: the wave at the door. One lemming stays 0.85 s longer at the door: the one whose arrival makes the pass mark
+   (TAPS 2.7, "E1, E2", in the last section of `/home/claude/work/critter/TAPS.md`). It used to be the one before.
+5. B: ice under a stair stays ice (TAPS R1: "Stair pieces in the bite do not change this: if ice or stone would stop
+   the whole bite, it is refused"). A stair piece used to mark the ice it overlaps as wood, and a Dig then cut it: on
+   Level 10 a Dig tapped on a stair's foot cut the bridge and the band drowned.
+The rules at each stage, for your own before-and-after runs: `/home/claude/work/out/rules_before_r8b/rules.js` (before
+all five), `/home/claude/work/out/rules2f/before.js` (with 1 to 3), `after_A.js` (with 4), `after_B.js` (with 5, the
+rules as they now stand, unless the builder of 4 and 5 is still mending something: it is finishing its own proofs in
+`/home/claude/work/out/rules2f/` while you work; read its `PROGRESS.md` once at your start and once before you write
+your verdict, and diff `engine/rules.js` against `after_B.js` then). Its checks are in `tests/rules_fair.mjs`.
+The harness to copy from: `/home/claude/work/out/levels6/L10/check2/lib.mjs` (fresh game, clone, play a level's own
+solution with taps added), `tests/sim.mjs`, `tests/sweep.mjs`, `tests/fuzz_rules.mjs`. Levels are in
+`/home/claude/work/critter/levels/<name>/` (`level.json`, `mask.bin`, `demo.js`); the ones with stairs over water or
+a deadly drop are `hold-the-line` (7), `long-way-round` (9), `home-before-dark` (10); `up-and-over` (6) and `level1`
+(5) also build.
+
+WHAT TO TRY (your own ideas first; these are the least):
+- Does any of the five change what a level's own solution does (ten levels, the events and the ground at the end, not
+  only the count and the time)? Only the wave may move anything, and only the end time.
+- 2: a tunneller on a stair, on a thin floor, at a stair's end, over a drop, beside water: does it ever walk on air,
+  stop where it should go on, or go on where R3 or R4 say it must stop or fall? A Slant must be untouched.
+- 3: a Build begun in the last units before water, a drop, a wall, under a low roof, on a stair, on ice, walking left:
+  does the first piece always join the ground, can it now reach back INTO ground, a wall or another lemming's place,
+  or be laid where there is no room for a body? Is a Build that used to be refused now taken and lost, or the other
+  way round? (The brief for Level 10 counted a Build with feet at the water's edge as the one lost row: is it still?)
+- 5: is any Dig, Tunnel or Slant now refused that TAPS says must be taken (snow beside a stair on ice; a stair laid
+  over snow that lies on ice; a stair piece in the way of a tunnel in snow), or taken where it must be refused? After
+  a taken cut through a stair, is every ice and stone cell still there, and is the wood that was on open air gone
+  (R2)? On Levels 7, 9 and 10: one extra Dig, Tunnel or Slant to every walker on or near the stair, at many moments,
+  with the level's own solution otherwise: does any tap lose anybody, now and before?
+- 4: the eighth to reach the door waves longer and nobody else; with fewer than eight arriving, nobody; with two
+  arriving in the same step; when the waver is the last one out (the level must still end, and the home count must
+  still tick when the rules count it home); on "Finish here".
+- Fuzz on seeds the builders did not use (101 and 211), 1000 games a level, all ten levels: every failure replayed
+  and judged.
+Run heavy things one at a time and detached; another helper is running sweeps on this machine (two cores): at most one
+heavy run of yours at a time.
+
+REPORT, in `/home/claude/work/out/check5/REPORT.md` and as your last message (short): the verdict for each of the five
+with numbers; every reproduction as a command; what you did not try. Keep `PROGRESS.md` current (this server has
+restarted several times today; a resumed helper must see where it was) and write `DONE` at the end. Budget: aim under
+250,000 tokens; at 300,000 stop and report.
