@@ -1,0 +1,70 @@
+# The lead worker's own look at the two messy logs (not the helper's script): every line of NEW beside the same line of OLD.
+# Made with lead_numdiff.py.txt:  python3 numdiff.py new_messy.log old_messy.log
+# Each row: line number, verdict NEW/verdict OLD, the check, then the printed values that differ (NEW|OLD). 'info' rows are the test's own '#' lines.
+lines: NEW 483, OLD 483
+NEW counted afresh: {'PASS': 163, 'SKIP': 7, 'FAIL': 3} | closing line: ['# 163 passed, 3 failed, 7 skipped']
+OLD counted afresh: {'PASS': 162, 'SKIP': 8, 'FAIL': 3} | closing line: ['# 162 passed, 3 failed, 8 skipped']
+  13 info # F1 :: 2 of 20 numbers differ; NEW #   F1 LEVEL {"place":"canyon, 12 s in","s":1519,"width":25,"limitsPx":[123,264,100,433],"mark":[193,267],"fin
+  25 PASS/PASS F1 LEVEL: the nose swings to the mark's side while the shi :: [1][1][0] -88.2|-89.6; [1][1][1] -78.2|-78.4; [1][1][2] -76.4|-76.3; [3][1][0] -88.3|-89.6; [3][1][1] -77.8|-77.9
+  54 PASS/PASS F2 HIGH: finger held still 3 s: no roll where the canyon r :: [2][1] 22.42|21.75; [2][5] 13.32|10.47
+  58 info # F1 :: 1 of 3 numbers differ; NEW # F1 F2: 2125 s
+  76 info # F3 :: 2 of 10 numbers differ; NEW #   F3 {"size":"375x667","view":"LEVEL","at":14,"name":"downright","frames":0,"shipOff":0,"markOff":0,"markMar
+ 115 info # F3 :: 1 of 10 numbers differ; NEW #   F3 {"size":"393x852","view":"HIGH","at":0,"name":"downleft","frames":150,"shipOff":0,"markOff":0,"markMarg
+ 138 info # F3 :: 1 of 10 numbers differ; NEW #   F3 {"size":"430x932","view":"LEVEL","at":14,"name":"upleft","frames":150,"shipOff":0,"markOff":0,"markMarg
+ 184 info # F3 :: 1 of 10 numbers differ; NEW #   F3 {"size":"844x390","view":"HIGH","at":14,"name":"down","frames":150,"shipOff":0,"markOff":0,"markMarginP
+ 189 PASS/PASS F3 375x667: drags off every edge, both views: whole ship a :: .frames 4371|4521
+ 197 info # F3: :: 1 of 2 numbers differ; NEW # F3: 1293 s
+ 198 PASS/PASS F4 held on its side from cruise height with still fingers, :: [1].heightAtStartM 9.58|9.47; [1].heightChange 4.888|5.239
+ 201 info # F4: :: 1 of 2 numbers differ; NEW # F4: 69 s
+ 207 info # F5: :: 1 of 2 numbers differ; NEW # F5: 381 s
+ 208 PASS/PASS F9 ALWAYS: whichever finger is on the picture, the guns fi :: .the second finger alone, after the first lifted 20|18
+ 212 info # F9: :: 1 of 2 numbers differ; NEW # F9: 201 s
+ 219 info # F5 :: 1 of 3 numbers differ; NEW # F5 F9 after buttons: 98 s
+ 223 info # F6: :: 1 of 2 numbers differ; NEW # F6: 64 s
+ 226 PASS/PASS F7 a steering finger still down when the pause panel comes :: [0].then.t[0] 6.08|6.13; [0].then.t[1] 6.08|6.13
+ 228 info # F7: :: 1 of 2 numbers differ; NEW # F7: 144 s
+ 233 info # F8: :: 1 of 2 numbers differ; NEW # F8: 437 s
+ 235 PASS/SKIP P1 taps made while it says LOADING start, pause and hit no :: .afterTheButtonWentLive 0|4; .mode title|play; .taps[0].label LOADING|TAP TO LAUNCH; .taps[1].label LOADING|TAP TO LAUNCH; .taps[2].label LOADING|TAP TO LAUNCH ... +2 more
+ 240 info # P1: :: 1 of 2 numbers differ; NEW # P1: 105 s
+ 243 PASS/PASS P2 2 s paused: the picture on screen does not change :: .bytes[0] 330836|330800; .bytes[1] 330836|330800
+ 263 info # P3: :: 1 of 2 numbers differ; NEW # P3: 91 s
+ 269 info # P4: :: 1 of 2 numbers differ; NEW # P4: 75 s
+ 270 PASS/PASS P5 SOUND: ON makes sound, SOUND: OFF silences music and ef :: .on.peakRms 0.1216|0.11203
+ 273 PASS/PASS P5 SOUND back on is heard again :: .peakRms 0.08692|0.16349
+ 275 info # P5: :: 1 of 2 numbers differ; NEW # P5: 57 s
+ 280 FAIL/FAIL P7 HIGH survives FLY AGAIN after losing the ship :: .cam.pitch -12.4|-13
+ 281 PASS/PASS P7 HIGH survives a reload :: .title.cam.fov 90.5|55; .title.cam.pitch -1|-19.2; .title.cam.up 16.8|48; .title.view chase|-
+ 286 PASS/PASS P7 LEVEL survives a reload :: .title.cam.fov 90.5|55; .title.cam.pitch -1|-19.2; .title.cam.up 16.8|48; .title.view chase|-
+ 314 info # P7 :: 4 of 25 numbers differ; NEW #   P7 {"from":"LEVEL","place":"open ground","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.
+ 319 info # P7 :: 4 of 26 numbers differ; NEW #   P7 {"from":"LEVEL","place":"canyon 12 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.
+ 321 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"LEVEL","place":"canyon 12 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":
+ 322 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"LEVEL","place":"canyon 12 s","where":"top","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.08,
+ 323 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"LEVEL","place":"canyon 12 s","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.
+ 327 info # P7 :: 3 of 25 numbers differ; NEW #   P7 {"from":"HIGH","place":"open ground","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":
+ 328 info # P7 :: 4 of 25 numbers differ; NEW #   P7 {"from":"HIGH","place":"open ground","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2
+ 330 info # P7 :: 3 of 25 numbers differ; NEW #   P7 {"from":"HIGH","place":"open ground","where":"bottom","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.0
+ 331 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"HIGH","place":"canyon 12 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.0
+ 332 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"HIGH","place":"canyon 12 s","where":"far right","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":
+ 333 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"HIGH","place":"canyon 12 s","where":"far left","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2
+ 336 info # P7 :: 2 of 26 numbers differ; NEW #   P7 {"from":"HIGH","place":"canyon 10 s","where":"middle","pausedChange":[0,0,0,0,0],"firstFrame":{"ds":2.0
+ 339 PASS/PASS P7 after RESUME the first frame finds the ship where it wa :: .worstM[1] 0.07|0.15
+ 342 PASS/PASS P7 a finger held down through pause, VIEW and RESUME makes :: [3].next25pxMovesRing[1] 0.13|0.14
+ 343 info # P7: :: 1 of 2 numbers differ; NEW # P7: 1345 s
+ 366 info # P7p :: 1 of 2 numbers differ; NEW # P7p pinned: 458 s
+ 382 info # P6: :: 1 of 2 numbers differ; NEW # P6: 49 s
+ 383 PASS/PASS V1 hidden by opening another tab (a real visibilitychange) :: [0][2] 0.09313|0.10815; [1][2] 0.08488|0.11331; [3][2] 0.01716|0.05502
+ 384 PASS/PASS V1 coming back shows the pause panel, silent, with no game :: [0].soundBefore 0.09313|0.10815; [1].soundBefore 0.08488|0.11331; [3].soundBefore 0.01716|0.05502
+ 388 info # V1: :: 1 of 2 numbers differ; NEW # V1: 76 s
+ 411 info # A3 :: 1 of 3 numbers differ; NEW # A3 V2: 558 s
+ 455 PASS/PASS A3 393x852: and stay inside while the level is flown with  :: .frames 345|347; .notFlyingSamples 24|23
+ 457 PASS/PASS A3 430x932: and stay inside while the level is flown with  :: .leastInPicturePx[1] 35.2|36.5; .leastNearPx 35.2|36.5
+ 460 info # A3m :: 1 of 2 numbers differ; NEW # A3m marks: 1992 s
+ 470 info # E1 :: 1 of 3 numbers differ; NEW # E1 E3: 185 s
+ 473 info # E2: :: 1 of 2 numbers differ; NEW # E2: 22 s
+ 474 PASS/PASS A4 twenty restarts: no list, sound, GL object or page elem :: .after20.each.du 23|16; .after20.each.hist 7|5; .after20.trails[0] 7|5; .after20.trails[1] 23|16; .beforeAnyFlight.sounds 3|4
+ 475 PASS/PASS A4 and a frame costs no more than before (median ms, softw :: .drawMs[0] 280.2|275; .drawMs[1] 278.3|280.9; .simulate5sMs[0] 317.7|330.5; .simulate5sMs[1] 307.4|329.9
+ 477 PASS/PASS A2 while flying and not paused the clock runs, on real fra :: [1][1] 20.45|20.4
+ 479 info # A2 :: 1 of 3 numbers differ; NEW # A2 A4: 230 s
+ 483 info # 163 :: 2 of 3 numbers differ; NEW # 163 passed, 3 failed, 7 skipped
+lines the same to the letter: 421; lines that differ: 62
+verdict differs: [(235, 'PASS', 'SKIP', 'P1 taps made while it says LOADING start, pause and hit nothing')]

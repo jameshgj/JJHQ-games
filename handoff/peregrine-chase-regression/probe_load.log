@@ -1,0 +1,217 @@
+# probe_load: how long the page takes to load and when P1's four early taps are handled, on OLD (ac98463) and NEW (4afddca).
+# Run by the lead worker on 2027-01-01 from 02:17 to 02:31 UTC, FULL=1, one browser at a time, software drawing.
+# 'button seen live' and 'ready seen' are the first moment a timer in the page could see them: when a tap starts a flight at once they come late (rows with T first).
+
+## the table
+run | round | with | second page | first look ms | button seen live ms | ready seen ms | taps handled at ms | button said (L = LOADING, T = TAP TO LAUNCH) | while LOADING/after | mode at the end | page errors
+new_chase_1 | 1 | alone | - | 160 | 5227 | 5228 | [186, 465, 5238, 5239] | LLTT | 2/2 | play | 0
+new_chase_1 | 2 | alone | - | 404 | 5341 | 5341 | [586, 589, 5346, 5347] | LLTT | 2/2 | play | 0
+new_chase_1 | 3 | alone | - | 440 | 5378 | 5378 | [487, 610, 7179, 7180] | LLTT | 2/2 | play | 0
+new_chase_1 | 4 | second page flying | play, t=2.7 | 2398 | 7649 | 7649 | [3193, 3193, 3455, 3455] | LLLL | 4/0 | title | 0
+new_chase_1 | 5 | second page flying | play, t=4.9 | 2119 | 10657 | 10657 | [2666, 2924, 2924, 2924] | LLLL | 4/0 | title | 0
+new_chase_1 | 6 | second page flying | play, t=7.1 | 2119 | 7653 | 7653 | [2643, 2644, 2647, 2647] | LLLL | 4/0 | title | 0
+new_chase_1 | 7 | alone | - | 111 | 8221 | 8221 | [2963, 2963, 6750, 6750] | TTTT | 0/4 | play | 0
+new_chase_1 | 8 | alone | - | 66 | 4977 | 4977 | [193, 258, 6781, 6781] | LLTT | 2/2 | play | 0
+new_chase_2 | 1 | alone | - | 138 | 4981 | 4980 | [283, 346, 6693, 6693] | LLTT | 2/2 | play | 0
+new_chase_2 | 2 | alone | - | 80 | 4905 | 4905 | [204, 264, 6681, 6681] | LLTT | 2/2 | play | 0
+new_chase_2 | 3 | alone | - | 83 | 4908 | 4908 | [194, 279, 6678, 6678] | LLTT | 2/2 | play | 0
+new_chase_2 | 4 | second page flying | play, t=2.5 | 1552 | 10713 | 10713 | [2079, 2080, 2348, 2349] | LLLL | 4/0 | title | 0
+new_chase_2 | 5 | second page flying | play, t=4.7 | 2088 | 10936 | 10936 | [3780, 3781, 3781, 3782] | LLLL | 4/0 | title | 0
+new_chase_2 | 6 | second page flying | play, t=6.4 | 768 | 10485 | 10485 | [5989, 5991, 5991, 5991] | TTTT | 0/4 | play | 0
+new_chase_2 | 7 | alone | - | 72 | 4924 | 4924 | [251, 279, 6699, 6699] | LLTT | 2/2 | play | 0
+new_chase_2 | 8 | alone | - | 90 | 4877 | 4877 | [208, 251, 6622, 6623] | LLTT | 2/2 | play | 0
+old_plain_1 | 1 | alone | - | 140 | 5447 | 5447 | [291, 335, 5451, 7533] | LLTT | 2/2 | play | 0
+old_plain_1 | 2 | alone | - | 82 | 5224 | 5224 | [167, 281, 7320, 7321] | LLTT | 2/2 | play | 0
+old_plain_1 | 3 | alone | - | 71 | 8888 | 8888 | [110, 2936, 7309, 7309] | LTTT | 1/3 | play | 0
+old_plain_1 | 4 | second page flying | play, t=3 | 1814 | 11204 | 11204 | [2080, 2081, 2604, 2605] | LLLL | 4/0 | title | 0
+old_plain_1 | 5 | second page flying | play, t=5.3 | 1222 | 10229 | 10229 | [1742, 1742, 1746, 1746] | LLLL | 4/0 | title | 0
+old_plain_1 | 6 | second page flying | play, t=7.3 | 1597 | 7088 | 7088 | [1872, 1874, 2145, 2146] | LLLL | 4/0 | title | 0
+old_plain_1 | 7 | alone | - | 85 | 5296 | 5296 | [327, 328, 7400, 7400] | LLTT | 2/2 | play | 0
+old_plain_1 | 8 | alone | - | 108 | 5250 | 5250 | [2959, 2960, 7353, 7354] | TTTT | 0/4 | play | 0
+old_plain_2 | 1 | alone | - | 138 | 5229 | 5229 | [354, 357, 5233, 5233] | LLTT | 2/2 | play | 0
+old_plain_2 | 2 | alone | - | 395 | 5378 | 5378 | [504, 594, 5382, 5382] | LLTT | 2/2 | play | 0
+old_plain_2 | 3 | alone | - | 347 | 8086 | 8086 | [380, 3085, 5250, 5250] | LTTT | 1/3 | play | 0
+old_plain_2 | 4 | second page flying | play, t=2.8 | 1787 | 10583 | 10583 | [2298, 2299, 2831, 2832] | LLLL | 4/0 | title | 0
+old_plain_2 | 5 | second page flying | play, t=4.8 | 1421 | 11101 | 11101 | [6514, 6518, 6518, 6518] | TTTT | 0/4 | play | 0
+old_plain_2 | 6 | second page flying | play, t=6.5 | 1898 | 10966 | 10966 | [1950, 2730, 2999, 3000] | LLLL | 4/0 | title | 0
+old_plain_2 | 7 | alone | - | 69 | 5051 | 5051 | [221, 244, 7069, 7069] | LLTT | 2/2 | play | 0
+old_plain_2 | 8 | alone | - | 66 | 5031 | 5031 | [85, 301, 7064, 7064] | LLTT | 2/2 | play | 0
+old_chase_1 | 1 | alone | - | 134 | 5161 | 5161 | [155, 405, 5166, 5167] | LLTT | 2/2 | play | 0
+old_chase_1 | 2 | alone | - | 435 | 5357 | 5357 | [3320, 3321, 7163, 7164] | TTTT | 0/4 | play | 0
+old_chase_1 | 3 | alone | - | 106 | 5067 | 5067 | [350, 351, 5076, 5076] | LLTT | 2/2 | play | 0
+old_chase_1 | 4 | second page flying | play, t=2.8 | 2585 | 10474 | 10474 | [7846, 7847, 7848, 7849] | TTTT | 0/4 | play | 0
+old_chase_1 | 5 | second page flying | play, t=4.8 | 1839 | 9573 | 9573 | [7060, 7062, 7062, 7063] | TTTT | 0/4 | play | 0
+old_chase_1 | 6 | second page flying | play, t=6.8 | 2759 | 12082 | 12082 | [8317, 8319, 8319, 8319] | TTTT | 0/4 | play | 0
+old_chase_1 | 7 | alone | - | 70 | 5035 | 5035 | [301, 305, 6832, 6832] | LLTT | 2/2 | play | 0
+old_chase_1 | 8 | alone | - | 70 | 4964 | 4964 | [90, 319, 6760, 6760] | LLTT | 2/2 | play | 0
+new_chaseamp_1 | 1 | alone | - | 146 | 5435 | 5435 | [265, 346, 5439, 5440] | LLTT | 2/2 | play | 0
+new_chaseamp_1 | 2 | alone | - | 421 | 5607 | 5607 | [589, 617, 7686, 7687] | LLTT | 2/2 | play | 0
+new_chaseamp_1 | 3 | alone | - | 96 | 8910 | 8910 | [2937, 2937, 7311, 7312] | TTTT | 0/4 | play | 0
+new_chaseamp_1 | 4 | second page flying | play, t=2.4 | 1823 | 11561 | 11561 | [2377, 2378, 2392, 2393] | LLLL | 4/0 | title | 0
+new_chaseamp_1 | 5 | second page flying | play, t=4.3 | 2140 | 11234 | 11235 | [4162, 4164, 4165, 4166] | LLLL | 4/0 | title | 0
+new_chaseamp_1 | 6 | second page flying | play, t=6.4 | 1871 | 11018 | 11018 | [2404, 2406, 2409, 2410] | LLLL | 4/0 | title | 0
+new_chaseamp_1 | 7 | alone | - | 66 | 5217 | 5217 | [98, 331, 5224, 5225] | LLTT | 2/2 | play | 0
+new_chaseamp_1 | 8 | alone | - | 399 | 5578 | 8591 | [542, 577, 5579, 5579] | LLTT | 2/2 | play | 0
+
+taps while LOADING / after, by address and condition (every round of every run):
+  new_chase      alone               2/2 2/2 2/2 0/4 2/2 2/2 2/2 2/2 2/2 2/2
+  new_chase      second page flying  4/0 4/0 4/0 4/0 4/0 0/4
+  old_plain      alone               2/2 2/2 1/3 2/2 0/4 2/2 2/2 1/3 2/2 2/2
+  old_plain      second page flying  4/0 4/0 4/0 4/0 0/4 4/0
+  old_chase      alone               2/2 0/4 2/2 2/2 2/2
+  old_chase      second page flying  0/4 0/4 0/4
+  new_chaseamp   alone               2/2 2/2 0/4 2/2 2/2
+  new_chaseamp   second page flying  4/0 4/0 4/0
+
+## source: probe_load.mjs
+// probe_load.mjs ROOT LABEL ADDRESS      (run with FULL=1, as the messy suite was; ADDRESS "plain" is nothing after index.html)
+// What P1 of messy_test.mjs does at its start, with clocks added. The page is opened without waiting for it, four raw taps go out
+// 150 ms apart, and for each tap the page notes when it was handled and what the start button said at that moment.
+// Rounds 1-3: the page alone. Rounds 4-6: while a second page of the same game flies unattended in another context
+// (in the suite the shared page is in that state when P1 runs: F7 leaves it flying). Rounds 7-8: alone again.
+// Times are milliseconds since the page began to load. The added listener and the 10 ms look at the button change nothing the game does.
+const [root,label,hashArg]=process.argv.slice(2);
+const {launch,open,wait,PAGE}=await import(root+'/peregrine/tests/messy_lib.mjs');
+const url=PAGE+(hashArg==='plain'?'':hashArg);
+const b=await launch();let bg=null;
+const clocks=()=>{window.__pd=[];window.__liveAt=null;
+  addEventListener('pointerdown',e=>{const s=document.getElementById('start');__pd.push({stamp:Math.round(e.timeStamp),handled:Math.round(performance.now()),label:s?s.textContent:null});},true);
+  const t=()=>{const s=document.getElementById('start');if(s&&s.textContent!=='LOADING'){if(window.__liveAt===null)window.__liveAt=Math.round(performance.now());}else setTimeout(t,10);};t();};
+for(let i=1;i<=8;i++){
+  if(i===4){bg=await open(b);await bg.p.goto('about:blank');await bg.p.goto(url,{waitUntil:'domcontentloaded'});await bg.p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});
+    const c=await bg.p.evaluate(()=>{const r=document.getElementById('start').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});await bg.hand.tap(c[0],c[1]);await wait(3000);}
+  if(i===7&&bg){await bg.ctx.close();bg=null;await wait(1000);}
+  const q=await open(b),{p,hand}=q;await p.evaluateOnNewDocument(clocks);
+  await p.goto('about:blank');await p.goto(url,{waitUntil:'domcontentloaded'});
+  const at=await p.evaluate(()=>{const s=document.getElementById('start'),r=s.getBoundingClientRect();return {label:s.textContent,c:[r.x+r.width/2,r.y+r.height/2],ready:!!window.__ready,now:Math.round(performance.now())};});
+  const sent=[];for(const [x,y] of [at.c,[100,700],[360,36],at.c]){sent.push(hand.raw(x,y));await wait(150);}
+  await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await Promise.all(sent);await wait(1500);
+  const r=await p.evaluate(()=>({mode:__game.mode,view:__game.view,top:__game.top,hash:location.hash,readyAt:Math.round(__readyAt),liveAt:__liveAt,pd:__pd}));
+  const bgs=bg?await bg.p.evaluate(()=>({mode:__game.mode,alive:__game.hero.alive,t:+__game.t.toFixed(1),paused:!!__game.paused})):null;
+  const early=r.pd.filter(x=>x.label==='LOADING').length;
+  console.log(JSON.stringify({copy:label,hash:r.hash,round:i,with:bg?'second page flying':'alone',second:bgs,firstLabel:at.label,firstLookMs:at.now,buttonLiveMs:r.liveAt,readyMs:r.readyAt,
+    whileLoading:early,after:r.pd.length-early,tapHandledMs:r.pd.map(x=>x.handled),tapStampMs:r.pd.map(x=>x.stamp),labels:r.pd.map(x=>x.label==='LOADING'?'L':'T').join(''),mode:r.mode,view:r.view,top:r.top,errs:q.errs.length}));
+  await q.ctx.close();
+}
+if(bg)await bg.ctx.close();await b.close();
+
+## run probe_load_new_chase_1
+name probe_load_new_chase_1
+dir /home/claude/studio/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/studio NEW '#chase'
+commit 3ceece03ea3cc855b84e451e9986b3eec828763a
+load before 0.91 0.52 0.60
+start 2027-01-01 02:16:34 UTC
+end 2027-01-01 02:18:51 UTC
+seconds 137
+exit 0
+-- output
+{"copy":"NEW","hash":"#chase","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":160,"buttonLiveMs":5227,"readyMs":5228,"whileLoading":2,"after":2,"tapHandledMs":[186,465,5238,5239],"tapStampMs":[171,322,472,623],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":404,"buttonLiveMs":5341,"readyMs":5341,"whileLoading":2,"after":2,"tapHandledMs":[586,589,5346,5347],"tapStampMs":[415,564,714,865],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":440,"buttonLiveMs":5378,"readyMs":5378,"whileLoading":2,"after":2,"tapHandledMs":[487,610,7179,7180],"tapStampMs":[447,594,746,897],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":2.7,"paused":false},"firstLabel":"LOADING","firstLookMs":2398,"buttonLiveMs":7649,"readyMs":7649,"whileLoading":4,"after":0,"tapHandledMs":[3193,3193,3455,3455],"tapStampMs":[2398,2549,2699,2850],"labels":"LLLL","mode":"title","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":4.9,"paused":false},"firstLabel":"LOADING","firstLookMs":2119,"buttonLiveMs":10657,"readyMs":10657,"whileLoading":4,"after":0,"tapHandledMs":[2666,2924,2924,2924],"tapStampMs":[2120,2270,2420,2571],"labels":"LLLL","mode":"title","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":7.1,"paused":false},"firstLabel":"LOADING","firstLookMs":2119,"buttonLiveMs":7653,"readyMs":7653,"whileLoading":4,"after":0,"tapHandledMs":[2643,2644,2647,2647],"tapStampMs":[2124,2274,2426,2576],"labels":"LLLL","mode":"title","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":111,"buttonLiveMs":8221,"readyMs":8221,"whileLoading":0,"after":4,"tapHandledMs":[2963,2963,6750,6750],"tapStampMs":[111,262,413,564],"labels":"TTTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":66,"buttonLiveMs":4977,"readyMs":4977,"whileLoading":2,"after":2,"tapHandledMs":[193,258,6781,6781],"tapStampMs":[71,221,371,521],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+
+## run probe_load_old_plain_1
+name probe_load_old_plain_1
+dir /home/claude/old/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/old OLD plain
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 1.02 0.74 0.67
+start 2027-01-01 02:18:54 UTC
+end 2027-01-01 02:21:16 UTC
+seconds 142
+exit 0
+-- output
+{"copy":"OLD","hash":"","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":140,"buttonLiveMs":5447,"readyMs":5447,"whileLoading":2,"after":2,"tapHandledMs":[291,335,5451,7533],"tapStampMs":[143,293,444,595],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":82,"buttonLiveMs":5224,"readyMs":5224,"whileLoading":2,"after":2,"tapHandledMs":[167,281,7320,7321],"tapStampMs":[85,236,386,536],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":71,"buttonLiveMs":8888,"readyMs":8888,"whileLoading":1,"after":3,"tapHandledMs":[110,2936,7309,7309],"tapStampMs":[79,229,380,531],"labels":"LTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":3,"paused":false},"firstLabel":"LOADING","firstLookMs":1814,"buttonLiveMs":11204,"readyMs":11204,"whileLoading":4,"after":0,"tapHandledMs":[2080,2081,2604,2605],"tapStampMs":[1820,1971,2126,2277],"labels":"LLLL","mode":"title","errs":0}
+{"copy":"OLD","hash":"","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":5.3,"paused":false},"firstLabel":"LOADING","firstLookMs":1222,"buttonLiveMs":10229,"readyMs":10229,"whileLoading":4,"after":0,"tapHandledMs":[1742,1742,1746,1746],"tapStampMs":[1230,1379,1530,1680],"labels":"LLLL","mode":"title","errs":0}
+{"copy":"OLD","hash":"","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":7.3,"paused":false},"firstLabel":"LOADING","firstLookMs":1597,"buttonLiveMs":7088,"readyMs":7088,"whileLoading":4,"after":0,"tapHandledMs":[1872,1874,2145,2146],"tapStampMs":[1599,1749,1901,2051],"labels":"LLLL","mode":"title","errs":0}
+{"copy":"OLD","hash":"","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":85,"buttonLiveMs":5296,"readyMs":5296,"whileLoading":2,"after":2,"tapHandledMs":[327,328,7400,7400],"tapStampMs":[96,243,395,545],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":108,"buttonLiveMs":5250,"readyMs":5250,"whileLoading":0,"after":4,"tapHandledMs":[2959,2960,7353,7354],"tapStampMs":[109,260,411,561],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+
+## run probe_load_old_chase_1
+name probe_load_old_chase_1
+dir /home/claude/old/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/old OLD '#chase'
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 1.21 0.96 0.77
+start 2027-01-01 02:21:19 UTC
+end 2027-01-01 02:23:40 UTC
+seconds 141
+exit 0
+-- output
+{"copy":"OLD","hash":"#chase","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":134,"buttonLiveMs":5161,"readyMs":5161,"whileLoading":2,"after":2,"tapHandledMs":[155,405,5166,5167],"tapStampMs":[135,287,437,587],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":435,"buttonLiveMs":5357,"readyMs":5357,"whileLoading":0,"after":4,"tapHandledMs":[3320,3321,7163,7164],"tapStampMs":[440,595,743,894],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":106,"buttonLiveMs":5067,"readyMs":5067,"whileLoading":2,"after":2,"tapHandledMs":[350,351,5076,5076],"tapStampMs":[107,257,409,558],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":2.8,"paused":false},"firstLabel":"LOADING","firstLookMs":2585,"buttonLiveMs":10474,"readyMs":10474,"whileLoading":0,"after":4,"tapHandledMs":[7846,7847,7848,7849],"tapStampMs":[2586,2736,2887,3037],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":4.8,"paused":false},"firstLabel":"LOADING","firstLookMs":1839,"buttonLiveMs":9573,"readyMs":9573,"whileLoading":0,"after":4,"tapHandledMs":[7060,7062,7062,7063],"tapStampMs":[1843,1994,2145,2295],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":6.8,"paused":false},"firstLabel":"LOADING","firstLookMs":2759,"buttonLiveMs":12082,"readyMs":12082,"whileLoading":0,"after":4,"tapHandledMs":[8317,8319,8319,8319],"tapStampMs":[2761,2911,3061,3212],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":70,"buttonLiveMs":5035,"readyMs":5035,"whileLoading":2,"after":2,"tapHandledMs":[301,305,6832,6832],"tapStampMs":[89,237,388,542],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"#chase","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":70,"buttonLiveMs":4964,"readyMs":4964,"whileLoading":2,"after":2,"tapHandledMs":[90,319,6760,6760],"tapStampMs":[78,224,374,525],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+
+## run probe_load_new_chaseamp_1
+name probe_load_new_chaseamp_1
+dir /home/claude/studio/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/studio NEW '#chase&'
+commit 3ceece03ea3cc855b84e451e9986b3eec828763a
+load before 1.40 1.19 0.89
+start 2027-01-01 02:23:43 UTC
+end 2027-01-01 02:26:07 UTC
+seconds 144
+exit 0
+-- output
+{"copy":"NEW","hash":"#chase&","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":146,"buttonLiveMs":5435,"readyMs":5435,"whileLoading":2,"after":2,"tapHandledMs":[265,346,5439,5440],"tapStampMs":[155,303,453,603],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":421,"buttonLiveMs":5607,"readyMs":5607,"whileLoading":2,"after":2,"tapHandledMs":[589,617,7686,7687],"tapStampMs":[432,582,733,883],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":96,"buttonLiveMs":8910,"readyMs":8910,"whileLoading":0,"after":4,"tapHandledMs":[2937,2937,7311,7312],"tapStampMs":[99,250,401,551],"labels":"TTTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":2.4,"paused":false},"firstLabel":"LOADING","firstLookMs":1823,"buttonLiveMs":11561,"readyMs":11561,"whileLoading":4,"after":0,"tapHandledMs":[2377,2378,2392,2393],"tapStampMs":[1824,1975,2126,2276],"labels":"LLLL","mode":"title","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":4.3,"paused":false},"firstLabel":"LOADING","firstLookMs":2140,"buttonLiveMs":11234,"readyMs":11235,"whileLoading":4,"after":0,"tapHandledMs":[4162,4164,4165,4166],"tapStampMs":[2141,2292,2443,2593],"labels":"LLLL","mode":"title","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":6.4,"paused":false},"firstLabel":"LOADING","firstLookMs":1871,"buttonLiveMs":11018,"readyMs":11018,"whileLoading":4,"after":0,"tapHandledMs":[2404,2406,2409,2410],"tapStampMs":[1876,2026,2176,2327],"labels":"LLLL","mode":"title","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":66,"buttonLiveMs":5217,"readyMs":5217,"whileLoading":2,"after":2,"tapHandledMs":[98,331,5224,5225],"tapStampMs":[72,221,371,522],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase&","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":399,"buttonLiveMs":5578,"readyMs":8591,"whileLoading":2,"after":2,"tapHandledMs":[542,577,5579,5579],"tapStampMs":[405,553,704,854],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+
+## run probe_load_new_chase_2
+name probe_load_new_chase_2
+dir /home/claude/studio/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/studio NEW '#chase'
+commit 3ceece03ea3cc855b84e451e9986b3eec828763a
+load before 1.02 1.13 0.92
+start 2027-01-01 02:26:10 UTC
+end 2027-01-01 02:28:14 UTC
+seconds 124
+exit 0
+-- output
+{"copy":"NEW","hash":"#chase","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":138,"buttonLiveMs":4981,"readyMs":4980,"whileLoading":2,"after":2,"tapHandledMs":[283,346,6693,6693],"tapStampMs":[142,294,446,596],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":80,"buttonLiveMs":4905,"readyMs":4905,"whileLoading":2,"after":2,"tapHandledMs":[204,264,6681,6681],"tapStampMs":[82,233,386,535],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":83,"buttonLiveMs":4908,"readyMs":4908,"whileLoading":2,"after":2,"tapHandledMs":[194,279,6678,6678],"tapStampMs":[87,238,388,539],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":2.5,"paused":false},"firstLabel":"LOADING","firstLookMs":1552,"buttonLiveMs":10713,"readyMs":10713,"whileLoading":4,"after":0,"tapHandledMs":[2079,2080,2348,2349],"tapStampMs":[1552,1704,1857,2007],"labels":"LLLL","mode":"title","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":4.7,"paused":false},"firstLabel":"LOADING","firstLookMs":2088,"buttonLiveMs":10936,"readyMs":10936,"whileLoading":4,"after":0,"tapHandledMs":[3780,3781,3781,3782],"tapStampMs":[2089,2240,2391,2541],"labels":"LLLL","mode":"title","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":6.4,"paused":false},"firstLabel":"LOADING","firstLookMs":768,"buttonLiveMs":10485,"readyMs":10485,"whileLoading":0,"after":4,"tapHandledMs":[5989,5991,5991,5991],"tapStampMs":[768,918,1069,1220],"labels":"TTTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":72,"buttonLiveMs":4924,"readyMs":4924,"whileLoading":2,"after":2,"tapHandledMs":[251,279,6699,6699],"tapStampMs":[75,229,380,531],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+{"copy":"NEW","hash":"#chase","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":90,"buttonLiveMs":4877,"readyMs":4877,"whileLoading":2,"after":2,"tapHandledMs":[208,251,6622,6623],"tapStampMs":[93,243,394,544],"labels":"LLTT","mode":"play","view":"chase","top":false,"errs":0}
+
+## run probe_load_old_plain_2
+name probe_load_old_plain_2
+dir /home/claude/old/peregrine/tests
+command FULL=1 node /home/claude/work/out/chase-regression/lead/probe_load.mjs /home/claude/old OLD plain
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 1.03 1.10 0.94
+start 2027-01-01 02:28:17 UTC
+end 2027-01-01 02:30:39 UTC
+seconds 142
+exit 0
+-- output
+{"copy":"OLD","hash":"","round":1,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":138,"buttonLiveMs":5229,"readyMs":5229,"whileLoading":2,"after":2,"tapHandledMs":[354,357,5233,5233],"tapStampMs":[150,299,449,600],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":2,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":395,"buttonLiveMs":5378,"readyMs":5378,"whileLoading":2,"after":2,"tapHandledMs":[504,594,5382,5382],"tapStampMs":[406,561,708,858],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":3,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":347,"buttonLiveMs":8086,"readyMs":8086,"whileLoading":1,"after":3,"tapHandledMs":[380,3085,5250,5250],"tapStampMs":[350,500,651,802],"labels":"LTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":4,"with":"second page flying","second":{"mode":"play","alive":true,"t":2.8,"paused":false},"firstLabel":"LOADING","firstLookMs":1787,"buttonLiveMs":10583,"readyMs":10583,"whileLoading":4,"after":0,"tapHandledMs":[2298,2299,2831,2832],"tapStampMs":[1794,1944,2094,2245],"labels":"LLLL","mode":"title","errs":0}
+{"copy":"OLD","hash":"","round":5,"with":"second page flying","second":{"mode":"play","alive":true,"t":4.8,"paused":false},"firstLabel":"LOADING","firstLookMs":1421,"buttonLiveMs":11101,"readyMs":11101,"whileLoading":0,"after":4,"tapHandledMs":[6514,6518,6518,6518],"tapStampMs":[1422,1573,1724,1873],"labels":"TTTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":6,"with":"second page flying","second":{"mode":"play","alive":true,"t":6.5,"paused":false},"firstLabel":"LOADING","firstLookMs":1898,"buttonLiveMs":10966,"readyMs":10966,"whileLoading":4,"after":0,"tapHandledMs":[1950,2730,2999,3000],"tapStampMs":[1914,2060,2211,2361],"labels":"LLLL","mode":"title","errs":0}
+{"copy":"OLD","hash":"","round":7,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":69,"buttonLiveMs":5051,"readyMs":5051,"whileLoading":2,"after":2,"tapHandledMs":[221,244,7069,7069],"tapStampMs":[74,224,374,525],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+{"copy":"OLD","hash":"","round":8,"with":"alone","second":null,"firstLabel":"LOADING","firstLookMs":66,"buttonLiveMs":5031,"readyMs":5031,"whileLoading":2,"after":2,"tapHandledMs":[85,301,7064,7064],"tapStampMs":[75,222,372,522],"labels":"LLTT","mode":"play","view":"chase","errs":0}
+

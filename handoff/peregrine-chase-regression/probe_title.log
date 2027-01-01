@@ -1,0 +1,92 @@
+# probe_title: what the title screen is drawn with, for each page address, on OLD (ac98463) and NEW (4afddca).
+# Run by the lead worker on 2027-01-01 about 02:15 UTC, one browser at a time, software drawing. Pictures are not in the repository.
+
+## source: probe_title.mjs
+// probe_title.mjs ROOT LABEL ADDRESS...      (ADDRESS is what follows index.html; "plain" is nothing)
+// What the title screen is drawn with for each page address, read the way P7 of messy_test.mjs reads the camera,
+// then the same a moment after one tap on the start button. Two pictures of the title, a second apart, go to OUT.
+import fs from 'fs';
+const [root,label,...hashes]=process.argv.slice(2);
+const {launch,open,wait,PAGE}=await import(root+'/peregrine/tests/messy_lib.mjs');
+const OUT=process.env.OUT;if(OUT)fs.mkdirSync(OUT,{recursive:true});
+const b=await launch();
+const read=p=>p.evaluate(()=>{const G=__game,C=__scene.cam;return {hash:location.hash,top:G.top,fly:G.fly,view:G.view,look:G.look,mode:G.mode,button:document.getElementById('start').textContent,
+  cam:{pitch:+C.pitch.toFixed(2),fov:+C.fov.toFixed(2),up:+(C.h-G.hero.a).toFixed(1)}};});
+for(const [i,h] of hashes.entries()){
+  const q=await open(b),p=q.p,url=PAGE+(h==='plain'?'':h);
+  await p.goto('about:blank');await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await wait(2500);
+  const title=await read(p);
+  if(OUT){await p.screenshot({path:`${OUT}/title_${label}_${i}_a.png`});await wait(1000);await p.screenshot({path:`${OUT}/title_${label}_${i}_b.png`});}
+  const c=await p.evaluate(()=>{const r=document.getElementById('start').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});await q.hand.tap(c[0],c[1]);await wait(2500);
+  const flying=await read(p);
+  console.log(JSON.stringify({copy:label,address:h,title,flying,pageErrors:q.errs.length}));
+  await q.ctx.close();
+}
+await b.close();
+
+## run probe_title_old
+name probe_title_old
+dir /home/claude/old/peregrine/tests
+command OUT=/home/claude/work/out/chase-regression/lead/pics node /home/claude/work/out/chase-regression/lead/probe_title.mjs /home/claude/old OLD plain '#chase' '#q=low&mp=.06'
+commit ac98463d6115ed12553b567d290fd4693f70e423
+load before 0.00 0.17 0.50
+start 2027-01-01 02:14:42 UTC
+end 2027-01-01 02:15:35 UTC
+seconds 53
+exit 0
+-- output
+{"copy":"OLD","address":"plain","title":{"hash":"","fly":false,"look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"hash":"","fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":13.9}},"pageErrors":0}
+{"copy":"OLD","address":"#chase","title":{"hash":"#chase","fly":false,"view":"chase","look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":16.8}},"flying":{"hash":"#chase","fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":13.9}},"pageErrors":0}
+{"copy":"OLD","address":"#q=low&mp=.06","title":{"hash":"#q=low&mp=.06","fly":false,"look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"hash":"#q=low&mp=.06","fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":12.1}},"pageErrors":0}
+
+## run probe_title_new
+name probe_title_new
+dir /home/claude/studio/peregrine/tests
+command OUT=/home/claude/work/out/chase-regression/lead/pics node /home/claude/work/out/chase-regression/lead/probe_title.mjs /home/claude/studio NEW '#chase' '#chase&' '#q=low&mp=.06&chase'
+commit 3ceece03ea3cc855b84e451e9986b3eec828763a
+load before 0.98 0.44 0.58
+start 2027-01-01 02:15:38 UTC
+end 2027-01-01 02:16:31 UTC
+seconds 53
+exit 0
+-- output
+{"copy":"NEW","address":"#chase","title":{"hash":"#chase","top":false,"fly":false,"view":"chase","look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":16.8}},"flying":{"hash":"#chase","top":false,"fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":13.9}},"pageErrors":0}
+{"copy":"NEW","address":"#chase&","title":{"hash":"#chase&","top":false,"fly":false,"look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"hash":"#chase&","top":false,"fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":13.9}},"pageErrors":0}
+{"copy":"NEW","address":"#q=low&mp=.06&chase","title":{"hash":"#q=low&mp=.06&chase","top":false,"fly":false,"look":"LEVEL","mode":"title","button":"TAP TO LAUNCH","cam":{"pitch":-19.2,"fov":55,"up":48}},"flying":{"hash":"#q=low&mp=.06&chase","top":false,"fly":true,"view":"chase","look":"LEVEL","mode":"play","button":"TAP TO LAUNCH","cam":{"pitch":-1,"fov":90.5,"up":12.4}},"pageErrors":0}
+
+## the title pictures compared: compare_pics.py
+# compare_pics.py: the title pictures of probe_title.mjs, pair by pair. For each pair: share of pixels that differ by more than 8 of 255
+# in any colour, and the mean difference. "a" and "b" are two pictures of the same page a second apart (how much the title moves by itself).
+import numpy as np
+from PIL import Image
+P='/home/claude/work/out/chase-regression/lead/pics/'
+def im(n): return np.asarray(Image.open(P+n+'.png').convert('RGB')).astype(int)
+names={'OLD plain':'title_OLD_0','OLD #chase':'title_OLD_1','OLD #q=low&mp=.06':'title_OLD_2','NEW #chase':'title_NEW_0','NEW #chase&':'title_NEW_1','NEW #q=low&mp=.06&chase':'title_NEW_2'}
+def cmp(x,y):
+    a,b=im(x),im(y)
+    if a.shape!=b.shape: return 'sizes differ %s %s'%(a.shape,b.shape)
+    d=np.abs(a-b); return 'differing pixels %.2f%%, mean difference %.2f of 255 (%dx%d)'%(100*(d.max(axis=2)>8).mean(),d.mean(),a.shape[1],a.shape[0])
+print('the same page a second apart:')
+for k,v in names.items(): print('  %-26s %s'%(k,cmp(v+'_a',v+'_b')))
+print('one page against another (first picture of each):')
+for x,y in [('OLD plain','NEW #chase'),('OLD #chase','NEW #chase'),('OLD plain','NEW #chase&'),('OLD #q=low&mp=.06','NEW #q=low&mp=.06&chase'),('OLD plain','OLD #chase'),('NEW #chase&','NEW #chase')]:
+    print('  %-20s against %-26s %s'%(x,y,cmp(names[x]+'_a',names[y]+'_a')))
+-- output
+the same page a second apart:
+  OLD plain                  differing pixels 38.27%, mean difference 9.49 of 255 (390x844)
+  OLD #chase                 differing pixels 23.53%, mean difference 6.46 of 255 (390x844)
+  OLD #q=low&mp=.06          differing pixels 38.64%, mean difference 8.54 of 255 (390x844)
+  NEW #chase                 differing pixels 21.58%, mean difference 5.76 of 255 (390x844)
+  NEW #chase&                differing pixels 38.19%, mean difference 9.55 of 255 (390x844)
+  NEW #q=low&mp=.06&chase    differing pixels 38.94%, mean difference 8.52 of 255 (390x844)
+one page against another (first picture of each):
+  OLD plain            against NEW #chase                 differing pixels 65.40%, mean difference 35.58 of 255 (390x844)
+  OLD #chase           against NEW #chase                 differing pixels 22.27%, mean difference 6.46 of 255 (390x844)
+  OLD plain            against NEW #chase&                differing pixels 42.49%, mean difference 10.60 of 255 (390x844)
+  OLD #q=low&mp=.06    against NEW #q=low&mp=.06&chase    differing pixels 20.19%, mean difference 5.21 of 255 (390x844)
+  OLD plain            against OLD #chase                 differing pixels 65.71%, mean difference 35.71 of 255 (390x844)
+  NEW #chase&          against NEW #chase                 differing pixels 66.40%, mean difference 35.61 of 255 (390x844)
+
+## looked at by eye by the lead worker (two pictures, 390x844)
+OLD plain page: the camera looks down from behind and above; the ground fills the screen, canyon walls and the Earth are at the top, and the ship is large at the bottom with its ring and its shadow.
+NEW with #chase: the level chase camera; the top two fifths of the screen are black sky, the horizon runs across the middle behind the text, and the ship is small and partly hidden behind the TAP TO LAUNCH button.

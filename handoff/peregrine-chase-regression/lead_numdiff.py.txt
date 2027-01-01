@@ -1,0 +1,47 @@
+# The lead worker's own look at the two messy logs: every line of NEW beside the same line of OLD,
+# verdicts counted afresh, and for lines whose printed values differ, which values.
+# usage: python3 numdiff.py NEW.log OLD.log
+import json, re, sys
+def rows(path):
+    out = []
+    for ln in open(path, encoding='utf-8', errors='replace').read().split('\n'):
+        if not ln.strip(): continue
+        m = re.match(r'^(PASS|FAIL|SKIP) (\S+) (.*?) (\{.*\}|\[.*\]|null|true|false|-?[\d.]+|".*")$', ln)
+        if m: out.append(('check', m.group(1), m.group(2) + ' ' + m.group(3), m.group(4), ln)); continue
+        m = re.match(r'^#\s+(\S+)\s+(.*)$', ln)
+        out.append(('info', None, ln[:40] if not m else '# ' + m.group(1), ln, ln))
+    return out
+def leaves(v, p=''):
+    if isinstance(v, dict):
+        for k, x in v.items(): yield from leaves(x, p + '.' + str(k))
+    elif isinstance(v, list):
+        for i, x in enumerate(v): yield from leaves(x, p + '[%d]' % i)
+    else: yield p, v
+N, O = rows(sys.argv[1]), rows(sys.argv[2])
+print('lines: NEW %d, OLD %d' % (len(N), len(O)))
+for name, R in (('NEW', N), ('OLD', O)):
+    c = {}
+    for r in R:
+        if r[0] == 'check': c[r[1]] = c.get(r[1], 0) + 1
+    print(name, 'counted afresh:', c, '| closing line:', [r[4] for r in R if re.match(r'^# \d+ passed', r[4])])
+if len(N) != len(O): print('DIFFERENT NUMBER OF LINES')
+same = diff = 0; verdict = []; shown = 0
+for i, (a, b) in enumerate(zip(N, O)):
+    if a[0] != b[0] or (a[0] == 'check' and a[2] != b[2]):
+        print('LINE %d DOES NOT PAIR: %s || %s' % (i + 1, a[4][:90], b[4][:90])); continue
+    if a[0] == 'check' and a[1] != b[1]: verdict.append((i + 1, a[1], b[1], a[2]))
+    if a[4] == b[4]: same += 1; continue
+    diff += 1
+    if a[0] == 'check':
+        try:
+            la, lb = dict(leaves(json.loads(a[3]))), dict(leaves(json.loads(b[3])))
+            d = [(k, la.get(k, '-'), lb.get(k, '-')) for k in sorted(set(la) | set(lb), key=lambda k: (k not in la, k)) if la.get(k, '-') != lb.get(k, '-')]
+        except Exception as e: d = [('unparsed', a[3][:60], b[3][:60])]
+        txt = '; '.join('%s %s|%s' % (k, str(x)[:14], str(y)[:14]) for k, x, y in d[:5]) + (' ... +%d more' % (len(d) - 5) if len(d) > 5 else '')
+        print('%4d %s/%s %s :: %s' % (i + 1, a[1], b[1], a[2][:58], txt[:210]))
+    else:
+        na, nb = re.findall(r'-?\d+\.?\d*', a[3]), re.findall(r'-?\d+\.?\d*', b[3])
+        k = sum(1 for x, y in zip(na, nb) if x != y) + abs(len(na) - len(nb))
+        print('%4d info %s :: %d of %d numbers differ; NEW %s' % (i + 1, a[2][:30], k, max(len(na), len(nb)), a[4][:110]))
+print('lines the same to the letter: %d; lines that differ: %d' % (same, diff))
+print('verdict differs:', verdict)

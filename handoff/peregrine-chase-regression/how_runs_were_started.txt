@@ -1,0 +1,78 @@
+# How the runs were started: the small scripts used on the worker's machine (kept outside the repository, copied here as text).
+
+## run_one.sh
+#!/bin/bash
+# run_one.sh NAME DIR 'COMMAND'
+#   e.g. run_one.sh new_messy /home/claude/studio/peregrine/tests 'FULL=1 node messy_test.mjs'
+# Starts ONE run and waits for it. Refuses if another run is going (one browser run at a time: two cores, software drawing).
+# The whole output (stdout and stderr) goes to $OUT/NAME.log; command, commit, start, end, seconds and exit code to $OUT/NAME.meta.
+# Start it detached:  nohup setsid bash run_one.sh NAME DIR 'COMMAND' >/dev/null 2>&1 &
+OUT=/home/claude/work/out/chase-regression
+name=$1; dir=$2; cmd=$3
+[ -n "$name" ] && [ -d "$dir" ] && [ -n "$cmd" ] || { echo "usage: run_one.sh NAME DIR 'COMMAND'"; exit 2; }
+lock=$OUT/RUNNING
+if [ -f "$lock" ] && kill -0 "$(cut -d' ' -f1 "$lock")" 2>/dev/null; then echo "another run is going: $(cat "$lock")"; exit 3; fi
+if [ -e "$OUT/$name.log" ]; then echo "$OUT/$name.log is already there: choose another NAME or move it away"; exit 4; fi
+cd "$dir" || exit 2
+echo "$$ $name" > "$lock"
+{ echo "name $name"; echo "dir $dir"; echo "command $cmd"; echo "commit $(git rev-parse HEAD)"
+  echo "load before $(cut -d' ' -f1-3 /proc/loadavg)"; echo "start $(date -u '+%Y-%m-%d %H:%M:%S UTC')"; } > "$OUT/$name.meta"
+t0=$(date +%s)
+bash -c "$cmd" > "$OUT/$name.log" 2>&1
+rc=$?
+t1=$(date +%s)
+{ echo "end $(date -u '+%Y-%m-%d %H:%M:%S UTC')"; echo "seconds $((t1-t0))"; echo "exit $rc"; } >> "$OUT/$name.meta"
+rm -f "$lock"
+
+## wait_run.sh
+#!/bin/bash
+# wait_run.sh [SECONDS]   waits until the run that is going ends, or SECONDS pass (default 570), then says where things stand.
+# Call it with a tool timeout a little longer than SECONDS. It prints a few lines only.
+OUT=/home/claude/work/out/chase-regression; max=${1:-570}; lock=$OUT/RUNNING; t=0
+going() { [ -f "$lock" ] && kill -0 "$(cut -d' ' -f1 "$lock")" 2>/dev/null; }
+while going && [ $t -lt $max ]; do sleep 5; t=$((t+5)); done
+if going; then
+  name=$(cut -d' ' -f2 "$lock"); f=$OUT/$name.log
+  echo "STILL RUNNING $name | $(grep '^start' "$OUT/$name.meta") | now $(date -u '+%H:%M:%S UTC') | log: $(wc -l < "$f") lines, last written $(( $(date +%s) - $(stat -c %Y "$f") )) s ago | load $(cut -d' ' -f1-3 /proc/loadavg)"
+  tail -n 2 "$f" | cut -c1-240
+else
+  last=$(ls -t "$OUT"/*.meta 2>/dev/null | head -1)
+  echo "NO RUN GOING | now $(date -u '+%H:%M:%S UTC') | last run:"; [ -n "$last" ] && cat "$last" && tail -n 2 "${last%.meta}.log" | cut -c1-240
+  n=$(pgrep -fc puppeteer_dev_chrome_profile); [ "$n" -gt 0 ] && echo "WARNING: $n Chrome processes are still alive (pkill -9 -f puppeteer_dev_chrome_profile before the next run)"
+fi
+exit 0
+
+## stop_run.sh
+#!/bin/bash
+# stop_run.sh   stops a run that hangs: kill -9 on its whole process group, then on the browsers it left behind.
+OUT=/home/claude/work/out/chase-regression; lock=$OUT/RUNNING
+[ -f "$lock" ] || { echo "no run going"; exit 0; }
+pid=$(cut -d' ' -f1 "$lock"); name=$(cut -d' ' -f2 "$lock")
+kill -9 -- "-$pid" 2>/dev/null || kill -9 "$pid" 2>/dev/null
+sleep 1; pkill -9 -f puppeteer_dev_chrome_profile; sleep 1
+{ echo "end $(date -u '+%Y-%m-%d %H:%M:%S UTC')"; echo "exit KILLED (it hung and was stopped with kill -9)"; } >> "$OUT/$name.meta"
+rm -f "$lock"; echo "stopped $name; node left: $(pgrep -fc 'node .*_test.mjs|node .*messy_fuzz.mjs'), Chrome left: $(pgrep -fc puppeteer_dev_chrome_profile)"
+
+## kill_browsers.sh
+#!/bin/bash
+# kill_browsers.sh   kills browsers left behind by a test (never while a run is going). Use this file: typing the pkill line
+# into a tool call kills the tool's own shell, because the pattern is then part of that shell's command line.
+OUT=/home/claude/work/out/chase-regression; lock=$OUT/RUNNING
+if [ -f "$lock" ] && kill -0 "$(cut -d' ' -f1 "$lock")" 2>/dev/null; then echo "a run is going ($(cat "$lock")): not killing its browser"; exit 1; fi
+pkill -9 -f puppeteer_dev_chrome_profile; sleep 1; echo "Chrome left: $(pgrep -fc puppeteer_dev_chrome_profile)"; exit 0
+
+## chain.sh
+#!/bin/bash
+# The lead worker's probes, one after another, one browser at a time (through run_one.sh).
+B=/home/claude/work/out/chase-regression/bin; L=/home/claude/work/out/chase-regression/lead
+NEW=/home/claude/studio; OLD=/home/claude/old; echo $$ > $L/CHAIN
+one() { bash $B/run_one.sh "$1" "$2/peregrine/tests" "$3"; bash $B/kill_browsers.sh >/dev/null 2>&1; sleep 2; }
+one probe_title_old $OLD "OUT=$L/pics node $L/probe_title.mjs $OLD OLD plain '#chase' '#q=low&mp=.06'"
+one probe_title_new $NEW "OUT=$L/pics node $L/probe_title.mjs $NEW NEW '#chase' '#chase&' '#q=low&mp=.06&chase'"
+one probe_load_new_chase_1   $NEW "FULL=1 node $L/probe_load.mjs $NEW NEW '#chase'"
+one probe_load_old_plain_1   $OLD "FULL=1 node $L/probe_load.mjs $OLD OLD plain"
+one probe_load_old_chase_1   $OLD "FULL=1 node $L/probe_load.mjs $OLD OLD '#chase'"
+one probe_load_new_chaseamp_1 $NEW "FULL=1 node $L/probe_load.mjs $NEW NEW '#chase&'"
+one probe_load_new_chase_2   $NEW "FULL=1 node $L/probe_load.mjs $NEW NEW '#chase'"
+one probe_load_old_plain_2   $OLD "FULL=1 node $L/probe_load.mjs $OLD OLD plain"
+rm -f $L/CHAIN; echo "chain done $(date -u '+%H:%M:%S UTC')" > $L/CHAIN_DONE
