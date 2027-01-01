@@ -1,0 +1,6 @@
+pit Build dir -1: home>=8 at none; short at 29-55; no walker/refused 12-28,56-65
+  of the short ones, no answer with any Tunnel: 29-55
+pit Build dir 1: home>=8 at 12-33,38-43; short at 34-37; no walker/refused 44-65
+  of the short ones, no answer with any Tunnel: 34-37
+counts {"pit dir -1":{"plays":27,"ten":0,"eight":0,"less":27},"pit dir 1":{"plays":32,"ten":28,"eight":0,"less":4}}
+deaths 0, longest fall 58, 65 s

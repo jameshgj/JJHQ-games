@@ -1,0 +1,4 @@
+first Build dir -1: refused/never reached 219-245; straight way fails at 246-280,287-290; of those no second-Build answer at none
+first Build dir 1: refused/never reached 219-227,339-355; straight way fails at 228-338; of those no second-Build answer at none
+counts {"first dir -1":{"plays":110,"ten":71,"eight":0,"less":39},"first dir 1":{"plays":111,"ten":0,"eight":0,"less":111}}
+deaths 0, longest fall 106, 63 s

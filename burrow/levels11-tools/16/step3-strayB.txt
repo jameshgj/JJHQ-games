@@ -1,0 +1,14 @@
+stray Build tunnel dir -1 before the guard: no walker/refused at -; no answer at none
+stray Build tunnel dir -1 after the guard: no walker/refused at -; no answer at none
+stray Build tunnel dir 1 before the guard: no walker/refused at 184-185; no answer at none
+stray Build tunnel dir 1 after the guard: no walker/refused at 184-217; no answer at none
+stray Build shelf dir -1 before the guard: no walker/refused at -; no answer at none
+stray Build shelf dir -1 after the guard: no walker/refused at -; no answer at none
+stray Build shelf dir 1 before the guard: no walker/refused at 154-183; no answer at none
+stray Build shelf dir 1 after the guard: no walker/refused at 154-183; no answer at none
+stray Build ridge dir -1 before the guard: no walker/refused at 154-155; no answer at 152-153
+stray Build ridge dir -1 after the guard: no walker/refused at 67-119,121,154-155; no answer at none
+stray Build ridge dir 1 before the guard: no walker/refused at 67-155; no answer at none
+stray Build ridge dir 1 after the guard: no walker/refused at 67-113,137-155; no answer at none
+counts {"stray tunnel before":{"plays":66,"ten":66,"eight":0,"less":0},"stray tunnel after":{"plays":34,"ten":34,"eight":0,"less":0},"stray shelf before":{"plays":30,"ten":30,"eight":0,"less":0},"stray shelf after":{"plays":30,"ten":30,"eight":0,"less":0},"stray ridge before":{"plays":87,"ten":9,"eight":76,"less":2},"stray ridge after":{"plays":56,"ten":23,"eight":33,"less":0}}
+deaths 0, longest fall 106, 21 s

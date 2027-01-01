@@ -1,0 +1,25 @@
+guard on number 1: alone 10, with rescue 10
+guard on number 2: alone 8, with rescue 10
+guard on number 3: alone 7, with rescue 10
+guard on number 4: alone 6, with rescue 10
+guard on number 5: alone 5, with rescue 10
+guard on number 1..5 by x on the ridge (left walker), alone / with rescue:
+ k=1: alone short at x 154-155; even with rescue short at none
+ k=2: alone short at x 154-155; even with rescue short at none
+ k=3: alone short at x 67-155; even with rescue short at none
+ k=4: alone short at x 67-155; even with rescue short at none
+ k=5: alone short at x 67-155; even with rescue short at none
+guard in room dir -1: nobody there at 219-227; let go + rescue short at none
+guard in room dir 1: nobody there at 219-227; let go + rescue short at none
+guard in stair dir -1: nobody there at 337-345; let go + rescue short at none
+guard in stair dir 1: nobody there at 337-345; let go + rescue short at none
+guard in tunnel dir -1: nobody there at 218; let go + rescue short at none
+guard in tunnel dir 1: nobody there at 184-185,218; let go + rescue short at none
+guard in shelf dir -1: nobody there at 184; let go + rescue short at none
+guard in shelf dir 1: nobody there at 154-184; let go + rescue short at none
+guard in ridge dir -1: nobody there at 154-155; let go + rescue short at none
+guard in ridge dir 1: nobody there at 67-155; let go + rescue short at none
+guard in pit dir -1: nobody there at 12-23; let go + rescue short at none
+guard in pit dir 1: nobody there at 12-23,56-65; let go + rescue short at none
+counts {"guard k=1":{"plays":89,"ten":87,"eight":0,"less":2},"guard k=1 +rescue":{"plays":2,"ten":2,"eight":0,"less":0},"guard k=2":{"plays":89,"ten":0,"eight":87,"less":2},"guard k=2 +rescue":{"plays":2,"ten":2,"eight":0,"less":0},"guard k=3":{"plays":89,"ten":0,"eight":0,"less":89},"guard k=3 +rescue":{"plays":89,"ten":89,"eight":0,"less":0},"guard k=4":{"plays":89,"ten":0,"eight":0,"less":89},"guard k=4 +rescue":{"plays":89,"ten":89,"eight":0,"less":0},"guard k=5":{"plays":89,"ten":0,"eight":0,"less":89},"guard k=5 +rescue":{"plays":89,"ten":89,"eight":0,"less":0},"guard room":{"plays":256,"ten":256,"eight":0,"less":0},"guard stair":{"plays":236,"ten":236,"eight":0,"less":0},"guard tunnel":{"plays":66,"ten":66,"eight":0,"less":0},"guard shelf":{"plays":30,"ten":30,"eight":0,"less":0},"guard ridge":{"plays":87,"ten":87,"eight":0,"less":0},"guard pit":{"plays":74,"ten":74,"eight":0,"less":0}}
+deaths 0, longest fall 106, 111 s

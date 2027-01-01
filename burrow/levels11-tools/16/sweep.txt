@@ -1,0 +1,61 @@
+over-the-ice: need 8 of 10, jobs guard 1, tunnel 2, build 2; the demo: all (10 home)
+
+build (build): 54 tries
+  right  x 228-336  y 400       demo could not go on 0 home
+  right  x 340-356  y 400       refused: No room to build here.
+  left   x 230-244  y 400       refused: No room to build here.
+  left   x 250-279  y 400       demo could not go on 0 home
+  left   x 285-285  y 400       all
+  left   x 290-290  y 400       demo could not go on 0 home
+  left   x 294-356  y 400       all
+  total: refused 8, demo could not go on 31, all 15
+
+tunnel (tunnel): 109 tries
+  right  x 247-306  y 370..388  refused: Ice and stone cannot be dug.
+  right  x 218-225  y 377       refused: There is nothing there to dig.
+  right  x 330-345  y 397..400  refused: Ice and stone cannot be dug.
+  right  x 228-281  y 400       refused: Ice and stone cannot be dug.
+  right  x 289-306  y 400       refused: No wall ahead to tunnel.
+  right  x 289-336  y 400       early refused: Ice and stone cannot be dug.
+  right  x 311-316  y 400       refused: There is nothing there to dig.
+  right  x 323-326  y 400       refused: No wall ahead to tunnel.
+  right  x 350-356  y 400       early refused: Ice and stone cannot be dug.
+  right  x 355-355  y 400       refused: Ice and stone cannot be dug.
+  left   x 249-307  y 373..388  refused: No wall ahead to tunnel.
+  left   x 220-245  y 377..370  all
+  left   x 320-320  y 394       refused: No wall ahead to tunnel.
+  left   x 330-335  y 397       refused: No wall ahead to tunnel.
+  left   x 230-290  y 400       refused: Ice and stone cannot be dug.
+  left   x 300-300  y 400       refused: Ice and stone cannot be dug.
+  left   x 310-310  y 400       refused: Ice and stone cannot be dug.
+  left   x 320-320  y 400       refused: Ice and stone cannot be dug.
+  left   x 340-349  y 400       refused: There is nothing there to dig.
+  left   x 340-356  y 400       early refused: Ice and stone cannot be dug.
+  left   x 354-356  y 400       refused: No wall ahead to tunnel.
+  total: all 6, refused 103
+
+guard (guard): 189 tries
+  right  x 186-356  y 367..400  stuck 0 home [no spare]
+  right  x 247-255  y 370..373  early stuck 0 home [no spare]
+  right  x 277-301  y 382..400  early stuck 0 home [no spare]
+  right  x 228-289  y 400       early stuck 0 home [no spare]
+  right  x 283-300  y 400       stuck 0 home [no spare]
+  right  x 310-350  y 400       early stuck 0 home [no spare]
+  right  x 12-20    y 467       refused: That is the edge of the level.
+  right  x 25-55    y 467       stuck 0 home [no spare]
+  left   x 229-229  y 367       early stuck 0 home [no spare]
+  left   x 249-255  y 373       early stuck 0 home [no spare]
+  left   x 155-326  y 377..394  stuck 0 home [no spare]
+  left   x 269-269  y 379       early stuck 0 home [no spare]
+  left   x 279-310  y 382..400  early stuck 0 home [no spare]
+  left   x 330-330  y 397       early stuck 0 home [no spare]
+  left   x 335-356  y 397..400  stuck 0 home [no spare]
+  left   x 230-290  y 400       early stuck 0 home [no spare]
+  left   x 300-300  y 400       early stuck 0 home [no spare]
+  left   x 320-320  y 400       early stuck 0 home [no spare]
+  left   x 349-349  y 400       early stuck 0 home [no spare]
+  left   x 70-149   y 407       all
+  left   x 154-154  y 407       stuck 0 home [no spare]
+  left   x 14-19    y 467       refused: That is the edge of the level.
+  left   x 25-66    y 467..456  stuck 0 home [no spare]
+  total: refused 5, stuck 167, all 17
