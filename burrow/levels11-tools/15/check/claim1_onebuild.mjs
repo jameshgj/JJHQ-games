@@ -1,7 +1,7 @@
 // Claim 1, heart of it. Without the pit one Build is needed over the gap (shown in claim1_gap.mjs), so only ONE Build is left for
 // everything outside the cellar. Every lemming, every 1/60 s: how many come alive into the hole (and so to the cellar)?
 // Any job given later cannot help them unless it costs that second Build.
-import {fresh, clone, drop, run, tap, R} from './lib.mjs';
+import {fresh, clone, drop, run, tap, R, P} from './lib.mjs';
 const dt = +(process.argv[2] ?? 1 / 60), TMAX = 20;
 const s = fresh(); const rows = [];
 while (s.time < TMAX && !s.over) {
@@ -13,7 +13,7 @@ while (s.time < TMAX && !s.over) {
     const pieces = () => c.log.filter((l) => l.type === 'step').length;
     const t0 = c.time; let done = null;
     run(c, (c) => { if (done === null && c.lems[b.id].state !== 'build') done = c.time - t0; return c.lost > 2; }, 75, dt);
-    const below = c.lems.filter((o) => o.alive && o.y > 480 && o.x > 60).length;
+    const below = c.lems.filter((o) => o.alive && o.y > 480 && o.x > P.shaft).length;
     rows.push({t: +t0.toFixed(2), id: b.id, x: +b.x.toFixed(1), y: b.y, dir: b.dir, n: pieces(), took: done && +done.toFixed(2), lost: c.lost, below});
     drop(c);
   }

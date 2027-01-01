@@ -1,0 +1,6 @@
+dt 1/120: 0 of 516 starts from x 370 on pass (starts in the last unit: 64); x 999.00 to 0.00, t 99 to 0; home counts {"7":516}
+dt 1/60: 0 of 258 starts from x 370 on pass (starts in the last unit: 32); x 999.00 to 0.00, t 99 to 0; home counts {"7":258}
+dt 1/50: 0 of 215 starts from x 370 on pass (starts in the last unit: 27); x 999.00 to 0.00, t 99 to 0; home counts {"7":215}
+dt 1/30: 0 of 129 starts from x 370 on pass (starts in the last unit: 16); x 999.00 to 0.00, t 99 to 0; home counts {"7":129}
+dt 1/20: 0 of 86 starts from x 370 on pass (starts in the last unit: 11); x 999.00 to 0.00, t 99 to 0; home counts {"7":86}
+dt 1/15: 0 of 64 starts from x 370 on pass (starts in the last unit: 8); x 999.00 to 0.00, t 99 to 0; home counts {"7":64}

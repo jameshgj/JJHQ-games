@@ -1,11 +1,11 @@
 // The Tunnel at every possible moment: each Dig place on the patch (first back digs), each frame from the Dig on for 14 s, each lemming that can take it.
 // node tunnel_times.mjs [x1=345] [xstep=2] [framestep=2]
-import {fresh, clone, drop, run, tap, walks, R, sum, where} from './lib.mjs';
+import {fresh, clone, drop, run, tap, walks, R, sum, where, P} from './lib.mjs';
 import {finish, lead} from './grid_c.mjs';
 const X1 = +(process.argv[2] ?? 345), xs = +(process.argv[3] ?? 2), fs_ = +(process.argv[4] ?? 2), K = +(process.argv[5] ?? 1), dt = 1 / 60;      // K: which one back digs
 const s = fresh(); run(s, (s) => s.lems[0] && walks(s.lems[0], 400, 4) && s.lems[0].x >= X1); tap(s, 0, 'build');
 const isBack = (b) => walks(b, 330, 3) && b.dir < 0 && b.x <= 136 && b.x >= 96;
-const passed = new Set(); run(s, (s) => { for (const b of s.lems) if (isBack(b)) passed.add(b.id); if (s.counts.build > 0) { const g = lead(s, 310); if (g) tap(s, g.id, 'build'); } return passed.size >= K; });
+const passed = new Set(); run(s, (s) => { for (const b of s.lems) if (isBack(b)) passed.add(b.id); if (s.counts.build > 0) { const g = lead(s, P.xb); if (g) tap(s, g.id, 'build'); } return passed.size >= K; });
 const who = [...passed][K - 1]; let next = 136;
 const all = {};
 while (s.lems[who].state === 'walk' && s.lems[who].x >= 96) {
@@ -13,7 +13,7 @@ while (s.lems[who].state === 'walk' && s.lems[who].x >= 96) {
     next -= xs; const a = clone(s), x2 = a.lems[who].x; tap(a, who, 'dig'); const t0 = a.time; let end = null, f = 0; const rows = [];
     while (a.time < t0 + 14) {
       R.step(a, dt); f++;
-      if (a.counts.build > 0) { const g = lead(a, 310); if (g) tap(a, g.id, 'build'); }
+      if (a.counts.build > 0) { const g = lead(a, P.xb); if (g) tap(a, g.id, 'build'); }
       if (end === null && a.log.some((l) => l.type === 'digStopped')) end = a.time;
       if (f % fs_ && !(end !== null && a.time - end < 0.1)) continue;
       const depth = Math.round(a.lems[who].y - 330);
@@ -30,6 +30,6 @@ while (s.lems[who].state === 'walk' && s.lems[who].x >= 96) {
     for (const k of Object.keys(S).sort()) { const L = S[k]; console.log('    ', k.padEnd(34), String(L.length).padStart(4), ` t ${Math.min(...L.map((r) => r.t)).toFixed(2)}..${Math.max(...L.map((r) => r.t)).toFixed(2)} s after the Dig; y ${Math.min(...L.map((r) => r.y)).toFixed(0)}..${Math.max(...L.map((r) => r.y)).toFixed(0)}`, k.includes('home') && !k.includes('home 10') ? ' e.g. ' + L[0].at : ''); }
     drop(a);
   }
-  if (s.counts.build > 0) { const g = lead(s, 310); if (g) tap(s, g.id, 'build'); }
+  if (s.counts.build > 0) { const g = lead(s, P.xb); if (g) tap(s, g.id, 'build'); }
   R.step(s, dt);
 }

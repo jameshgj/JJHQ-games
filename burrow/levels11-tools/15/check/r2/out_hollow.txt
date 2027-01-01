@@ -1,0 +1,183 @@
+first stair at 345.31, second Builds taken 485
+  chute 1 < | hollow no | lost 2 | 7 chute 2, 1 cellar right  | n 3, x 225.4..231.5, e.g. t 18.67 #2 x 231.5
+  chute 1 < | hollow no | lost 2 | 8 chute 2  | n 1, x 222.3..222.3, e.g. t 19.07 #2 x 222.3
+  chute 1 < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 1, x 222.3..222.3, e.g. t 20.80 #3 x 222.3
+  chute 1 < | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 2, x 225.7..229.1, e.g. t 20.53 #3 x 229.1
+  chute 1 < | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 3, x 223.2..229.7, e.g. t 13.20 #1 x 229.7
+  hill left of burrow < | hollow no | lost 0 | 10 chute 2  | n 16, x 89.8..138.6, e.g. t 16.93 #1 x 138.6
+  hill left of burrow < | hollow no | lost 0 | 8 chute 2, 2 cellar right  | n 2, x 70.3..73.6, e.g. t 19.60 #1 x 73.6
+  hill left of burrow < | hollow no | lost 0 | 9 chute 2, 1 cellar right  | n 4, x 76.8..86.6, e.g. t 19.07 #1 x 86.6
+  hill left of burrow < | hollow no | lost 1 | 2 cellar right, 7 chute 2  | n 1, x 102.1..102.1, e.g. t 24.27 #2 x 102.1
+  hill left of burrow < | hollow no | lost 1 | 3 cellar right, 6 chute 2  | n 17, x 71.3..126.7, e.g. t 23.20 #2 x 126.7
+  hill left of burrow < | hollow no | lost 1 | 4 cellar right, 5 chute 2  | n 5, x 80.5..139.1, e.g. t 22.67 #2 x 139.1
+  hill left of burrow < | hollow no | lost 2 | 2 cellar right, 6 chute 2  | n 1, x 135.0..135.0, e.g. t 24.27 #3 x 135.0
+  hill left of burrow < | hollow no | lost 2 | 3 cellar right, 5 chute 2  | n 10, x 101.4..138.4, e.g. t 24.13 #3 x 138.4
+  hill left of burrow < | hollow no | lost 2 | 4 cellar right, 4 chute 2  | n 7, x 94.7..151.4, e.g. t 22.13 #2 x 151.4
+  hill left of burrow < | hollow no | lost 2 | 4 chute 2, 4 cellar right  | n 5, x 71.2..84.6, e.g. t 26.27 #3 x 84.6
+  hill left of burrow < | hollow no | lost 2 | 5 chute 2, 3 cellar right  | n 3, x 88.0..154.5, e.g. t 22.00 #2 x 154.5
+  hill left of burrow < | hollow no | lost 2 | 6 chute 2, 2 cellar right  | n 9, x 157.6..182.2, e.g. t 20.80 #2 x 182.2
+  hill left of burrow < | hollow no | lost 2 | 7 chute 2, 1 cellar right  | n 5, x 185.3..197.6, e.g. t 20.13 #2 x 197.6
+  hill left of burrow < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 7, x 141.7..161.9, e.g. t 23.20 #3 x 161.9
+  hill left of burrow < | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 8, x 165.3..188.8, e.g. t 22.13 #3 x 188.8
+  hill left of burrow < | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 1, x 192.1..192.1, e.g. t 22.00 #3 x 192.1
+  hill left of burrow < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 4, x 190.7..197.2, e.g. t 14.53 #1 x 197.2
+  hill left of burrow < | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 10, x 158.2..187.4, e.g. t 14.93 #1 x 187.4
+  hill left of burrow < | hollow no | lost 3 | 7 chute 2  | n 5, x 141.9..154.9, e.g. t 16.27 #1 x 154.9
+  hill right of burrow < | hollow no | lost 2 | 7 chute 2, 1 cellar right  | n 4, x 200.7..209.9, e.g. t 19.60 #2 x 209.9
+  hill right of burrow < | hollow no | lost 2 | 8 chute 2  | n 1, x 213.0..213.0, e.g. t 19.47 #2 x 213.0
+  hill right of burrow < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 10, x 198.8..215.6, e.g. t 14.00 #1 x 210.2
+  hill right of burrow < | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 1, x 213.5..213.5, e.g. t 13.87 #1 x 213.5
+  shore < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 4, x 330.6..340.3, e.g. t 8.67 #1 x 340.3
+  shore < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 2, x 333.2..336.3, e.g. t 14.13 #2 x 336.3
+  shore < | hollow no | lost 4 | 2 cellar right, 4 chute 2  | n 2, x 343.6..346.8, e.g. t 8.40 #1 x 346.8
+  shore < | hollow no | lost 4 | 3 chute 2, 3 cellar right  | n 1, x 345.5..345.5, e.g. t 13.73 #2 x 345.5
+  shore < | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 2, x 330.1..339.9, e.g. t 14.40 #2 x 330.1
+  shore < | hollow no | lost 4 | 6 chute 2  | n 1, x 333.2..333.2, e.g. t 16.40 #3 x 333.2
+  shore < | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 1, x 339.4..339.4, e.g. t 14.00 #2 x 339.4
+  shore < | hollow no | lost 5 | 5 chute 2  | n 2, x 336.5..343.3, e.g. t 16.00 #3 x 343.3
+  shore < | hollow no | lost 6 | 3 chute 2, 1 cellar right  | n 1, x 342.5..342.5, e.g. t 13.87 #2 x 342.5
+  shore < | hollow no | lost 6 | 4 chute 2  | n 1, x 346.6..346.6, e.g. t 15.87 #3 x 346.6
+  shore > | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 5, x 333.4..346.4, e.g. t 7.60 #1 x 333.4
+  shore > | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 2, x 342.4..345.7, e.g. t 19.60 #9 x 342.4
+  shore > | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 10, x 319.8..339.2, e.g. t 7.20 #1 x 323.6
+  shore > | hollow no | lost 4 | 3 cellar right, 3 chute 2  | n 1, x 345.4..345.4, e.g. t 10.80 #3 x 345.4
+  shore > | hollow no | lost 4 | 4 cellar right, 2 chute 2  | n 8, x 318.5..345.2, e.g. t 9.73 #2 x 342.1
+  shore > | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 1, x 341.4..341.4, e.g. t 12.40 #4 x 341.4
+  shore > | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 12, x 318.2..344.6, e.g. t 12.53 #4 x 344.6
+  shore > | hollow no | lost 4 | 6 chute 2  | n 2, x 342.9..346.3, e.g. t 17.87 #8 x 342.9
+  shore > | hollow no | lost 5 | 1 cellar right, 4 chute 2  | n 3, x 320.5..326.7, e.g. t 8.80 #2 x 320.5
+  shore > | hollow no | lost 5 | 2 cellar right, 3 chute 2  | n 3, x 332.8..342.0, e.g. t 9.33 #2 x 332.8
+  shore > | hollow no | lost 5 | 3 cellar right, 2 chute 2  | n 3, x 325.2..339.0, e.g. t 9.20 #2 x 329.7
+  shore > | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 2, x 319.1..346.2, e.g. t 11.47 #4 x 319.1
+  shore > | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 18, x 321.1..347.8, e.g. t 11.73 #4 x 325.5
+  shore > | hollow no | lost 5 | 5 chute 2  | n 2, x 322.0..334.1, e.g. t 13.33 #5 x 322.0
+  shore > | hollow no | lost 6 | 3 chute 2, 1 cellar right  | n 7, x 322.3..347.4, e.g. t 11.60 #4 x 322.3
+  shore > | hollow no | lost 6 | 4 chute 2  | n 4, x 325.1..337.1, e.g. t 13.47 #5 x 325.1
+  shore on a stair < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 1, x 348.0..348.0, e.g. t 8.27 #1 x 348.0
+  shore on a stair < | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 4, x 376.4..407.9, e.g. t 12.13 #2 x 382.5
+  shore on a stair < | hollow no | lost 4 | 3 chute 2, 3 cellar right  | n 6, x 360.9..407.1, e.g. t 11.87 #2 x 388.3
+  shore on a stair < | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 4, x 348.6..386.9, e.g. t 13.60 #2 x 348.6
+  shore on a stair < | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 4, x 356.7..373.3, e.g. t 12.53 #2 x 373.3
+  shore on a stair < | hollow no | lost 5 | 2 chute 2, 3 cellar right  | n 1, x 390.3..390.3, e.g. t 14.13 #3 x 390.3
+  shore on a stair < | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 9, x 351.7..397.0, e.g. t 12.80 #2 x 367.1
+  shore on a stair < | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 3, x 350.0..370.1, e.g. t 14.93 #3 x 370.1
+  shore on a stair < | hollow no | lost 6 | 3 chute 2, 1 cellar right  | n 2, x 363.4..366.8, e.g. t 15.07 #3 x 366.8
+  shore on a stair > | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 4, x 429.6..439.3, e.g. t 23.20 #9 x 429.6
+  shore on a stair > | hollow no | lost 3 | 3 chute 2, 4 cellar right  | n 1, x 379.1..379.1, e.g. t 11.33 #2 x 379.1
+  shore on a stair > | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 10, x 372.9..426.4, e.g. t 11.07 #2 x 372.9
+  shore on a stair > | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 14, x 354.2..405.8, e.g. t 11.47 #2 x 382.1
+  shore on a stair > | hollow no | lost 3 | 5 cellar right, 2 chute 2  | n 7, x 351.3..369.8, e.g. t 10.13 #2 x 351.3
+  shore on a stair > | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 23, x 348.9..438.0, e.g. t 11.47 #3 x 362.2
+  shore on a stair > | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 10, x 361.8..430.7, e.g. t 15.33 #4 x 411.6
+  shore on a stair > | hollow no | lost 3 | 7 chute 2  | n 11, x 413.3..439.6, e.g. t 16.27 #4 x 433.9
+  shore on a stair > | hollow no | lost 4 | 2 cellar right, 4 chute 2  | n 2, x 348.7..352.1, e.g. t 10.93 #3 x 348.7
+  shore on a stair > | hollow no | lost 4 | 3 chute 2, 3 cellar right  | n 3, x 351.0..360.6, e.g. t 12.80 #4 x 351.0
+  shore on a stair > | hollow no | lost 4 | 4 cellar right, 2 chute 2  | n 1, x 348.2..348.2, e.g. t 10.00 #2 x 348.2
+  shore on a stair > | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 10, x 366.9..440.0, e.g. t 11.73 #3 x 368.9
+  shore on a stair > | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 21, x 387.1..430.6, e.g. t 14.93 #4 x 402.0
+  shore on a stair > | hollow no | lost 4 | 6 chute 2  | n 30, x 349.7..439.7, e.g. t 16.80 #5 x 400.5
+  shore on a stair > | hollow no | lost 5 | 2 cellar right, 3 chute 2  | n 1, x 355.4..355.4, e.g. t 11.20 #3 x 355.4
+  shore on a stair > | hollow no | lost 5 | 2 chute 2, 3 cellar right  | n 1, x 363.7..363.7, e.g. t 13.33 #4 x 363.7
+  shore on a stair > | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 11, x 349.2..398.8, e.g. t 11.33 #3 x 358.8
+  shore on a stair > | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 11, x 349.4..388.4, e.g. t 15.87 #6 x 360.6
+  shore on a stair > | hollow no | lost 5 | 5 chute 2  | n 23, x 350.7..399.4, e.g. t 15.47 #6 x 350.7
+  shore on a stair > | hollow no | lost 6 | 2 chute 2, 2 cellar right  | n 9, x 355.2..379.4, e.g. t 14.80 #5 x 355.2
+  shore on a stair > | hollow no | lost 6 | 4 chute 2  | n 2, x 354.0..357.3, e.g. t 15.60 #6 x 354.0
+first stair at 377.3, second Builds taken 533
+  chute 1 < | hollow no | lost 2 | 4 cellar right, 4 chute 2  | n 4, x 222.3..231.5, e.g. t 21.43 #2 x 231.5
+  chute 1 < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 2, x 224.0..227.4, e.g. t 23.17 #3 x 227.4
+  chute 1 < | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 1, x 230.7..230.7, e.g. t 23.03 #3 x 230.7
+  chute 1 < | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 3, x 223.2..229.7, e.g. t 15.83 #1 x 229.7
+  hill left of burrow < | hollow no | lost 0 | 3 cellar right, 7 chute 2  | n 6, x 89.8..106.1, e.g. t 20.90 #1 x 106.1
+  hill left of burrow < | hollow no | lost 0 | 4 cellar right, 6 chute 2  | n 2, x 83.3..86.6, e.g. t 21.70 #1 x 86.6
+  hill left of burrow < | hollow no | lost 0 | 5 cellar right, 5 chute 2  | n 4, x 70.3..80.1, e.g. t 21.97 #1 x 80.1
+  hill left of burrow < | hollow no | lost 0 | 8 chute 2, 2 cellar right  | n 1, x 109.4..109.4, e.g. t 20.77 #1 x 109.4
+  hill left of burrow < | hollow no | lost 0 | 9 chute 2, 1 cellar right  | n 9, x 112.6..138.6, e.g. t 19.57 #1 x 138.6
+  hill left of burrow < | hollow no | lost 1 | 6 chute 2, 3 cellar right  | n 14, x 80.5..120.6, e.g. t 26.23 #2 x 120.6
+  hill left of burrow < | hollow no | lost 1 | 7 chute 2, 2 cellar right  | n 9, x 71.3..139.1, e.g. t 25.43 #2 x 139.1
+  hill left of burrow < | hollow no | lost 2 | 2 cellar right, 6 chute 2  | n 1, x 166.8..166.8, e.g. t 24.23 #2 x 166.8
+  hill left of burrow < | hollow no | lost 2 | 3 cellar right, 5 chute 2  | n 11, x 157.6..191.5, e.g. t 23.17 #2 x 191.5
+  hill left of burrow < | hollow no | lost 2 | 4 cellar right, 4 chute 2  | n 1, x 194.5..194.5, e.g. t 23.03 #2 x 194.5
+  hill left of burrow < | hollow no | lost 2 | 5 cellar right, 3 chute 2  | n 1, x 197.6..197.6, e.g. t 22.90 #2 x 197.6
+  hill left of burrow < | hollow no | lost 2 | 5 chute 2, 3 cellar right  | n 15, x 89.7..145.2, e.g. t 25.17 #2 x 145.2
+  hill left of burrow < | hollow no | lost 2 | 6 chute 2, 2 cellar right  | n 10, x 72.9..154.5, e.g. t 24.77 #2 x 154.5
+  hill left of burrow < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 3, x 190.4..197.2, e.g. t 24.37 #3 x 197.2
+  hill left of burrow < | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 5, x 140.1..177.0, e.g. t 25.17 #3 x 177.0
+  hill left of burrow < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 10, x 153.5..187.1, e.g. t 24.77 #3 x 187.1
+  hill left of burrow < | hollow no | lost 3 | 7 chute 2  | n 18, x 141.9..197.2, e.g. t 17.17 #1 x 197.2
+  hill right of burrow < | hollow no | lost 2 | 5 cellar right, 3 chute 2  | n 5, x 200.7..213.0, e.g. t 22.23 #2 x 213.0
+  hill right of burrow < | hollow no | lost 3 | 2 cellar right, 5 chute 2  | n 1, x 200.5..200.5, e.g. t 24.23 #3 x 200.5
+  hill right of burrow < | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 4, x 203.9..214.0, e.g. t 23.70 #3 x 214.0
+  hill right of burrow < | hollow no | lost 3 | 7 chute 2  | n 5, x 200.4..213.5, e.g. t 16.50 #1 x 213.5
+  shore < | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 3, x 333.8..366.3, e.g. t 10.23 #1 x 366.3
+  shore < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 1, x 350.1..350.1, e.g. t 10.90 #1 x 350.1
+  shore < | hollow no | lost 3 | 7 chute 2  | n 5, x 331.5..355.0, e.g. t 16.90 #2 x 336.3
+  shore < | hollow no | lost 4 | 3 chute 2, 3 cellar right  | n 2, x 363.1..369.6, e.g. t 10.10 #1 x 369.6
+  shore < | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 1, x 330.6..330.6, e.g. t 11.70 #1 x 330.6
+  shore < | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 2, x 360.9..376.4, e.g. t 15.17 #2 x 376.4
+  shore < | hollow no | lost 4 | 6 chute 2  | n 8, x 330.1..368.4, e.g. t 17.17 #2 x 330.1
+  shore < | hollow no | lost 5 | 2 chute 2, 3 cellar right  | n 1, x 343.6..343.6, e.g. t 11.17 #1 x 343.6
+  shore < | hollow no | lost 5 | 3 cellar right, 2 chute 2  | n 2, x 372.8..376.1, e.g. t 9.83 #1 x 376.1
+  shore < | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 5, x 340.3..359.8, e.g. t 10.50 #1 x 359.8
+  shore < | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 2, x 364.0..367.1, e.g. t 15.57 #2 x 367.1
+  shore < | hollow no | lost 5 | 5 chute 2  | n 9, x 339.4..375.2, e.g. t 16.23 #2 x 351.7
+  shore < | hollow no | lost 6 | 4 chute 2  | n 4, x 354.8..373.3, e.g. t 15.30 #2 x 373.3
+  shore > | hollow no | lost 2 | 3 cellar right, 5 chute 2  | n 3, x 361.9..368.4, e.g. t 8.77 #1 x 361.9
+  shore > | hollow no | lost 2 | 4 cellar right, 4 chute 2  | n 2, x 371.6..374.9, e.g. t 9.17 #1 x 371.6
+  shore > | hollow no | lost 2 | 4 chute 2, 4 cellar right  | n 1, x 356.7..356.7, e.g. t 10.37 #2 x 356.7
+  shore > | hollow no | lost 2 | 5 chute 2, 3 cellar right  | n 1, x 371.4..371.4, e.g. t 11.83 #3 x 371.4
+  shore > | hollow no | lost 2 | 7 chute 2, 1 cellar right  | n 2, x 319.0..325.5, e.g. t 18.63 #9 x 319.0
+  shore > | hollow no | lost 3 | 2 cellar right, 5 chute 2  | n 1, x 358.6..358.6, e.g. t 8.63 #1 x 358.6
+  shore > | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 2, x 373.9..377.1, e.g. t 20.90 #9 x 373.9
+  shore > | hollow no | lost 3 | 3 chute 2, 4 cellar right  | n 7, x 350.5..375.2, e.g. t 10.10 #2 x 350.5
+  shore > | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 4, x 321.0..347.5, e.g. t 9.70 #2 x 341.3
+  shore > | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 7, x 331.1..374.7, e.g. t 10.23 #3 x 331.1
+  shore > | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 12, x 341.6..375.7, e.g. t 11.57 #3 x 364.7
+  shore > | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 15, x 318.2..367.5, e.g. t 15.97 #7 x 320.5
+  shore > | hollow no | lost 3 | 7 chute 2  | n 1, x 348.8..348.8, e.g. t 18.10 #8 x 348.8
+  shore > | hollow no | lost 4 | 2 cellar right, 4 chute 2  | n 2, x 332.1..335.1, e.g. t 9.30 #2 x 332.1
+  shore > | hollow no | lost 4 | 3 cellar right, 3 chute 2  | n 1, x 329.0..329.0, e.g. t 9.17 #2 x 329.0
+  shore > | hollow no | lost 4 | 3 chute 2, 3 cellar right  | n 2, x 350.2..353.4, e.g. t 12.77 #4 x 350.2
+  shore > | hollow no | lost 4 | 4 cellar right, 2 chute 2  | n 1, x 324.4..324.4, e.g. t 9.97 #3 x 324.4
+  shore > | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 11, x 327.7..369.3, e.g. t 10.10 #3 x 327.7
+  shore > | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 23, x 323.6..366.4, e.g. t 10.77 #3 x 344.5
+  shore > | hollow no | lost 4 | 6 chute 2  | n 13, x 342.0..376.0, e.g. t 15.70 #6 x 356.5
+  shore > | hollow no | lost 5 | 1 cellar right, 4 chute 2  | n 3, x 319.7..325.9, e.g. t 8.77 #2 x 319.7
+  shore > | hollow no | lost 5 | 3 cellar right, 2 chute 2  | n 1, x 338.2..338.2, e.g. t 9.57 #2 x 338.2
+  shore > | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 12, x 318.3..375.6, e.g. t 11.30 #3 x 358.0
+  shore > | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 12, x 318.3..367.4, e.g. t 13.17 #5 x 318.3
+  shore > | hollow no | lost 5 | 5 chute 2  | n 10, x 324.3..376.7, e.g. t 13.43 #5 x 324.3
+  shore > | hollow no | lost 6 | 2 chute 2, 2 cellar right  | n 1, x 372.6..372.6, e.g. t 15.57 #5 x 372.6
+  shore > | hollow no | lost 6 | 3 chute 2, 1 cellar right  | n 3, x 324.7..337.5, e.g. t 11.70 #4 x 324.7
+  shore > | hollow no | lost 6 | 4 chute 2  | n 2, x 327.3..333.4, e.g. t 13.57 #5 x 327.3
+  shore on a stair < | hollow no | lost 2 | 5 chute 2, 3 cellar right  | n 3, x 413.3..420.3, e.g. t 13.17 #2 x 420.3
+  shore on a stair < | hollow no | lost 2 | 6 chute 2, 2 cellar right  | n 1, x 410.3..410.3, e.g. t 13.70 #2 x 410.3
+  shore on a stair < | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 1, x 380.2..380.2, e.g. t 9.57 #1 x 380.2
+  shore on a stair < | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 1, x 416.4..416.4, e.g. t 13.43 #2 x 416.4
+  shore on a stair < | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 3, x 397.9..440.2, e.g. t 14.10 #2 x 401.0
+  shore on a stair < | hollow no | lost 4 | 3 cellar right, 3 chute 2  | n 1, x 379.3..379.3, e.g. t 9.70 #1 x 379.3
+  shore on a stair < | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 4, x 394.8..439.0, e.g. t 13.83 #2 x 407.2
+  shore on a stair < | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 4, x 391.8..435.6, e.g. t 14.50 #2 x 391.8
+  shore on a stair < | hollow no | lost 4 | 6 chute 2  | n 2, x 385.2..392.0, e.g. t 16.63 #3 x 392.0
+  shore on a stair < | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 8, x 379.4..432.3, e.g. t 14.90 #2 x 382.5
+  shore on a stair < | hollow no | lost 5 | 5 chute 2  | n 2, x 395.3..402.0, e.g. t 16.23 #3 x 402.0
+  shore on a stair < | hollow no | lost 6 | 3 chute 2, 1 cellar right  | n 3, x 385.6..422.2, e.g. t 14.63 #2 x 388.7
+  shore on a stair < | hollow no | lost 6 | 4 chute 2  | n 3, x 378.5..388.6, e.g. t 16.77 #3 x 388.6
+  shore on a stair < | hollow no | lost 7 | 3 chute 2  | n 1, x 398.7..398.7, e.g. t 16.37 #3 x 398.7
+  shore on a stair > | hollow no | lost 2 | 5 chute 2, 3 cellar right  | n 10, x 378.1..418.3, e.g. t 12.10 #3 x 378.1
+  shore on a stair > | hollow no | lost 2 | 6 chute 2, 2 cellar right  | n 7, x 388.2..435.2, e.g. t 12.50 #2 x 406.0
+  shore on a stair > | hollow no | lost 2 | 7 chute 2, 1 cellar right  | n 1, x 414.0..414.0, e.g. t 15.43 #4 x 414.0
+  shore on a stair > | hollow no | lost 3 | 3 cellar right, 4 chute 2  | n 16, x 380.4..438.5, e.g. t 20.90 #8 x 420.2
+  shore on a stair > | hollow no | lost 3 | 3 chute 2, 4 cellar right  | n 1, x 378.3..378.3, e.g. t 11.30 #2 x 378.3
+  shore on a stair > | hollow no | lost 3 | 4 cellar right, 3 chute 2  | n 9, x 399.7..425.6, e.g. t 21.97 #9 x 399.7
+  shore on a stair > | hollow no | lost 3 | 4 chute 2, 3 cellar right  | n 12, x 381.4..415.0, e.g. t 11.43 #2 x 381.4
+  shore on a stair > | hollow no | lost 3 | 5 chute 2, 2 cellar right  | n 5, x 378.1..438.6, e.g. t 9.43 #1 x 378.1
+  shore on a stair > | hollow no | lost 3 | 6 chute 2, 1 cellar right  | n 9, x 401.2..429.9, e.g. t 14.90 #4 x 401.2
+  shore on a stair > | hollow no | lost 3 | 7 chute 2  | n 12, x 412.5..439.4, e.g. t 16.23 #4 x 433.1
+  shore on a stair > | hollow no | lost 4 | 3 cellar right, 3 chute 2  | n 2, x 436.1..439.2, e.g. t 20.90 #7 x 436.1
+  shore on a stair > | hollow no | lost 4 | 4 chute 2, 2 cellar right  | n 9, x 378.9..432.9, e.g. t 13.97 #4 x 378.9
+  shore on a stair > | hollow no | lost 4 | 5 chute 2, 1 cellar right  | n 18, x 386.2..429.8, e.g. t 19.57 #7 x 404.8
+  shore on a stair > | hollow no | lost 4 | 6 chute 2  | n 20, x 379.4..438.9, e.g. t 16.37 #5 x 390.7
+  shore on a stair > | hollow no | lost 5 | 3 chute 2, 2 cellar right  | n 2, x 378.6..394.8, e.g. t 14.63 #4 x 394.8
+  shore on a stair > | hollow no | lost 5 | 4 chute 2, 1 cellar right  | n 1, x 387.7..387.7, e.g. t 16.23 #5 x 387.7
+  shore on a stair > | hollow no | lost 5 | 5 chute 2  | n 17, x 379.5..399.7, e.g. t 16.50 #5 x 393.7

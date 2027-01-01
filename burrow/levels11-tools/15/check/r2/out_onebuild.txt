@@ -1,0 +1,38 @@
+dt 0.0167 builds taken 1442
+7 below alive: 205 plays; lost 3-3; e.g. {"t":5.97,"id":0,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":7} {"t":9.42,"id":1,"x":377.7,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":7}
+6 below alive: 173 plays; lost 3-3; e.g. {"t":6.98,"id":1,"x":318.4,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":6} {"t":11.28,"id":2,"x":377.9,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":6}
+5 below alive: 3 plays; lost 3-3; e.g. {"t":10.08,"id":2,"x":350.2,"y":400,"dir":1,"n":9,"took":8,"lost":3,"below":5} {"t":10.13,"id":2,"x":351.3,"y":400,"dir":1,"n":9,"took":8,"lost":3,"below":5}
+4 below alive: 26 plays; lost 3-3; e.g. {"t":9.65,"id":2,"x":340.1,"y":400,"dir":1,"n":10,"took":8.85,"lost":3,"below":4} {"t":10.07,"id":2,"x":349.8,"y":400,"dir":1,"n":10,"took":8.85,"lost":3,"below":4}
+3 below alive: 26 plays; lost 3-3; e.g. {"t":9.22,"id":2,"x":330.1,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3} {"t":9.63,"id":2,"x":339.8,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3}
+2 below alive: 30 plays; lost 3-3; e.g. {"t":8.72,"id":2,"x":318.6,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2} {"t":9.2,"id":2,"x":329.7,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2}
+1 below alive: 1 plays; lost 3-3; e.g. {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":1} {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":1}
+0 below alive: 978 plays; lost 3-9; e.g. {"t":9.72,"id":3,"x":318.1,"y":400,"dir":1,"n":2,"took":null,"lost":3,"below":0} {"t":20,"id":9,"x":352.1,"y":400,"dir":1,"n":0,"took":null,"lost":9,"below":0}
+plays with no more than two lost at 75 s: 0
+dt 0.0083 builds taken 2884
+7 below alive: 293 plays; lost 3-3; e.g. {"t":6.96,"id":0,"x":340.1,"y":400,"dir":1,"n":10,"took":8.92,"lost":3,"below":7} {"t":9.43,"id":1,"x":377.9,"y":400,"dir":1,"n":7,"took":6.35,"lost":3,"below":7}
+6 below alive: 459 plays; lost 3-3; e.g. {"t":5.98,"id":0,"x":318.2,"y":400,"dir":1,"n":12,"took":9.78,"lost":3,"below":6} {"t":11.28,"id":2,"x":377.9,"y":400,"dir":1,"n":7,"took":6.35,"lost":3,"below":6}
+5 below alive: 10 plays; lost 3-3; e.g. {"t":10.08,"id":2,"x":350.2,"y":400,"dir":1,"n":9,"took":8.07,"lost":3,"below":5} {"t":10.17,"id":2,"x":352.1,"y":400,"dir":1,"n":9,"took":8.07,"lost":3,"below":5}
+4 below alive: 52 plays; lost 3-3; e.g. {"t":9.65,"id":2,"x":340.1,"y":400,"dir":1,"n":10,"took":8.92,"lost":3,"below":4} {"t":10.08,"id":2,"x":350,"y":400,"dir":1,"n":10,"took":8.92,"lost":3,"below":4}
+3 below alive: 52 plays; lost 3-3; e.g. {"t":9.22,"id":2,"x":330.1,"y":400,"dir":1,"n":11,"took":9.78,"lost":3,"below":3} {"t":9.64,"id":2,"x":340,"y":400,"dir":1,"n":11,"took":9.78,"lost":3,"below":3}
+2 below alive: 58 plays; lost 3-3; e.g. {"t":8.73,"id":2,"x":318.8,"y":400,"dir":1,"n":12,"took":9.78,"lost":3,"below":2} {"t":9.21,"id":2,"x":329.9,"y":400,"dir":1,"n":12,"took":9.78,"lost":3,"below":2}
+1 below alive: 4 plays; lost 3-3; e.g. {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.78,"lost":3,"below":1} {"t":8.74,"id":2,"x":319.2,"y":400,"dir":1,"n":12,"took":9.78,"lost":3,"below":1}
+0 below alive: 1956 plays; lost 3-9; e.g. {"t":9.71,"id":3,"x":318.1,"y":400,"dir":1,"n":2,"took":null,"lost":3,"below":0} {"t":20.01,"id":9,"x":351.9,"y":400,"dir":1,"n":0,"took":null,"lost":9,"below":0}
+plays with no more than two lost at 75 s: 0
+dt 0.0333 builds taken 721
+7 below alive: 102 plays; lost 3-3; e.g. {"t":5.97,"id":0,"x":318.5,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":7} {"t":9.4,"id":1,"x":377.7,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":7}
+6 below alive: 86 plays; lost 3-3; e.g. {"t":6.97,"id":1,"x":318.4,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":6} {"t":11.27,"id":2,"x":377.5,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":6}
+5 below alive: 2 plays; lost 3-3; e.g. {"t":10.1,"id":2,"x":350.5,"y":400,"dir":1,"n":9,"took":8,"lost":3,"below":5} {"t":10.13,"id":2,"x":351.3,"y":400,"dir":1,"n":9,"took":8,"lost":3,"below":5}
+4 below alive: 13 plays; lost 3-3; e.g. {"t":9.67,"id":2,"x":340.5,"y":400,"dir":1,"n":10,"took":8.87,"lost":3,"below":4} {"t":10.07,"id":2,"x":349.8,"y":400,"dir":1,"n":10,"took":8.87,"lost":3,"below":4}
+3 below alive: 13 plays; lost 3-3; e.g. {"t":9.23,"id":2,"x":330.5,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3} {"t":9.63,"id":2,"x":339.8,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3}
+2 below alive: 15 plays; lost 3-3; e.g. {"t":8.73,"id":2,"x":319,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2} {"t":9.2,"id":2,"x":329.7,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2}
+1 below alive: 1 plays; lost 3-3; e.g. {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":1} {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":1}
+0 below alive: 489 plays; lost 3-9; e.g. {"t":9.7,"id":3,"x":318.1,"y":400,"dir":1,"n":2,"took":null,"lost":3,"below":0} {"t":20,"id":9,"x":352.1,"y":400,"dir":1,"n":0,"took":null,"lost":9,"below":0}
+plays with no more than two lost at 75 s: 0
+dt 0.0500 builds taken 480
+7 below alive: 77 plays; lost 3-3; e.g. {"t":5.95,"id":0,"x":318.5,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":7} {"t":9.35,"id":1,"x":377.3,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":7}
+6 below alive: 50 plays; lost 3-3; e.g. {"t":6.95,"id":1,"x":318.8,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":6} {"t":11.25,"id":2,"x":377.1,"y":400,"dir":1,"n":7,"took":6.3,"lost":3,"below":6}
+4 below alive: 9 plays; lost 3-3; e.g. {"t":9.65,"id":2,"x":340.1,"y":400,"dir":1,"n":10,"took":8.85,"lost":3,"below":4} {"t":10.05,"id":2,"x":349.4,"y":400,"dir":1,"n":10,"took":8.85,"lost":3,"below":4}
+3 below alive: 8 plays; lost 3-3; e.g. {"t":9.25,"id":2,"x":330.9,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3} {"t":9.6,"id":2,"x":339,"y":400,"dir":1,"n":11,"took":9.7,"lost":3,"below":3}
+2 below alive: 11 plays; lost 3-3; e.g. {"t":8.7,"id":2,"x":318.2,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2} {"t":9.2,"id":2,"x":329.7,"y":400,"dir":1,"n":12,"took":9.7,"lost":3,"below":2}
+0 below alive: 325 plays; lost 3-9; e.g. {"t":9.75,"id":3,"x":318.9,"y":400,"dir":1,"n":2,"took":null,"lost":3,"below":0} {"t":20,"id":9,"x":352.9,"y":400,"dir":1,"n":0,"took":null,"lost":9,"below":0}
+plays with no more than two lost at 75 s: 0

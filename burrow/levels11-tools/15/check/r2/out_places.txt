@@ -1,0 +1,58 @@
+    hill walk ends fall 69.97 330.0 dir -1
+    shore walk ends fall 378.01 400.0 dir 1
+    island walk ends fall 445.02 400.0 dir 1
+    door side walk ends exit 153.96 575.0 dir -1
+hill | build | right                                         198.01..196 noRoom; 195.96..70 TAKEN
+hill | dig | right                                           198.01..136.03 hard; 136..129.52 TAKEN, walks to a spot near by; 129.49..102.52 TAKEN; 102.48..96.01 TAKEN, walks to a spot near by; 95.97..70 hard
+hill | tunnel | right                                        198.01..70 noWall
+hill | build | left                                          198.01..70 TAKEN
+hill | dig | left                                            198.01..136.03 hard; 136..129.52 TAKEN, walks to a spot near by; 129.49..102.52 TAKEN; 102.48..96.01 TAKEN, walks to a spot near by; 95.97..70 hard
+hill | tunnel | left                                         198.01..70 noWall
+bank | build | right                                         29.5..4.2 TAKEN
+bank | dig | right                                           29.5..8.52 hard; 8.48..4.2 edge
+bank | tunnel | right                                        29.5..4.2 noWall
+bank | build | left                                          29.5..4.2 noRoom
+bank | dig | left                                            29.5..8.52 hard; 8.48..4.2 edge
+bank | tunnel | left                                         29.5..9.37 hard; 9.34..4.2 edge
+hill right of burrow and chute 1 | build | right             198.01..317.98 noRoom
+hill right of burrow and chute 1 | dig | right               198.01..317.98 hard
+hill right of burrow and chute 1 | tunnel | right            198.01..317.98 noWall
+hill right of burrow and chute 1 | build | left              198.01..215.98 TAKEN; 216.01..221.97 noRoom; 222..231.97 TAKEN; 232.01..317.98 noRoom
+hill right of burrow and chute 1 | dig | left                198.01..317.98 hard
+hill right of burrow and chute 1 | tunnel | left             198.01..221.97 noWall; 222..317.98 hard
+shore | build | right                                        318.01..377.98 TAKEN
+shore | dig | right                                          318.01..377.98 hard
+shore | tunnel | right                                       318.01..377.98 noWall
+shore | build | left                                         318.01..329.99 noRoom; 330.03..377.98 TAKEN
+shore | dig | left                                           318.01..377.98 hard
+shore | tunnel | left                                        318.01..342.97 hard; 343.01..377.98 noWall
+island | build | right                                       423.3..444.99 TAKEN
+island | dig | right                                         423.3..444.99 hard
+island | tunnel | right                                      423.3..444.99 noWall
+island | build | left                                        423.3..444.99 TAKEN
+island | dig | left                                          423.3..444.99 hard
+island | tunnel | left                                       423.3..444.99 noWall
+chute 2 down to the wall | build | right                     461.5..302.32 noRoom
+chute 2 down to the wall | dig | right                       461.5..302.32 hard
+chute 2 down to the wall | tunnel | right                    461.5..302.32 hard
+chute 2 down to the wall | build | left                      461.5..343.02 noRoom; 342.98..314 TAKEN; 313.96..302.32 noRoom
+chute 2 down to the wall | dig | left                        461.5..302.32 hard
+chute 2 down to the wall | tunnel | left                     461.5..302.32 hard
+door side | build | right                                    301.5..154 TAKEN
+door side | dig | right                                      301.5..154 hard
+door side | tunnel | right                                   301.5..154 noWall
+door side | build | left                                     301.5..154 TAKEN
+door side | dig | left                                       301.5..154 hard
+door side | tunnel | left                                    301.5..154 noWall
+hollow | build | right                                       215..294.98 TAKEN; 295.02..317.97 noRoom
+hollow | dig | right                                         215..317.97 hard
+hollow | tunnel | right                                      215..317.97 hard
+hollow | build | left                                        215..231 noRoom; 231.03..314.99 TAKEN; 315.03..317.97 noRoom
+hollow | dig | left                                          215..317.97 hard
+hollow | tunnel | left                                       215..216.34 hard; 216.38..237.99 TAKEN; 238.03..317.97 hard
+chute 1 and hill, from the shore, going left | build | right 330..318.02 TAKEN; 317.98..198.01 noRoom
+chute 1 and hill, from the shore, going left | dig | right   330..198.01 hard
+chute 1 and hill, from the shore, going left | tunnel | right 330..198.01 noWall
+chute 1 and hill, from the shore, going left | build | left  330..330 TAKEN; 329.96..232.02 noRoom; 231.98..222.01 TAKEN; 221.97..216.02 noRoom; 215.98..198.01 TAKEN
+chute 1 and hill, from the shore, going left | dig | left    330..198.01 hard
+chute 1 and hill, from the shore, going left | tunnel | left 330..222.01 hard; 221.97..198.01 noWall

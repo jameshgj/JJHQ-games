@@ -38,3 +38,9 @@ Own harness: `lib.mjs` (clone, tap, run on engine/rules.js). Ground in letters: 
 - To do: other time steps for the one-Build scan and the grid, builders 1 and 2, left-facing Tunnels, REPORT.md.
 - Other builders and time steps done (lemming 1: 9 and 8; lemming 2: 8; 1/20 s the same). Left-facing Tunnels (`tunnel_left.mjs`): 46,225 tries, 40 taken, all in the step the dig stops.
 - Both cures together (`GROUND=cured node claim1_onebuild.mjs`, `grid_c.mjs`, `inv.mjs`): hold. `REPORT.md` written. DONE.
+## Round 2 (the mended ground; outputs in `r2/`)
+- Scripts now read the places from the blueprint (`P` in `lib.mjs`); `LEVEL_DIR=<folder>` points them at round 1's ground (git 2bc399e).
+- Cellar (`cellar.mjs`, `r2/out_cellar*.txt`): 14,558 Builds taken at 1/60, 1/30, 1/20, 1/120 s, three crowds, three builders: all bring home everybody alive. Taken only facing left, x 314 to 343.
+- Shaft (`shaft2.mjs`, `shaft3.mjs`): no second stair: all die at y 650, nobody on the bank. Second stair: holds from x 70 to 140; from 141 to 157 it ends over the bank and the three die after being on it.
+- Round 2 done: one-Build scan, late starts, second Build anywhere (`nopit2.mjs`), 36,000 random plays: no pass without the pit. Grid for point c, fine starts, odd plays (`odd2.mjs`), one wrong tap, fuzz,
+  hollow, job map: nothing new. One leftover of F4: N1 in `REPORT2.md`. DONE.

@@ -1,0 +1,16 @@
+x 161.8: stair ends at x 34, y 294, over the open shaft; 3 die at 28.35s,29.6s,30.67s; been on the bank: -
+x 160.2: stair ends at x 33, y 294, over the open shaft; 3 die at 28.4s,29.65s,30.72s; been on the bank: -
+x 158.6: stair ends at x 31, y 294, over the open shaft; 3 die at 28.48s,29.73s,30.78s; been on the bank: 1,2,3
+x 156.9: stair ends at x 29, y 294, 26 above the bank; 3 die at 30.78s,32.15s,33.03s; been on the bank: 1,2,3
+x 155.3: stair ends at x 28, y 294, 25 above the bank; 3 die at 30.77s,32.13s,33.02s; been on the bank: 1,2,3
+x 153.7: stair ends at x 26, y 294, 23 above the bank; 3 die at 30.77s,32.13s,33.02s; been on the bank: 1,2,3
+x 152.1: stair ends at x 25, y 294, 22 above the bank; 3 die at 30.75s,32.12s,33s; been on the bank: 1,2,3
+x 150.4: stair ends at x 23, y 294, 20 above the bank; 3 die at 30.73s,32.1s,32.98s; been on the bank: 1,2,3
+x 148.8: stair ends at x 21, y 294, 18 above the bank; 3 die at 30.73s,32.1s,32.98s; been on the bank: 1,2,3
+x 147.2: stair ends at x 20, y 294, 17 above the bank; 3 die at 30.72s,32.08s,32.97s; been on the bank: 1,2,3
+x 145.5: stair ends at x 18, y 294, 15 above the bank; 3 die at 30.7s,32.07s,32.95s; been on the bank: 1,2,3
+x 143.9: stair ends at x 16, y 294, 13 above the bank; 3 die at 30.7s,32.07s,32.95s; been on the bank: 1,2,3
+x 142.3: stair ends at x 15, y 294, 12 above the bank; 3 die at 30.68s,32.05s,32.93s; been on the bank: 1,2,3
+x 140.7: stair ends at x 13, y 294, 10 above the bank; 3 die at 30.67s,32.03s,32.92s; been on the bank: 1,2,3
+x 139.0: stair ends at x 12, y 294, 9 above the bank; 0 die; been on the bank: 1,2,3
+x 137.4: stair ends at x 10, y 294, 7 above the bank; 0 die; been on the bank: 1,2,3

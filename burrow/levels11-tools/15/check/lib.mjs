@@ -1,7 +1,7 @@
 // lib.mjs: the checker's own harness on engine/rules.js. Nothing of the builder's tools is used here.
 import fs from 'node:fs';
 import * as R from '/home/claude/work/critter/engine/rules.js';
-const D = '/home/claude/work/critter/levels/waiting-pit/';
+const D = process.env.LEVEL_DIR ?? '/home/claude/work/critter/levels/waiting-pit/';      // (round 1's ground is in git: commit 2bc399e)
 export const level = JSON.parse(fs.readFileSync(D + 'level.json', 'utf8'));
 export const cells = new Uint8Array(fs.readFileSync(D + 'mask.bin'));
 export const W = level.size.w, H = level.size.h;
@@ -15,6 +15,10 @@ if (CURED) {
   for (let y = 575; y < 606; y++) for (let x = 289; x < 299; x++) set(x, y, 3);
 }
 export {R};
+// Where things are, from the blueprint: round 2's ground has a wall in the cellar (WX), round 1's had a gap.
+const geo = JSON.parse(fs.readFileSync(D + 'blueprint.json', 'utf8')).geometry;
+export const NEW = geo.WX !== undefined;
+export const P = NEW ? {cx: geo.WX + 1, cy0: 560, cy1: 600, xb: 330, shaft: geo.L + 4, water: geo.W1, floor: 560} : {cx: 271, cy0: 568, cy1: 580, xb: 310, shaft: 60, water: 383, floor: 590};
 const Y0 = 200 * W, Y1 = 700 * W;                       // only these rows can change (the scan below checks nothing else does)
 let proto = R.createGame(level, cells);
 let pristine = {solid: proto.grid.solid.slice(), wood: proto.grid.wood.slice(), dug: proto.grid.dug.slice(), stair: proto.grid.stair.slice()};

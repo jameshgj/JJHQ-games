@@ -1,11 +1,11 @@
 // Fuzz for claim 5: the sensible play with a few odd taps at odd moments; watches for hanging in the air, feet inside ground, being boxed in, and where the ones left behind end.
 // node inv.mjs games seed
-import {fresh, clone, drop, run, tap, walks, R, sum, where, place} from './lib.mjs';
+import {fresh, clone, drop, run, tap, walks, R, sum, where, place, P} from './lib.mjs';
 import {player, zone} from './onewrong.mjs';
 const games = +(process.argv[2] ?? 500), rnd = R.createRandom(+(process.argv[3] ?? 1)); const pick = (a) => a[Math.floor(rnd() * a.length)], U = (a, b) => a + rnd() * (b - a);
 const bad = [], ends = {}, homes = {};
 for (let g = 0; g < games; g++) {
-  const dt = pick([1 / 60, 1 / 60, 1 / 30, 1 / 20]), X1 = U(318, 382.9), X2 = U(97, 136), s = fresh(), m = {}, H = {}; const extra = [];
+  const dt = pick([1 / 60, 1 / 60, 1 / 30, 1 / 20]), X1 = U(318, P.water - 0.1), X2 = U(97, 136), s = fresh(), m = {}, H = {}; const extra = [];
   const k = Math.floor(rnd() * 5); for (let i = 0; i < k; i++) extra.push({t: U(1, 60), job: pick(['build', 'dig', 'tunnel', 'build']), both: rnd() < 0.2});
   extra.sort((a, b) => a.t - b.t); let i = 0, noted = new Set();
   while (!s.over && s.time < 170) {
