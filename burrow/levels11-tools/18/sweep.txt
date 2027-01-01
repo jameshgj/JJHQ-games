@@ -1,0 +1,1 @@
+both-sides: need 8 of 10, jobs guard 2, tunnel 1, glide 2, build 1; the demo: all (10 home)
