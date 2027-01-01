@@ -542,6 +542,25 @@ For each level:
    soil detail).
 Hand back on your branch: the files of step 1 in `burrow/game/levels/<name>/`, the sheets, and in the handoff note per
 level: render time, misalignment, file sizes, what does not read right and what you did about it.
+FOR LEVEL 10 (`home-before-dark`; added 31 Dec, 16:34; its ground became final at 16:30, and its `start.jpg` is the flat
+picture of that ground until yours replaces it). It has the three things the plain standard draws badly, and the chat
+that made Level 7's picture has already taught the tool to draw them. Do not invent your own cure:
+- Before anything else: `git fetch origin work/critter-escape-picture-7`, then read
+  `git show FETCH_HEAD:handoff/critter-escape-picture-7.md` (its first section is written for you) and apply its patch
+  to YOUR copy of the tool: `git show FETCH_HEAD:handoff/critter-escape-picture-7-render.diff > /tmp/p7.diff && (cd /home/claude/work/critter &&
+  git apply -p3 /tmp/p7.diff)` (tried by the lead at 16:34 on the tool as it is on `studio`: it applies). If `studio` already carries
+  the options `--deep` and `--water` in `tools/render_level.py` when you start, the lead has joined them: use the tool
+  as it is and skip the patch.
+- Render Level 10 as Level 7's final picture was rendered: `--shade 32 --lining 2 --deep --water <the four numbers its
+  note gives as final>` and `--tile-from` only if Level 10's bridge ends close to its door (it does not: the door is in
+  the bottom chamber). Fetch that branch once more just before your FINAL render and use the numbers its note gives
+  then: if they changed, yours change with them. Level 10's deadly drop is the long open shaft on the left (260 units,
+  under open sky, lined with ice on its inner side); its water is the pool on the top floor, walled in ice.
+- Judge your picture beside Level 7's (`burrow/game/levels/hold-the-line/start.jpg` on that branch) and Level 6's (on
+  `studio`): the water, the drop, the caves and the ice must read as the same world. Put the three side by side on your
+  sheet.
+- The level gives one Build, one stair over the pool: check on your page shots that the stair's steps are drawn clear
+  of the ice block on the far bank and that the door's tile does not hide a lemming at the door.
 Only if your prompt says "and the older five": also write re-encoded COPIES of `start.jpg` for `dig-down`, `stand-guard`,
 `soft-landing`, `turn-back` and `level1` (and `levels/level1/built.jpg`) at the same 400 KB setting into
 `burrow/playtests/2026-12-31-pictures/reencoded/<name>/` (never touch the originals), with a sheet `reencoded.jpg` of

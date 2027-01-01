@@ -1,0 +1,12 @@
+# Check 2 progress (Claude Opus 5.6)
+- Setup: scripts copied from check/. Note: a left-over `node d.mjs 3 0` of the first checker (pid 21324) is still running on this machine (endless loop, its `break` never comes); not mine, left alone.
+- 1 done: no pass without a Guard found. One Build alone: at most 4 (p1a). WITH Digs on the stair: up to 6 home (p1d/p1e, six.mjs), so "at most 4" is wrong, but 6 also is the ceiling when Dig is mashed every frame with endless Digs (mash.mjs). Random whole-level plays p1c: to be finished.
+- 2a done: no tap for 200 s, Build at 160..238: nobody lost, all off the block (far0.mjs, 30/60/20 fps). 239, 240: Build loses 8-9.
+- 2b in hand: extra Guard/Dig (g.mjs).
+- 2b: extra Guard near the pool, Build 160/196/238 every 3rd frame: 0 drowned, 10 home in r2/r10/stand/hold (g_*_near.log). Sending the shaft's own guard first while the extra one stands loses up to 10 to the shaft.
+- 1 random p1c_101: 15000 plays, 0 passes.
+- 3 done: c, d, d2 re-run (cs.txt, d_3_0.json, d2.log): same as before; RB order reaches 10 at 36/36 places.
+- 4: e4 (Dig/Tunnel anywhere, Build 196): 0 lost, moved 100/100 ten home; dbl 196 (double taps) 13858 plays, 8 stuck (two Digs at x 100 floor 574, both wasted on ice); tt2 0 walls; dl 10 home to 40 s; g_196_all 14178 plays 9 lose one.
+- 4 Build misplaced (b1, early): after a wrong first Guard a Build walking LEFT = 0 home always; walking RIGHT from x<=147 = stair too short, 0 home.
+- running: run2.sh (stairdig, e4 238/160, dbl 238 at 60 fps, p1c 202), run3.sh (mash2, g all 238/160)
+- ALL DONE: see REPORT.md. New fault: Dig on the stair drowns the band for Builds at x 208-216 and 226-237.

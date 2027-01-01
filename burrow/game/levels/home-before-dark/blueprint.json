@@ -3,19 +3,21 @@
  "kicker": "Level 10",
  "start": "It is a long way home, over water and far down. Eight must get home. Try for all ten.",
  "allHome": "All ten are home.",
- "lostHint": "Cross the water, then go down a floor at a time.",
+ "lostHint": "Hold the drop, cross the water, then go down a floor at a time.",
  "total": 10,
  "need": 8,
  "jobs": {
   "guard": 2,
-  "build": 2,
+  "build": 1,
   "dig": 4,
   "tunnel": 2
  },
  "spawn": {
-  "x": 168,
+  "x": 160,
   "y": 300,
-  "dir": 1
+  "dir": 1,
+  "first": 0.6,
+  "every": 0.9
  },
  "door": {
   "x": 318,
@@ -26,15 +28,15 @@
   {
    "text": "Build over the water.",
    "at": [
-    196,
+    194,
     274
    ]
   },
   {
-   "text": "Guard the hollow behind.",
+   "text": "Guard the drop behind.",
    "at": [
-    125,
-    240
+    130,
+    280
    ]
   },
   {
@@ -113,11 +115,11 @@
    "mat": "air",
    "poly": [
     [
-     96,
+     14,
      199
     ],
     [
-     112,
+     30,
      185
     ],
     [
@@ -133,41 +135,8 @@
      300
     ],
     [
-     96,
+     14,
      300
-    ]
-   ]
-  },
-  {
-   "mat": "air",
-   "poly": [
-    [
-     20,
-     200
-    ],
-    [
-     34,
-     186
-    ],
-    [
-     106,
-     186
-    ],
-    [
-     106,
-     300
-    ],
-    [
-     96,
-     300
-    ],
-    [
-     40,
-     338
-    ],
-    [
-     20,
-     338
     ]
    ]
   },
@@ -260,11 +229,11 @@
     ],
     [
      286,
-     580
+     574
     ],
     [
      100,
-     580
+     574
     ]
    ]
   },
@@ -300,9 +269,9 @@
   {
    "mat": "ice",
    "rect": [
-    222,
+    226,
     302,
-    302,
+    286,
     344
    ],
    "crisp": true
@@ -310,9 +279,9 @@
   {
    "mat": "air",
    "rect": [
-    232,
+    236,
     296,
-    292,
+    276,
     306
    ],
    "crisp": true
@@ -320,9 +289,9 @@
   {
    "mat": "water",
    "rect": [
-    232,
+    236,
     306,
-    292,
+    276,
     334
    ],
    "crisp": true
@@ -330,9 +299,59 @@
   {
    "mat": "ice",
    "rect": [
-    292,
+    236,
+    302,
+    241,
+    334
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    14,
+    296,
+    54,
+    560
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    54,
+    320,
+    68,
+    604
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    56,
+    270,
+    226,
+    300
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    56,
+    300,
+    226,
+    320
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    276,
+    290,
     280,
-    314,
     302
    ],
    "crisp": true
@@ -340,7 +359,27 @@
   {
    "mat": "ice",
    "rect": [
-    292,
+    290,
+    291,
+    300,
+    302
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    300,
+    282,
+    308,
+    302
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    276,
     300,
     372,
     326
@@ -348,12 +387,42 @@
    "crisp": true
   },
   {
-   "mat": "ice",
+   "mat": "air",
    "rect": [
-    96,
+    308,
+    262,
+    372,
+    300
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    276,
+    262,
+    280,
+    290
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    280,
+    262,
+    290,
+    300
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    290,
+    262,
     300,
-    226,
-    328
+    291
    ],
    "crisp": true
   },
@@ -388,36 +457,12 @@
    "crisp": true
   },
   {
-   "mat": "ice",
-   "poly": [
-    [
-     20,
-     338
-    ],
-    [
-     40,
-     338
-    ],
-    [
-     96,
-     300
-    ],
-    [
-     100,
-     300
-    ],
-    [
-     100,
-     318
-    ],
-    [
-     44,
-     356
-    ],
-    [
-     20,
-     356
-    ]
+   "mat": "air",
+   "rect": [
+    256,
+    410,
+    286,
+    440
    ],
    "crisp": true
   },
@@ -435,9 +480,9 @@
    "mat": "ice",
    "rect": [
     100,
-    580,
+    574,
     200,
-    600
+    594
    ],
    "crisp": true
   }
@@ -458,11 +503,19 @@
   "soil": [
    130,
    800
+  ],
+  "water": [
+   256,
+   354
   ]
  },
  "burrow": {
-  "x": 168,
+  "x": 160,
   "y": 300,
   "flip": false
+ },
+ "pin": {
+  "x": 168,
+  "y": 300
  }
 }

@@ -1,0 +1,8 @@
+build #0 x 196 y 300 t 2.2
+guard #1 x 146 y 300 t 5.4
+dig1 #0 x 400 y 301 t 16.1
+tunnel #0 x 339 y 440 t 31.0
+dig2 #0 x 165 y 439 t 41.9
+dig3 #6 x 215 y 569 t 50.4
+release #1 x 146 y 300 t 62.4
+home 10 time 104.3

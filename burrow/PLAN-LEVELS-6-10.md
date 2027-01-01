@@ -596,3 +596,29 @@ worker owns.
   on a second: PASS. The mended tests are in `burrow/game/tests/`. Not run again after the last test edit: random play
   and the real-touch wins (they are lists C and D of the full test). A third server restart, at about 16:20, cut the
   coordinator's turn; nothing was lost.
+- 16:34, LEVEL 10 JOINED (rows L10 and LV10 done; its chat ran 09:53 to 16:30 on the lead's model, two rounds, each
+  checked by an Opus helper that did not build it; its files were copied, never its commits, which carry a chat link).
+  The shape now: a long open shaft on the left (a fall of 260, under open sky, lined with ice), burrow at x 160, a
+  smaller pool walled in ice with a jagged ice block on its far bank, three chambers and the door in the soil below.
+  Jobs: Guard 2, Dig 4, Tunnel 2, and ONE Build (the mock-up James approved says two: with two, the level could be
+  passed with no Guard, and a wasted spare Build stranded or drowned the band). Its solution brings ten home in 103.2 s.
+  Its proofs: no taps, first death at 3.67 s; a Guard on the first, second or third one coming back saves ten, nine,
+  eight; a Build anywhere from the burrow to the water's edge crosses; a wrong first Guard can be answered with the
+  second; no Dig or Tunnel row loses anybody; fuzz 4000 games, 0 failed. Here: `sim` ten home in 103.204 s,
+  `rules_fair` 480, a fresh pack `out/preview_ten_k`, `check_packed` 62. The coordinator looked at its masks picture
+  and the page at phone size: accepted, with the one Build.
+  WHAT IT FOUND IN THE RULES (for the rules pass that follows job R8b; none of it is the level's to cure):
+  (1) MUST BE MENDED BEFORE THIS BUILD SHIPS. A stair piece marks the ice it overlaps as wood, and a Dig then takes
+  that ice as diggable: a Dig tapped on a lemming on the stair's foot is taken, cuts the stair, and the band walks into
+  the water (668 such taps lost somebody on Level 10). TAPS R1 already says it must be refused ("if ice or stone would
+  stop the whole bite, it is refused"). Levels 7 and 9 have stairs from ice over water too.
+  (2) Two lemmings tunnelling a few units apart can leave a wall one cell thick with both Tunnels spent, where ice lies
+  at the far foot (6 of 1,504 second taps on its first shape; Level 10's new shape keeps away from it; Level 9 has two
+  Tunnels). To be tried in the same pass; if it does not yield quickly, it waits for the next version and is written
+  in TAPS as open.
+  (3) Small: a Dig at a wall's foot where a sliver of snow lies on ice is taken and spent (12 of 31,392 double taps).
+  Left.
+  Also from its note: Levels 7 and 9 very likely can be passed with no Guard by using the spare Build as a wall (for
+  Level 7 the coordinator accepted that on 31 Dec: a second way through is not a fault). Left.
+  NEXT: row P10 (Level 10's picture) is ready and the queue task is run once for it; its brief now tells it to take
+  Level 7's chat's way of drawing water in ice and a deadly drop (the patch applies to the tool on `studio`: tried).

@@ -1,0 +1,1 @@
+import fs from 'node:fs';for(const f of ['c196.json','call.json'])for(const {BX,res} of JSON.parse(fs.readFileSync(f))){let o='';for(const k of [0,1,2,3]){const r=(res[k]||[]).filter(e=>e.x<=159.7);o+=` #${+k+1}: ${[...new Set(r.map(e=>e.home+(e.over?'':'open')))].join('/')} (n${r.length}, ${r.length?(r.at(-1).t-r[0].t).toFixed(1):''}s)`;}console.log(BX,o);}

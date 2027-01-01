@@ -12,7 +12,7 @@
     "label": "Home Before Dark: a cutaway of snow over soil with small lemmings",
     "start": "It is a long way home, over water and far down. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
-    "lostHint": "Cross the water, then go down a floor at a time.",
+    "lostHint": "Hold the drop, cross the water, then go down a floor at a time.",
     "fact": ""
   },
   "total": 10,
@@ -24,12 +24,12 @@
     "slant": 0,
     "climb": 0,
     "glide": 0,
-    "build": 2
+    "build": 1
   },
   "spawn": {
     "first": 0.6,
-    "every": 1.5,
-    "x": 168,
+    "every": 0.9,
+    "x": 160,
     "y": 300,
     "dir": 1
   },
@@ -47,7 +47,7 @@
     "lowLead": 0
   },
   "burrow": {
-    "x": 168,
+    "x": 160,
     "y": 300,
     "flip": false
   }

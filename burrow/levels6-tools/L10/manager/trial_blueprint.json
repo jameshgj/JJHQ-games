@@ -1,0 +1,481 @@
+{
+ "name": "Home Before Dark",
+ "kicker": "Level 10",
+ "start": "It is a long way home, over water and far down. Eight must get home. Try for all ten.",
+ "allHome": "All ten are home.",
+ "lostHint": "Hold the drop, cross the water, then go down a floor at a time.",
+ "total": 10,
+ "need": 8,
+ "jobs": {
+  "guard": 2,
+  "build": 1,
+  "dig": 4,
+  "tunnel": 2
+ },
+ "spawn": {
+  "x": 160,
+  "y": 300,
+  "dir": 1,
+  "first": 0.6,
+  "every": 0.9
+ },
+ "door": {
+  "x": 318,
+  "y": 720
+ },
+ "teaches": "Everything from the four levels before, in two halves.",
+ "solution": [
+  {
+   "text": "Build over the water.",
+   "at": [
+    194,
+    274
+   ]
+  },
+  {
+   "text": "Guard the drop behind.",
+   "at": [
+    130,
+    280
+   ]
+  },
+  {
+   "text": "Dig down, right of the ice.",
+   "at": [
+    415,
+    274
+   ]
+  },
+  {
+   "text": "Tunnel through the wall.",
+   "at": [
+    345,
+    414
+   ]
+  },
+  {
+   "text": "Dig where there is no ice.",
+   "at": [
+    160,
+    414
+   ]
+  },
+  {
+   "text": "Dig once more, down to the door.",
+   "at": [
+    225,
+    554
+   ]
+  },
+  {
+   "text": "Send the guard home last.",
+   "at": [
+    330,
+    690
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "mat": "snow",
+   "band": [
+    0,
+    480
+   ],
+   "top": 200,
+   "bottom": 740
+  },
+  {
+   "mat": "soil",
+   "band": [
+    0,
+    480
+   ],
+   "top": 660,
+   "bottom": 1040,
+   "wobble": [
+    7,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "band": [
+    0,
+    480
+   ],
+   "top": 975,
+   "bottom": 1040,
+   "wobble": [
+    8,
+    0
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     14,
+     199
+    ],
+    [
+     30,
+     185
+    ],
+    [
+     446,
+     185
+    ],
+    [
+     462,
+     199
+    ],
+    [
+     462,
+     300
+    ],
+    [
+     14,
+     300
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     316,
+     386
+    ],
+    [
+     332,
+     372
+    ],
+    [
+     446,
+     372
+    ],
+    [
+     462,
+     386
+    ],
+    [
+     462,
+     440
+    ],
+    [
+     316,
+     440
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     100,
+     386
+    ],
+    [
+     116,
+     372
+    ],
+    [
+     270,
+     372
+    ],
+    [
+     286,
+     386
+    ],
+    [
+     286,
+     440
+    ],
+    [
+     100,
+     440
+    ]
+   ]
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    286,
+    365,
+    316,
+    442
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     100,
+     526
+    ],
+    [
+     116,
+     512
+    ],
+    [
+     270,
+     512
+    ],
+    [
+     286,
+     526
+    ],
+    [
+     286,
+     574
+    ],
+    [
+     100,
+     574
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     40,
+     666
+    ],
+    [
+     56,
+     652
+    ],
+    [
+     424,
+     652
+    ],
+    [
+     440,
+     666
+    ],
+    [
+     440,
+     720
+    ],
+    [
+     40,
+     720
+    ]
+   ]
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    226,
+    302,
+    286,
+    344
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    236,
+    296,
+    276,
+    306
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "water",
+   "rect": [
+    236,
+    306,
+    276,
+    334
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    236,
+    302,
+    241,
+    334
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    14,
+    296,
+    54,
+    560
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    54,
+    320,
+    68,
+    604
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    56,
+    270,
+    226,
+    300
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    56,
+    300,
+    226,
+    320
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    276,
+    290,
+    300,
+    302
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    300,
+    282,
+    308,
+    302
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    276,
+    300,
+    372,
+    326
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    308,
+    262,
+    372,
+    300
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    286,
+    440,
+    462,
+    466
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "rect": [
+    34,
+    723,
+    446,
+    742
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    316,
+    410,
+    380,
+    440
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    256,
+    410,
+    286,
+    440
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    190,
+    440,
+    286,
+    460
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    100,
+    574,
+    200,
+    594
+   ],
+   "crisp": true
+  }
+ ],
+ "labels": {
+  "ice": [
+   400,
+   456
+  ],
+  "stone": [
+   250,
+   760
+  ],
+  "snow": [
+   60,
+   620
+  ],
+  "soil": [
+   130,
+   800
+  ],
+  "water": [
+   256,
+   354
+  ]
+ },
+ "burrow": {
+  "x": 160,
+  "y": 300,
+  "flip": false
+ },
+ "pin": {
+  "x": 168,
+  "y": 300
+ }
+}

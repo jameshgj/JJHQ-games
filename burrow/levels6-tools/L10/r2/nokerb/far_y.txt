@@ -1,0 +1,14 @@
+demo: home 10 lost 0 t 104.3
+Build at 160 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 165 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 175 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 185 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 196 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 205 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 215 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 225 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 230 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 234 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 236 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 238 : no dig for 200 s: lost 0  | played on to the end: home 10 lost 0
+Build at 239 : no dig for 200 s: lost 9 water@241,310 t5.9 water@241,310 t6.6 water@241,310 t7.7 | played on to the end: home 1 lost 9
