@@ -40,7 +40,7 @@ def poly(m, pts, crisp=True):
     if crisp: s["crisp"] = True
     return s
 yt = C - h1 - slope * (W - n1)          # the top of the scree, at the wall
-cx0, cx1 = sx - 56, sx + 17             # the burrow's small chamber: room for the picture of the hole (54 left of it), and its ledge
+cx1 = sx + 17                           # where the burrow's ledge ends
 # the roof hangs 18.5 to 20 above the run's floor: uneven to look at, and low enough everywhere that no stair fits
 roof = [(cx1 + mouth, 0), (cx1 + mouth + 7, 1.2)] + [(x, 0.7 + 0.8 * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(cx1 + mouth + 14, L - 12, 7)] + [(L - 8, 1.1), (L + over, 0)]
 shapes = [
@@ -53,8 +53,8 @@ shapes = [
     poly("air", [[E + 4, S + thick], [E - 44, S + thick], [plug1 + 24, F0 - gallery - 2], [plug1, F0 - gallery + 10], [plug1, F0], [E + 4, F0]], False),
     # the door's room
     poly("air", [[dx0, F0 - gallery + 12], [dx0 + 14, F0 - gallery], [plug0 - 14, F0 - gallery], [plug0, F0 - gallery + 12], [plug0, F0], [dx0, F0]], False),
-    # the chamber
-    poly("air", [[cx0, S - up - ch + 12], [cx0 + 14, S - up - ch], [cx1 - 10, S - up - ch], [cx1, S - up - ch + 10], [cx1, S - up], [cx0, S - up]], False),
+    # a small dome over the burrow hole
+    poly("air", [[sx - 24, S - up - 27], [sx - 20, S - up - ch + 10], [sx - 8, S - up - ch], [cx1 - 8, S - up - ch], [cx1, S - up - ch + 12], [cx1, S - up], [sx, S - up], [sx, S - up - 27]], False),
     # the rock: a wall on the right that goes down to the bed of the picture (painted after the air, so that the cleft's
     # back wall stays snow). Kept 6 units off the cleft; the exact edge is drawn below
     poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E + 24, C + 90], [E + 2, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
@@ -68,7 +68,6 @@ shapes = [
     poly("ice", [[cx1 + mouth, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
     # right behind the hole stands a bank (ice at its face, snow behind): the burrow's own picture hides it. Nobody can walk
     # back past the hole, so every spot on the ledge is within a twig's reach of the bank or the run's roof: no Build there
-    poly("snow", [[cx0 - 6, S - up + 4], [cx0 - 6, S - up - 19], [cx0 + 14, S - up - 25], [sx - 4, S - up - 26], [sx - 4, S - up + 4]], False),
     rect("ice", sx - 7, S - up - 25, sx, S - up + 2),
     rect("ice", sx - 7, S - up, cx1, S + 12),                            # the ledge: no tunnel back
     rect("air", sx, S - up - 30, cx1, S - up),                           # where they come out, exact
