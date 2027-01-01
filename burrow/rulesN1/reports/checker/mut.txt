@@ -1,0 +1,17 @@
+none            new long-way-round failed games 0 
+none            old long-way-round failed games 0 
+no match aloneCuts if (here !== 'stair') return false;
+  co
+no match aloneCuts if (here === 'stair') return 'nothing'; 
+no match aloneCuts if (twigs ? 'stair'
+aloneCuts       new long-way-round failed games 0 
+aloneCuts       old long-way-round failed games 0 
+noBiteNoRefuse  new long-way-round failed games 0 
+noBiteNoRefuse  old long-way-round failed games 64 a spent Dig, Tunnel or Slant removed no ground x64
+no match tenthSliver   const why = carve(state, Math.min(nx, 
+tenthSliver     new long-way-round failed games 0 
+tenthSliver     old long-way-round failed games 0 
+oldFloor        new long-way-round failed games 3 a Tunnel stopped short of its work x3
+oldFloor        old long-way-round failed games 0 
+noReach         new long-way-round failed games 4 whoever follows a builder falls before its stair x4
+noReach         old long-way-round failed games 0 

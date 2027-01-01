@@ -1,0 +1,2 @@
+hold-the-line 357.80 to 357.90 r0 taken 1/9 | rB taken 10/0
+hold-the-line 358.00 to 358.20 r0 taken 1/9 | rB taken 1/9

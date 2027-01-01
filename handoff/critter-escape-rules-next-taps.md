@@ -29,7 +29,7 @@ the stair's foot (R2), the longer stay at the door (E1).
 
 | line | now |
 |---|---|
-| Two workers on one ground (a job spent with nothing cut; a Tunnel on a thin floor another digs; a Build whose ground a neighbour cuts) | @@TWO@@ |
+| Two workers on one ground (a job spent with nothing cut; a Tunnel on a thin floor another digs; a Build whose ground a neighbour cuts) | CLOSED by `23e7994`: 22,000 random games on the joined rules, 0 failed; the checker's own game of a Build spent with nothing laid (`level1` 21100059) passes too |
 | A Dig on a stair near ice is taken, walks a few units aside and is handed back | STAYS OPEN, unchanged: Level 9, 28 of 28 taken are handed back, Level 10, 60 of 60, Level 7, 14 of 104 (`gb.mjs`). Nothing is spent. The cure the checker offered: `clearSpot()` offers a spot only where `bite()` says 'cut' |
 | A Tunnel refused on a stair sometimes says "There is nothing there to dig." | CLOSED by `2d0bb6d` |
 | The Tunnel at the wall a stair leads to: a sliver, or refused within reach | CLOSED by `1872a0a` and `49011fe`: 201 of 201 tries are full tunnels; no sliver on First Snow, Level 9 or Level 10 |
@@ -41,7 +41,9 @@ the stair's foot (R2), the longer stay at the door (E1).
 - Where an icy floor rises by one row just ahead, a Tunnel is refused with "Ice and stone cannot be dug." though the wall ahead is snow;
   on Level 10's second floor about one tap in six. A cure is offered: `burrow/rules8b/offered/ice-floor.patch` on
   `work/critter-escape-rules-8b`. It applies cleanly to the joined files (checked with `git apply --check` only, not run).
-- A Slant at the end of a stair can cut stair pieces for nothing. @@SLANT@@
+- A Slant at the end of a stair can cut stair pieces for nothing. Random game `level1` 13100110 shows it, on the joined rules as on those of today. (The made-up case `c317.mjs` is handed back now.)
+- A Dig near the end of a stair can take stair pieces for more than a second before it reaches ground: random game `level1` 21100581, the
+  same on every version of 31 Dec. Not traced.
 - A wall with a thin skin of snow before ice is taken, and the Tunnel spent on the skin.
 - A Dig on a stair's end that touches ground can cut it, the new twig too.
 - A lemming in a pocket at the picture's edge may read "No wall ahead to tunnel." where the edge's line is meant; seen only on levels

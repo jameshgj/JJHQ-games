@@ -1,0 +1,45 @@
+dig-down_23 0 []
+dig-down_67 0 []
+hold-the-line_23 0 []
+hold-the-line_67 0 []
+home-before-dark_23 0 []
+home-before-dark_67 0 []
+level1_23 0 []
+level1_311 0 []
+level1_67 0 []
+level1_733 0 []
+long-way-round_23 0 []
+long-way-round_67 0 []
+soft-landing_23 0 []
+soft-landing_67 0 []
+stand-guard_23 0 []
+stand-guard_67 0 []
+turn-back_23 0 []
+turn-back_67 0 []
+two-ways-down_23 0 []
+two-ways-down_67 0 []
+up-and-over_23 0 []
+up-and-over_67 0 []
+failed games 0 {}
+dig-down: 1000 games, won 452, lost 38, stuck at 400 s 510 (passed 456, finish() 19); 49404 actions (2199 jobs taken, 0 releases); stuck flag withdraw
+dig-down: 1000 games, won 456, lost 44, stuck at 400 s 500 (passed 458, finish() 27); 48681 actions (2248 jobs taken, 0 releases); stuck flag withdraw
+hold-the-line: 1000 games, won 205, lost 702, stuck at 400 s 93 (passed 212, finish() 5); 19082 actions (2485 jobs taken, 1126 releases); stuck flag w
+hold-the-line: 1000 games, won 203, lost 721, stuck at 400 s 76 (passed 209, finish() 5); 18988 actions (2498 jobs taken, 1136 releases); stuck flag w
+home-before-dark: 1000 games, won 174, lost 500, stuck at 400 s 326 (passed 177, finish() 11); 35598 actions (3806 jobs taken, 1024 releases); stuck f
+home-before-dark: 1000 games, won 193, lost 507, stuck at 400 s 300 (passed 195, finish() 15); 39256 actions (3863 jobs taken, 1063 releases); stuck f
+level1: 1000 games, won 165, lost 142, stuck at 400 s 693 (passed 178, finish() 17); 57669 actions (10817 jobs taken, 944 releases); stuck flag withdr
+level1: 1000 games, won 178, lost 152, stuck at 400 s 670 (passed 188, finish() 19); 52574 actions (10506 jobs taken, 887 releases); stuck flag withdr
+level1: 1000 games, won 155, lost 159, stuck at 400 s 686 (passed 163, finish() 23); 56298 actions (10781 jobs taken, 976 releases); stuck flag withdr
+level1: 1000 games, won 161, lost 136, stuck at 400 s 703 (passed 176, finish() 27); 55141 actions (10713 jobs taken, 934 releases); stuck flag withdr
+long-way-round: 1000 games, won 193, lost 560, stuck at 400 s 247 (passed 199, finish() 8); 32595 actions (3451 jobs taken, 1019 releases); stuck flag
+long-way-round: 1000 games, won 200, lost 559, stuck at 400 s 241 (passed 203, finish() 13); 32167 actions (3412 jobs taken, 1050 releases); stuck fla
+soft-landing: 1000 games, won 474, lost 526, stuck at 400 s 0 (passed 474, finish() 4); 24455 actions (5893 jobs taken, 0 releases); stuck flag withdr
+soft-landing: 1000 games, won 475, lost 525, stuck at 400 s 0 (passed 475, finish() 7); 24496 actions (5916 jobs taken, 0 releases); stuck flag withdr
+stand-guard: 1000 games, won 206, lost 665, stuck at 400 s 129 (passed 219, finish() 6); 24022 actions (2126 jobs taken, 1177 releases); stuck flag wi
+stand-guard: 1000 games, won 218, lost 670, stuck at 400 s 112 (passed 232, finish() 10); 23693 actions (2211 jobs taken, 1240 releases); stuck flag w
+turn-back: 1000 games, won 381, lost 338, stuck at 400 s 281 (passed 395, finish() 7); 33554 actions (2658 jobs taken, 1169 releases); stuck flag with
+turn-back: 1000 games, won 353, lost 355, stuck at 400 s 292 (passed 368, finish() 14); 32767 actions (2746 jobs taken, 1204 releases); stuck flag wit
+two-ways-down: 1000 games, won 212, lost 26, stuck at 400 s 762 (passed 213, finish() 15); 56479 actions (5481 jobs taken, 0 releases); stuck flag wit
+two-ways-down: 1000 games, won 209, lost 35, stuck at 400 s 756 (passed 210, finish() 28); 56012 actions (5571 jobs taken, 0 releases); stuck flag wit
+up-and-over: 1000 games, won 508, lost 18, stuck at 400 s 474 (passed 562, finish() 18); 47469 actions (2308 jobs taken, 0 releases); stuck flag withd
+up-and-over: 1000 games, won 510, lost 24, stuck at 400 s 466 (passed 556, finish() 26); 45576 actions (2358 jobs taken, 0 releases); stuck flag withd

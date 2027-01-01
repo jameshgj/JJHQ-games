@@ -1,0 +1,7 @@
+long-way-round {"n":1134,"new T":1040,"back 0":875,"new noRoom":94,"brink":295,"old hole":165,"back 2":100,"back 1":65,"loses more":10,"loses fewer":30}
+   ["loses more",{"x":296.02,"y":346,"dir":1},2,0,1]
+   ["loses more",{"x":296.25,"y":346,"dir":1},2,0,1]
+   ["loses more",{"x":296.5,"y":346,"dir":1},2,0,1]
+   ["loses more",{"x":296.75,"y":346,"dir":1},2,0,1]
+   ["loses more",{"x":296.98,"y":346,"dir":1},2,0,1]
+   ["loses more",{"x":297.02,"y":346,"dir":1},2,0,1]

@@ -1,0 +1,2 @@
+hold-the-line r0 builds 375 not ten home 144 furthest x 357.96 356.57:1/9 357.31:1/9 356.64:1/9 357.38:1/9 356.71:1/9 357.45:1/9 356.03:1/9 356.78:1/9
+hold-the-line rB builds 375 not ten home 0 furthest x 357.96 

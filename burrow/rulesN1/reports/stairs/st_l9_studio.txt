@@ -1,0 +1,19 @@
+build 172 no extra tap: 10 home | taken {"tunnel":65} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 176 no extra tap: 10 home | taken {"tunnel":59} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 180 no extra tap: 10 home | taken {"tunnel":58} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 184 no extra tap: 10 home | taken {"tunnel":50} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 188 no extra tap: 10 home | taken {"tunnel":49} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 192 no extra tap: 10 home | taken {"tunnel":49} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 196 no extra tap: 10 home | taken {"tunnel":46} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 200 no extra tap: 10 home | taken {"tunnel":46} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 204 no extra tap: 10 home | taken {"tunnel":40} | lost somebody {} | cut ice/stone {} | on a stair: taken {} lost {}
+build 208 no extra tap: 10 home | taken {"dig":9} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":9} lost {}
+build 212 no extra tap: 10 home | taken {"dig":3,"tunnel":58} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":3} lost {}
+build 216 no extra tap: 10 home | taken {"dig":3,"tunnel":189} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":3} lost {}
+build 220 no extra tap: 10 home | taken {"dig":1,"tunnel":68} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":1} lost {}
+build 224 no extra tap: 10 home | taken {"dig":19,"tunnel":61} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":19} lost {}
+build 228 no extra tap: 10 home | taken {"dig":36,"tunnel":148} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":36} lost {}
+build 232 no extra tap: 10 home | taken {"dig":43,"tunnel":151} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":43} lost {}
+build 236 no extra tap: 10 home | taken {"dig":39,"tunnel":174} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":39} lost {}
+build 240 no extra tap: 10 home | taken {"dig":37,"tunnel":176} | lost somebody {} | cut ice/stone {} | on a stair: taken {"dig":37} lost {}
+TOTAL taken {"tunnel":1487,"dig":190} lost somebody {} cut ice/stone {} | on a stair: taken {"dig":190} lost {}

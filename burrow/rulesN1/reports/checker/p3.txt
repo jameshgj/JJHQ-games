@@ -1,0 +1,21 @@
+{
+  'any n': 3487,
+  'any taken': 2759,
+  'any back 0': 2643,
+  'brink n': 2056,
+  'brink taken': 1615,
+  'brink back 0': 720,
+  'brink back 1': 406,
+  'old: follower fell in hole': 926,
+  'brink back 2': 489,
+  'any back 2': 79,
+  'any loses fewer': 29,
+  'brink loses fewer': 202,
+  'brink loses more': 99,
+  'any back 1': 37,
+  'any loses more': 19,
+  'brink builder lost': 24,
+  'any builder lost': 7,
+  'brink taken>R:noRoom (old: followers dead 0, fell in hole 3)': 1,
+  'brink taken>R:noRoom (old: followers dead 0, fell in hole 0)': 1
+}

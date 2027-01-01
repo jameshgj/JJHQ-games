@@ -1,0 +1,2 @@
+long-way-round 240.80 to 240.90 r0 taken 1/9 | rB taken 10/0
+long-way-round 241.00 to 241.20 r0 taken 1/9 | rB taken 1/9

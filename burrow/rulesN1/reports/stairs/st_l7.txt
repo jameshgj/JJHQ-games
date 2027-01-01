@@ -1,0 +1,12 @@
+build 330 no extra tap: 10 home | taken {"dig":335,"slant":307} | lost somebody {"slant":185,"dig":299} | cut ice/stone {} | on a stair: taken {"dig":66,"slant":38} lost {"dig":66,"slant":8}
+build 332 no extra tap: 10 home | taken {"dig":328,"slant":307,"tunnel":244} | lost somebody {"slant":176,"dig":291} | cut ice/stone {} | on a stair: taken {"dig":57,"slant":36,"tunnel":189} lost {"dig":57,"slant":6}
+build 334 no extra tap: 10 home | taken {"dig":318,"slant":301} | lost somebody {"slant":170,"dig":283} | cut ice/stone {} | on a stair: taken {"dig":48,"slant":31} lost {"dig":48,"slant":5}
+build 336 no extra tap: 10 home | taken {"dig":307,"slant":300} | lost somebody {"slant":164,"dig":271} | cut ice/stone {} | on a stair: taken {"dig":42,"slant":35} lost {"dig":42,"slant":5}
+build 338 no extra tap: 10 home | taken {"dig":292,"slant":300} | lost somebody {"slant":155,"dig":256} | cut ice/stone {} | on a stair: taken {"dig":33,"slant":41} lost {"dig":33,"slant":5}
+build 340 no extra tap: 10 home | taken {"dig":289,"slant":293} | lost somebody {"slant":148,"dig":244} | cut ice/stone {} | on a stair: taken {"dig":32,"slant":36} lost {"dig":22,"slant":4}
+build 342 no extra tap: 10 home | taken {"dig":313,"slant":273} | lost somebody {"slant":134,"dig":253} | cut ice/stone {} | on a stair: taken {"dig":41,"slant":6} lost {"dig":14,"slant":2}
+build 344 no extra tap: 10 home | taken {"dig":305,"slant":265} | lost somebody {"slant":127,"dig":242} | cut ice/stone {} | on a stair: taken {"dig":37,"slant":8} lost {"dig":8,"slant":2}
+build 346 no extra tap: 10 home | taken {"dig":303,"slant":256} | lost somebody {"slant":119,"dig":233} | cut ice/stone {} | on a stair: taken {"dig":38,"slant":7} lost {}
+build 348 no extra tap: 10 home | taken {"dig":282,"slant":241} | lost somebody {"slant":107,"dig":214} | cut ice/stone {} | on a stair: taken {"dig":38,"slant":13} lost {}
+build 350 no extra tap: 10 home | taken {"dig":275,"slant":238} | lost somebody {"slant":102,"dig":202} | cut ice/stone {} | on a stair: taken {"dig":41,"slant":18} lost {}
+TOTAL taken {"dig":3347,"slant":3081,"tunnel":244} lost somebody {"slant":1587,"dig":2788} cut ice/stone {} | on a stair: taken {"dig":473,"slant":269,"tunnel":189} lost {"dig":290,"slant":37}

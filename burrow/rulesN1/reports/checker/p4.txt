@@ -1,0 +1,64 @@
+r3 {
+  n: 4000,
+  bad: 2442,
+  same: 778,
+  few: 1057,
+  waverLastOut: 701,
+  finished: 479,
+  countWrong: 0,
+  ex: [ [ 0, 'wavers 0' ], [ 2, 'wavers 0' ], [ 5, 'wavers 0' ] ]
+}
+rB {
+  n: 4000,
+  bad: 75,
+  same: 991,
+  few: 1057,
+  waverLastOut: 1389,
+  finished: 484,
+  countWrong: 0,
+  ex: [
+    [ 47, 'did not end: 7' ],
+    [ 202, 'did not end: 7' ],
+    [ 282, 'did not end: 6' ]
+  ]
+}
+dig-down killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+dig-down killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+dig-down killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+dig-down killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+stand-guard killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+stand-guard killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+stand-guard killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+stand-guard killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+soft-landing killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+soft-landing killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+soft-landing killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+soft-landing killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+turn-back killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+turn-back killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+turn-back killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+turn-back killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+level1 killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+level1 killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+level1 killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+level1 killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+up-and-over killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+up-and-over killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+up-and-over killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+up-and-over killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+hold-the-line killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+hold-the-line killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+hold-the-line killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+hold-the-line killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+two-ways-down killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+two-ways-down killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+two-ways-down killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+two-ways-down killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+long-way-round killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+long-way-round killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+long-way-round killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+long-way-round killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.
+home-before-dark killed 0 home 10 over true passed true waver is arrival no. 8 Every one is home.
+home-before-dark killed 1 home 9 over true passed true waver is arrival no. 8 9 home, 1 lost.
+home-before-dark killed 2 home 8 over true passed true waver is arrival no. 8 8 home, 2 lost.
+home-before-dark killed 3 home 7 over true passed false waver is arrival no. none Too many lost. 8 needed, only 7 home.

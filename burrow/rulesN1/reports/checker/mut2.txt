@@ -1,0 +1,7 @@
+no match cutAlone if (here !== 'stair') return false;
+  co
+no match cutAlone if (here === 'stair') return 'nothing'; 
+cutAlone        new home-before-dark failed games 0 
+cutAlone        old home-before-dark failed games 0 
+iceWood         new home-before-dark failed games 0 
+iceWood         old home-before-dark failed games 0 

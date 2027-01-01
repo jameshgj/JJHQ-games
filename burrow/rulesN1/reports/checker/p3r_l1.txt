@@ -1,0 +1,1 @@
+level1 {"n":1293,"brink":405,"new T":1210,"back 0":979,"old hole":205,"back 1":125,"back 2":90,"new noRoom":75,"loses fewer":82,"back -19":1,"back -16":1,"back -13":1,"new walks":8,"back -10":1,"back -7":1,"back -4":1,"back -2":5,"back -1":5}

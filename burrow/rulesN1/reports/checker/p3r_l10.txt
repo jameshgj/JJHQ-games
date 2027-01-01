@@ -1,0 +1,7 @@
+home-before-dark {"n":1166,"brink":275,"new T":1077,"back 0":927,"new noRoom":89,"old hole":150,"back 1":60,"loses fewer":35,"back 2":90,"loses more":10}
+   ["loses more",{"x":278.02,"y":290,"dir":1},2,0,2]
+   ["loses more",{"x":278.25,"y":290,"dir":1},2,0,2]
+   ["loses more",{"x":278.5,"y":290,"dir":1},2,0,2]
+   ["loses more",{"x":278.75,"y":290,"dir":1},2,0,2]
+   ["loses more",{"x":278.98,"y":290,"dir":1},2,0,2]
+   ["loses more",{"x":279.02,"y":290,"dir":1},2,0,2]

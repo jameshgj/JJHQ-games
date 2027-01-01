@@ -1,0 +1,20 @@
+r3 {
+  n: 4000,
+  bad: 2424,
+  same: 805,
+  few: 1014,
+  waverLastOut: 731,
+  finished: 408,
+  countWrong: 0,
+  ex: [ [ 0, 'wavers 0' ], [ 2, 'wavers 0' ], [ 5, 'wavers 0' ] ]
+}
+rB {
+  n: 4000,
+  bad: 0,
+  same: 994,
+  few: 1014,
+  waverLastOut: 1451,
+  finished: 413,
+  countWrong: 0,
+  ex: []
+}

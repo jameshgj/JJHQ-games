@@ -1,0 +1,27 @@
+noA.log:FAIL: E1 level1: the wave is on arrival 8 of 10 and on no other (got 7:0.85)
+noA.log:FAIL: E1 turn-back: the wave is on arrival 8 of 10 and on no other (got 7:0.85)
+noA.log:FAIL: E1: where only seven reach the door nobody gets the longer wave (7 arrived, 1 with it)
+noA.log:785 checks passed, 3 failed
+noB.log:FAIL: R1 dig on the first piece of a stair begun on ice, heading 1, walker going 1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no ice is gone (42 stair cells, 28 cells of ice)
+noB.log:FAIL: R1 slant on the first piece of a stair begun on ice, heading 1, walker going 1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no ice is gone (39 stair cells, 17 cells of ice)
+noB.log:FAIL: R1 dig on the first piece of a stair begun on ice, heading -1, walker going -1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no ice is gone (42 stair cells, 28 cells of ice)
+noB.log:FAIL: R1 slant on the first piece of a stair begun on ice, heading -1, walker going -1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no ice is gone (42 stair cells, 17 cells of ice)
+noB.log:FAIL: R1 dig on the first piece of a stair begun on stone, heading 1, walker going 1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no stone is gone (42 stair cells, 28 cells of stone)
+noB.log:FAIL: R1 slant on the first piece of a stair begun on stone, heading 1, walker going 1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no stone is gone (39 stair cells, 17 cells of stone)
+noB.log:FAIL: R1 dig on the first piece of a stair begun on stone, heading -1, walker going -1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no stone is gone (42 stair cells, 28 cells of stone)
+noB.log:FAIL: R1 slant on the first piece of a stair begun on stone, heading -1, walker going -1: refused, not spent (taken, y 97)
+noB.log:FAIL: R1 and the stair is whole and no stone is gone (42 stair cells, 17 cells of stone)
+noB.log:FAIL: R1 tunnel at ice under a stair, heading 1: refused, not spent, nothing gone (taken, 14 cells of ice)
+noB.log:FAIL: R1 heading 1: the ground itself takes nothing from a box with ice under wood
+noB.log:FAIL: R1 tunnel at ice under a stair, heading -1: refused, not spent, nothing gone (taken, 14 cells of ice)
+noB.log:FAIL: R1 heading -1: the ground itself takes nothing from a box with ice under wood
+noB.log:FAIL: R1 dig beside ice under a stair, heading 1: taken, moved clear of it, no ice gone (y 130, 4 cells of ice)
+noB.log:FAIL: R1 dig beside ice under a stair, heading -1: taken, moved clear of it, no ice gone (y 130, 4 cells of ice)
+noB.log:766 checks passed, 22 failed
