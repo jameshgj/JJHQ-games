@@ -1,0 +1,5 @@
+Build at t 11 to #2 x 176 < -> home 2 lost 0 []
+Build at t 11 to #4 x 241 < -> home 2 lost 1 [{"id":4,"builder":true,"leftGroundAt":[115,294,-1],"t":22.4}]
+Build at t 11 to #6 x 275 > -> home 2 lost 1 [{"id":6,"builder":true,"leftGroundAt":[422,330,1],"t":23.6}]
+Build at t 11.5 to #6 x 288 > -> home 2 lost 1 [{"id":6,"builder":true,"leftGroundAt":[422,330,1],"t":23.6}]
+Build at t 10.43 to #5 x 292 < -> home 2 lost 6 [{"id":5,"builder":true,"leftGroundAt":[157,330,-1],"t":22.5},{"id":6,"builder":false,"leftGroundAt":[157,330,-1],"t":23.6},{"id":9,"builder":false,"leftGroundAt":[157,330,-1],"t":23.6}]

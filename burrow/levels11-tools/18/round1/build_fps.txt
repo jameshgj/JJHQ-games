@@ -1,0 +1,28 @@
+FPS=20
+tunnel in the pit, dir 1 Ice and stone cannot be dug. 68 places 157..224
+tunnel in the pit, dir -1 never there 1 places 157..157
+tunnel in the pit, dir -1 Ice and stone cannot be dug. 68 places 158..225
+tunnel in the pit, dir 1 never there 1 places 225..225
+build dir 1 30..153: 10 home | 154..156: 2 home stuck | 157..170: not given
+build dir -1 30..30: not given | 31..47: refused: No room to build here. | 48..170: 2 home stuck
+FPS=30
+tunnel in the pit, dir 1 Ice and stone cannot be dug. 68 places 157..224
+tunnel in the pit, dir -1 never there 1 places 157..157
+tunnel in the pit, dir -1 Ice and stone cannot be dug. 68 places 158..225
+tunnel in the pit, dir 1 never there 1 places 225..225
+build dir 1 30..153: 10 home | 154..156: 2 home stuck | 157..170: not given
+build dir -1 30..30: not given | 31..47: refused: No room to build here. | 48..170: 2 home stuck
+FPS=50
+tunnel in the pit, dir 1 Ice and stone cannot be dug. 68 places 157..224
+tunnel in the pit, dir -1 never there 1 places 157..157
+tunnel in the pit, dir -1 Ice and stone cannot be dug. 68 places 158..225
+tunnel in the pit, dir 1 never there 1 places 225..225
+build dir 1 30..153: 10 home | 154..156: 2 home stuck | 157..170: not given
+build dir -1 30..30: not given | 31..47: refused: No room to build here. | 48..170: 2 home stuck
+FPS=60
+tunnel in the pit, dir 1 Ice and stone cannot be dug. 68 places 157..224
+tunnel in the pit, dir -1 never there 1 places 157..157
+tunnel in the pit, dir -1 Ice and stone cannot be dug. 68 places 158..225
+tunnel in the pit, dir 1 never there 1 places 225..225
+build dir 1 30..153: 10 home | 154..156: 2 home stuck | 157..170: not given
+build dir -1 30..30: not given | 31..47: refused: No room to build here. | 48..170: 2 home stuck

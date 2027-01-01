@@ -17,3 +17,13 @@ So: the stair can only be built by whoever went down on the left, the plug only 
 - The shape: gen18.py, blueprint, mask, sketch; a first demo.
 ## Next
 - Sweep and reshape; points a to e; solver; fuzz; the independent Opus check.
+
+## Round 2 (1 Jan, about 14:30): the shape after the first sweep (`round1/` holds its tables and shape)
+Round 1 was fair but for one thing: a Build tapped on the shelf carried walkers over a guard and off the edge (up to nine lost). And
+the likeliest wasted tap was a Build given before the left scout had turned. Both are cured by shape in `gen18.py`:
+- a gallery over the shelf with a fringe of icicles: every Build on the shelf is refused ("No room to build here.");
+- an ice slope up from the crevasse's foot to its far wall (the idea is Level 14's): going up it every Build is refused, coming back
+  down every Build from x 30 to 151 brings ten home, the last five units are refused;
+- a step in the pit, so that the fall from the end of the highest stair is safe; a longer hall (the Tunnel can be given for 7.8 s).
+Done by the worker chat on the new ground: build2.mjs, shelf2.mjs, edge.mjs, pit2.mjs, first.mjs. In hand: the whole measuring again
+(Sonnet), and the independent check (Opus).

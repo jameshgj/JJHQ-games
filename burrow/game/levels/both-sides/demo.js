@@ -9,7 +9,7 @@ const ahead = (b, state) => state.lems.some((l) => l.alive && l.glide && l.dir <
 // a stair stands under the left edge, and nobody is still building it
 const stair = (state) => {
   if (state.lems.some((l) => l.alive && l.state === 'build')) return false;
-  for (let y = F - 40; y < F; y++) if (state.grid.stair[y * state.level.size.w + LIP - 1]) return true;
+  for (let y = F - 130; y < F; y++) if (state.grid.stair[y * state.level.size.w + LIP - 1]) return true;
   return false;
 };
 
@@ -18,8 +18,8 @@ export default [
   {key: 'guard1', job: 'guard', when: (b) => on(b, T) && b.dir > 0 && !b.glide && b.x >= 300},
   {key: 'glide2', job: 'glide', when: (b) => on(b, T) && b.dir < 0 && b.x < 240},
   {key: 'guard2', job: 'guard', when: (b, state) => on(b, T) && b.dir < 0 && !b.glide && b.x < 215 && ahead(b, state)},
-  {key: 'tunnel', job: 'tunnel', when: (b) => on(b, B) && b.dir < 0 && b.x < 372},
-  {key: 'build', job: 'build', when: (b) => on(b, F) && b.dir > 0 && b.x >= 44},
+  {key: 'tunnel', job: 'tunnel', when: (b) => on(b, B) && b.dir < 0 && b.x < 396},
+  {key: 'build', job: 'build', when: (b) => b.glide && b.state === 'walk' && b.dir > 0 && b.x >= 40 && b.x < 152 && b.y > T + 40 && b.y <= F},
   {key: 'release1', release: true, when: (b, state) => b.x < 240 && stair(state)},
   {key: 'release2', release: true, when: (b, state) => state.spawned >= state.level.total &&
     state.lems.every((l) => l === b || !l.alive || l.y > T + 8)}
