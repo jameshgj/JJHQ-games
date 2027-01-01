@@ -13,4 +13,4 @@ extra Tunnel gallery dir 1: accepted at nowhere; no answer at none
 extra Tunnel pit dir -1: accepted at nowhere; no answer at none
 extra Tunnel pit dir 1: accepted at 13,16,35,37-38,53; no answer at none
 counts {"extraT stair":{"plays":118,"ten":118,"eight":0,"less":0},"extraT shelfAndTunnel":{"plays":32,"ten":29,"eight":3,"less":0},"extraT pit":{"plays":6,"ten":6,"eight":0,"less":0}}
-deaths 0, longest fall 106, 68 s
+deaths 0, longest fall 106, 71 s

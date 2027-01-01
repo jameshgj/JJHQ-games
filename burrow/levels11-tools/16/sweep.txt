@@ -1,1 +1,50 @@
 over-the-ice: need 8 of 10, jobs guard 1, tunnel 2, build 2; the demo: all (10 home)
+
+build (build): 54 tries
+  right  x 228-336  y 400       demo could not go on 0 home
+  right  x 340-356  y 400       refused: No room to build here.
+  left   x 230-244  y 400       refused: No room to build here.
+  left   x 250-279  y 400       demo could not go on 0 home
+  left   x 285-285  y 400       all
+  left   x 290-290  y 400       demo could not go on 0 home
+  left   x 294-356  y 400       all
+  total: refused 8, demo could not go on 31, all 15
+
+tunnel (tunnel): 102 tries
+  right  x 218-225  y 377       refused: There is nothing there to dig.
+  right  x 299-316  y 382..388  refused: Ice and stone cannot be dug.
+  right  x 336-355  y 394..400  refused: Ice and stone cannot be dug.
+  right  x 228-280  y 400       refused: Ice and stone cannot be dug.
+  right  x 289-316  y 400       refused: No wall ahead to tunnel.
+  right  x 289-356  y 400       early refused: Ice and stone cannot be dug.
+  right  x 320-330  y 400       refused: There is nothing there to dig.
+  left   x 219-295  y 377..382  all
+  left   x 300-318  y 385..388  refused: No wall ahead to tunnel.
+  left   x 330-330  y 394       refused: No wall ahead to tunnel.
+  left   x 340-340  y 397       refused: No wall ahead to tunnel.
+  left   x 230-322  y 400       refused: Ice and stone cannot be dug.
+  left   x 332-332  y 400       refused: Ice and stone cannot be dug.
+  left   x 343-343  y 400       refused: Ice and stone cannot be dug.
+  left   x 349-354  y 400       refused: There is nothing there to dig.
+  left   x 355-355  y 400       early refused: Ice and stone cannot be dug.
+  left   x 356-356  y 400       refused: Ice and stone cannot be dug.
+  total: all 19, refused 83
+
+guard (guard): 187 tries
+  right  x 200-356  y 364..400  stuck 0 home [no spare]
+  right  x 299-299  y 382       early stuck 0 home [no spare]
+  right  x 228-310  y 400       stuck 0 home [no spare]
+  right  x 240-240  y 400       early stuck 0 home [no spare]
+  right  x 255-255  y 400       early stuck 0 home [no spare]
+  right  x 275-275  y 400       early stuck 0 home [no spare]
+  right  x 289-301  y 400       early stuck 0 home [no spare]
+  right  x 316-345  y 400       early stuck 0 home [no spare]
+  right  x 12-20    y 467       refused: That is the edge of the level.
+  right  x 25-55    y 467       stuck 0 home [no spare]
+  left   x 231-231  y 364       early stuck 0 home [no spare]
+  left   x 155-356  y 377..400  stuck 0 home [no spare]
+  left   x 230-349  y 400       early stuck 0 home [no spare]
+  left   x 70-153   y 407       all
+  left   x 14-20    y 467       refused: That is the edge of the level.
+  left   x 25-66    y 467..456  stuck 0 home [no spare]
+  total: refused 5, stuck 164, all 18

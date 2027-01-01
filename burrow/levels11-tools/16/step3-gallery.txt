@@ -3,4 +3,4 @@ gallery build dir 1: nobody there 368-467; no answer at none
 gallery guard dir -1: nobody there 157-467; must be let go at none; no answer at none
 gallery guard dir 1: nobody there 368-467; must be let go at 157-367; no answer at none
 counts {"gallery build":{"plays":211,"ten":211,"eight":0,"less":0},"gallery guard":{"plays":211,"ten":211,"eight":0,"less":0}}
-deaths 0, longest fall 106, 137 s
+deaths 0, longest fall 106, 160 s
