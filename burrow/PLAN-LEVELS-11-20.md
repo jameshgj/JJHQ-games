@@ -251,3 +251,14 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   brief "Step X" now points to it.
   The page helper's `tests/retest.sh` ran green on the ten-level pack with the new page (all steps; Safari engine 82).
   The server behind the lead's chat restarted at 14:19: the page helper and Level 12's checker were resumed at once.
+- 1 Jan, 14:47: LEVEL 12 (Blue Ice), first round checked (Opus, 191,000 tokens): a fair ground, nobody can ever be lost,
+  no win skips its five openings, one stray job never strands it (5,206 wasted jobs tried), tray Dig 2, Tunnel 3,
+  Slant 2 is right for a clumsy player. But it FAILS "cannot win by tapping about": random jobs on random lemmings
+  win 93 per cent at one tap a second (Levels 7 to 10: 0; Level 11: 2), because every wrong job is refused and kept.
+  Decided by the lead: one second round with notes (his sheet: first miss, retry once at the same level). A fresh
+  Sonnet helper adds decoys the picture lets you read: a white gap through the top ice over a sealed room (a hard dead
+  end, nobody hurt, start again), a white wall into a blind room (costs the spare Tunnel), 45 units at least from any
+  real opening; targets: the know-nothing tapper under 20 per cent, the clumsy knower still 95, one stray job never
+  strands it except at a decoy's own opening. The first round's files are kept and are the fallback if the round
+  misses. For its picture (X12), from the check: the ice floors must be blue up to their top; a pale strip on them
+  reads as snow to dig.
