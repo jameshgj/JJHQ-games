@@ -1536,9 +1536,10 @@ const LEVEL_ONE=[
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
   C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-3,'S'),snake(38.7,'P'),overtake(40.2),
-  pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',3,0,'P'),passes(48.2,'V',3,7,'S'),
-  // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
-  [50.4,()=>capsule('H',0,600),0]];
+  pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),
+  // (the breather's REPAIR, here in the list because the list is read in order of time: it is at the ship's home row at about 55 s, and the skull is called once it is taken or gone)
+  [46.4,()=>capsule('H',0,600),0],passes(46.9,'line',3,0,'P'),passes(48.2,'V',3,7,'S')];
+  // 50 to 55 s: a breather
 const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
 // TH3: the one banner of this version, at the very top between the score and the pause button, above where the fight is, and clear enough to see through.
 // What broke comes first, then a call, then what a capsule gave: never two at once
