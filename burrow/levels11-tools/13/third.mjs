@@ -2,7 +2,7 @@
 // get home? First Build at several places, second early and late on it.
 import {play, guard, first, next} from './lib.mjs';
 const sum = {}, bad = []; let n = 0;
-for (const x1 of [222, 240, 260, 280, 300]) for (const x2 of [x1 - 112, 190]) {
+for (const x1 of [230, 242, 258, 276, 294]) for (const x2 of [x1 - 112, 190]) {
   if (x2 > 192) continue;
   let done = null;
   play([guard(370), first(x1), next(x2)], {limit: 170, watch: (s) => { if (done === null && s.counts.build === 1 && !s.lems.some((l) => l.state === 'build')) done = s.time; }});

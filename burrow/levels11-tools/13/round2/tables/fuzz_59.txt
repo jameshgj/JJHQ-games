@@ -1,0 +1,3 @@
+step-by-step: 1000 games, won 161, lost 767, stuck at 400 s 72 (passed 163, finish() 13); 23210 actions (2813 jobs taken, 708 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 11973, nobody 307, building 435, climb 299, over 954, job 72, gone 254, guard 178, noRoom 43, falling 91, leaving 2
+exit 0

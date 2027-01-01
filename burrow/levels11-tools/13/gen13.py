@@ -18,7 +18,8 @@ P = dict(
     H2=68,          # the ledge where the door stands (a ramp leads up to it)
     door=36,
     R=248,          # the mouth of the passage: the low roof begins here
-    roof=35,        # how high the passage is
+    roof=33,        # how high the passage is. Not 34 or 35: a stair's top step leaves 18 under a roof, and a guard stops walkers up to 15
+                    # above his feet, so under 33 no stair, begun at whatever height, leads over the Guard's head (second check, 1 Jan)
     brink=238,      # the hall's floor is level from the lip to here, then slopes down into a hollow before the rock: the brink is where a
                     # player begins a stair (Level 6 taught it), and from there on back every start works
     hollow=22,      # how deep the hollow is ...
@@ -29,7 +30,7 @@ P = dict(
     wall=470,       # its far side
     deep=290,       # how far down it goes (175 kills)
     ceil=142,       # the hall's ceiling above the floor
-    burrow=250,     # at the mouth itself: wherever the Guard is given, it stands under the low roof, and no stair can lead over its head
+    burrow=250,     # at the mouth itself: wherever the Guard is given, it stands under the low roof
     brow=94,        # a low brow of snow in front of the door: no stair gets higher than 75 there, so none leads over the door
     every=1.2,
     top=292,        # the surface of the snow

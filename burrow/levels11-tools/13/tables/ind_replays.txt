@@ -1,0 +1,63 @@
+== replays R1 to R10 (first checker)
+DIFF R1 no Guard, ten home: home 1, lost 9, out 0, t 32.5, first death 13.07, over
+      7.87s build -> #1 x 412.6 y 520 right
+      14.52s build -> #2 x 252.4 y 520 left
+      24.22s build -> #2 x 131.4 y 484 left
+      lost: 13.07s x 450.3, 13.67s x 450.3, 14.15s x 450.3, 15.77s x 450, 17.45s x 450.2, 17.9s x 450.1, 19.53s x 450.2, 20.03s x 450.1, 21.65s x 450.1
+DIFF R2 no Guard, the other window: home 1, lost 9, out 0, t 33.3, first death 12.65, over
+      8.3s build -> #1 x 422.2 y 520 right
+      15.28s build -> #2 x 252.4 y 520 left
+      24.98s build -> #2 x 131.4 y 484 left
+      lost: 12.65s x 450.3, 13.65s x 450.3, 14.13s x 450.3, 15.75s x 450, 17.43s x 450.2, 17.88s x 450.1, 19.52s x 450.2, 20.02s x 450.1, 21.63s x 450.1
+ok   R3 the bridge 2 units further back: all ten die in a gap of 2: home 0, lost 10, out 0, t 40.6, first death 12.55, over
+      8.2s build -> #1 x 420 y 520 right
+      lost: 12.55s x 448.1, 13.55s x 448, 14.05s x 448.2, 15.67s x 448, 17.35s x 448.3, 17.8s x 448, 19.43s x 448.3, 19.95s x 448.4, 21.55s x 448.1, 40.2s x 448
+ok   R4 the hint followed from x 190: both Builds taken, no way back: home 0, lost 0, out 10, t 130, stuck 54.75
+      2.83s guard -> #1 x 300.2 y 520 right
+      7.85s build -> #2 x 189.8 y 537 left
+      17.77s build -> #6 x 84.5 y 504 left REFUSED: No room to build here.
+      23.97s build -> #5 x 250.4 y 520 left
+ok   R5 first stair x 206, second at its top: the band drops through a gap of 3 at the rock: home 0, lost 0, out 10, t 130, stuck 44.58
+      2.83s guard -> #1 x 300.2 y 520 right
+      7.17s build -> #2 x 206.5 y 531 left
+      16.98s build -> #8 x 150.5 y 513 left
+ok   R6 a Build to one walking right, 50 before the Guard: the builder goes through the Guard and dies: home 0, lost 1, out 9, t 130, first death 15.22, stuck 35.43
+      2.83s guard -> #1 x 300.2 y 520 right
+      3.03s build -> #3 x 250.8 y 520 right
+      lost: 15.22s x 430
+ok   R7 the only Guard let go at 12 s: home 1, lost 9, out 0, t 40.9, first death 19.52, over
+      2.83s guard -> #1 x 300.2 y 520 right
+      5.38s build -> #2 x 250 y 520 left
+      12s release -> #1 x 300.2 y 520 left
+      16.05s build -> #7 x 133.9 y 484 left
+      lost: 19.52s x 430.1, 20.77s x 430.4, 24.77s x 430.1, 29.6s x 430.2, 32s x 430.3, 34.38s x 430.3, 34.45s x 430.1, 34.97s x 430.3, 40.43s x 430
+DIFF R8 Guard at the burrow in the first 0.02 s, wrong-way Build: the stair leads over the Guard: home 0, lost 0, out 10, t 130, stuck 42.55
+      0.62s guard -> #1 x 250.7 y 520 right
+      11.65s build -> #2 x 123.5 y 542 right
+ok   R9 two slips: the neighbour gets the Guard, a wrong-way Build; still eight home: home 8, lost 2, out 0, t 58.3, first death 10.58, over
+      3.85s guard -> #2 x 300 y 520 right
+      4.68s build -> #4 x 262.2 y 520 right
+      10.63s build -> #6 x 245.9 y 520 left
+      24.83s build -> #8 x 130.6 y 484 left
+      45.62s release -> #2 x 300 y 520 left
+      lost: 10.58s x 430, 15.97s x 430.3
+ok   R10 my good game: home 10, lost 0, out 0, t 55.8, over
+      2.83s guard -> #1 x 300.2 y 520 right
+      5.38s build -> #2 x 250 y 520 left
+      16.05s build -> #7 x 133.9 y 484 left
+      43.02s release -> #1 x 300.2 y 520 left
+
+== the two faults of the second check, N1 and N2
+N1 null Guard 300, wrong-way Build at x 230: home 0, lost 0, out 10, t 110, stuck 45.6
+    2.83s guard -> #1 x 300.2 y 520 right
+    19.45s build -> #2 x 230.1 y 522 right
+N2 null Guard 300, wrong-way Build at x 224: home 0, lost 0, out 10, t 110, stuck 47.63
+    2.83s guard -> #1 x 300.2 y 520 right
+    21.38s build -> #3 x 224.2 y 525 right
+N3 null good game, the second tap slips to a right-walker on the slope: home 0, lost 0, out 10, t 110, stuck 57.8
+    2.83s guard -> #1 x 300.2 y 520 right
+    5.88s build -> #2 x 237.8 y 520 left
+--
+N4 null Guard 400, wrong-way Build at x 230: home 0, lost 0, out 10, t 110, stuck 52.72
+    7.32s guard -> #1 x 400.3 y 520 right
+    27.65s build -> #2 x 230.1 y 522 right

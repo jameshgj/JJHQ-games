@@ -1,0 +1,15 @@
+games 2831 {"10 home, 0 lost, over":2620,"9 home, 1 lost, over":211}
+x1 230 x2 118: third to 4 at t 27.1 x 349.6 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 4 at t 27.5 x 359.2 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 5 at t 31.5 x 323.1 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 5 at t 31.9 x 332.2 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 5 at t 32.3 x 341.2 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 5 at t 32.7 x 350.3 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 5 at t 33.1 x 359.3 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 1 at t 34.3 x 322.1 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 8 at t 34.3 x 322.2 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 1 at t 34.7 x 331.9 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 8 at t 34.7 x 332.4 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 1 at t 35.1 x 341.7 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 8 at t 35.1 x 342.6 up 0 dir 1 -> 9 home, 1 lost, over
+x1 230 x2 118: third to 1 at t 35.5 x 351.4 up 0 dir 1 -> 9 home, 1 lost, over

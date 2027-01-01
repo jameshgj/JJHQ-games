@@ -1,0 +1,21 @@
+guard 250.7: 172 places, refused 0, one lost 79, MORE lost 0
+guard 251.1: 172 places, refused 0, one lost 79, MORE lost 0
+guard 252.2: 173 places, refused 0, one lost 79, MORE lost 0
+guard 254.1: 175 places, refused 0, one lost 79, MORE lost 0
+guard 256.3: 177 places, refused 0, one lost 79, MORE lost 0
+guard 260: 181 places, refused 0, one lost 79, MORE lost 0
+guard 264.1: 185 places, refused 0, one lost 79, MORE lost 0
+guard 268.2: 189 places, refused 0, one lost 79, MORE lost 0
+guard 272.3: 193 places, refused 0, one lost 79, MORE lost 0
+guard 276: 197 places, refused 0, one lost 79, MORE lost 0
+guard 280.1: 201 places, refused 0, one lost 79, MORE lost 0
+guard 284.2: 205 places, refused 0, one lost 75, MORE lost 0
+guard 288.3: 209 places, refused 0, one lost 63, MORE lost 0
+guard 292: 213 places, refused 0, one lost 48, MORE lost 0
+guard 296.1: 217 places, refused 0, one lost 43, MORE lost 0
+guard 300.2: 221 places, refused 0, one lost 43, MORE lost 0
+guard 310.3: 231 places, refused 0, one lost 43, MORE lost 0
+guard 330.4: 251 places, refused 0, one lost 43, MORE lost 0
+guard 360.1: 281 places, refused 0, one lost 43, MORE lost 0
+guard 400.3: 321 places, refused 0, one lost 43, MORE lost 0
+games 4264 ms each 34.9
