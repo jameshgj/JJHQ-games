@@ -1,0 +1,37 @@
+tunstair_after|bash proofs/run.sh after b/tunstair2.mjs
+skip9_after|bash proofs/run.sh after b/skip9.mjs
+survey_l10_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree home-before-dark
+survey_l9_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree long-way-round
+survey_l1_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree level1
+fine_l7t_after|bash proofs/run.sh after b/f/fine.mjs hold-the-line 282 357.9 0.1
+fine_l9t_after|bash proofs/run.sh after b/f/fine.mjs long-way-round 146.8 240.9 0.1
+fine_l7h_after|bash proofs/run.sh after b/f/fine.mjs hold-the-line 354.9 357.99 0.01
+fine_l9h_after|bash proofs/run.sh after b/f/fine.mjs long-way-round 237.9 240.99 0.01
+px_after|bash proofs/run.sh after c5/px.sh && python3 -I proofs/pxsum.py logs/px_after.log
+sl9_after|bash proofs/run.sh after c5/sl9.mjs
+gb_after|bash proofs/run.sh after c5/gb.mjs
+p5_after|bash proofs/run.sh after c5/p5.mjs 0 500
+st_l10_after|bash proofs/run.sh after a/stairjobs.mjs home-before-dark 208 236 4 4
+st_l9_after|bash proofs/run.sh after a/stairjobs.mjs long-way-round 172 240 4 4
+st_l7_after|bash proofs/run.sh after a/stairjobs.mjs hold-the-line 330 350 2 4
+p3r_l7_after|bash proofs/run.sh after c5/p3r.mjs hold-the-line
+p3n_l7_after|bash proofs/run.sh after c5/p3n.mjs hold-the-line
+p3r_l9_after|bash proofs/run.sh after c5/p3r.mjs long-way-round
+p3n_l9_after|bash proofs/run.sh after c5/p3n.mjs long-way-round
+p3r_l10_after|bash proofs/run.sh after c5/p3r.mjs home-before-dark
+p3r_l1_after|bash proofs/run.sh after c5/p3r.mjs level1
+p3r_l6_after|bash proofs/run.sh after c5/p3r.mjs up-and-over
+p3n_l10_after|bash proofs/run.sh after c5/p3n.mjs home-before-dark
+p1_after|bash proofs/run.sh after c5/p1.mjs
+p4b_after|bash proofs/run.sh after c5/p4b.mjs
+p4_after|bash proofs/run.sh after c5/p4.mjs
+p2o_after|bash proofs/run.sh after c5/p2o.mjs 0 2000
+p2_after|bash proofs/run.sh after c5/p2.mjs r0 rB 0 3100
+p3_after|bash proofs/run.sh after c5/p3.mjs 1000 1200
+j_adv_c_after|bash proofs/run.sh after c5/j.mjs level1 21100059
+p3s_l7_after|bash proofs/run.sh after c5/p3s.mjs hold-the-line 357.8 358.2 .1
+p3s_l9_after|bash proofs/run.sh after c5/p3s.mjs long-way-round 240.8 241.2 .1
+c317_after|bash proofs/run.sh after c5/c317.mjs
+mut_after|OUT=/home/claude/work/out/rulesN1/proofs/results/after bash proofs/run.sh after c5/mut.mjs long-way-round 307 150
+mut2_after|OUT=/home/claude/work/out/rulesN1/proofs/results/after/m2 bash proofs/run.sh after c5/mut2run.mjs home-before-dark 307 100
+noguard_after|CAP=300000 bash proofs/run.sh after b/noguard.mjs long-way-round 900 1 now

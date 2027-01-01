@@ -1,0 +1,102 @@
+sweep_level1_before|node before_tree/tests/sweep.mjs --level level1 --all --spare --json logs/sweep_level1_before.json
+sweep_soft-landing_before|node before_tree/tests/sweep.mjs --level soft-landing --all --spare --json logs/sweep_soft-landing_before.json
+sweep_home-before-dark_before|node before_tree/tests/sweep.mjs --level home-before-dark --all --spare --json logs/sweep_home-before-dark_before.json
+sweep_two-ways-down_before|node before_tree/tests/sweep.mjs --level two-ways-down --all --spare --json logs/sweep_two-ways-down_before.json
+sweep_long-way-round_before|node before_tree/tests/sweep.mjs --level long-way-round --all --spare --json logs/sweep_long-way-round_before.json
+sweep_dig-down_before|node before_tree/tests/sweep.mjs --level dig-down --all --spare --json logs/sweep_dig-down_before.json
+sweep_turn-back_before|node before_tree/tests/sweep.mjs --level turn-back --all --spare --json logs/sweep_turn-back_before.json
+sweep_hold-the-line_before|node before_tree/tests/sweep.mjs --level hold-the-line --all --spare --json logs/sweep_hold-the-line_before.json
+sweep_stand-guard_before|node before_tree/tests/sweep.mjs --level stand-guard --all --spare --json logs/sweep_stand-guard_before.json
+sweep_up-and-over_before|node before_tree/tests/sweep.mjs --level up-and-over --all --spare --json logs/sweep_up-and-over_before.json
+tunstair_after|bash proofs/run.sh after b/tunstair2.mjs
+skip9_after|bash proofs/run.sh after b/skip9.mjs
+survey_l10_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree home-before-dark
+survey_l9_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree long-way-round
+survey_l1_after|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree level1
+fine_l7t_after|bash proofs/run.sh after b/f/fine.mjs hold-the-line 282 357.9 0.1
+fine_l9t_after|bash proofs/run.sh after b/f/fine.mjs long-way-round 146.8 240.9 0.1
+fine_l7h_after|bash proofs/run.sh after b/f/fine.mjs hold-the-line 354.9 357.99 0.01
+fine_l9h_after|bash proofs/run.sh after b/f/fine.mjs long-way-round 237.9 240.99 0.01
+px_after|bash proofs/run.sh after c5/px.sh && python3 -I proofs/pxsum.py logs/px_after.log
+sl9_after|bash proofs/run.sh after c5/sl9.mjs
+gb_after|bash proofs/run.sh after c5/gb.mjs
+p5_after|bash proofs/run.sh after c5/p5.mjs 0 500
+page_after|cd /home/claude/work && node critter/tools/pack.mjs out/rulesN1/pack && node critter/tests/check_packed.mjs out/rulesN1/pack && cd critter && node tests/scenarios.mjs --build /home/claude/work/out/rulesN1/pack --size 390x844 --home --with26 --only E1,E2,R1,R2,R3
+sweep_level1_after|node after_tree/tests/sweep.mjs --level level1 --all --spare --json logs/sweep_level1_after.json
+sweep_home-before-dark_after|node after_tree/tests/sweep.mjs --level home-before-dark --all --spare --json logs/sweep_home-before-dark_after.json
+sweep_two-ways-down_after|node after_tree/tests/sweep.mjs --level two-ways-down --all --spare --json logs/sweep_two-ways-down_after.json
+sweep_long-way-round_after|node after_tree/tests/sweep.mjs --level long-way-round --all --spare --json logs/sweep_long-way-round_after.json
+sweep_dig-down_after|node after_tree/tests/sweep.mjs --level dig-down --all --spare --json logs/sweep_dig-down_after.json
+sweep_turn-back_after|node after_tree/tests/sweep.mjs --level turn-back --all --spare --json logs/sweep_turn-back_after.json
+sweep_hold-the-line_after|node after_tree/tests/sweep.mjs --level hold-the-line --all --spare --json logs/sweep_hold-the-line_after.json
+sweep_stand-guard_after|node after_tree/tests/sweep.mjs --level stand-guard --all --spare --json logs/sweep_stand-guard_after.json
+sweep_up-and-over_after|node after_tree/tests/sweep.mjs --level up-and-over --all --spare --json logs/sweep_up-and-over_after.json
+sweep_soft-landing_after|node after_tree/tests/sweep.mjs --level soft-landing --all --spare --json logs/sweep_soft-landing_after.json
+fuzz_home-before-dark_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level home-before-dark --seed 23
+fuzz_long-way-round_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level long-way-round --seed 23
+fuzz_two-ways-down_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level two-ways-down --seed 23
+fuzz_hold-the-line_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level hold-the-line --seed 23
+fuzz_up-and-over_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level up-and-over --seed 23
+fuzz_level1_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level level1 --seed 23
+fuzz_turn-back_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level turn-back --seed 23
+fuzz_soft-landing_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level soft-landing --seed 23
+fuzz_stand-guard_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level stand-guard --seed 23
+fuzz_dig-down_23_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level dig-down --seed 23
+fuzz_home-before-dark_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level home-before-dark --seed 67
+fuzz_long-way-round_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level long-way-round --seed 67
+fuzz_two-ways-down_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level two-ways-down --seed 67
+fuzz_hold-the-line_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level hold-the-line --seed 67
+fuzz_up-and-over_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level up-and-over --seed 67
+fuzz_level1_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level level1 --seed 67
+fuzz_turn-back_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level turn-back --seed 67
+fuzz_soft-landing_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level soft-landing --seed 67
+fuzz_stand-guard_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level stand-guard --seed 67
+fuzz_dig-down_67_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level dig-down --seed 67
+fuzz_level1_311_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level level1 --seed 311
+fuzz_level1_733_after|node after_tree/tests/fuzz_rules.mjs --games 1000 --level level1 --seed 733
+st_l10_after|bash proofs/run.sh after a/stairjobs.mjs home-before-dark 208 236 4 4
+st_l9_after|bash proofs/run.sh after a/stairjobs.mjs long-way-round 172 240 4 4
+st_l7_after|bash proofs/run.sh after a/stairjobs.mjs hold-the-line 330 350 2 4
+p3r_l7_after|bash proofs/run.sh after c5/p3r.mjs hold-the-line
+p3n_l7_after|bash proofs/run.sh after c5/p3n.mjs hold-the-line
+p3r_l9_after|bash proofs/run.sh after c5/p3r.mjs long-way-round
+p3n_l9_after|bash proofs/run.sh after c5/p3n.mjs long-way-round
+p3r_l10_after|bash proofs/run.sh after c5/p3r.mjs home-before-dark
+p3r_l1_after|bash proofs/run.sh after c5/p3r.mjs level1
+p3r_l6_after|bash proofs/run.sh after c5/p3r.mjs up-and-over
+p3n_l10_after|bash proofs/run.sh after c5/p3n.mjs home-before-dark
+p1_after|bash proofs/run.sh after c5/p1.mjs
+p4b_after|bash proofs/run.sh after c5/p4b.mjs
+p4_after|bash proofs/run.sh after c5/p4.mjs
+p2o_after|bash proofs/run.sh after c5/p2o.mjs 0 2000
+p2_after|bash proofs/run.sh after c5/p2.mjs r0 rB 0 3100
+p3_after|bash proofs/run.sh after c5/p3.mjs 1000 1200
+j_adv_c_after|bash proofs/run.sh after c5/j.mjs level1 21100059
+p3s_l7_after|bash proofs/run.sh after c5/p3s.mjs hold-the-line 357.8 358.2 .1
+p3s_l9_after|bash proofs/run.sh after c5/p3s.mjs long-way-round 240.8 241.2 .1
+c317_after|bash proofs/run.sh after c5/c317.mjs
+mut_after|OUT=/home/claude/work/out/rulesN1/proofs/results/after bash proofs/run.sh after c5/mut.mjs long-way-round 307 150
+mut2_after|OUT=/home/claude/work/out/rulesN1/proofs/results/after/m2 bash proofs/run.sh after c5/mut2run.mjs home-before-dark 307 100
+noguard_after|CAP=300000 bash proofs/run.sh after b/noguard.mjs long-way-round 900 1 now
+st_l10_before|bash proofs/run.sh before a/stairjobs.mjs home-before-dark 208 236 4 4
+st_l9_before|bash proofs/run.sh before a/stairjobs.mjs long-way-round 172 240 4 4
+st_l7_before|bash proofs/run.sh before a/stairjobs.mjs hold-the-line 330 350 2 4
+fine_l7t_8b|bash proofs/run.sh 8b b/f/fine.mjs hold-the-line 282 357.9 0.1
+fine_l9t_8b|bash proofs/run.sh 8b b/f/fine.mjs long-way-round 146.8 240.9 0.1
+fine_l7h_8b|bash proofs/run.sh 8b b/f/fine.mjs hold-the-line 354.9 357.99 0.01
+fine_l9h_8b|bash proofs/run.sh 8b b/f/fine.mjs long-way-round 237.9 240.99 0.01
+p3n_l7_before|bash proofs/run.sh before c5/p3n.mjs hold-the-line
+p3n_l9_before|bash proofs/run.sh before c5/p3n.mjs long-way-round
+p3n_l10_before|bash proofs/run.sh before c5/p3n.mjs home-before-dark
+p3r_l10_before|bash proofs/run.sh before c5/p3r.mjs home-before-dark
+p2o_before|bash proofs/run.sh before c5/p2o.mjs 0 2000
+p3_before|bash proofs/run.sh before c5/p3.mjs 1000 1200
+p5_before|bash proofs/run.sh before c5/p5.mjs 0 500
+px_before|bash proofs/run.sh before c5/px.sh && python3 -I proofs/pxsum.py logs/px_before.log
+sl9_before|bash proofs/run.sh before c5/sl9.mjs
+p1_before|bash proofs/run.sh before c5/p1.mjs
+p4_before|bash proofs/run.sh before c5/p4.mjs
+p2_before|bash proofs/run.sh before c5/p2.mjs r0 r3 0 3100
+mut_before|OUT=/home/claude/work/out/rulesN1/proofs/results/before bash proofs/run.sh before c5/mut.mjs long-way-round 307 150
+mut2_before|OUT=/home/claude/work/out/rulesN1/proofs/results/before/m2 bash proofs/run.sh before c5/mut2run.mjs home-before-dark 307 100
+noguard_8b|CAP=300000 bash proofs/run.sh 8b b/noguard.mjs long-way-round 900 1 now
