@@ -1,0 +1,22 @@
+136.5,611,-1 top 115,605 tunnel taken ends 75,606,walk | tunneller after 84,606 walk  | follower LOST at 136,611 path 136,611,exit | water below false
+139.5,611,-1 top 118,605 tunnel taken ends 75,606,walk | tunneller after 84,606 walk  | follower LOST at 139,611 path 139,611,exit | water below false
+142.5,611,-1 top 121,605 tunnel taken ends 75,606,walk | tunneller after 84,606 walk  | follower LOST at 142,611 path 142,611,exit | water below false
+145.5,611,-1 top 115,602 tunnel taken ends 75,606,walk | tunneller after 85,606 walk  | follower LOST at 144,611 path 145,611,walk 144,611,exit | water below false
+148.5,611,-1 top 118,602 tunnel taken ends 75,606,walk | tunneller after 88,606 walk  | follower LOST at 144,608 path 148,611,walk 144,608,exit | water below false
+154.5,611,-1 top 113,599 tunnel taken ends 75,606,walk | tunneller after 94,606 walk  | follower LOST at 144,608 path 154,611,walk 144,608,exit | water below false
+163.5,611,-1 top 113,596 tunnel taken ends 75,596,walk | tunneller after 103,596 walk  | follower LOST at 144,605 path 163,611,walk 144,605,exit | water below false
+151.5,611,-1 top 121,602 tunnel taken ends 75,602,walk | tunneller after 91,602 walk  | follower LOST at 144,608 path 151,611,walk 144,608,exit | water below false
+157.5,611,-1 top 116,599 tunnel taken ends 75,599,walk | tunneller after 98,599 walk  | follower LOST at 144,605 path 157,611,walk 144,605,exit | water below false
+160.5,611,-1 top 119,599 tunnel taken ends 75,599,walk | tunneller after 101,599 walk  | follower LOST at 144,605 path 160,611,walk 144,605,exit | water below false
+166.5,611,-1 top 116,596 tunnel taken ends 75,596,walk | tunneller after 106,596 walk  | follower LOST at 144,602 path 166,611,walk 144,602,exit | water below false
+169.5,611,-1 top 119,596 tunnel taken ends 75,596,walk | tunneller after 109,596 walk  | follower LOST at 144,602 path 169,611,walk 144,602,exit | water below false
+172.5,611,-1 top 122,596 tunnel taken ends 75,596,walk | tunneller after 112,596 walk  | follower LOST at 144,602 path 172,611,walk 144,602,exit | water below false
+175.5,610,-1 top 125,595 tunnel taken ends 75,595,walk | tunneller after 115,595 walk  | follower LOST at 144,601 path 175,610,walk 144,601,exit | water below false
+298.5,721,1 top 420,685 tunnel taken ends 471,685,walk | tunneller after 446,685 walk  | follower LOST at 314,715 path 299,721,walk 314,715,exit | water below false
+301.5,721,1 top 423,685 tunnel taken ends 471,685,walk | tunneller after 449,685 walk  | follower LOST at 314,715 path 302,721,walk 314,715,exit | water below false
+304.5,721,1 top 426,685 tunnel taken ends 471,685,walk | tunneller after 452,685 walk  | follower LOST at 314,718 path 305,721,walk 314,718,exit | water below false
+307.5,721,1 top 429,685 tunnel taken ends 471,685,walk | tunneller after 455,685 walk  | follower LOST at 314,718 path 308,721,walk 314,718,exit | water below false
+310.5,721,1 top 422,688 tunnel taken ends 471,688,walk | tunneller after 458,688 walk  | follower LOST at 314,718 path 311,721,walk 314,718,exit | water below false
+313.5,721,1 top 425,688 tunnel taken ends 471,688,walk | tunneller after 461,688 walk  | follower LOST at 314,721 path 314,721,exit | water below false
+316.5,721,1 top 428,688 tunnel taken ends 471,688,walk | tunneller after 462,688 walk  | follower LOST at 317,721 path 317,721,exit | water below false
+319.5,721,1 top 431,688 tunnel taken ends 471,688,walk | tunneller after 462,688 walk  | follower LOST at 320,721 path 320,721,exit | water below false

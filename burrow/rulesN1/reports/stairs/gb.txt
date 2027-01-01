@@ -1,0 +1,9 @@
+long-way-round r0 {"taken":94,"refused":428,"walksAside":16,"givenBack":1,"cutStair":93,"cutIce":93} 236 263.6 353 -1 It never reached the spot, so the dig is given back.
+long-way-round rA {"taken":94,"refused":428,"walksAside":16,"givenBack":1,"cutStair":93,"cutIce":93} 236 263.6 353 -1 It never reached the spot, so the dig is given back.
+long-way-round rB {"taken":28,"refused":494,"walksAside":28,"givenBack":28,"cutStair":0,"cutIce":0} 220 269.6 345 1 It never reached the spot, so the dig is given back.
+home-before-dark r0 {"taken":108,"refused":642,"walksAside":30,"givenBack":15,"cutStair":93,"cutIce":93} 220 293.6 276 1 It never reached the spot, so the dig is given back.
+home-before-dark rA {"taken":108,"refused":642,"walksAside":30,"givenBack":15,"cutStair":93,"cutIce":93} 220 293.6 276 1 It never reached the spot, so the dig is given back.
+home-before-dark rB {"taken":60,"refused":690,"walksAside":60,"givenBack":60,"cutStair":0,"cutIce":0} 220 293.6 276 1 It never reached the spot, so the dig is given back.
+hold-the-line r0 {"taken":124,"refused":276,"walksAside":28,"givenBack":14,"cutStair":110,"cutIce":20} 300 343.6 428 1 It never reached the spot, so the dig is given back.
+hold-the-line rA {"taken":124,"refused":276,"walksAside":28,"givenBack":14,"cutStair":110,"cutIce":20} 300 343.6 428 1 It never reached the spot, so the dig is given back.
+hold-the-line rB {"taken":104,"refused":296,"walksAside":28,"givenBack":14,"cutStair":90,"cutIce":0} 300 343.6 428 1 It never reached the spot, so the dig is given back.

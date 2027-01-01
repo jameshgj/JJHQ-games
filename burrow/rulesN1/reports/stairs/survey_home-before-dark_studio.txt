@@ -1,0 +1,9 @@
+home-before-dark
+   296 refused noWall -> refused noWall
+   88 tunnelled -> tunnelled
+   40 SLIVER -> tunnelled
+   13 refused hard -> refused hard
+   5 refused noWall -> refused hard
+   2 refused edge -> refused edge
+   1 SLIVER -> tunnelled follower lost
+   1 tunnelled follower lost -> tunnelled follower lost

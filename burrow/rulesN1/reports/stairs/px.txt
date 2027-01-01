@@ -1,0 +1,4 @@
+long-way-round runs 5
+long-way-round total losing 0 ice cut 0
+home-before-dark total losing 0 ice cut 0
+hold-the-line total losing 196 ice cut 0

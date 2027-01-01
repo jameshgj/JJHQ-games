@@ -1,0 +1,10 @@
+level1
+   124 tunnelled -> tunnelled
+   48 refused noWall -> tunnelled
+   34 refused edge -> refused edge
+   25 tunnelled follower lost -> tunnelled follower lost
+   23 SLIVER -> tunnelled
+   9 refused noWall -> refused edge
+   3 refused noWall -> refused noWall
+   1 tunnelled follower lost -> tunnelled
+   1 refused noWall -> tunnelled follower lost

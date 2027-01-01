@@ -1,0 +1,14 @@
+343.5,853,1 top 435,826 tunnel taken ends 471,819,walk | tunneller after 416,832 exit  | follower LOST at 408,832 path 344,853,walk 408,832,exit | water below false
+349.5,854,1 top 431,830 tunnel taken ends 471,819,walk | tunneller after 416,833 exit  | follower LOST at 408,836 path 350,853,walk 408,836,exit | water below false
+355.5,851,1 top 437,827 tunnel taken ends 471,819,walk | tunneller after 416,833 exit  | follower LOST at 408,833 path 356,851,walk 408,833,exit | water below false
+361.5,852,1 top 433,831 tunnel taken ends 471,819,walk | tunneller after 416,834 exit  | follower LOST at 408,837 path 362,852,walk 408,837,exit | water below false
+367.5,853,1 top 439,832 tunnel taken ends 471,832,walk | tunneller after 422,835 walk  | follower LOST at 408,841 path 368,852,walk 408,841,exit | water below false
+373.5,848,1 top 435,830 tunnel taken ends 471,819,walk | tunneller after 428,830 walk  | follower LOST at 408,836 path 374,848,walk 408,836,exit | water below false
+379.5,848,1 top 441,830 tunnel taken ends 471,830,walk | tunneller after 434,830 walk  | follower LOST at 408,839 path 380,848,walk 408,839,exit | water below false
+385.5,847,1 top 437,832 tunnel taken ends 471,832,walk | tunneller after 439,832 walk  | follower LOST at 408,838 path 386,847,walk 408,838,exit | water below false
+391.5,844,1 top 433,832 tunnel taken ends 471,819,walk | tunneller after 446,819 walk  | follower LOST at 408,838 path 392,844,walk 408,838,exit | water below false
+397.5,843,1 top 439,831 tunnel taken ends 471,831,walk | tunneller after 451,831 walk  | follower LOST at 408,840 path 398,843,walk 408,840,exit | water below false
+403.5,842,1 top 435,833 tunnel taken ends 471,819,walk | tunneller after 457,819 walk  | follower LOST at 408,839 path 404,842,walk 408,839,exit | water below false
+409.5,842,1 top 441,833 tunnel taken ends 471,833,walk | tunneller after 462,833 walk  | follower LOST at 410,842 path 410,842,exit | water below false
+415.5,843,1 top 437,837 tunnel taken ends 471,837,walk | tunneller after 462,837 walk  | follower LOST at 416,843 path 416,843,exit | water below false
+340.5,852,1 top 432,825 tunnel taken ends 471,825,walk | tunneller after 413,831 exit  | follower LOST at 408,831 path 341,852,walk 408,831,exit | water below false

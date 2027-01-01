@@ -1,0 +1,120 @@
+packed dig-down, stand-guard, soft-landing, turn-back, level1, up-and-over, hold-the-line, two-ways-down, long-way-round, home-before-dark into /home/claude/work/out/rulesN1/pack (index.html 273106 bytes)
+ok    opens on a start card, nothing playing
+ok    arrows are shown
+ok    start card: "Level 1", name, pass mark, no opening words ("Level 1 Dig Down Pass mark: 8 of 10 home Play")
+ok    Dig Down: the word "Lesson" nowhere, no Finish button
+ok    Dig Down: home 10 of 10, lost 0
+ok    with the speed at 4x, Dig Down: home 10 of 10, lost 0
+ok    starts clean: Stand Guard
+ok    start card: "Level 2", name, pass mark, no opening words ("Level 2 Stand Guard Pass mark: 8 of 10 home Play")
+ok    Stand Guard: the word "Lesson" nowhere, no Finish button
+ok    Stand Guard: home 10 of 10, lost 0
+ok    with the speed at 4x, Stand Guard: home 10 of 10, lost 0
+ok    starts clean: Soft Landing
+ok    start card: "Level 3", name, pass mark, no opening words ("Level 3 Soft Landing Pass mark: 8 of 10 home Play")
+ok    Soft Landing: the word "Lesson" nowhere, no Finish button
+ok    Soft Landing: home 10 of 10, lost 0
+ok    with the speed at 4x, Soft Landing: home 10 of 10, lost 0
+ok    starts clean: Turn Back
+ok    start card: "Level 4", name, pass mark, no opening words ("Level 4 Turn Back Pass mark: 8 of 10 home Play")
+ok    Turn Back: the word "Lesson" nowhere, no Finish button
+ok    Turn Back: home 10 of 10, lost 0
+ok    with the speed at 4x, Turn Back: home 10 of 10, lost 0
+ok    starts clean: First Snow
+ok    start card: "Level 5", name, pass mark, no opening words ("Level 5 First Snow Pass mark: 8 of 10 home Play")
+ok    First Snow: the word "Lesson" nowhere, no Finish button
+ok    First Snow: home 10 of 10, lost 0
+ok    with the speed at 4x, First Snow: home 10 of 10, lost 0
+ok    starts clean: Up and Over
+ok    start card: "Level 6", name, pass mark, no opening words ("Level 6 Up and Over Pass mark: 8 of 10 home Play")
+ok    Up and Over: the word "Lesson" nowhere, no Finish button
+ok    Up and Over: home 10 of 10, lost 0
+ok    with the speed at 4x, Up and Over: home 10 of 10, lost 0
+ok    starts clean: Hold the Line
+ok    start card: "Level 7", name, pass mark, no opening words ("Level 7 Hold the Line Pass mark: 8 of 10 home Play")
+ok    Hold the Line: the word "Lesson" nowhere, no Finish button
+ok    Hold the Line: home 10 of 10, lost 0
+ok    with the speed at 4x, Hold the Line: home 10 of 10, lost 0
+ok    starts clean: Two Ways Down
+ok    start card: "Level 8", name, pass mark, no opening words ("Level 8 Two Ways Down Pass mark: 8 of 10 home Play")
+ok    Two Ways Down: the word "Lesson" nowhere, no Finish button
+ok    Two Ways Down: home 10 of 10, lost 0
+ok    with the speed at 4x, Two Ways Down: home 10 of 10, lost 0
+ok    starts clean: The Long Way Round
+ok    start card: "Level 9", name, pass mark, no opening words ("Level 9 The Long Way Round Pass mark: 8 of 10 home Play")
+ok    The Long Way Round: the word "Lesson" nowhere, no Finish button
+ok    The Long Way Round: home 10 of 10, lost 0
+ok    with the speed at 4x, The Long Way Round: home 10 of 10, lost 0
+ok    starts clean: Home Before Dark
+ok    start card: "Level 10", name, pass mark, no opening words ("Level 10 Home Before Dark Pass mark: 8 of 10 home Play")
+ok    Home Before Dark: the word "Lesson" nowhere, no Finish button
+ok    Home Before Dark: home 10 of 10, lost 0
+ok    with the speed at 4x, Home Before Dark: home 10 of 10, lost 0
+ok    starts clean: Dig Down
+ok    ten levels in the order of A6: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark
+ok    demo pace with the speed button at 1x, 2x, 4x: 15.81 / 15.81 / 15.81
+ok    five switches and the way round end on the first level
+ok    after five switches, Dig Down: home 10 of 10, lost 0
+ok    12 quick taps land on Soft Landing
+ok    pause toggles once per press, seven job buttons
+ok    level= in the address
+ok    in play with nothing to say: the line is empty and hidden, no Finish ("", null)
+ok    film mode plays the demo: home 10 of 10
+ok    console errors: none
+PASS R1   Build with no room (job button then lemming): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (job button then lemming): the line says "No room to build here."
+PASS R1   Build with no room (lemming then job button): refused, the count unchanged, the lemming walks on
+PASS R1   Build with no room (lemming then job button): the line says "No room to build here."
+PASS R1   a Build that cannot lay where it walked to is given back: the count returns, nothing is being built
+PASS W1   and the line says so, as for a dig that never reached its spot
+PASS R3   set up a lemming on its way to tunnel
+PASS R3   the mark of a pending job is drawn over its head while it walks
+PASS R3   the mark of a pending job is drawn over its head while it drops
+PASS R2   a stair built the wrong way at x 344 turns nobody round: walkers turn only where they did before
+NOTE R1e: checked on First Snow, dig on a stair over nothing at 314,814
+PASS R1   First Snow, dig on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, dig on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, slant on a stair over nothing at 314,814
+PASS R1   First Snow, slant on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, slant on a stair over nothing at 314,814: the line says "There is nothing there to dig." and the job stays in hand
+NOTE R1e: checked on First Snow, tunnel on a stair over nothing at 314,814
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: refused, not spent, still walking
+PASS R1   First Snow, tunnel on a stair over nothing at 314,814: the line says "There is nothing there to dig." or "No wall ahead to tunnel." and the job stays in hand
+NOTE R1e: the line for the Tunnel on the stair was "No wall ahead to tunnel."
+PASS R1   First Snow, a second after the refusals: the stair is still whole
+PASS R1   First Snow, a second after the refusals: the walker walks on over it
+PASS R1   Dig given on ice: refused, the count unchanged
+PASS R1   the line says "Ice and stone cannot be dug."
+PASS R1   the same by lemming first: refused, not spent, stays chosen
+PASS R1   Slant given on ice or stone: refused, the count unchanged, the line
+PASS R3   no wall ahead: refused, not spent, "No wall ahead to tunnel."
+PASS R3   a wall further on: taken and spent, it walks on
+PASS R3   another job tapped onto it: "It is on its way to tunnel.", nothing spent
+PASS R3   the same for a Guard, lemming first
+PASS R3   and starts when it gets to the wall
+PASS E1   G.drawn.leaving lists every lemming that goes home while it is drawn leaving
+PASS E1   each is in it for about 1.2 s of the game's clock (0.9 to 1.8; only the one that makes the pass mark, number 8 to be listed, may be longer, up to 2.7)
+NOTE E1: at 1x lemming 9 was drawn leaving for 2.20 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   every lemming is listed from the very step the rules have it on its way out through the door, also when another is already leaving (10 seen going out, 5 of them beside another)
+PASS E1   the home counter shows the new number at the step the rules count a lemming home
+NOTE E1: 0 of 10 left G.drawn.leaving at the very step they were counted home (the picture ends with the count, it does not run on after it)
+PASS E1   the end card is never on the page, not even fading in, while G.drawn.leaving lists anybody, and comes once the list is empty
+PASS E1   two leaving at once overlap, neither waiting: one is first listed while another is still listed (7 overlapped)
+NOTE E1: at 2x lemming 9 was drawn leaving for 1.10 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   at 2x each stays as long by the game's clock as at 1x, and half of that on the player's watch
+NOTE E1: at 4x lemming 3 was drawn leaving for 0.55 watch s (2.20 game s), longer than the rest; it is the one that makes the pass mark; it was number 8 to be listed (TAPS does not mention a longer stay)
+PASS E1   at 4x each stays as long by the game's clock as at 1x, and a quarter of that on the player's watch
+PASS E1   paused, the leaving does not move on: after 4 watch seconds the same are still leaving
+PASS E1   and it takes up where it stopped: its time without the pause is about 1.2 s
+PASS E2   every id listed has a stage, and only 'jump', 'wave' or 'in'
+PASS E2   each goes 'jump', then 'wave', then 'in', and never back
+PASS E2   about 1.4 s a lemming (1.1 to 1.9; only the one that makes the pass mark, number 8 to be listed, may wave longer, up to 2.8)
+PASS C2   in 'jump' it is drawn from the joy cell, 31 (cells counted row by row: an assumption)
+PASS E2   the jump is a real one: about 14 units off the ground (highest point 8 to 20 above where it stood)
+PASS C2   in 'wave' it is drawn from the wave cell (15) and wave_1 (32) in turn (at least 7 in 10 of the looks)
+PASS E2   as the home count ticks its counter bumps to about 1.15 of its size (greatest 1.08 to 1.22)
+PASS E2   and it has its old size again half a second later
+
+390x844  /home/claude/work/out/rulesN1/pack  with home=1
+45 checks, 45 pass, 0 fail; rules touched: C2 E1 E2 R1 R2 R3 W1
+failing rules: none; took 273 s

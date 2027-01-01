@@ -1,0 +1,11 @@
+long-way-round
+   125 refused noWall -> refused noWall
+   70 refused edge -> refused edge
+   54 tunnelled -> tunnelled
+   35 refused noWall -> refused hard
+   33 refused hard -> refused hard
+   14 refused noWall -> refused edge
+   12 SLIVER -> tunnelled
+   5 tunnelled follower lost -> tunnelled follower lost
+   2 SLIVER -> tunnelled follower lost
+   2 SLIVER -> SLIVER

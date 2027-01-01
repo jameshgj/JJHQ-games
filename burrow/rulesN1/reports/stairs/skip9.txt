@@ -1,0 +1,10 @@
+new games 102 {
+ "build none, tunnel null, home 4-7": 4,
+ "built, tunnel refused edge, home 4-7": 34,
+ "built, tunnel refused noWall, home 4-7": 64
+} passed with no Guard: 0 
+old games 102 {
+ "build none, tunnel null, home 4-7": 4,
+ "built, tunnel refused noWall, home 4-7": 60,
+ "built, tunnel refused nothing, home 4-7": 38
+} passed with no Guard: 0 
