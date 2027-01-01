@@ -29,5 +29,5 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | PACK | lead: the finished ten-level build is on `studio`, with `burrow/game/tests/FULL_RUN.md` | | | | | done (31 Dec 20:10: `studio` holds the finished build; pack it as `FULL_RUN.md` section 0 says; its `index.html` has sha256 0720bc7a38a778c4…) |
 | FA | Full test, list A | `burrow/game/tests/FULL_RUN.md`, list A | PACK | `work/critter-escape-fulltest-a` | `handoff/critter-escape-fulltest-a.md` | taken (31 Dec 20:11 Pacific, by the hourly queue chat) |
 | FB | Full test, list B | `burrow/game/tests/FULL_RUN.md`, list B | PACK | `work/critter-escape-fulltest-b` | `handoff/critter-escape-fulltest-b.md` | taken (31 Dec 20:12 Pacific, by the hourly queue chat) |
-| FC | Full test, list C | `burrow/game/tests/FULL_RUN.md`, list C | PACK | `work/critter-escape-fulltest-c` | `handoff/critter-escape-fulltest-c.md` | waiting |
+| FC | Full test, list C | `burrow/game/tests/FULL_RUN.md`, list C | PACK | `work/critter-escape-fulltest-c` | `handoff/critter-escape-fulltest-c.md` | taken (31 Dec 20:13 Pacific, by the hourly queue chat) |
 | FD | Full test, list D | `burrow/game/tests/FULL_RUN.md`, list D | PACK | `work/critter-escape-fulltest-d` | `handoff/critter-escape-fulltest-d.md` | waiting |
