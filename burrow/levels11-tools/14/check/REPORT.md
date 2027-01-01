@@ -44,7 +44,7 @@ Scripts: `/home/claude/studio/burrow/levels11-tools/14/check/`. Beside the save 
 
 ## Second look, after the mend
 
-1. **CONFIRMED.** Standing room is x 86 to 102 (y 389), then the run. The bank's top is out of reach. Least x in about 700 games: 86.00.
+1. **CONFIRMED.** Standing room is x 86 to 102 (y 389), then the run. The bank's top is unreachable. Least x in about 700 games: 86.00.
 2. **CONFIRMED.** One guard at every 0.1 unit, two at every unit, x 86 to 125: 2.08 million askings, none taken.
-3. **NOT CONFIRMED: worse.** Below x 94 that answer always loses (1,072 of 1,072), now even after all are out; the open burrow allowed that. It also fails up to x 110 (39 of 480), when the second guard stands at exactly 86.00, the hole's own spot: later ones walk past him. Replay: `node check/second.mjs one 110 1.78 guard`. Way out: send the early guard walking first, then glider to the front one, guard to the next: ten in 14 of 15, nine once.
+3. **NOT CONFIRMED: worse.** Below x 94 that answer always loses (1,072 of 1,072), now even after all are out; the open burrow allowed that. It also fails up to x 110 (39 of 480), when the second guard stands exactly on the hole (86.00): later ones walk past. Replay: `node check/second.mjs one 110 1.78 guard`. Way out: send the early guard walking first, then glider to the front one, guard to the next: ten in 14 of 15.
 4. **CONFIRMED**, both. Every "TAKEN" in fine.txt lies below x 86; tap 11 releases its only guard.
