@@ -1,0 +1,4 @@
+long-way-round3 games, 3 clean, 230 actions; ended: lost 2, stuck card 1
+home-before-dark3 games, 3 clean, 201 actions; ended: won all 1, guards only 1, lost 1
+0 distinct failure(s); the demo started by the hook 18 time(s)
+took 324 s

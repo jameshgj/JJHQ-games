@@ -1,0 +1,4 @@
+
+360x640  /home/claude/work/out/preview_final2  without home=1
+1004 checks, 1004 pass, 0 fail; rules touched: A1 A2 A3 A4 A5 A6 B1 C1 C2 C3 D1 E1 E2 G1 G2 G3 G4 G5 H1 J1 J2 J3 J4 J5 J6 L1 L2 L3 L4 L5 L6 L7 L8 LD1 LD2 LD3 LD4 LD5 LD6 P1 P2 P3 P4 P5 R1 R2 R3 R4 R5 REPa REPb REPc REPd S1 S2 S3 S4 S5 SN1 SN2 SN3 SN4 SN5 SN6 SN7 T1 T7 W1 W2 WIN X1 Z1 Z2
+failing rules: none; took 2111 s

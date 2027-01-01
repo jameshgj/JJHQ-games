@@ -1,0 +1,4 @@
+info  passed level, end card: mean difference 2.1 of 255, 1.2% of pixels over 24 apart; mean colour WebKit [62.4, 52.7, 42.2] Chrome [62.2, 52.3, 41.7]; edge strength 7.3 vs 6.9
+info  sheet: /home/claude/work/out/final2/webkit/webkit_vs_chrome.jpg (2392x3117)
+
+82 ok, 0 failed

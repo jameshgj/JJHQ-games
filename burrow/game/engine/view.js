@@ -54,6 +54,7 @@ const HOP_AT = 0.64, PEEK_DOWN = 41;       // the part of the pull back at which
 const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; };
 const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
+const FOOT_FADE = 18;       // level units over which the row carried on below the level's foot sinks into the tray's dark
 // C3: the three coats whose wearers are little, the same in every level: golden, summer and brown. Drawn at LITTLE of full size about the feet
 const LITTLE_COATS = [5, 8, 9], LITTLE = 0.8;
 // C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
@@ -963,7 +964,13 @@ export function startGame(levelName, opts = {}) {
     // past the top or foot of the level, behind the menus, its edge row is carried on
     const y1 = G.view.y0 + canvas.height / z, iw = IMG.start.naturalWidth, ih = IMG.start.naturalHeight;
     if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
-    if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
+    if (y1 > LH) {
+      ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
+      // where a card has lifted the foot clear of the tray, that one row would show as stripes: it sinks into the tray's own dark
+      const shade = ctx.createLinearGradient(0, LH, 0, LH + FOOT_FADE);
+      shade.addColorStop(0, 'rgba(16,13,10,0)'); shade.addColorStop(1, 'rgb(16,13,10)');
+      ctx.save(); ctx.fillStyle = shade; ctx.fillRect(0, LH, LW, y1 - LH + 2); ctx.restore();
+    }
     const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], leaveStage: {}, closeUp: null, coats: [], fallback: [], endRow: [], chips: G.bursts.length, line: null};
     ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH);
     drawDoor();
@@ -1468,7 +1475,7 @@ export function startGame(levelName, opts = {}) {
     press('soundCard', toggleSound);
     press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; if (G.paused) G.camHold = 0; } });
     press('resume', () => { if (!modal && !G.over) G.paused = false; });
-    press('fast', () => { G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; unnag(); });
+    press('fast', () => { G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; unnag(); if (line === WAITING) say(''); });       // the line that asked for this tap goes with it
     press('zoom', (el) => {
       if (G.auto) { G.wide = !G.wide; G.camHold = 0; el.classList.toggle('on', !G.wide); return; }
       G.zoomed = !G.zoomed; G.introHold = false;

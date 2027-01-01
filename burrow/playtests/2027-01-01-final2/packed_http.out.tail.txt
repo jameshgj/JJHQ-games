@@ -1,0 +1,4 @@
+ok    level= in the address
+ok    in play with nothing to say: the line is empty and hidden, no Finish ("", null)
+ok    film mode plays the demo: home 10 of 10
+ok    console errors: none

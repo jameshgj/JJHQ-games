@@ -2,9 +2,25 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2026-12-31, 01:15 (Pacific)
+Last updated: 2027-01-01, 03:25 (Pacific)
 
-## Now (31 Dec, 01:15 Pacific)
+## Now (1 Jan, 03:25 Pacific)
+
+- ON JAMES'S PRIVATE PAGE: the ten-level build (artifact version 1798802707-9e95; `index.html` sha256 starts 97cccae05a9e6b61;
+  44 files; the machine's pack is `out/preview_final2`). Spec `game/TAPS.md` 2.7. The game source in `game/` on this branch
+  matches the machine's (`/home/claude/work/critter/`).
+- Tested on that exact page before he was told: the whole scenario suite at 390x844 with home (1210 checks) and at 360x640
+  (1004), the real-clock set (39), the packed check from disk and over http (62), all ten levels won by real touches at
+  both sizes, 30 games of random play, the Safari-engine pass (82). The build before the last small mend had the full
+  test in four separate chats. Everything is in `PLAN-LEVELS-6-10.md` (log), `playtests/2026-12-31-fulltest-a` to `-d`
+  and `playtests/2027-01-01-final2/`.
+- LIVE on the games site: still the five-level preview (`main` 6981118). The ten-level build goes live only on his word
+  (then: copy the pack, a new `CACHE` name in `sw.js`, because pictures changed).
+- Next: levels 11 to 20, plan `PLAN-LEVELS-11-20.md`. Waiting on James: the live site; his picks from mock-ups 54 to 56
+  (Climb, Thump, the job bar) and the weasel in levels 17 and 18. Open points for the next version: `game/TAPS.md`,
+  "Open after 2.7". Tested by nobody: a real iPhone, the sound by ear.
+
+## Earlier (31 Dec, 01:15 Pacific)
 
 - LIVE: the five-level preview is on the games site since 01:10 on 31 Dec (`main` 6981118, folder `critter-escape/`, a tile on the home page). James's private page has the same build (artifact version 1798707913-41f0; index sha256 starts e062af300349492b; machine folder `out/preview_next7`).
 - It is TAPS 2.4 with G6 and the builder mend. Tests and numbers: `PLAN-2.4.md` (log) and `playtests/2026-12-30-final24/`.

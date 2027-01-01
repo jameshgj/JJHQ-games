@@ -438,7 +438,8 @@ no test may fail a page over it.
 - E1, E2 (2.7). One lemming stays longer at the door: the one whose arrival makes the pass mark (the eighth to reach the
   door on a level that needs eight). It waves about 0.85 seconds longer, about 2 seconds in all: the level is won in that
   moment. It goes by arrival, not by lemming. Nobody else stays longer. (Until 2.7 the rules gave it to the one before.)
-- E1. The home count ticks when the rules count a lemming home. Today the picture of going in ends at that same step.
+- E1. The home count ticks when the rules count a lemming home. The picture of going in runs on about a quarter of a
+  second after it (the end card waits for the last one), as E2's "about 1.4 seconds" already says.
 - E2. "About 14 units off the ground" is the critter: the cell's feet point rises about 9.5 units and the `joy` cell holds
   the critter 4.5 higher. The turn to face us belongs to `'jump'`. The counter's bump runs on the real clock.
   `G.drawn.leaveStage` is a map from lemming id to stage.
@@ -452,6 +453,8 @@ no test may fail a page over it.
   button is not a disabled button: it takes the tap, flashes (P1) and does nothing else.
 - LD4. A picture that has had no answer for 20 seconds counts as not arrived. After "Try again" the page again tries
   twice by itself. "One button" means in place of Play: the card keeps its sound button.
+  The card's words are "The picture did not load. Check your connection.": the page's three more words are kept (settled
+  by the full test of 31 Dec).
 - LD5. If the next level's pictures failed, `next` reads `'failed'`; "Next level" then opens that level with its own
   "Loading..." card, which tries again as LD3 and LD4 say. Files of the next level that are not pictures may be fetched
   ahead. `next` is `'none'` until the next level's pictures are asked for (that is, until this level can be played), and
@@ -484,6 +487,12 @@ no test may fail a page over it.
   audio context: in play every sound has the loudness the board meant (the button's click had been 8 dB over).
 
 
+- W1, P3 (after the full test, 31 Dec, 22:10). The speed hint goes at once when the speed button is tapped: the line that
+  asked for a tap does not outstay it. Every other line keeps its 4 seconds.
+- The foot of the level (the same hour). Where the view shows past the level's foot (a card at the bottom lifts the foot
+  clear of the tray so that a guard can be reached), the picture's last row is no longer carried on as stripes: within
+  18 units it sinks into the tray's own dark. Behind the top menus the first row is carried on as before.
+
 ## Rules that changed on 31 Dec (2.7, in `engine/rules.js`)
 
 - R3 (2.7). A stair, or a thin floor, is a floor to a tunneller. A Tunnel begun on a stair, or on a floor thinner than a
@@ -513,3 +522,11 @@ Open after 2.7: known, small, none of them loses a level to a fair player; for t
 - A Dig at a wall's foot where a sliver of snow lies on ice is taken and spent (two corners of Level 10).
 - The page: on First Snow the chips of a dig stopped on stone are drawn ice-blue; the open door's warm light spills a
   little over the ice beside it on Level 7.
+- The page, from the full test of 31 Dec: when a card at the bottom goes (a guard is sent walking from the stuck card),
+  the whole picture drops 28 to 53 px in one frame, because `inside()` takes the view's extra room back at once instead
+  of easing; `window.__demo`, `__step`, `__give` and `__reset` are there without `?qa=1` too (no tap reaches them).
+- The tests, from the same: no scenario taps a card's own words to see that it does not swallow taps (S1, S5); nothing
+  notices a level shipped with its flat picture (compare each packed `start.jpg` with `start_flat.jpg`); no scenario
+  gives a job after the pass mark any more (one line in S2); none taps a guard at its own place a second after the
+  stuck card comes; random play's C3 check takes a little one still drawn in the first coat (its own sheet not yet
+  arrived, which the loading rule allows) for a wearer of the first coat.

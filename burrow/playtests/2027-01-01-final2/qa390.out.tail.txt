@@ -1,0 +1,4 @@
+note  taps 390x844 home-before-dark [{"key":"build","job":"build","id":0,"t":2.6,"x":163,"y":232,"covered":false,"where":"clear","on":"view","taken":true},{"key":"guard","job":"guard","id":1,"t":6.5,"x":113,"y":232,"covered":false,"where":"clear","on":"view","taken":true},{"key":"dig1","job":"dig","id":0,"t":16.7,"x":330,"y":233,"covered":false,"where":"clear","on":"view","taken":true},{"key":"tun
+ok    win by taps, job first, 390x844 home-before-dark  :: {"won":true,"endTitle":"All ten home!","home":10,"need":8,"lost":0,"taps":7,"coveredTaps":[],"untaken":[],"secondsUnder":{"top":0,"hint":0,"tray":0,"off":0},"maxViewStepCssPx":0,"gameTime":102.5,"wrongChoices":0}
+ok    no needed tap under a menu or hint, job first, 390x844 home-before-dark  :: {"covered":[],"secondsUnder":{"top":0,"hint":0,"tray":0,"off":0}}
+ok    no console errors or warnings, job first 390x844

@@ -804,3 +804,15 @@ worker owns.
   was there to wake the coordinator until the four-hourly check at 02:31. The helper was resumed at 02:33 for what is
   left, with list D's mended tests: the wins at both sizes, 30 games of random play, the Safari-engine pass. Then the
   private page.
+- 1 Jan, 03:25, THE TEN-LEVEL BUILD IS ON JAMES'S PRIVATE PAGE (artifact version 1798802707-9e95, 44 files, the page's
+  `index.html` sha256 97cccae05a9e6b61…, read back from the artifact's file list). The retest of the mended page
+  ended green at 03:22: the whole suite 1210 of 1210 and 1004 of 1004, the real clock 39 of 39, packed over http 62,
+  the ten wins by real touches 21 ok and 0 FAIL at 390x844 and again at 360x640 (with list D's mended test), random
+  play 30 games with no failure, the Safari-engine pass 82 ok and 0 failed (helper on Sonnet, 105,813 tokens; a
+  first run of the wins on the old test was stopped when the mended test arrived and is not counted). The coordinator
+  counted the lines again, looked at the pack in the real viewer (ready, no error, the close-up after a tap on Play)
+  and at the before-and-after shots of the mend. `burrow/game/` on this branch is the page's source, file for file.
+  Proofs kept in `burrow/playtests/2027-01-01-final2/`. Rows FA to FD done; N1b taken at 03:02; nothing is waiting, so
+  the first line of `QUEUE.md` now says CLOSED and the hourly task turns itself off at its next run.
+  TO JAMES, ONCE: the build, what was and was not tested, the choices made, and his questions (the live site; the
+  picks from mock-ups 54 to 56; the weasel). NOT tested by anybody: a real iPhone; the sound by ear.

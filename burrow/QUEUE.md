@@ -1,4 +1,4 @@
-OPEN
+CLOSED
 # Critter Escape: job queue
 
 The lead chat (the Critter Escape chat) keeps this file. The hourly scheduled task "Critter Escape: queue", which James

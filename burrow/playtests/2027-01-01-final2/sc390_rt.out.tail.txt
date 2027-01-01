@@ -1,0 +1,4 @@
+
+390x844  /home/claude/work/out/preview_final2  with home=1
+39 checks, 39 pass, 0 fail; rules touched: A5 E2 J6 LD1 LD6 P3 P4 Z1
+failing rules: none; took 188 s
