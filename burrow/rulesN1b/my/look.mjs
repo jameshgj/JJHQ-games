@@ -2,7 +2,7 @@
 import {R, start, clone, run, ground, onStair} from './lib.mjs';
 import {worlds} from './worlds.mjs';
 const [tag, t_, id_, job, dt_ = '1/30', v = 'joined', pad = '34'] = process.argv.slice(2), dt = +eval(dt_), t = +t_, id = +id_;
-const name = tag.split('/')[0]; let w; for (const s of [1]) for (const x of worlds(name, 1)) if (x.tag === tag) { w = x; break; }
+const name = tag.split('/')[0]; let w; for (const s of [1]) for (const x of worlds(name, +(process.env.STEP ?? 1))) if (x.tag === tag) { w = x; break; }
 const st = start(w.W); let tried = false; const b = () => st.lems.find((l) => l.id === id);
 while (st.time < t - dt / 2) { R.joined.step(st, dt); const f = st.lems[0]; if (f && !tried && f.state === 'walk' && !f.turn && (f.x - w.bx) * f.dir >= 0 && f.dir === w.dir) { tried = true; R.joined.give(st, f, 'build'); } }
 const draw = (s, x, y, B) => { const o = []; for (let j = Math.floor(y) - 26; j <= Math.floor(y) + 12; j += 1) { let l = String(j).padStart(4) + ' '; for (let i = Math.floor(x) - +pad; i <= Math.floor(x) + +pad; i++) { if (i < 0 || i >= w.W.w) { l += 'X'; continue; } const c = j * w.W.w + i, g = s.grid; const gone = B && B.grid.solid[c] && !g.solid[c]; l += i === Math.floor(x) && j === Math.floor(y) - 1 && !B ? '@' : gone ? '*' : g.stair[c] ? '=' : g.solid[c] ? (g.hard[c] ? (g.wood[c] ? 'I' : '#') : g.wood[c] ? 'w' : 'o') : g.water[c] ? '~' : '.'; } o.push(l); } return o.join('\n'); };

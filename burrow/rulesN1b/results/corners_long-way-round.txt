@@ -1,0 +1,20 @@
+8517 taps; 5892 on a stair; jobs {'tunnel': 3190, 'dig': 2151, 'slant': 2115, 'build': 1061}
+  build   no line matters          1061
+  dig     no line matters          2064
+  dig     only B matters           87
+  slant   no line matters          2035
+  slant   only B matters           79
+  slant   only line (b) matters    1
+  tunnel  no line matters          2146
+  tunnel  only B matters           3
+  tunnel  only line (b) matters    1041
+-- both lines matter (or only together): base | studio | line b | joined
+-- rules broken by the joined rules
+  build: back and laid, or spent and none laid: 33  (the same under studio 33, under line b 33)
+       long-way-round/east room/right/334 t 12.45 id 4 x 344.49 y 467 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       long-way-round/east room/right/339 t 15.55 id 4 x 409.04 y 450 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       long-way-round/east room/right/399 t 7.7 id 5 x 439.13 y 457 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+  tunnel on a stair: stair pieces gone: 1  (the same under studio 1, under line b 1)
+       long-way-round/east room/right/424 t 12.95 id 1 x 446.05 y 461 dir 1 tunnel {'a': (True, None, 336, 43, 0), 'bA': (True, None, 336, 43, 0), 'joined': (True, None, 336, 43, 0), 'none': (None, None, 0, 0, 0)}
+  tunnel on a stair: under 90 cells taken: 1  (the same under studio 1, under line b 1)
+       long-way-round/east room/right/335 t 25.033 id 0 x 462.92 y 434 dir -1 tunnel {'a': (True, None, 2, 0, 0), 'bA': (True, None, 2, 0, 0), 'joined': (True, None, 2, 0, 0), 'none': (None, None, 0, 0, 0)}

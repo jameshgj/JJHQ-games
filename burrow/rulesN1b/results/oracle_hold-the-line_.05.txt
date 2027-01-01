@@ -1,0 +1,9 @@
+hold-the-line dt .05 joined: 533 Tunnel taps
+    268  on the stair: as the sentences say (noWall)
+    258  on the way to it: as the sentences say (noWall)
+      3  on the way to it: expected noWall, got hard
+           hold-the-line/shelf/right/194 t 12.950 id 0 x 346.0 y 440 dir 1: expected noWall (drop on the ground, x 357.9 y 441); got hard
+           hold-the-line/shelf/right/204 t 12.450 id 0 x 345.2 y 440 dir 1: expected noWall (drop on the ground, x 357.9 y 441); got hard
+      4  on the way to it: expected noWall, got nothing
+           hold-the-line/shelf/left/84 t 4.500 id 3 x 71.2 y 437 dir -1: expected noWall (drop, no floor to go on to, x 56.1 y 434); got nothing
+           hold-the-line/door side/right/433 t 2.750 id 1 x 430.1 y 440 dir 1: expected noWall (home, x 438.6 y 437); got nothing

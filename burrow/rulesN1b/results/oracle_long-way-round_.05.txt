@@ -1,0 +1,35 @@
+long-way-round dt .05 joined: 2066 Tunnel taps
+     80  on the stair: as the sentences say (edge)
+    165  on the stair: as the sentences say (hard)
+    485  on the stair: as the sentences say (noWall)
+    113  on the stair: as the sentences say (taken)
+     42  on the stair: as the sentences say (taken, with a twig)
+      2  on the stair: expected edge, got taken
+           long-way-round/east room/right/424 t 7.250 id 5 x 453.9 y 458 dir 1: expected edge (side close behind, x 461.9 y 458); got taken at x 454.4 y 458, snow 329 stair gone 0 twig 0
+           long-way-round/east room/right/424 t 13.200 id 1 x 452.1 y 458 dir 1: expected edge (side close behind, x 461.9 y 458); got taken at x 452.6 y 458, snow 329 stair gone 0 twig 0
+     20  on the stair: expected noWall, got hard
+           long-way-round/shelf/right/231 t 6.550 id 4 x 269.1 y 350 dir 1: expected noWall (drop on the ground, x 297.8 y 346); got hard
+           long-way-round/over the pool/left/324 t 3.550 id 2 x 310.7 y 354 dir -1: expected noWall (drop on the ground, x 270.3 y 352); got hard
+      4  on the stair: taken, but started elsewhere
+           long-way-round/over the pool/right/334 t 9.150 id 2 x 351.0 y 357 dir 1: expected taken (turned, x 355.6 y 360); got taken at x 351.4 y 357, snow 798 stair gone 0 twig 0
+           long-way-round/west room/left/109 t 5.350 id 4 x 94.6 y 466 dir -1: expected taken (turned, x 90.2 y 461); got taken at x 94.1 y 466, snow 473 stair gone 0 twig 0
+     24  on the way to it: as the sentences say (edge)
+    252  on the way to it: as the sentences say (hard)
+    330  on the way to it: as the sentences say (noWall)
+    279  on the way to it: as the sentences say (taken)
+      1  on the way to it: as the sentences say (taken, with a twig)
+     21  on the way to it: expected hard, got taken
+           long-way-round/east room/right/324 t 19.850 id 1 x 323.9 y 471 dir -1: expected hard (turned, x 310.1 y 465); got taken at x 323.5 y 471, snow 16 stair gone 0 twig 0
+           long-way-round/east room/right/329 t 17.350 id 0 x 329.4 y 470 dir -1: expected hard (turned, x 310.0 y 465); got taken at x 328.9 y 470, snow 9 stair gone 0 twig 0
+    132  on the way to it: expected noWall, got hard
+           long-way-round/shelf/right/146 t 11.650 id 0 x 274.9 y 352 dir 1: expected noWall (drop on the ground, x 297.6 y 346); got hard
+           long-way-round/shelf/right/156 t 11.750 id 0 x 288.7 y 342 dir 1: expected noWall (drop on the ground, x 298.0 y 346); got hard
+     64  on the way to it: expected noWall, got nothing
+           long-way-round/shelf/right/81 t 5.350 id 5 x 81.0 y 360 dir 1: expected noWall (drop, no floor to go on to, x 128.9 y 348); got nothing
+           long-way-round/shelf/right/101 t 5.500 id 5 x 91.4 y 360 dir 1: expected noWall (drop, no floor to go on to, x 148.7 y 348); got nothing
+     18  on the way to it: expected taken, got hard
+           long-way-round/over the pool/left/319 t 11.150 id 4 x 298.8 y 360 dir 1: expected taken (turned, x 355.8 y 360); got hard
+           long-way-round/door room/right/184 t 10.700 id 0 x 312.1 y 609 dir 1: expected taken (turned, x 335.9 y 601); got hard
+     34  on the way to it: taken, but started elsewhere
+           long-way-round/shelf/right/181 t 12.950 id 0 x 333.0 y 360 dir 1: expected taken (turned, x 355.7 y 360); got taken at x 333.5 y 360, snow 798 stair gone 0 twig 0
+           long-way-round/shelf/right/186 t 13.100 id 0 x 341.4 y 360 dir 1: expected taken (turned, x 355.9 y 360); got taken at x 341.8 y 360, snow 798 stair gone 0 twig 0

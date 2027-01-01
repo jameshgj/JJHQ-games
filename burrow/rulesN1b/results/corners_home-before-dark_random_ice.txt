@@ -1,0 +1,23 @@
+11193 taps; 8534 on a stair; jobs {'build': 1383, 'dig': 2759, 'tunnel': 4226, 'slant': 2825}
+  build   no line matters          1383
+  dig     no line matters          2541
+  dig     only B matters           218
+  slant   no line matters          2686
+  slant   only B matters           139
+  tunnel  both or neither alone    2
+  tunnel  no line matters          2360
+  tunnel  only B matters           14
+  tunnel  only line (b) matters    1850
+-- both lines matter (or only together): base | studio | line b | joined
+     2 tunnel (off): refused noWall | refused hard | taken | refused hard   joined=studio 2, joined=line b 0   e.g. home-before-dark/west room/right/217 t12.2 id1 x213.02
+-- rules broken by the joined rules
+  build: back and laid, or spent and none laid: 31  (the same under studio 31, under line b 31)
+       home-before-dark/over the pool/right/394 t 11.1 id 1 x 424.99 y 292 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/west room/right/151 t 12.5 id 2 x 211.91 y 422 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/west room/right/163 t 16.7 id 3 x 263.99 y 409 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+  tunnel on a stair: under 90 cells taken: 15  (the same under studio 1, under line b 15)
+       home-before-dark/over the pool/right/430 t 6.4 id 5 x 440.72 y 300 dir 1 tunnel {'a': (True, None, 28, 41, 0), 'bA': (True, None, 28, 41, 0), 'joined': (True, None, 28, 41, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/third floor/right/223 t 8.2 id 5 x 274.44 y 556 dir 1 tunnel {'a': (False, 'noWall', 0, 0, 0), 'bA': (True, None, 84, 0, 0), 'joined': (True, None, 84, 0, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/third floor/right/223 t 14.933 id 1 x 273.51 y 556 dir 1 tunnel {'a': (False, 'noWall', 0, 0, 0), 'bA': (True, None, 84, 0, 0), 'joined': (True, None, 84, 0, 0), 'none': (None, None, 0, 0, 0)}
+  tunnel on a stair: stair pieces gone: 1  (the same under studio 1, under line b 1)
+       home-before-dark/over the pool/right/430 t 6.4 id 5 x 440.72 y 300 dir 1 tunnel {'a': (True, None, 28, 41, 0), 'bA': (True, None, 28, 41, 0), 'joined': (True, None, 28, 41, 0), 'none': (None, None, 0, 0, 0)}

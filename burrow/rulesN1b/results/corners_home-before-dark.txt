@@ -1,0 +1,21 @@
+20839 taps; 15990 on a stair; jobs {'tunnel': 7699, 'dig': 5371, 'build': 2536, 'slant': 5233}
+  build   no line matters          2536
+  dig     no line matters          5003
+  dig     only B matters           368
+  slant   no line matters          4962
+  slant   only B matters           271
+  tunnel  both or neither alone    14
+  tunnel  no line matters          4063
+  tunnel  only B matters           23
+  tunnel  only line (b) matters    3599
+-- both lines matter (or only together): base | studio | line b | joined
+     7 tunnel (off): refused noWall | refused hard | taken | refused hard   joined=studio 7, joined=line b 0   e.g. home-before-dark/west room/right/174 t11.9 id2 x175.97
+     3 tunnel (off): refused noWall | refused hard | refused edge | refused hard   joined=studio 3, joined=line b 0   e.g. home-before-dark/east room/right/406 t15.95 id3 x407.07
+     2 tunnel (off): refused nothing | refused hard | taken | refused hard   joined=studio 2, joined=line b 0   e.g. home-before-dark/third floor/left/154 t13.4 id1 x156.76
+     1 tunnel (off): refused noWall | refused hard | taken, still at it | refused hard   joined=studio 1, joined=line b 0   e.g. home-before-dark/third floor/right/184 t9.65 id1 x185.72
+     1 tunnel (on): refused nothing | refused hard | refused noWall | refused hard   joined=studio 1, joined=line b 0   e.g. home-before-dark/over the pool/left/372 t24.533 id5 x324.33
+-- rules broken by the joined rules
+  build: back and laid, or spent and none laid: 64  (the same under studio 64, under line b 64)
+       home-before-dark/over the pool/right/341 t 22.05 id 0 x 381.1 y 288 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/over the pool/right/391 t 16.3 id 3 x 441.61 y 286 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}
+       home-before-dark/west room/right/239 t 5.4 id 4 x 249.64 y 435 dir 1 build {'a': (True, None, 0, 0, 0), 'bA': (True, None, 0, 0, 0), 'joined': (True, None, 0, 0, 0), 'none': (None, None, 0, 0, 0)}

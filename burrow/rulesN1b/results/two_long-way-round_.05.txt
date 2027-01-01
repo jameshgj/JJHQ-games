@@ -1,0 +1,13 @@
+long-way-round dt .05 joined: 912 games of 2 to 4 workers, 2141 jobs followed to their end
+   1031  build: something taken, spent
+      2  dig: given back, but it cut stair pieces
+           long-way-round/east room/right/369 from t 13.200: 13.350 0 dig @372.4,468; 13.400 5 dig @392.2,462; 13.550 6 dig @392.5,465; 14.850 1 dig @385.8,471; 15.600 7 dig @379.2,481 -> lemming 5 dig took {"snow":0,"ice":0,"stair":22,"laid":0}, given back
+           long-way-round/east room/left/429 from t 20.250: 20.300 0 dig @402.5,458; 20.450 5 dig @408.9,461 -> lemming 0 dig took {"snow":0,"ice":0,"stair":36,"laid":0}, given back
+      5  dig: nothing taken, given back
+    236  dig: something taken, spent
+      1  slant: given back, but it cut stair pieces
+           long-way-round/door room/left/249 from t 17.350: 17.500 3 slant @175.7,588; 17.550 3 slant @175.2,589; 17.600 3 slant @174.6,590 -> lemming 3 slant took {"snow":0,"ice":0,"stair":5,"laid":0}, given back
+      2  slant: nothing taken, given back
+    397  slant: something taken, spent
+    134  tunnel: nothing taken, given back
+    333  tunnel: something taken, spent

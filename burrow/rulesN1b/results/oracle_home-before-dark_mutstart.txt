@@ -1,0 +1,25 @@
+home-before-dark dt 1/60 mutstart: 4480 Tunnel taps
+    160  on the stair: as the sentences say (edge)
+     71  on the stair: as the sentences say (hard)
+    886  on the stair: as the sentences say (noWall)
+    552  on the stair: as the sentences say (taken)
+    375  on the stair: as the sentences say (taken, with a twig)
+     15  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/341 t 13.950 id 1 x 309.2 y 291 dir -1: expected noWall (drop, no floor to go on to, x 213.2 y 264); got hard
+     73  on the stair: taken, but started elsewhere
+           home-before-dark/over the pool/right/411 t 12.617 id 1 x 446.1 y 290 dir 1: expected taken (turned, x 461.9 y 289); got taken at x 446.2 y 290, snow 337 stair gone 0 twig 0
+     46  on the way to it: as the sentences say (edge)
+    174  on the way to it: as the sentences say (hard)
+    353  on the way to it: as the sentences say (noWall)
+    998  on the way to it: as the sentences say (taken)
+    125  on the way to it: as the sentences say (taken, with a twig)
+     10  on the way to it: expected edge, got hard
+           home-before-dark/east room/right/396 t 14.117 id 3 x 397.5 y 440 dir 1: expected edge (side close behind, x 453.7 y 425, crack 7); got hard
+    226  on the way to it: expected noWall, got hard
+           home-before-dark/shelf/right/231 t 14.483 id 5 x 226.6 y 302 dir -1: expected noWall (drop on the ground, x 54.3 y 313); got hard
+    107  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/right/316 t 13.833 id 5 x 314.8 y 300 dir 1: expected noWall (drop, no floor to go on to, x 443.7 y 264); got nothing
+    245  on the way to it: expected taken, got hard
+           home-before-dark/over the pool/left/356 t 7.033 id 0 x 283.2 y 300 dir 1: expected taken (turned, x 461.8 y 289); got hard
+     64  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/right/321 t 11.233 id 0 x 456.6 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 456.7 y 299, snow 357 stair gone 0 twig 0

@@ -14,14 +14,10 @@
      R1: taken for the snow, stops at the ice, spent, ice whole
      joined: taken from 107,407 snow 630 twig 35 | taken from 107,407 snow 630 twig 35 | taken from 107,407 snow 630 twig 35
      studio: nothing | nothing | noWall
- 5 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: a snow wall stands on the ice bank; the twig lies over the water
+ 5 PASS 4/4  (base 0, studio 0, line b 4)  L9 pool, made up: a snow wall stands on the ice bank; the twig lies over the water
      R3 2.8: twig over water, tunnel, the whole band over dry
-     joined: taken from 254,356 snow 777 twig 20 over 0
-        dt 1/60: taken from 254,356 snow 777 twig 20 over 0
-        dt .05: taken from 255,356 snow 777 twig 15 over 0
-        dt 4/30: taken from 256,356 snow 777 twig 15 over 0
+     joined: taken from 254,356 snow 777 twig 20 over 6
      studio: noWall over 0
-     line b: taken from 254,356 snow 777 twig 20 over 0
  6 PASS 4/4  (base 4, studio 4, line b 4)  L9 pool, the same wall of ice
      R1: ice at the wall: refused, kept, nothing laid
      joined: hard
@@ -98,14 +94,10 @@
 28 PASS 4/4  (base 4, studio 4, line b 4)  home-before-dark, its own demo
      E1: the longer stay goes to arrival 8 and to no other
      joined: home 10, longer stay on arrival 8
-29 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: the snow wall with ice from the very row under the tunnel down
+29 PASS 4/4  (base 0, studio 0, line b 4)  L9 pool, made up: the snow wall with ice from the very row under the tunnel down
      R1+R3: the ice is only the floor: taken, full, ice whole, band over
-     joined: floor row 356: taken from 254,356 snow 777 twig 20 over 0
-        dt 1/60: floor row 356: taken from 254,356 snow 777 twig 20 over 0
-        dt .05: floor row 356: taken from 255,356 snow 777 twig 15 over 0
-        dt 4/30: floor row 356: taken from 256,356 snow 777 twig 15 over 0
+     joined: floor row 356: taken from 254,356 snow 777 twig 20 over 6
      studio: floor row 356: noWall over 0
-     line b: floor row 356: taken from 254,356 snow 777 twig 20 over 0
 30 PASS 4/4  (base 4, studio 4, line b 4)  L9 pool, the same with the ice one row higher, in the tunnel's lowest row
      R1: ice at the wall: refused, kept, nothing laid
      joined: hard
@@ -117,12 +109,8 @@
      KNOWN OPEN for a Dig (it may cut the stair's end and the twig): no ice cut, not spent for nothing
      joined: taken at 259.7,356 snow 129 stair gone 5 lost 0
      studio: no tunnel: noWall
-33 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: the crack over an ice floor 11 below the stair instead of water
+33 PASS 4/4  (base 0, studio 0, line b 4)  L9 pool, made up: the crack over an ice floor 12 below the stair instead of water
      R3 2.8: twig over ice; then a Dig on it meets the ice only when its box does
-     joined: taken from 254,356 snow 777 over 0
-        dt 1/60: taken from 254,356 snow 777 over 0
-        dt .05: taken from 255,356 snow 777 over 0
-        dt 4/30: taken from 256,356 snow 777 over 0
-     studio: taken from 254,356 snow 777 over 0
-     line b: taken from 254,356 snow 777 over 0
-33 cases, 3 not as the sentence says under the joined rules
+     joined: taken from 254,356 snow 777 twig 20 over 6
+     studio: noWall over 0
+33 cases, 0 not as the sentence says under the joined rules

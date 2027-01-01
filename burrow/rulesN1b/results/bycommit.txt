@@ -1,0 +1,10 @@
+23e7994 621 checks passed, 0 failed
+   its checks on the rules just before: 597 checks passed, 24 failed
+1872a0a 768 checks passed, 0 failed
+   its checks on the rules just before: 646 checks passed, 122 failed
+49011fe 788 checks passed, 0 failed
+   its checks on the rules just before: 774 checks passed, 14 failed
+2d0bb6d 788 checks passed, 0 failed
+   its checks on the rules just before: 759 checks passed, 29 failed
+5401e7a 788 checks passed, 0 failed
+   its checks on the rules just before: 788 checks passed, 0 failed

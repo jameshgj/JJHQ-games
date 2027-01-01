@@ -1,0 +1,16 @@
+home-before-dark dt .05 joined: 2322 games of 2 to 4 workers, 6613 jobs followed to their end
+   2642  build: something taken, spent
+      9  dig: given back, but it cut stair pieces
+           home-before-dark/over the pool/right/386 from t 8.650: 8.800 4 dig @452.4,300; 9.250 7 dig @422.7,290; 9.300 0 dig @427.4,302 -> lemming 7 dig took {"snow":0,"ice":0,"stair":22,"laid":0}, given back
+           home-before-dark/over the pool/right/401 from t 10.800: 10.850 1 dig @414.1,295; 10.900 5 dig @415.1,297; 11.050 6 dig @421.2,295; 11.100 7 dig @447.9,301; 11.150 6 dig @420.8,301; 13.050 2 dig @391.8,301 -> lemming 6 dig took {"snow":0,"ice":0,"stair":14,"laid":0}, given back
+     17  dig: nothing taken, given back
+   1145  dig: something taken, spent
+      6  slant: given back, but it cut stair pieces
+           home-before-dark/over the pool/right/411 from t 6.450: 6.500 5 slant @424.0,299; 6.650 4 slant @451.5,290; 6.900 0 slant @435.8,293; 8.850 6 slant @431.2,307 -> lemming 0 slant took {"snow":0,"ice":0,"stair":1,"laid":0}, given back
+           home-before-dark/over the pool/left/431 from t 21.050: 21.200 3 tunnel @405.6,294; 21.250 2 tunnel @431.8,303; 21.300 7 tunnel @447.1,301; 25.050 2 build @454.4,301; 25.550 4 slant @425.1,300; 26.550 1 build @422.9,300; 27.100 7 slant @451.9,298 -> lemming 7 slant took {"snow":0,"ice":0,"stair":8,"laid":0}, given back
+      2  slant: nothing taken, given back
+    596  slant: something taken, spent
+      1  tunnel: given back, its twig stays
+           home-before-dark/west room/left/239 from t 23.700: 23.850 1 tunnel @123.4,402; 23.900 5 tunnel @118.9,402; 23.950 6 build @120.4,402; 24.350 1 tunnel @117.6,399; 25.150 6 tunnel @109.4,399 -> lemming 1 tunnel took {"snow":0,"ice":0,"stair":0,"laid":1}, given back
+    674  tunnel: nothing taken, given back
+   1521  tunnel: something taken, spent

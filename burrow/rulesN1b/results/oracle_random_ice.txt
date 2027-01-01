@@ -1,0 +1,260 @@
+hold-the-line dt 1/30 joined: 387 Tunnel taps
+    165  on the stair: as the sentences say (noWall)
+      1  on the stair: expected noWall, got hard
+           hold-the-line/shelf/left/144 t 8.800 id 5 x 79.0 y 426 dir -1: expected noWall (drop, no floor to go on to, x 76.3 y 426); got hard
+    211  on the way to it: as the sentences say (noWall)
+      5  on the way to it: expected noWall, got hard
+           hold-the-line/shelf/left/235 t 14.400 id 5 x 236.7 y 440 dir 1: expected noWall (drop on the ground, x 357.8 y 441); got hard
+           hold-the-line/shelf/left/249 t 11.767 id 0 x 120.8 y 441 dir -1: expected noWall (drop on the ground, x 56.1 y 444); got hard
+      5  on the way to it: expected noWall, got nothing
+           hold-the-line/shelf/left/74 t 6.033 id 5 x 71.6 y 437 dir -1: expected noWall (drop, no floor to go on to, x 56.1 y 434); got nothing
+           hold-the-line/door side/right/428 t 3.733 id 4 x 426.8 y 440 dir 1: expected noWall (home, x 438.7 y 437); got nothing
+hold-the-line dt 1/60 joined: 380 Tunnel taps
+    183  on the stair: as the sentences say (noWall)
+      1  on the stair: expected noWall, got hard
+           hold-the-line/shelf/right/347 t 8.167 id 5 x 397.7 y 425 dir 1: expected noWall (drop, no floor to go on to, x 424.8 y 419); got hard
+    188  on the way to it: as the sentences say (noWall)
+      5  on the way to it: expected noWall, got hard
+           hold-the-line/shelf/right/221 t 11.767 id 0 x 349.2 y 440 dir 1: expected noWall (drop on the ground, x 357.8 y 441); got hard
+           hold-the-line/shelf/left/207 t 12.117 id 0 x 74.3 y 438 dir -1: expected noWall (drop on the ground, x 56.1 y 444); got hard
+      3  on the way to it: expected noWall, got nothing
+           hold-the-line/door side/right/435 t 3.917 id 4 x 431.2 y 440 dir 1: expected noWall (home, x 438.7 y 437); got nothing
+           hold-the-line/door side/right/435 t 4.817 id 5 x 430.9 y 440 dir 1: expected noWall (home, x 438.8 y 437); got nothing
+hold-the-line dt .05 joined: 388 Tunnel taps
+    190  on the stair: as the sentences say (noWall)
+      3  on the stair: expected noWall, got hard
+           hold-the-line/shelf/right/340 t 9.350 id 5 x 417.5 y 415 dir 1: expected noWall (drop, no floor to go on to, x 427.6 y 415); got hard
+           hold-the-line/shelf/right/340 t 9.650 id 5 x 424.2 y 415 dir 1: expected noWall (drop, no floor to go on to, x 427.6 y 415); got hard
+    190  on the way to it: as the sentences say (noWall)
+      3  on the way to it: expected noWall, got hard
+           hold-the-line/shelf/right/109 t 12.450 id 0 x 249.8 y 439 dir 1: expected noWall (drop on the ground, x 357.7 y 441); got hard
+           hold-the-line/shelf/right/200 t 12.800 id 0 x 348.7 y 440 dir 1: expected noWall (drop on the ground, x 358.0 y 441); got hard
+      2  on the way to it: expected noWall, got nothing
+           hold-the-line/shelf/left/95 t 5.800 id 5 x 97.9 y 440 dir -1: expected noWall (drop on the ground, x 56.0 y 444); got nothing
+           hold-the-line/door side/right/435 t 5.150 id 5 x 438.4 y 440 dir 1: expected noWall (home on the ground, x 438.8 y 440); got nothing
+home-before-dark dt 1/30 joined: 2390 Tunnel taps
+     76  on the stair: as the sentences say (edge)
+     83  on the stair: as the sentences say (hard)
+    484  on the stair: as the sentences say (noWall)
+    356  on the stair: as the sentences say (taken)
+    179  on the stair: as the sentences say (taken, with a twig)
+      8  on the stair: expected hard, got taken
+           home-before-dark/over the pool/right/428 t 3.933 id 2 x 445.8 y 296 dir 1: expected hard (turned, x 461.9 y 289); got taken at x 446.1 y 296, snow 9 stair gone 0 twig 0
+           home-before-dark/over the pool/right/428 t 6.767 id 5 x 447.0 y 296 dir 1: expected hard (turned, x 461.7 y 289); got taken at x 447.3 y 296, snow 9 stair gone 0 twig 0
+      3  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/351 t 13.067 id 1 x 322.4 y 291 dir -1: expected noWall (drop, no floor to go on to, x 223.2 y 264); got hard
+           home-before-dark/over the pool/left/351 t 18.067 id 3 x 311.3 y 288 dir -1: expected noWall (drop, no floor to go on to, x 223.1 y 264); got hard
+      2  on the stair: expected taken, got hard
+           home-before-dark/east room/right/354 t 11.500 id 2 x 418.0 y 419 dir 1: expected taken (turned, x 463.8 y 402); got hard
+           home-before-dark/east room/right/354 t 12.433 id 2 x 439.6 y 413 dir 1: expected taken (turned, x 463.8 y 402); got hard
+      5  on the stair: taken, but started elsewhere
+           home-before-dark/over the pool/right/442 t 6.533 id 5 x 455.7 y 298 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 456.0 y 298, snow 352 stair gone 0 twig 0
+           home-before-dark/west room/right/256 t 4.300 id 2 x 282.2 y 434 dir 1: expected taken (turned, x 285.7 y 440); got taken at x 282.5 y 434, snow 630 stair gone 0 twig 0
+     16  on the way to it: as the sentences say (edge)
+    107  on the way to it: as the sentences say (hard)
+    215  on the way to it: as the sentences say (noWall)
+    484  on the way to it: as the sentences say (taken)
+     39  on the way to it: as the sentences say (taken, with a twig)
+      4  on the way to it: expected edge, got hard
+           home-before-dark/east room/right/396 t 12.267 id 2 x 393.7 y 440 dir 1: expected edge (side close behind, x 453.8 y 425, crack 7); got hard
+           home-before-dark/east room/right/396 t 14.033 id 3 x 395.4 y 440 dir 1: expected edge (side close behind, x 453.7 y 425, crack 7); got hard
+      3  on the way to it: expected hard, got taken
+           home-before-dark/east room/left/452 t 14.200 id 5 x 454.2 y 440 dir -1: expected hard (drop, x 324.2 y 404, crack 8); got taken at x 324.1 y 404, snow 4 stair gone 0 twig 40
+           home-before-dark/third floor/right/242 t 5.600 id 3 x 281.7 y 574 dir 1: expected hard (turned, x 285.9 y 564); got taken at x 282.0 y 574, snow 1550 stair gone 0 twig 0
+    118  on the way to it: expected noWall, got hard
+           home-before-dark/over the pool/left/365 t 18.200 id 4 x 375.9 y 302 dir -1: expected noWall (drop, no floor to go on to, x 237.2 y 264); got hard
+           home-before-dark/over the pool/left/365 t 19.733 id 2 x 236.7 y 302 dir -1: expected noWall (drop on the ground, x 54.1 y 313); got hard
+     49  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/left/351 t 11.533 id 1 x 359.9 y 300 dir -1: expected noWall (drop, no floor to go on to, x 223.2 y 264); got nothing
+           home-before-dark/over the pool/left/351 t 15.167 id 2 x 348.6 y 300 dir -1: expected noWall (drop, no floor to go on to, x 223.1 y 264); got nothing
+    126  on the way to it: expected taken, got hard
+           home-before-dark/over the pool/right/421 t 11.400 id 1 x 404.8 y 301 dir 1: expected taken (turned, x 461.7 y 289); got hard
+           home-before-dark/over the pool/right/421 t 12.133 id 1 x 422.7 y 301 dir 1: expected taken (turned, x 461.7 y 289); got hard
+     33  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/right/316 t 16.300 id 4 x 455.0 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 455.3 y 299, snow 357 stair gone 0 twig 0
+           home-before-dark/over the pool/right/323 t 16.967 id 4 x 455.8 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 456.1 y 299, snow 357 stair gone 0 twig 0
+home-before-dark dt 1/60 joined: 2390 Tunnel taps
+     79  on the stair: as the sentences say (edge)
+     53  on the stair: as the sentences say (hard)
+    495  on the stair: as the sentences say (noWall)
+    374  on the stair: as the sentences say (taken)
+    162  on the stair: as the sentences say (taken, with a twig)
+      1  on the stair: expected hard, got taken
+           home-before-dark/east room/right/438 t 6.550 id 5 x 452.1 y 437 dir 1: expected hard (turned, x 461.9 y 432); got taken at x 452.3 y 437, snow 5 stair gone 0 twig 0
+      4  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/351 t 17.750 id 3 x 319.3 y 291 dir -1: expected noWall (drop, no floor to go on to, x 223.1 y 264); got hard
+           home-before-dark/over the pool/left/358 t 5.483 id 0 x 310.5 y 288 dir -1: expected noWall (no wall within 24, x 310.2 y 288); got hard
+     10  on the stair: expected taken, got hard
+           home-before-dark/east room/right/347 t 14.917 id 1 x 374.4 y 431 dir 1: expected taken (turned, x 463.9 y 402); got hard
+           home-before-dark/east room/right/354 t 13.817 id 3 x 431.9 y 416 dir 1: expected taken (turned, x 463.8 y 402); got hard
+      3  on the stair: right place, under 60 cells of snow
+           home-before-dark/third floor/right/158 t 11.633 id 1 x 259.3 y 544 dir 1: expected taken (drop, x 275.6 y 541, crack 10); got taken at x 275.8 y 541, snow 18 stair gone 0 twig 50
+           home-before-dark/third floor/right/158 t 12.450 id 3 x 162.0 y 571 dir 1: expected taken (drop, x 275.8 y 541, crack 10); got taken at x 275.5 y 541, snow 18 stair gone 0 twig 50
+      4  on the stair: taken, but started elsewhere
+           home-before-dark/west room/right/256 t 4.983 id 3 x 281.0 y 434 dir 1: expected taken (turned, x 285.6 y 440); got taken at x 281.1 y 434, snow 630 stair gone 0 twig 0
+           home-before-dark/west room/right/263 t 4.650 id 3 x 279.6 y 437 dir 1: expected taken (turned, x 285.9 y 440); got taken at x 279.8 y 437, snow 630 stair gone 0 twig 0
+     16  on the way to it: as the sentences say (edge)
+     87  on the way to it: as the sentences say (hard)
+    203  on the way to it: as the sentences say (noWall)
+    516  on the way to it: as the sentences say (taken)
+     50  on the way to it: as the sentences say (taken, with a twig)
+      4  on the way to it: expected edge, got hard
+           home-before-dark/east room/right/410 t 9.783 id 1 x 393.8 y 440 dir 1: expected edge (side close behind, x 457.7 y 427, crack 3); got hard
+           home-before-dark/east room/right/410 t 13.433 id 2 x 406.2 y 440 dir 1: expected edge (side close behind, x 457.8 y 427, crack 3); got hard
+      3  on the way to it: expected hard, got taken
+           home-before-dark/over the pool/right/316 t 11.833 id 1 x 450.2 y 301 dir 1: expected hard (turned, x 461.6 y 289); got taken at x 450.4 y 301, snow 39 stair gone 0 twig 0
+           home-before-dark/third floor/right/137 t 16.650 id 3 x 276.6 y 576 dir 1: expected hard (turned, x 285.8 y 564); got taken at x 276.8 y 576, snow 29 stair gone 0 twig 0
+    123  on the way to it: expected noWall, got hard
+           home-before-dark/shelf/right/157 t 12.283 id 0 x 293.0 y 291 dir 1: expected noWall (drop on the ground, x 307.9 y 282); got hard
+           home-before-dark/shelf/right/164 t 11.667 id 0 x 292.6 y 291 dir 1: expected noWall (drop on the ground, x 307.8 y 282); got hard
+     50  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/left/386 t 16.600 id 4 x 392.1 y 301 dir -1: expected noWall (drop, no floor to go on to, x 258.2 y 267); got nothing
+           home-before-dark/over the pool/left/393 t 15.783 id 4 x 404.3 y 301 dir -1: expected noWall (drop, no floor to go on to, x 265.2 y 265); got nothing
+    132  on the way to it: expected taken, got hard
+           home-before-dark/over the pool/right/435 t 4.233 id 2 x 458.9 y 297 dir 1: expected taken (turned, x 461.6 y 289); got hard
+           home-before-dark/over the pool/left/344 t 6.400 id 0 x 289.8 y 300 dir 1: expected taken (turned, x 461.7 y 289); got hard
+     21  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/left/442 t 13.717 id 5 x 447.7 y 301 dir 1: expected taken (turned, x 461.7 y 289); got taken at x 447.9 y 301, snow 375 stair gone 0 twig 0
+           home-before-dark/west room/right/116 t 11.950 id 0 x 271.5 y 440 dir 1: expected taken (turned, x 285.7 y 440); got taken at x 271.7 y 440, snow 630 stair gone 0 twig 0
+home-before-dark dt .05 joined: 2400 Tunnel taps
+     75  on the stair: as the sentences say (edge)
+     75  on the stair: as the sentences say (hard)
+    493  on the stair: as the sentences say (noWall)
+    358  on the stair: as the sentences say (taken)
+    171  on the stair: as the sentences say (taken, with a twig)
+      6  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/351 t 17.550 id 3 x 324.3 y 291 dir -1: expected noWall (drop, no floor to go on to, x 223.1 y 264); got hard
+           home-before-dark/over the pool/left/358 t 5.850 id 3 x 311.2 y 288 dir -1: expected noWall (no wall within 24, x 310.3 y 288); got hard
+     12  on the stair: expected taken, got hard
+           home-before-dark/west room/right/228 t 14.150 id 1 x 250.9 y 434 dir 1: expected taken (turned, x 285.8 y 425); got hard
+           home-before-dark/west room/right/228 t 14.900 id 1 x 269.2 y 428 dir 1: expected taken (turned, x 285.8 y 425); got hard
+      5  on the stair: taken, but started elsewhere
+           home-before-dark/over the pool/right/421 t 7.450 id 5 x 455.5 y 291 dir 1: expected taken (turned, x 461.9 y 289); got taken at x 455.9 y 291, snow 338 stair gone 0 twig 0
+           home-before-dark/west room/right/263 t 3.900 id 2 x 280.4 y 437 dir 1: expected taken (turned, x 285.8 y 440); got taken at x 280.8 y 437, snow 147 stair gone 0 twig 0
+     20  on the way to it: as the sentences say (edge)
+    101  on the way to it: as the sentences say (hard)
+    216  on the way to it: as the sentences say (noWall)
+    483  on the way to it: as the sentences say (taken)
+     45  on the way to it: as the sentences say (taken, with a twig)
+      4  on the way to it: expected edge, got hard
+           home-before-dark/east room/right/396 t 14.150 id 3 x 398.3 y 440 dir 1: expected edge (side close behind, x 453.7 y 425, crack 7); got hard
+           home-before-dark/east room/right/410 t 5.450 id 5 x 399.2 y 440 dir 1: expected edge (side close behind, x 457.7 y 427, crack 3); got hard
+      3  on the way to it: expected hard, got taken
+           home-before-dark/over the pool/right/442 t 5.000 id 4 x 443.1 y 301 dir 1: expected hard (turned, x 461.8 y 289); got taken at x 443.5 y 301, snow 39 stair gone 28 twig 0
+           home-before-dark/west room/left/123 t 5.950 id 5 x 122.5 y 442 dir -1: expected hard (turned, x 100.2 y 434); got taken at x 122.0 y 442, snow 453 stair gone 38 twig 0
+    119  on the way to it: expected noWall, got hard
+           home-before-dark/shelf/right/157 t 11.800 id 0 x 285.2 y 300 dir 1: expected noWall (drop on the ground, x 307.9 y 282); got hard
+           home-before-dark/shelf/right/227 t 14.200 id 5 x 229.0 y 302 dir -1: expected noWall (drop on the ground, x 54.1 y 313); got hard
+     44  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/left/365 t 16.400 id 2 x 304.5 y 282 dir -1: expected noWall (drop, no floor to go on to, x 237.1 y 264); got nothing
+           home-before-dark/over the pool/left/393 t 15.900 id 4 x 401.5 y 301 dir -1: expected noWall (drop, no floor to go on to, x 265.2 y 265); got nothing
+    141  on the way to it: expected taken, got hard
+           home-before-dark/west room/right/109 t 18.500 id 1 x 172.9 y 442 dir -1: expected taken (turned, x 100.1 y 434); got hard
+           home-before-dark/west room/right/123 t 15.650 id 2 x 259.2 y 440 dir -1: expected taken (turned, x 100.1 y 434); got hard
+     29  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/right/323 t 13.700 id 3 x 452.1 y 300 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 452.6 y 300, snow 364 stair gone 0 twig 0
+           home-before-dark/over the pool/left/428 t 14.750 id 5 x 442.4 y 301 dir 1: expected taken (turned, x 461.7 y 289); got taken at x 442.9 y 301, snow 375 stair gone 0 twig 0
+long-way-round dt 1/30 joined: 1163 Tunnel taps
+     32  on the stair: as the sentences say (edge)
+     93  on the stair: as the sentences say (hard)
+    272  on the stair: as the sentences say (noWall)
+     79  on the stair: as the sentences say (taken)
+     17  on the stair: as the sentences say (taken, with a twig)
+      1  on the stair: expected edge, got taken
+           long-way-round/east room/right/424 t 6.200 id 4 x 453.8 y 458 dir 1: expected edge (side close behind, x 461.7 y 458); got taken at x 454.1 y 458, snow 329 stair gone 0 twig 0
+     20  on the stair: expected noWall, got hard
+           long-way-round/shelf/right/227 t 7.133 id 5 x 254.3 y 353 dir 1: expected noWall (drop on the ground, x 297.7 y 346); got hard
+           long-way-round/shelf/left/87 t 7.800 id 5 x 44.6 y 348 dir -1: expected noWall (drop, no floor to go on to, x 39.3 y 348); got hard
+      5  on the stair: expected taken, got hard
+           long-way-round/east room/right/375 t 8.900 id 5 x 442.3 y 451 dir 1: expected taken (turned, x 462.6 y 442); got hard
+           long-way-round/east room/right/375 t 13.200 id 3 x 383.6 y 469 dir 1: expected taken (turned, x 463.0 y 442); got hard
+      2  on the stair: taken, but started elsewhere
+           long-way-round/over the pool/right/325 t 9.500 id 3 x 349.0 y 354 dir 1: expected taken (turned, x 355.7 y 360); got taken at x 349.3 y 354, snow 798 stair gone 0 twig 0
+           long-way-round/door room/right/291 t 5.433 id 3 x 328.2 y 600 dir 1: expected taken (turned, x 335.7 y 601); got taken at x 328.5 y 600, snow 1281 stair gone 0 twig 0
+     12  on the way to it: as the sentences say (edge)
+    135  on the way to it: as the sentences say (hard)
+    210  on the way to it: as the sentences say (noWall)
+    109  on the way to it: as the sentences say (taken)
+     12  on the way to it: expected hard, got taken
+           long-way-round/east room/right/326 t 13.333 id 5 x 327.9 y 470 dir -1: expected hard (turned, x 310.2 y 465); got taken at x 327.6 y 470, snow 9 stair gone 0 twig 0
+           long-way-round/east room/right/340 t 14.367 id 5 x 331.0 y 470 dir -1: expected hard (turned, x 310.2 y 465); got taken at x 330.7 y 470, snow 9 stair gone 0 twig 0
+     88  on the way to it: expected noWall, got hard
+           long-way-round/shelf/right/143 t 12.400 id 0 x 288.3 y 342 dir 1: expected noWall (drop on the ground, x 298.0 y 346); got hard
+           long-way-round/top of the ice/right/370 t 4.533 id 4 x 366.9 y 300 dir 1: expected noWall (drop, no floor to go on to, x 398.0 y 294); got hard
+     36  on the way to it: expected noWall, got nothing
+           long-way-round/shelf/left/87 t 5.433 id 5 x 98.1 y 360 dir -1: expected noWall (drop, no floor to go on to, x 39.3 y 348); got nothing
+           long-way-round/shelf/left/122 t 5.833 id 5 x 124.1 y 360 dir -1: expected noWall (drop, no floor to go on to, x 74.3 y 348); got nothing
+     27  on the way to it: expected taken, got hard
+           long-way-round/east room/right/375 t 10.967 id 2 x 372.7 y 472 dir 1: expected taken (turned, x 462.9 y 442); got hard
+           long-way-round/east room/right/410 t 13.567 id 2 x 397.7 y 470 dir 1: expected taken (turned, x 461.7 y 459); got hard
+     13  on the way to it: taken, but started elsewhere
+           long-way-round/shelf/right/185 t 13.133 id 0 x 340.7 y 360 dir 1: expected taken (turned, x 356.0 y 360); got taken at x 341.0 y 360, snow 798 stair gone 0 twig 0
+           long-way-round/shelf/right/199 t 12.300 id 0 x 336.1 y 360 dir 1: expected taken (turned, x 355.8 y 360); got taken at x 336.4 y 360, snow 798 stair gone 0 twig 0
+long-way-round dt 1/60 joined: 1162 Tunnel taps
+     38  on the stair: as the sentences say (edge)
+     87  on the stair: as the sentences say (hard)
+    316  on the stair: as the sentences say (noWall)
+     74  on the stair: as the sentences say (taken)
+     10  on the stair: as the sentences say (taken, with a twig)
+     14  on the stair: expected noWall, got hard
+           long-way-round/shelf/right/227 t 7.267 id 5 x 257.3 y 353 dir 1: expected noWall (drop on the ground, x 297.7 y 346); got hard
+           long-way-round/over the pool/left/325 t 3.483 id 2 x 313.4 y 357 dir -1: expected noWall (drop on the ground, x 270.3 y 352); got hard
+      1  on the stair: taken, but started elsewhere
+           long-way-round/over the pool/right/325 t 9.633 id 3 x 351.5 y 354 dir 1: expected taken (turned, x 355.7 y 360); got taken at x 351.7 y 354, snow 798 stair gone 0 twig 0
+     13  on the way to it: as the sentences say (edge)
+    120  on the way to it: as the sentences say (hard)
+    180  on the way to it: as the sentences say (noWall)
+    132  on the way to it: as the sentences say (taken)
+      1  on the way to it: as the sentences say (taken, with a twig)
+      1  on the way to it: expected edge, got hard
+           long-way-round/east room/right/382 t 11.783 id 2 x 384.0 y 471 dir 1: expected edge (side close behind, x 459.9 y 450, crack 1); got hard
+     21  on the way to it: expected hard, got taken
+           long-way-round/east room/right/326 t 18.317 id 2 x 325.9 y 471 dir -1: expected hard (turned, x 310.1 y 465); got taken at x 325.7 y 471, snow 16 stair gone 0 twig 0
+           long-way-round/east room/right/333 t 17.250 id 0 x 326.4 y 470 dir -1: expected hard (turned, x 310.0 y 465); got taken at x 326.2 y 470, snow 9 stair gone 0 twig 0
+     85  on the way to it: expected noWall, got hard
+           long-way-round/shelf/right/143 t 11.867 id 0 x 275.7 y 350 dir 1: expected noWall (drop on the ground, x 298.0 y 346); got hard
+           long-way-round/shelf/right/227 t 8.633 id 5 x 288.2 y 342 dir 1: expected noWall (drop on the ground, x 297.7 y 346); got hard
+     38  on the way to it: expected noWall, got nothing
+           long-way-round/shelf/right/87 t 5.350 id 5 x 81.0 y 360 dir 1: expected noWall (drop, no floor to go on to, x 134.9 y 348); got nothing
+           long-way-round/shelf/left/115 t 5.550 id 5 x 123.5 y 360 dir -1: expected noWall (drop, no floor to go on to, x 67.3 y 348); got nothing
+     15  on the way to it: expected taken, got hard
+           long-way-round/east room/left/382 t 9.600 id 5 x 316.2 y 470 dir 1: expected taken (turned, x 461.8 y 459); got hard
+           long-way-round/east room/left/417 t 12.667 id 1 x 348.2 y 471 dir 1: expected taken (turned, x 461.6 y 459); got hard
+     16  on the way to it: taken, but started elsewhere
+           long-way-round/shelf/right/185 t 13.067 id 0 x 338.5 y 360 dir 1: expected taken (turned, x 356.0 y 360); got taken at x 338.6 y 360, snow 798 stair gone 0 twig 0
+           long-way-round/shelf/right/185 t 18.367 id 0 x 334.8 y 360 dir 1: expected taken (turned, x 356.0 y 360); got taken at x 334.9 y 360, snow 798 stair gone 0 twig 0
+long-way-round dt .05 joined: 1152 Tunnel taps
+     31  on the stair: as the sentences say (edge)
+    102  on the stair: as the sentences say (hard)
+    304  on the stair: as the sentences say (noWall)
+     58  on the stair: as the sentences say (taken)
+     18  on the stair: as the sentences say (taken, with a twig)
+      1  on the stair: expected edge, got taken
+           long-way-round/east room/right/424 t 13.250 id 1 x 453.4 y 458 dir 1: expected edge (side close behind, x 461.9 y 458); got taken at x 453.8 y 458, snow 329 stair gone 0 twig 0
+     17  on the stair: expected noWall, got hard
+           long-way-round/shelf/right/227 t 7.700 id 5 x 267.1 y 350 dir 1: expected noWall (drop on the ground, x 297.7 y 346); got hard
+           long-way-round/shelf/left/227 t 8.150 id 5 x 153.7 y 341 dir -1: expected noWall (drop, no floor to go on to, x 149.2 y 341); got hard
+      3  on the stair: taken, but started elsewhere
+           long-way-round/over the pool/right/332 t 3.750 id 2 x 345.9 y 357 dir 1: expected taken (turned, x 355.9 y 360); got taken at x 346.4 y 357, snow 42 stair gone 0 twig 0
+           long-way-round/over the pool/right/332 t 8.850 id 2 x 341.3 y 357 dir 1: expected taken (turned, x 355.9 y 360); got taken at x 341.7 y 357, snow 42 stair gone 0 twig 0
+     12  on the way to it: as the sentences say (edge)
+    120  on the way to it: as the sentences say (hard)
+    204  on the way to it: as the sentences say (noWall)
+    125  on the way to it: as the sentences say (taken)
+     15  on the way to it: expected hard, got taken
+           long-way-round/east room/right/333 t 19.550 id 3 x 333.0 y 470 dir -1: expected hard (turned, x 310.3 y 465); got taken at x 332.5 y 470, snow 9 stair gone 0 twig 0
+           long-way-round/east room/right/340 t 14.300 id 5 x 333.2 y 470 dir -1: expected hard (turned, x 310.2 y 465); got taken at x 332.8 y 470, snow 9 stair gone 0 twig 0
+     88  on the way to it: expected noWall, got hard
+           long-way-round/shelf/right/150 t 11.800 id 0 x 283.4 y 343 dir 1: expected noWall (drop on the ground, x 297.9 y 346); got hard
+           long-way-round/shelf/right/157 t 11.550 id 0 x 285.2 y 342 dir 1: expected noWall (drop on the ground, x 297.8 y 346); got hard
+     33  on the way to it: expected noWall, got nothing
+           long-way-round/shelf/left/122 t 5.750 id 5 x 126.0 y 360 dir -1: expected noWall (drop, no floor to go on to, x 74.3 y 348); got nothing
+           long-way-round/over the pool/left/325 t 5.300 id 5 x 334.2 y 360 dir -1: expected noWall (drop on the ground, x 270.1 y 352); got nothing
+     17  on the way to it: expected taken, got hard
+           long-way-round/over the pool/right/332 t 7.550 id 2 x 311.2 y 360 dir 1: expected taken (turned, x 355.9 y 360); got hard
+           long-way-round/over the pool/right/332 t 9.750 id 3 x 354.5 y 360 dir 1: expected taken (turned, x 355.7 y 360); got hard
+      3  on the way to it: taken, but started elsewhere
+           long-way-round/shelf/right/213 t 12.150 id 0 x 337.5 y 360 dir 1: expected taken (turned, x 355.8 y 360); got taken at x 338.0 y 360, snow 798 stair gone 0 twig 0
+           long-way-round/over the pool/left/311 t 8.500 id 1 x 333.7 y 360 dir 1: expected taken (turned, x 355.6 y 360); got taken at x 334.1 y 360, snow 798 stair gone 0 twig 0
+      1  on the way to it: taken, never started
+           long-way-round/over the pool/right/332 t 6.750 id 5 x 350.6 y 360 dir 1: expected taken (turned, x 355.9 y 360); got taken, snow 42 stair gone 0 twig 0

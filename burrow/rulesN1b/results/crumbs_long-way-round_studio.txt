@@ -1,0 +1,21 @@
+long-way-round dt 1/30 a: 871 games of 2 to 4 workers, 2166 jobs followed to their end
+    904  build: something taken, spent
+     26  crumb: dig spent on under 20 cells
+           long-way-round/over the pool/right/319 from t 4.433: 4.600 1 build @335.3,354; 6.000 1 dig @351.2,351 -> lemming 1 dig took {"snow":8,"ice":0,"stair":36,"laid":0}, spent
+     56  crumb: slant spent on under 20 cells
+           long-way-round/shelf/right/66 from t 7.933: 8.100 7 slant @103.8,348; 8.367 7 slant @109.4,349 -> lemming 7 slant took {"snow":12,"ice":0,"stair":8,"laid":0}, spent
+     31  crumb: tunnel spent on under 20 cells
+           long-way-round/east room/right/324 from t 17.867: 17.900 2 tunnel @331.3,468; 18.200 7 build @343.9,465; 18.233 3 build @353.5,462 -> lemming 2 tunnel took {"snow":6,"ice":0,"stair":0,"laid":0}, spent
+      3  dig: SPENT FOR NOTHING
+           long-way-round/east room/right/354 from t 18.100: 18.133 5 slant @348.9,471; 19.333 3 dig @370.6,465; 20.400 3 slant @357.2,480; 21.733 2 slant @330.2,470 -> lemming 3 dig took {"snow":0,"ice":0,"stair":51,"laid":0}, spent
+      2  dig: given back, but it cut stair pieces
+           long-way-round/east room/left/364 from t 7.533: 7.700 6 dig @339.7,461; 7.733 3 dig @345.7,464; 7.767 0 dig @359.7,467; 9.733 5 dig @337.8,464; 9.767 6 dig @320.3,471 -> lemming 6 dig took {"snow":0,"ice":0,"stair":24,"laid":0}, given back
+     14  dig: nothing taken, given back
+    282  dig: something taken, spent
+      1  slant: SPENT FOR NOTHING
+           long-way-round/east room/left/364 from t 10.700: 10.733 6 slant @350.0,464; 10.767 5 dig @361.2,470; 12.900 2 slant @387.8,471; 15.333 3 slant @389.8,472 -> lemming 6 slant took {"snow":0,"ice":0,"stair":22,"laid":0}, spent
+    443  slant: something taken, spent
+     73  tunnel: SPENT FOR NOTHING
+           long-way-round/shelf/right/151 from t 18.133: 18.300 0 tunnel @304.9,360; 19.433 7 tunnel @298.2,360 -> lemming 7 tunnel took {"snow":0,"ice":0,"stair":0,"laid":0}, spent
+     72  tunnel: nothing taken, given back
+    372  tunnel: something taken, spent

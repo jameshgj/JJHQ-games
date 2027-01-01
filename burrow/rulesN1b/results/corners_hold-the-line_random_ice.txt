@@ -1,0 +1,10 @@
+1355 taps; 874 on a stair; jobs {'build': 184, 'dig': 311, 'tunnel': 555, 'slant': 305}
+  build   no line matters          184
+  dig     no line matters          307
+  dig     only B matters           4
+  slant   no line matters          303
+  slant   only B matters           2
+  tunnel  no line matters          536
+  tunnel  only line (b) matters    19
+-- both lines matter (or only together): base | studio | line b | joined
+-- rules broken by the joined rules

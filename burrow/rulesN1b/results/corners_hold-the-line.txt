@@ -1,0 +1,14 @@
+1737 taps; 1107 on a stair; jobs {'tunnel': 665, 'dig': 412, 'build': 211, 'slant': 449}
+  build   no line matters          211
+  dig     no line matters          411
+  dig     only B matters           1
+  slant   no line matters          448
+  slant   only B matters           1
+  tunnel  no line matters          637
+  tunnel  only line (b) matters    28
+-- both lines matter (or only together): base | studio | line b | joined
+-- rules broken by the joined rules
+  build: back and laid, or spent and none laid: 3  (the same under studio 3, under line b 3)
+       hold-the-line/shelf/left/86 t 5.4 id 4 x 75.36 y 437 dir -1 build {'a': (True, None, 0, 0, 6), 'bA': (True, None, 0, 0, 6), 'joined': (True, None, 0, 0, 6), 'none': (None, None, 0, 0, 6)}
+       hold-the-line/shelf/left/89 t 6.4 id 5 x 78.28 y 437 dir -1 build {'a': (True, None, 0, 0, 5), 'bA': (True, None, 0, 0, 5), 'joined': (True, None, 0, 0, 5), 'none': (None, None, 0, 0, 5)}
+       hold-the-line/shelf/left/164 t 9.033 id 5 x 93.71 y 421 dir -1 build {'a': (True, None, 0, 0, 6), 'bA': (True, None, 0, 0, 6), 'joined': (True, None, 0, 0, 6), 'none': (None, None, 0, 0, 6)}
