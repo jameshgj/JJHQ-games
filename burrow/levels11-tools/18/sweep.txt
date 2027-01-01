@@ -1,1 +1,34 @@
 both-sides: need 8 of 10, jobs guard 2, tunnel 1, glide 2, build 1; the demo: all (10 home)
+
+glide1 (glide): 151 tries
+  right  x 216-236  y 330       stuck 0 home [spare 0]
+  right  x 241-300  y 330       all
+  right  x 165-171  y 471       refused: It already has a glider.
+  right  x 30-41    y 507       refused: It already has a glider.
+  right  x 45-161   y 507..471  stuck 0 home [spare 0]
+  right  x 157-220  y 615       refused: It already has a glider.
+  left   x 160-235  y 330       refused: It already has a glider.
+  left   x 240-292  y 330       stuck 0 home [spare demo]
+  left   x 300-300  y 330       stuck 0 home [spare 0]
+  left   x 80-157   y 495..474  stuck 0 home [spare 0]
+  left   x 35-157   y 507       refused: It already has a glider.
+  left   x 160-225  y 615       refused: It already has a glider.
+  total: refused 75, stuck 63, all 13
+
+guard1 (guard): 45 tries
+  right  x 241-246  y 330       all
+  right  x 241-250  y 330       early stuck 0 home [spare 0]
+  right  x 251-420  y 330       stuck 0 home [spare 0]
+  right  x 422-440  y 535       lost 0 home (3 fall) [spare 0]  first: 3 fall at 422,535
+  total: all 2, stuck 38, lost 5
+
+glide2 (glide): 91 tries
+  right  x 241-255  y 330       pass 9 home (1 fall)  first: 1 fall at 157,507
+  right  x 241-250  y 330       early pass 8 home (2 fall)  first: 2 fall at 157,507
+  right  x 256-326  y 330       early refused: It already has a glider.
+  right  x 262-290  y 330       all
+  right  x 329-420  y 330       refused: It already has a glider.
+  right  x 422-455  y 535       refused: It already has a glider.
+  left   x 159-292  y 330       all
+  left   x 435-460  y 535       refused: It already has a glider.
+  total: all 35, refused 49, pass 7

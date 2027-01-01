@@ -144,17 +144,7 @@ if (on('d')) {
     }
     console.log('  Glide to the left guard itself, sent walking at t:', bands(list));
   }
-  console.log('d2b. second Glide given but left guard set in front of it (turns the glider back):');
-  {
-    const list = {};
-    for (let gx = 165; gx <= 260; gx += 5) {
-      const acts = [G1, Gd1, G2, {job: 'guard', after: [2], when: (b, s, d) => at(b, T) && b.dir < 0 && !b.glide && b.x <= gx && s.lems[d[2].id].x > b.x + 2}, Tn, Bd];
-      const r = play(acts, {end: 150}); list[gx] = r.acts[3] ? res(r) : 'no one there';
-    }
-    console.log(' ', bands(Object.entries(list).map(([k, v]) => [+k, v])));
-  }
 }
-
 if (on('e')) {
   console.log('--- e. one moved Build, Tunnel or Glide on every walker, every 3rd frame of the demo; rest of the demo carried on');
   const s = newGame(), done = []; let n = 0, k = 0; const faults = [], tally = {};
