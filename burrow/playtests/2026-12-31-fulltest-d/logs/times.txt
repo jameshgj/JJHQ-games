@@ -1,0 +1,15 @@
+START m360 20:17:07
+END   m360 20:34:37 exit 1, 1050 s, load 1.18 1.31 0.99
+START qa390 20:34:37
+END   qa390 20:52:18 exit 0, 1061 s, load 1.12 1.17 1.09
+START qa360 20:52:18
+END   qa360 21:09:54 exit 0, 1056 s, load 1.39 1.19 1.12
+CHAIN DONE 21:09:54
+f64c36cc662b40247d138bc9041b5b5e38e410393e0fd624ed7d00f0d6b97da5  tests/phone_qa.mjs
+ae6b2a8132597ecf9814d2ed1864011f91fd6ed9e89813fa4b1b99460347dc3f  tests/messy_taps.mjs
+0720bc7a38a778c4dd559cf63dd48e13df960e04011c010a2c4a5f19936f428a  /home/claude/work/out/messy/full26/pack/index.html
+START qa390_final 22:50:41
+END   qa390_final 23:03:15 exit 0, 754 s, load 1.35 1.22 1.13
+START qa360_final 23:03:15
+END   qa360_final 23:15:43 exit 0, 748 s, load 1.22 1.25 1.19
+CHAIN2 DONE 23:15:43

@@ -1,0 +1,73 @@
+# What stood at the finger when the page handled the Tunnel tap on Level 10: the old phone_qa with a recorder added, 5 runs
+== rec_360_1
+REC 360x640 wanted #0, handled 0.403 s (game 0.417) after the test saw it was due; k 0.750; #8 walk right 332.1 0.2px | #0 walk left 329.4 2.2px | #3 walk right 324.6 5.8px | #9 walk left 321.4 8.2px | #7 walk left 320.4 9.0px | #2 walk left 318.7 10.2px; answers ["give:8"] tunnels 2->1; test read {"sel":8,"t":31.7}
+== rec_360_2
+REC 360x640 wanted #0, handled 0.445 s (game 0.450) after the test saw it was due; k 0.750; #8 walk right 333.3 0.5px | #0 walk left 328.6 3.1px | #3 walk right 325.8 5.2px | #7 walk left 319.2 10.1px | #9 walk left 317.8 11.2px | #2 walk left 316.8 11.9px; answers ["give:8"] tunnels 2->1; test read {"sel":8,"t":31.77}
+== rec_390_1
+REC 390x844 wanted #0, handled 0.439 s (game 0.450) after the test saw it was due; k 0.813; #8 walk right 331.6 0.9px | #0 walk left 329.0 3.0px | #7 walk left 320.8 9.7px | #9 walk left 320.2 10.2px | #3 walk left 316.2 13.4px; answers ["give:8"] tunnels 2->1; test read {"sel":8,"t":31.72}
+== rec_390_2
+REC 390x844 wanted #0, handled 0.444 s (game 0.450) after the test saw it was due; k 0.813; #8 walk right 331.6 0.9px | #0 walk left 329.0 3.0px | #7 walk left 320.4 10.0px | #9 walk left 319.8 10.5px | #3 walk left 317.4 12.4px | #2 walk left 316.0 13.6px; answers ["give:8"] tunnels 2->1; test read {"sel":8,"t":31.73}
+== rec_390_3
+REC 390x844 wanted #0, handled 0.446 s (game 0.450) after the test saw it was due; k 0.813; #8 walk right 332.5 0.5px | #0 walk left 329.4 3.0px | #3 walk right 328.3 3.9px | #7 walk left 319.6 10.9px | #9 walk left 318.6 11.8px; answers ["give:8"] tunnels 2->1; test read {"sel":8,"t":31.77}
+
+# The checker's own script, 4 runs (two with a quicker hand)
+== l10_360
+due: t 31.099, lemming 0 at x 339.4. Aimed 0.346 s later (x 331.6). The page handled the touch 0.552 s after due, t 31.649, at 248.7,272.0 CSS px; 0.750 CSS px a unit
+  #8 walk  right x 332.9 y 440.0  1.0 px  can take it   <- GOT IT
+  #0 walk  left  x 327.1 y 440.0  3.3 px  can take it   <- aimed at
+  #7 walk  left  x 320.0 y 440.0  8.7 px  can take it
+  #9 walk  left  x 319.8 y 440.0  8.9 px  can take it
+  #3 walk  left  x 317.0 y 440.0  10.9 px  can take it
+  #2 walk  right x 316.0 y 440.0  11.7 px  can take it
+  #5 fall  right x 408.1 y 439.5  57.4 px  cannot: It is busy falling.
+  #4 walk  left  x 411.8 y 439.0  60.2 px  can take it
+  #6 walk  right x 411.9 y 439.0  60.3 px  cannot: Ice and stone cannot be dug.
+  #1 guard left  x 133.6 y 300.0  181.9 px  cannot: A guard stays put. Tap it to send it walking.
+answers [{"at":39.315,"kind":"give","id":8}], tunnels 2 -> 1; L1 says #8: THE PAGE DID AS L1 SAYS; the one aimed at was 2.4 px further than the one that got it
+then #8: walk(on its way) x 367 y 440 "Tunnel: straight ahead through snow or soil." > tunnel x 465 y 432 > walk x 478 y 432 "That is the edge of the level."
+log []
+== l10_360_early
+due: t 31.215, lemming 0 at x 339.8. Aimed 0.107 s later (x 337.5). The page handled the touch 0.356 s after due, t 31.565, at 253.2,272.0 CSS px; 0.750 CSS px a unit
+  #0 walk  left  x 332.0 y 440.0  4.2 px  can take it   <- aimed at   <- GOT IT
+  #8 walk  right x 330.4 y 440.0  5.4 px  can take it
+  #2 walk  left  x 322.9 y 440.0  11.0 px  can take it
+  #7 walk  left  x 322.0 y 440.0  11.7 px  can take it
+  #9 walk  left  x 321.8 y 440.0  11.8 px  can take it
+  #3 walk  right x 319.5 y 440.0  13.5 px  can take it
+  #4 walk  left  x 419.4 y 438.0  61.4 px  can take it
+  #5 fall  right x 407.3 y 393.5  62.9 px  cannot: It is busy falling.
+  #6 walk  right x 423.4 y 439.0  64.4 px  can take it
+  #1 guard left  x 134.0 y 300.0  185.3 px  cannot: A guard stays put. Tap it to send it walking.
+answers [{"at":39.315,"kind":"give","id":0}], tunnels 2 -> 1; L1 says #0: THE PAGE DID AS L1 SAYS; the one aimed at was 0.0 px further than the one that got it
+then #0: tunnel x 319 y 440 > walk x 289 y 440
+log []
+== l10_390
+due: t 31.082, lemming 0 at x 339.8. Aimed 0.279 s later (x 333.5). The page handled the touch 0.443 s after due, t 31.532, at 270.9,345.6 CSS px; 0.813 CSS px a unit
+  #0 walk  left  x 329.7 y 440.0  3.0 px  can take it   <- aimed at   <- GOT IT
+  #8 walk  right x 329.5 y 440.0  3.2 px  can take it
+  #7 walk  left  x 323.1 y 440.0  8.4 px  can take it
+  #3 walk  left  x 322.0 y 440.0  9.3 px  can take it
+  #9 walk  left  x 321.4 y 440.0  9.8 px  can take it
+  #2 walk  left  x 319.9 y 440.0  11.0 px  can take it
+  #5 fall  right x 407.3 y 403.5  66.9 px  cannot: It is busy falling.
+  #4 walk  left  x 418.2 y 438.0  68.9 px  can take it
+  #6 walk  right x 425.1 y 439.0  74.5 px  can take it
+  #1 guard left  x 132.8 y 300.0  198.8 px  cannot: A guard stays put. Tap it to send it walking.
+answers [{"at":39.932,"kind":"give","id":0}], tunnels 2 -> 1; L1 says #0: THE PAGE DID AS L1 SAYS; the one aimed at was 0.0 px further than the one that got it
+then #0: tunnel x 318 y 440 "Tunnel: straight ahead through snow or soil." > walk x 284 y 440
+log []
+== l10_390_early
+due: t 31.149, lemming 0 at x 339.8. Aimed 0.060 s later (x 338.7). The page handled the touch 0.217 s after due, t 31.349, at 275.2,345.6 CSS px; 0.813 CSS px a unit
+  #0 walk  left  x 335.3 y 440.0  2.7 px  can take it   <- aimed at   <- GOT IT
+  #7 walk  left  x 327.0 y 440.0  9.5 px  can take it
+  #9 walk  left  x 326.6 y 440.0  9.8 px  can take it
+  #8 walk  right x 324.4 y 440.0  11.6 px  can take it
+  #3 walk  left  x 322.9 y 440.0  12.8 px  can take it
+  #2 walk  right x 398.8 y 440.0  48.9 px  cannot: Ice and stone cannot be dug.
+  #6 walk  right x 407.4 y 440.0  55.8 px  cannot: Ice and stone cannot be dug.
+  #5 fall  right x 407.3 y 403.5  63.2 px  cannot: It is busy falling.
+  #4 walk  left  x 418.2 y 438.0  64.6 px  can take it
+  #1 guard left  x 135.2 y 300.0  200.7 px  cannot: A guard stays put. Tap it to send it walking.
+answers [{"at":39.714,"kind":"give","id":0}], tunnels 2 -> 1; L1 says #0: THE PAGE DID AS L1 SAYS; the one aimed at was 0.0 px further than the one that got it
+then #0: tunnel x 323 y 440 > walk x 276 y 440
+log []
