@@ -752,3 +752,34 @@ worker owns.
   0720bc7a…). Expected back in about two hours. The coordinator also looked at the page shots of Levels 8, 9 and 10
   that the picture chats made (`*-in-the-page.jpg`): right. Next: judge every flag, mend what is the page's, then the
   private page.
+- 22:15, THE FULL TEST SO FAR, AND ONE SMALL MEND BEFORE THE BUILD GOES TO JAMES.
+  LIST A, READY 21:49 (joined, row FA done): 1210 of 1210 scenario checks at 390x844 with home, 39 of 39 on the real
+  clock (Level 1 playable 5.10 s after a first visit on the slow line, 0.36 s after a second), packed 62 and 62; no
+  console or page error. Its four reds in the first run were one fault in a TEST's set-up (`stuckPassed()` waited for
+  eight COUNTED home, and since the wave went to the eighth the ninth is in the doorway by then): mended, no check
+  changed. Its Opus check could not show the claim false: it packed again (44 files identical), counted again, broke
+  copies of the page on purpose (five breaks turned red as they should; two did not: holes in the tests, listed in
+  TAPS "Open after 2.7") and played the real page by real touches (all ten levels stand on their path-traced pictures
+  2 s after opening; Dig Down won, ten home in 1:18). The coordinator looked at its sheet of all ten start cards.
+  LIST B, READY 21:50 (joined, row FB done): 1004 of 1004 at 360x640 after the same mend; 16 clip sheets, 110 frames
+  looked at twice, no flat picture, nothing cut off; two faults of the clips script mended.
+  LIST C: 200 games of random play at 390x844 with home, all 200 clean (note of 21:25); its independent check had not
+  come by 22:14. LIST D: random play at 360x640, 100 games, 93 clean, 7 flagged, all C3 (a little one still drawn in
+  the first coat while its own sheet loads, which the loading rule allows: the TEST's fault, judged by the
+  coordinator against TAPS line 199); its real-tap wins never arrived: no push since 20:34.
+  SETTLED: LD4's card keeps the page's words "The picture did not load. Check your connection." (TAPS takes them);
+  TAPS E1's sentence "the picture of going in ends at that same step" was wrong and is corrected (it runs on a quarter
+  of a second). Both in `TAPS.md`, with the tests' holes, in the open list.
+  ONE MEND TO THE PAGE, by the coordinator (two places in `engine/view.js`, before-copy `out/view.before_4i.js`):
+  list B's checker saw that when the stuck card lifts the level's foot clear of the tray (so that a guard can be
+  reached), the picture's last row showed as a band of stripes under the level (`stuck_card_360.jpg`): every play of
+  Stand Guard that leaves its guards standing ends there, so James would have met it within minutes. Now that row
+  sinks into the tray's own dark within 18 units (`FOOT_FADE`; `draw()`). And the speed hint goes at once when the
+  speed button is tapped (it used to stay up to 4 s beside a button that already said 2×). Before-and-after shots at
+  both sizes: `out/final2/stuck_before_after.jpg` (the coordinator looked: stripes gone, nothing else moved). NOT
+  mended, on the open list: the picture drops 28 to 53 px in one frame when that card goes.
+  THE MENDED PACK `out/preview_final2` (`index.html` sha256 97cccae05a9e6b61…; the other 43 files identical to the
+  pack the four chats tested): `rules_fair` 589, `check_packed` 62, clip sheets 14 whole. ITS RETEST runs now on
+  the lead's machine through a Sonnet helper (no judging, numbers only): the whole scenario suite at both sizes side
+  by side, the real-clock set alone, the packed check over http, the ten wins by real touches at both sizes (list D's
+  missing part), 30 games of random play, the Safari-engine pass: about an hour and a half. Then the private page.
