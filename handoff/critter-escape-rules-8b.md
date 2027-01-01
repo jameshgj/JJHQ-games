@@ -1,31 +1,25 @@
 # Critter Escape: rules 8b (four small things in one pass)
 NOT READY
-Work in hand (31 Dec, started 13:02 Pacific by the hourly queue chat, queue row R8b). This chat is alive. Three of the four changes are built,
-looked at by the lead of the job and committed one by one; the fourth (the Tunnel at the wall a stair leads to) and a small one that the
-mended fuzz check asked for are being built now. While helpers work, their files as they stand go into `burrow/rules8b/wip/` every 25 minutes.
+Everything is built, joined and pushed, each change its own commit; the long proofs are running (started 17:25 Pacific, 31 Dec) and the check by an
+Opus helper that built none of it is under way. This chat is alive.
 
-## Done
-- Queue row R8b marked `taken` on `studio` (that one line; nothing else pushed there). Setup READY in 43 s.
-- `work/critter-escape-rules-8` read: it holds only a handoff note, so there was nothing to build on.
-- "Before" numbers on an untouched copy (`burrow/rules8b/run_before/`): rules_fair 480; ten sims, ten home each; the stair cells of every
-  demo hashed; the five sweeps.
-- 1 of 4, the fuzz check's bookkeeping (thing 3 of Step 1b): commit "Rules 8b, 1 of 4".
-- 2 of 4, a stair or a thin floor is a floor to a tunneller (thing 2 of Step 1b, and the 14 slivers of thing 1): "2 of 4". 26 checks, 13 fail before.
-- 3 of 4, a stair begun at the brink joins the ground its builder stands on (Step 1c): "3 of 4". 48 checks, 32 fail before.
+## Done (commits on `work/critter-escape-rules-8b`; your join of the first three, 9650f4d, and today's Level 10 are merged in)
+1. `467e5fa`, 1 of 4: the fuzz check charges a cut to the lemming whose cut it was (Step 1b, thing 3).
+2. `b1f69a1`, 2 of 4: a stair, or a thin floor, is a floor to a tunneller (Step 1b, thing 2, and the 14 slivers of thing 1).
+3. `8fba87d`, 3 of 4: a stair begun at the brink joins the ground its builder stands on (Step 1c).
+   You have these three on `studio` already, unchanged.
+4. `f17f8c4`, found by the mended fuzz check: a job that took nothing, because another lemming had the ground first, is given back.
+5. `6a4e0e4`, 4 of 4: on a stair a Tunnel is for the wall the stair leads to (the rest of Step 1b, thing 1).
 
 ## Not done
-- 4 of 4, the Tunnel at the wall a stair leads to (the rest of thing 1): being built (`burrow/rules8b/BRIEF-C-stair.md`).
-- A job that ends having taken nothing, because another lemming had the ground first, is given back: being built (`BRIEF-A2-giveback.md`). The
-  mended fuzz check found it (about 1.5 games in 100; the old check hid it); it gets a commit of its own.
-- The one set of proofs on the rules with everything in, and the Opus check.
+- The numbers of the long proofs and the Opus check: to come in this note.
 
-## Checked (what, how, by whom, the numbers)
-Each change by its builder (Sonnet) and its diff read by the lead of this job; 554 checks pass with the three joined. Not yet by an Opus helper.
+## Checked so far
+- `rules_fair`: 733 pass (your 480 unchanged, 253 new; of the new ones 13, 32, 24 and 122 fail on the rules just before their change).
+- The ten sims and the stair cells of every demo, on today's levels: the same homes, times and cells as with the old rules.
+- The checker's stair table (`my/diag1.mjs`, `tunstair2.mjs`): 26 right, 161 refused, 14 slivers before; 201 full tunnels now.
 
-## Not checked
-The sweeps after; the fuzz on the seeds of the brief; the browser.
-
-## For the lead (what to merge: the files; anything to look at by eye, with paths)
+## For the lead
 Not yet: wait for READY.
 
 ## For James (only what truly needs his decision; the lead asks him once)

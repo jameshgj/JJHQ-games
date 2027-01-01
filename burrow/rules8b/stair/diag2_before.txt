@@ -1,0 +1,56 @@
+level1 stairs 830
+   562 no wall within 24
+   172 turned on the stair | tunnelled
+        52.5,296< top 42,293 face 7 fell 0 low 277 ; 121.5,301< top 40,277 face 12 fell 0 low 277 ; 196.5,503< top 115,479 face 11 fell 0 low 485 ; 319.5,518> top 441,482 face 23 fell 0 low 475 ; 373.5,511> top 445,490 face 14 fell 0 low 475
+   42 turned after a drop | refused noWall
+        106.5,703> top 148,691 face 9 fell 58 low 728 ; 154.5,305< top 44,272 face 14 fell 10 low 277 ; 172.5,304< top 52,268 face 20 fell 25 low 277 ; 199.5,504< top 118,480 face 14 fell 8 low 485 ; 322.5,856> top 434,823 face 14 fell 5 low 819
+   27 turned on the stair | refused edge
+        352.5,161> top 474,124 face 7 fell 0 low 124 ; 382.5,161> top 474,134 face 7 fell 0 low 134 ; 412.5,165> top 474,147 face 7 fell 0 low 147 ; 442.5,171> top 474,162 face 7 fell 0 low 162 ; 460.5,171> top 472,168 face 9 fell 0 low 172
+   15 turned after a drop | refused edge
+        343.5,163> top 465,126 face 16 fell 45 low 172 ; 358.5,161> top 470,127 face 11 fell 40 low 172 ; 379.5,161> top 471,134 face 10 fell 35 low 172 ; 400.5,163> top 472,142 face 9 fell 25 low 172 ; 421.5,168> top 473,153 face 8 fell 15 low 172
+   11 dies after a drop | refused noWall
+        91.5,593> top 133,581 face 14 fell 273 low 855 ; 103.5,691> top 145,679 face 13 fell 178 low 857 ; 151.5,539< top 121,530 face 11 fell 325 low 857 ; 244.5,514< top 124,478 face 19 fell 375 low 858
+   1 turned after a drop | tunnelled
+        157.5,744< top 116,732 face 8 fell 123 low 826
+long-way-round stairs 790
+   438 no wall within 24
+   87 turned after a drop | refused noWall
+        139.5,228< top 19,192 face 19 fell 35 low 229 ; 208.5,611> top 320,578 face 15 fell 30 low 601 ; 262.5,607> top 324,589 face 13 fell 18 low 601 ; 343.5,470> top 455,437 face 9 fell 20 low 459 ; 382.5,471< top 341,459 face 18 fell 8 low 465
+   71 turned on the stair | tunnelled
+        31.5,642< top 21,639 face 7 fell 0 low 639 ; 127.5,476< top 97,467 face 7 fell 0 low 461 ; 277.5,608> top 329,593 face 8 fell 0 low 601 ; 319.5,360> top 341,354 face 16 fell 0 low 360 ; 412.5,467> top 454,455 face 9 fell 0 low 459
+   56 turned on the stair | refused edge
+        13.5,230< top 3,227 face 3 fell 0 low 227 ; 52.5,228< top 2,213 face 2 fell 0 low 213 ; 112.5,228< top 2,195 face 2 fell 0 low 195 ; 394.5,229> top 476,205 face 5 fell 0 low 205 ; 445.5,234> top 477,225 face 4 fell 0 low 225
+   47 turned after a drop | refused hard
+        13.5,491> top 45,482 face 10 fell 155 low 640 ; 226.5,362> top 328,332 face 11 fell 28 low 360 ; 301.5,360> top 343,348 face 14 fell 8 low 360 ; 400.5,469< top 339,451 face 14 fell 18 low 465 ; 436.5,468< top 335,438 face 10 fell 28 low 465
+   28 turned after a drop | refused edge
+        49.5,228< top 8,216 face 9 fell 13 low 229 ; 91.5,229< top 10,205 face 11 fell 23 low 229 ; 133.5,228< top 13,192 face 13 fell 35 low 229 ; 361.5,228> top 473,195 face 8 fell 30 low 228 ; 409.5,226> top 471,208 face 10 fell 18 low 228
+   20 dies after a drop | refused noWall
+        55.5,369< top 25,360 face 11 fell 275 low 640 ; 67.5,360< top 26,348 face 10 fell 288 low 640 ; 79.5,360< top 38,348 face 22 fell 293 low 642 ; 274.5,352< top 173,322 face 22 fell 260 low 640 ; 286.5,342< top 176,309 face 17 fell 263 low 640
+   18 door after a drop | refused noWall
+        259.5,608< top 178,584 face 9 fell 23 low 611 ; 271.5,609< top 181,582 face 11 fell 25 low 611 ; 286.5,608< top 185,578 face 16 fell 28 low 611 ; 298.5,609< top 178,573 face 8 fell 35 low 611 ; 310.5,609< top 190,573 face 20 fell 35 low 611
+   17 turned on the stair | refused hard
+        16.5,640> top 48,631 face 7 fell 0 low 631 ; 28.5,642> top 40,639 face 15 fell 0 low 640 ; 313.5,360< top 303,357 face 5 fell 0 low 357 ; 328.5,360< top 307,354 face 13 fell 0 low 360 ; 460.5,334< top 399,316 face 6 fell 0 low 316
+   4 dies after a drop | refused hard
+        13.5,409> top 45,400 face 10 fell 240 low 641 ; 88.5,435> top 130,423 face 11 fell 48 low 479.5 ; 322.5,360< top 301,354 face 7 fell 15 low 369.5 ; 325.5,360< top 304,354 face 10 fell 15 low 369.5
+   2 turned on the stair | SLIVER
+        343.5,470< top 333,467 face 23 fell 0 low 465 ; 352.5,471< top 331,465 face 22 fell 0 low 465
+   1 turned after a drop | SLIVER
+        205.5,611> top 327,575 face 7 fell 30 low 601
+   1 door after a drop | SLIVER
+        277.5,608< top 176,578 face 7 fell 33 low 611
+home-before-dark stairs 808
+   361 no wall within 24
+   289 turned after a drop | refused noWall
+        49.5,329< top 28,323 face 9 fell 13 low 333 ; 151.5,300< top 31,264 face 9 fell 70 low 333 ; 187.5,579> top 279,552 face 12 fell 15 low 572 ; 241.5,579< top 121,543 face 20 fell 35 low 577 ; 373.5,440> top 455,416 face 9 fell 13 low 432
+   134 turned on the stair | tunnelled
+        37.5,338< top 27,335 face 7 fell 0 low 333 ; 133.5,577< top 112,571 face 13 fell 0 low 577 ; 226.5,440< top 106,404 face 6 fell 0 low 404 ; 337.5,440> top 459,404 face 7 fell 0 low 402 ; 406.5,719> top 428,713 face 13 fell 0 low 713
+   12 turned on the stair | refused hard
+        328.5,299< top 318,296 face 4 fell 0 low 290 ; 337.5,299< top 316,293 face 3 fell 0 low 290 ; 346.5,300< top 316,291 face 2 fell 0 low 290 ; 355.5,300< top 325,291 face 11 fell 0 low 290
+   6 dies after a drop | refused hard
+        22.5,338> top 54,329 face 14 fell 5 low 309.5 ; 28.5,337> top 50,329 face 18 fell 5 low 309.5 ; 358.5,300< top 317,288 face 13 fell 25 low 310
+   4 turned on the stair | refused edge
+        13.5,197< top 3,194 face 3 fell 0 low 194 ; 16.5,198< top 6,195 face 6 fell 0 low 195 ; 19.5,202< top 9,199 face 9 fell 0 low 198 ; 466.5,197> top 478,194 face 3 fell 0 low 194
+   1 turned after a drop | SLIVER
+        208.5,575< top 107,545 face 7 fell 33 low 577
+   1 turned after a drop | tunnelled
+        364.5,300> top 456,273 face 6 fell 18 low 289

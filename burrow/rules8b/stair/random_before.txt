@@ -1,0 +1,78 @@
+level1 1000
+   418 refused nothing | no ground at chest height within 24 of where it leaves the stair
+   305 refused noWall | no ground at chest height within 24 of where it leaves the stair
+   137 taken, full (200 cells or more), stopped at the edge
+   52 taken, full (200 cells or more), stopped on ice/stone
+   30 refused nothing | crack 1-14, chest ground within 24, snow, left off
+   22 refused nothing | the level's side is what stands within 24
+   12 refused nothing | wall with no floor within 14 (hangs, or further off)
+   11 refused edge
+   7 refused noWall | crack 1-14, chest ground within 24, snow, left off
+   3 taken, full (200 cells or more), stopped at the edge [stair cells cut]
+        level1 built from 100.5,859< given at 89.3,856< ; level1 built from 354.5,518> given at 424.4,497> ; level1 built from 120.5,859< given at 87.0,847<
+   2 refused noWall | wall with no floor within 14 (hangs, or further off)
+   1 refused nothing | crack 0, chest ground within 24, snow, left off
+long-way-round 1000
+   340 refused nothing | no ground at chest height within 24 of where it leaves the stair
+   310 refused noWall | no ground at chest height within 24 of where it leaves the stair
+   73 refused hard
+   57 taken, full (200 cells or more), stopped at the edge
+   53 refused nothing | crack 1-14, chest ground within 24, snow, left off
+   42 refused nothing | wall with no floor within 14 (hangs, or further off)
+   29 refused nothing | the level's side is what stands within 24
+   26 refused nothing | crack 1-14, chest ground within 24, ice/stone about, left off
+   15 refused noWall | crack 1-14, chest ground within 24, snow, left off
+   14 taken, full (200 cells or more), stopped on ice/stone
+   13 taken, full (200 cells or more), out the far side
+   12 refused edge
+   5 refused noWall | wall with no floor within 14 (hangs, or further off)
+   3 refused noWall | the level's side is what stands within 24
+   3 refused nothing | crack 0, chest ground within 24, ice/stone about, left off
+   2 refused noWall | crack 1-14, chest ground within 24, ice/stone about, left off
+   1 refused nothing | crack 0, chest ground within 24, snow, left off
+   1 taken, sliver (<200 cells), stopped on ice/stone
+        long-way-round built from 349.5,471< walking down given at 332.9,468<
+   1 taken, full (200 cells or more), stopped on ice/stone [stair cells cut]
+        long-way-round built from 128.5,476< given at 113.6,470<
+home-before-dark 1000
+   303 refused nothing | no ground at chest height within 24 of where it leaves the stair
+   194 taken, full (200 cells or more), stopped at the edge
+   159 refused noWall | no ground at chest height within 24 of where it leaves the stair
+   158 refused nothing | crack 1-14, chest ground within 24, snow, left off
+   58 taken, full (200 cells or more), out the far side
+   52 refused noWall | crack 1-14, chest ground within 24, snow, left off
+   41 refused hard
+   19 refused nothing | wall with no floor within 14 (hangs, or further off)
+   5 refused noWall | crack 0, chest ground within 24, ice/stone about, left off
+   3 refused nothing | crack 0, chest ground within 24, ice/stone about, left off
+   3 refused noWall | wall with no floor within 14 (hangs, or further off)
+   1 refused noWall | the level's side is what stands within 24
+   1 taken, sliver (<200 cells), WALL STILL IN FRONT
+        home-before-dark built from 363.5,300> given at 456.5,273>
+   1 refused edge
+   1 refused nothing | crack 0, chest ground within 24, snow, left off
+   1 taken, full (200 cells or more), stopped at the edge [stair cells cut]
+        home-before-dark built from 424.5,301> walking down given at 444.7,295>
+all
+   1061 refused nothing | no ground at chest height within 24 of where it leaves the stair
+   774 refused noWall | no ground at chest height within 24 of where it leaves the stair
+   388 taken, full (200 cells or more), stopped at the edge
+   241 refused nothing | crack 1-14, chest ground within 24, snow, left off
+   114 refused hard
+   74 refused noWall | crack 1-14, chest ground within 24, snow, left off
+   73 refused nothing | wall with no floor within 14 (hangs, or further off)
+   71 taken, full (200 cells or more), out the far side
+   66 taken, full (200 cells or more), stopped on ice/stone
+   51 refused nothing | the level's side is what stands within 24
+   26 refused nothing | crack 1-14, chest ground within 24, ice/stone about, left off
+   24 refused edge
+   10 refused noWall | wall with no floor within 14 (hangs, or further off)
+   6 refused nothing | crack 0, chest ground within 24, ice/stone about, left off
+   5 refused noWall | crack 0, chest ground within 24, ice/stone about, left off
+   4 taken, full (200 cells or more), stopped at the edge [stair cells cut]
+   4 refused noWall | the level's side is what stands within 24
+   3 refused nothing | crack 0, chest ground within 24, snow, left off
+   2 refused noWall | crack 1-14, chest ground within 24, ice/stone about, left off
+   1 taken, sliver (<200 cells), stopped on ice/stone
+   1 taken, full (200 cells or more), stopped on ice/stone [stair cells cut]
+   1 taken, sliver (<200 cells), WALL STILL IN FRONT

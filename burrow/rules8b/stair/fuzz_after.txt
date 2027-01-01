@@ -1,0 +1,249 @@
+SEED dig-down 7100570 | a spent Dig, Tunnel or Slant removed no ground | dig given at 251,297, lemming 3
+SEED dig-down 7100808 | a spent Dig, Tunnel or Slant removed no ground | dig given at 272,346, lemming 2
+dig-down: 1000 games, won 454, lost 52, stuck at 400 s 494 (passed 455, finish() 30); 49397 actions (2256 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 2
+  refusals: hard 7194, none 27143, over 549, climb 752, digging 367, job 173, falling 91, nobody 296, heading 45, leaving 2, gone 6
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 2 games; shortest: seed 7100808 at 14.84 s: dig given at 272,346, lemming 2
+    actions (50): [[136,7.84,"give",0,"dig"],[211,12.22,"give",7,"dig"],[211,12.22,"release",2],[211,12.22,"give",5,"dig"],[211,12.22,"release",4],[211,12.22,"give",3,"slant"],[211,12.22,"release",3],[211,12.22,"give",6,"dig"],[211,12.22,"give",1,"dig"],[211,12.22,"release",0],[211,12.22,"give",6,"dig"],[211,12.22,"give",5,"dig"],[211,12.22,"give",3,"climb"],[211,12.22,"give",1,"dig"],[211,12.22,"give",7,"dig"],[211,12.22,"give",7,"dig"],[211,12.22,"release",1],[211,12.22,"give",2,"dig"],[211,12.22,"give",7,"dig"],[211,12.22,"give",6,"dig"],[211,12.22,"give",4,"dig"],[333,19.56,"give",3,"dig"],[805,46.96,"give",7,"dig"],[805,46.96,"give",9,"dig"],[805,46.96,"give",8,"dig"],[805,46.96,"give",5,"dig"],[805,46.96,"release",9],[805,46.96,"give",3,"dig"],[805,46.96,"give",2,"dig"],[805,46.96,"give",6,"dig"],[805,46.96,"give",1,"dig"],[805,46.96,"give",1,"dig"],[805,46.96,"release",0],[805,46.96,"give",4,"dig"],[805,46.96,"give",5,"dig"],[805,46.96,"give",0,"dig"],[805,46.96,"give",7,"dig"],[805,46.96,"give",1,"dig"],[805,46.96,"give",2,"dig"],[805,46.96,"release",5]]
+done dig-down 71 1
+SEED stand-guard 7100006 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 244,427, lemming 5
+SEED stand-guard 7100062 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 208,432, lemming 3
+SEED stand-guard 7100190 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 222,430, lemming 3
+SEED stand-guard 7100203 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 220,431, lemming 2
+SEED stand-guard 7100207 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 211,432, lemming 2
+SEED stand-guard 7100248 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 187,428, lemming 6
+SEED stand-guard 7100282 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 279,432, lemming 3
+SEED stand-guard 7100297 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 207,432, lemming 2
+SEED stand-guard 7100419 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 221,431, lemming 0
+SEED stand-guard 7100425 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 226,428, lemming 0
+SEED stand-guard 7100520 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 251,427, lemming 4
+SEED stand-guard 7100552 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 247,426, lemming 2
+SEED stand-guard 7100571 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 179,427, lemming 7
+SEED stand-guard 7100583 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 187,428, lemming 4
+SEED stand-guard 7100595 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 354,427, lemming 9
+SEED stand-guard 7100603 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 225,429, lemming 3
+SEED stand-guard 7100633 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 225,428, lemming 1
+SEED stand-guard 7100634 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 341,431, lemming 2
+SEED stand-guard 7100647 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 262,428, lemming 0
+SEED stand-guard 7100650 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 201,432, lemming 5
+SEED stand-guard 7100669 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 351,427, lemming 3
+SEED stand-guard 7100690 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 226,428, lemming 0
+SEED stand-guard 7100710 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 268,429, lemming 3
+SEED stand-guard 7100722 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 182,427, lemming 2
+SEED stand-guard 7100724 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 297,432, lemming 3
+SEED stand-guard 7100727 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 180,428, lemming 3
+SEED stand-guard 7100753 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 212,433, lemming 4
+SEED stand-guard 7100880 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 153,424, lemming 2
+SEED stand-guard 7100885 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 237,427, lemming 2
+SEED stand-guard 7100909 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 156,422, lemming 2
+SEED stand-guard 7100919 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 161,422, lemming 2
+SEED stand-guard 7100923 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 216,432, lemming 8
+SEED stand-guard 7100950 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 308,433, lemming 2
+stand-guard: 1000 games, won 225, lost 665, stuck at 400 s 110 (passed 241, finish() 16); 24316 actions (2117 jobs taken, 1172 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 33
+  refusals: noWall 3116, gone 549, none 9977, over 922, digging 38, climb 339, guard 539, job 78, nobody 283, leaving 7, headingTunnel 80, falling 33
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 33 games; shortest: seed 7100248 at 12.19 s: tunnel given at 187,428, lemming 6
+    actions (10): [[21,1.25,"release",0],[42,2.35,"give",0,"tunnel"],[44,2.46,"give",1,"guard"],[101,5.74,"give",2,"guard"],[117,6.68,"give",0,"tunnel"],[129,7.49,"give",4,"guard"],[147,8.74,"give",4,"guard"],[155,9.25,"give",1,"build"],[165,9.8,"give",5,"tunnel"],[188,11.16,"give",6,"tunnel"]]
+done stand-guard 71 1
+soft-landing: 1000 games, won 501, lost 499, stuck at 400 s 0 (passed 501, finish() 15); 26219 actions (6017 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: glider 7360, none 4387, over 1006, gone 603, job 74, climb 307, nobody 308, leaving 79
+done soft-landing 71 0
+SEED turn-back 7100725 | a spent Dig, Tunnel or Slant removed no ground | slant given at 211,369, lemming 1
+turn-back: 1000 games, won 370, lost 347, stuck at 400 s 283 (passed 383, finish() 20); 33709 actions (2639 jobs taken, 1174 releases); stuck flag withdrawn without help in 0 games; guards that fell 22; failed games 1
+  refusals: none 20122, over 731, guard 363, climb 529, job 115, hard 219, digging 414, nobody 267, gone 296, falling 67, nothing 4, leaving 3
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 1 games; shortest: seed 7100725 at 6.85 s: slant given at 211,369, lemming 1
+    actions (264): [[13,0.65,"give",0,"slant"],[19,0.95,"give",0,"guard"],[30,1.5,"give",0,"guard"],[50,2.5,"give",1,"slant"],[63,3.15,"release",0],[66,3.3,"give",0,"guard"],[67,3.35,"give",1,"slant"],[73,3.65,"give",0,"slant"],[85,4.25,"give",2,"guard"],[87,4.35,"give",2,"glide"],[88,4.4,"give",1,"slant"],[1449,72.45,"give",2,"guard"],[1454,72.7,"give",4,"climb"],[1455,72.75,"give",5,"dig"],[1462,73.1,"give",3,"guard"],[1463,73.15,"give",4,"guard"],[1475,73.75,"give",0,"guard"],[1488,74.4,"give",6,"guard"],[1516,75.8,"give",3,"guard"],[1520,76,"give",3,"slant"],[1544,77.2,"give",9,"slant"],[1574,78.7,"give",4,"slant"],[1646,82.3,"give",5,"guard"],[1649,82.45,"give",5,"slant"],[1653,82.65,"give",5,"slant"],[1670,83.5,"release",2],[1677,83.85,"give",3,"glide"],[1683,84.15,"give",9,"slant"],[1714,85.7,"release",3],[1719,85.95,"release",6],[1730,86.5,"give",7,"slant"],[1741,87.05,"release",4],[1747,87.35,"release",6],[1762,88.1,"release",8],[1792,89.6,"give",3,"guard"],[1812,90.6,"give",8,"slant"],[1815,90.75,"release",6],[1820,91,"give",9,"slant"],[1822,91.1,"give",6,"guard"],[1841,92.05,"give",5,"dig"]]
+done turn-back 71 1
+SEED level1 7100017 | a spent Dig, Tunnel or Slant removed no ground | slant given at 34,281, lemming 9
+SEED level1 7100046 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 250,376, lemming 3
+SEED level1 7100062 | a spent Dig, Tunnel or Slant removed no ground | dig given at 21,163, lemming 3
+SEED level1 7100062 | stair pieces went and no ground with them or after | dig given at 21,163, lemming 3
+SEED level1 7100063 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 27,234, lemming 2
+SEED level1 7100123 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 200,451, lemming 1
+SEED level1 7100139 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 269,412, lemming 9
+SEED level1 7100254 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 25,608, lemming 3
+SEED level1 7100281 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 7,204, lemming 3
+SEED level1 7100300 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 274,363, lemming 0
+SEED level1 7100397 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 7,335, lemming 8
+SEED level1 7100418 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 266,429, lemming 4
+SEED level1 7100475 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 268,441, lemming 6
+SEED level1 7100602 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 14,181, lemming 1
+SEED level1 7100621 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 204,422, lemming 8
+SEED level1 7100694 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 270,339, lemming 0
+SEED level1 7100766 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 267,390, lemming 3
+SEED level1 7100774 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 23,208, lemming 4
+SEED level1 7100825 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 12,183, lemming 1
+SEED level1 7100850 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 265,400, lemming 2
+SEED level1 7100858 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 254,373, lemming 4
+SEED level1 7100913 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 250,393, lemming 1
+SEED level1 7100931 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 280,427, lemming 7
+SEED level1 7100940 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 5,246, lemming 5
+level1: 1000 games, won 170, lost 169, stuck at 400 s 661 (passed 180, finish() 31); 55362 actions (10762 jobs taken, 922 releases); stuck flag withdrawn without help in 0 games; guards that fell 34; failed games 23
+  refusals: nothing 276, edge 1155, none 24274, glider 2591, climb 801, falling 218, digging 522, noWall 697, gone 240, over 384, building 433, noRoom 838, hard 294, job 193, guard 219, headingTunnel 140, nobody 374, leaving 10, heading 25
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 23 games; shortest: seed 7100858 at 60.67 s: tunnel given at 254,373, lemming 4
+    actions (11): [[1441,48.03,"give",8,"glide"],[1556,51.87,"give",9,"dig"],[1561,52.03,"give",7,"glide"],[1583,52.77,"give",2,"glide"],[1684,56.13,"give",5,"dig"],[1742,58.07,"release",8],[1790,59.67,"give",4,"tunnel"],[3464,115.47,"give",2,"slant"],[3526,117.53,"finish"],[3526,117.53,"give",0,"glide"],[3526,117.53,"release",null]]
+  FAIL stair pieces went and no ground with them or after in 1 games; shortest: seed 7100062 at 9.55 s: dig given at 21,163, lemming 3
+    actions (66): [[1,0.05,"give",null,"guard"],[10,0.5,"release",null],[18,0.9,"give",0,"build"],[19,0.95,"give",0,"tunnel"],[23,1.15,"give",0,"dig"],[25,1.25,"give",0,"dig"],[39,1.95,"give",0,"tunnel"],[56,2.8,"give",1,"tunnel"],[77,3.85,"give",1,"dig"],[79,3.95,"release",1],[89,4.45,"release",0],[102,5.1,"give",1,"tunnel"],[133,6.65,"give",1,"build"],[137,6.85,"give",3,"build"],[140,7,"give",2,"tunnel"],[153,7.65,"give",2,"tunnel"],[157,7.85,"give",3,"build"],[158,7.9,"give",2,"guard"],[170,8.5,"give",4,"slant"],[171,8.55,"give",4,"dig"],[179,8.95,"give",3,"dig"],[190,9.5,"give",5,"dig"],[207,10.35,"give",6,"slant"],[221,11.05,"give",2,"glide"],[237,11.85,"give",4,"slant"],[240,12,"give",4,"tunnel"],[302,15.1,"give",0,"slant"],[305,15.25,"give",2,"slant"],[317,15.85,"give",7,"guard"],[327,16.35,"release",3],[331,16.55,"give",4,"dig"],[340,17,"release",8],[354,17.7,"give",9,"guard"],[365,18.25,"give",4,"glide"],[412,20.6,"release",7],[437,21.85,"give",5,"slant"],[439,21.95,"give",2,"dig"],[441,22.05,"give",0,"build"],[445,22.25,"give",9,"glide"],[448,22.4,"give",5,"dig"]]
+done level1 71 1
+up-and-over: 1000 games, won 501, lost 28, stuck at 400 s 471 (passed 547, finish() 28); 46095 actions (2302 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 31118, climb 723, over 579, gone 52, job 166, noRoom 192, building 721, nobody 262, falling 10, leaving 11
+done up-and-over 71 0
+hold-the-line: 1000 games, won 212, lost 705, stuck at 400 s 83 (passed 220, finish() 12); 18812 actions (2466 jobs taken, 1091 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: gone 403, none 8582, over 947, leaving 4, guard 291, climb 272, job 61, building 348, nobody 270, falling 18, noRoom 7
+done hold-the-line 71 0
+SEED two-ways-down 7100000 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 189,440, lemming 0
+SEED two-ways-down 7100055 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 83,582, lemming 4
+SEED two-ways-down 7100069 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 307,440, lemming 5
+SEED two-ways-down 7100125 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 268,444, lemming 0
+SEED two-ways-down 7100131 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 106,439, lemming 5
+SEED two-ways-down 7100139 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 95,583, lemming 5
+SEED two-ways-down 7100140 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 327,434, lemming 7
+SEED two-ways-down 7100141 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 111,441, lemming 7
+SEED two-ways-down 7100168 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 58,441, lemming 3
+SEED two-ways-down 7100193 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 205,360, lemming 3
+SEED two-ways-down 7100215 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 444,326, lemming 3
+SEED two-ways-down 7100234 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 221,440, lemming 5
+SEED two-ways-down 7100302 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 76,581, lemming 5
+SEED two-ways-down 7100317 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 174,366, lemming 0
+SEED two-ways-down 7100331 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 181,580, lemming 0
+SEED two-ways-down 7100372 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 228,440, lemming 4
+SEED two-ways-down 7100387 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 41,507, lemming 3
+SEED two-ways-down 7100388 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 195,360, lemming 2
+SEED two-ways-down 7100390 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 136,493, lemming 9
+SEED two-ways-down 7100393 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 305,441, lemming 0
+SEED two-ways-down 7100451 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 97,583, lemming 5
+SEED two-ways-down 7100509 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 269,339, lemming 2
+SEED two-ways-down 7100521 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 135,443, lemming 5
+SEED two-ways-down 7100523 | a spent Dig, Tunnel or Slant removed no ground | dig given at 171,580, lemming 3
+SEED two-ways-down 7100569 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 180,439, lemming 5
+SEED two-ways-down 7100575 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 196,364, lemming 1
+SEED two-ways-down 7100581 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 163,349, lemming 5
+SEED two-ways-down 7100631 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 84,582, lemming 6
+SEED two-ways-down 7100648 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 291,443, lemming 8
+SEED two-ways-down 7100675 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 240,441, lemming 8
+SEED two-ways-down 7100708 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 84,582, lemming 3
+SEED two-ways-down 7100713 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 90,436, lemming 7
+SEED two-ways-down 7100725 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 218,440, lemming 5
+SEED two-ways-down 7100734 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 224,440, lemming 2
+SEED two-ways-down 7100794 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 438,323, lemming 2
+SEED two-ways-down 7100809 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 242,441, lemming 9
+SEED two-ways-down 7100829 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 239,441, lemming 0
+SEED two-ways-down 7100848 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 67,441, lemming 4
+SEED two-ways-down 7100865 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 237,367, lemming 2
+SEED two-ways-down 7100890 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 430,974, lemming 2
+SEED two-ways-down 7100899 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 163,334, lemming 3
+SEED two-ways-down 7100924 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 230,345, lemming 1
+SEED two-ways-down 7100942 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 221,360, lemming 3
+SEED two-ways-down 7100950 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 255,363, lemming 3
+SEED two-ways-down 7100966 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 117,581, lemming 8
+two-ways-down: 1000 games, won 218, lost 35, stuck at 400 s 747 (passed 218, finish() 30); 55762 actions (5483 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 45
+  refusals: noWall 3047, none 30143, hard 2663, headingTunnel 137, climb 849, falling 158, gone 200, digging 471, over 307, job 196, nobody 326, edge 159, heading 33, glider 229, leaving 3
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 45 games; shortest: seed 7100708 at 257.75 s: tunnel given at 84,582, lemming 3
+    actions (27): [[25,1.25,"give",0,"tunnel"],[1692,84.6,"give",4,"tunnel"],[1904,95.2,"give",2,"glide"],[2093,104.65,"give",9,"dig"],[2134,106.7,"give",5,"glide"],[2142,107.1,"give",2,"dig"],[2459,122.95,"release",3],[2485,124.25,"give",8,"dig"],[2591,129.55,"give",8,"dig"],[2662,133.1,"give",2,"tunnel"],[2714,135.7,"give",8,"glide"],[4301,215.05,"give",6,"glide"],[4336,216.8,"give",5,"glide"],[4338,216.9,"give",4,"guard"],[4691,234.55,"release",1],[4736,236.8,"release",4],[4805,240.25,"release",null],[4833,241.65,"release",7],[4952,247.6,"give",0,"tunnel"],[4999,249.95,"give",4,"dig"],[5064,253.2,"give",3,"tunnel"],[5407,270.35,"give",8,"dig"],[5544,277.2,"give",8,"glide"],[5665,283.25,"give",4,"tunnel"],[5681,284.05,"give",9,"tunnel"],[5682,284.1,"give",0,"dig"],[5788,289.4,"give",6,"glide"]]
+done two-ways-down 71 1
+SEED long-way-round 7100020 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 325,360, lemming 9
+SEED long-way-round 7100092 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 375,360, lemming 2
+SEED long-way-round 7100146 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 376,360, lemming 6
+SEED long-way-round 7100174 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 419,480, lemming 8
+SEED long-way-round 7100185 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 362,360, lemming 4
+SEED long-way-round 7100270 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 333,360, lemming 2
+SEED long-way-round 7100347 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 335,360, lemming 7
+SEED long-way-round 7100393 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 300,360, lemming 9
+SEED long-way-round 7100401 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 317,360, lemming 3
+SEED long-way-round 7100608 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 325,484, lemming 2
+SEED long-way-round 7100646 | a spent Dig, Tunnel or Slant removed no ground | slant given at 447,467, lemming 9
+SEED long-way-round 7100725 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 327,360, lemming 2
+SEED long-way-round 7100859 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 329,360, lemming 7
+long-way-round: 1000 games, won 216, lost 543, stuck at 400 s 241 (passed 224, finish() 14); 32426 actions (3582 jobs taken, 1021 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 13
+  refusals: gone 1727, noWall 1188, hard 2451, none 12417, climb 483, nothing 464, over 779, guard 467, digging 126, job 105, nobody 318, building 465, noRoom 37, headingTunnel 100, falling 173, leaving 18, edge 27
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 13 games; shortest: seed 7100859 at 267.39 s: tunnel given at 329,360, lemming 7
+    actions (24): [[2,0.15,"give",null,"build"],[35,2.32,"give",0,"build"],[104,6.23,"give",1,"guard"],[260,14.91,"give",0,"tunnel"],[2563,148.41,"give",7,"tunnel"],[3918,227.1,"give",9,"tunnel"],[4575,265.65,"give",7,"tunnel"],[4575,265.65,"release",3],[4575,265.65,"give",9,"build"],[4575,265.65,"give",2,"build"],[4575,265.65,"give",0,"guard"],[4575,265.65,"give",9,"tunnel"],[4575,265.65,"give",5,"slant"],[4575,265.65,"give",5,"build"],[4575,265.65,"give",3,"guard"],[4575,265.65,"give",3,"guard"],[4575,265.65,"give",2,"slant"],[4575,265.65,"give",8,"tunnel"],[4575,265.65,"give",8,"slant"],[4575,265.65,"give",2,"slant"],[4575,265.65,"release",1],[4575,265.65,"give",1,"slant"],[4575,265.65,"give",4,"build"],[4754,275.53,"give",9,"slant"]]
+done long-way-round 71 1
+SEED home-before-dark 7100044 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 127,296, lemming 3
+SEED home-before-dark 7100047 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 409,358, lemming 7
+SEED home-before-dark 7100085 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 410,366, lemming 7
+SEED home-before-dark 7100116 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 416,301, lemming 2
+SEED home-before-dark 7100209 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 19,333, lemming 6
+SEED home-before-dark 7100267 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 184,300, lemming 2
+SEED home-before-dark 7100273 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 402,364, lemming 3
+SEED home-before-dark 7100421 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 407,355, lemming 6
+SEED home-before-dark 7100427 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 324,440, lemming 0
+SEED home-before-dark 7100471 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 416,358, lemming 5
+SEED home-before-dark 7100512 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 316,292, lemming 7
+SEED home-before-dark 7100535 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 336,440, lemming 5
+SEED home-before-dark 7100569 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 177,300, lemming 2
+SEED home-before-dark 7100650 | a spent Dig, Tunnel or Slant removed no ground | dig given at 423,301, lemming 7
+SEED home-before-dark 7100698 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 168,300, lemming 3
+SEED home-before-dark 7100884 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 63,321, lemming 3
+SEED home-before-dark 7100896 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 447,340, lemming 9
+SEED home-before-dark 7100903 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 407,440, lemming 5
+SEED home-before-dark 7100909 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 171,300, lemming 6
+SEED home-before-dark 7100951 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 341,440, lemming 5
+SEED home-before-dark 7100958 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 335,299, lemming 4
+home-before-dark: 1000 games, won 219, lost 371, stuck at 400 s 410 (passed 226, finish() 15); 44194 actions (4767 jobs taken, 1063 releases); stuck flag withdrawn without help in 1 games; guards that fell 6; failed games 21
+  refusals: headingTunnel 256, hard 4177, none 19053, noWall 998, digging 175, climb 645, guard 556, building 786, nothing 778, falling 91, gone 1064, over 597, job 140, nobody 361, noRoom 54, edge 167, heading 4, leaving 10
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 21 games; shortest: seed 7100698 at 12.37 s: tunnel given at 168,300, lemming 3
+    actions (10): [[26,0.87,"give",0,"guard"],[69,2.3,"release",1],[107,3.57,"give",0,"build"],[145,4.83,"release",2],[156,5.2,"give",3,"tunnel"],[161,5.37,"give",1,"glide"],[183,6.1,"give",2,"tunnel"],[383,12.77,"give",8,"build"],[409,13.63,"give",1,"guard"],[424,14.13,"give",4,"build"]]
+done home-before-dark 71 1
+SEED level1 7300033 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 5,369, lemming 8
+SEED level1 7300082 | a spent Dig, Tunnel or Slant removed no ground | slant given at 16,241, lemming 1
+SEED level1 7300114 | stair pieces went and no ground with them or after | slant given at 140,303, lemming 7
+SEED level1 7300350 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 273,414, lemming 1
+SEED level1 7300421 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 23,196, lemming 5
+SEED level1 7300444 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 268,352, lemming 5
+SEED level1 7300496 | a spent Dig, Tunnel or Slant removed no ground | dig given at 35,160, lemming 3
+SEED level1 7300496 | stair pieces went and no ground with them or after | dig given at 35,160, lemming 3
+SEED level1 7300599 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 271,400, lemming 3
+SEED level1 7300631 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 34,249, lemming 4
+level1: 1000 games, won 165, lost 152, stuck at 400 s 683 (passed 177, finish() 30); 58689 actions (10879 jobs taken, 952 releases); stuck flag withdrawn without help in 0 games; guards that fell 37; failed games 9
+  refusals: nothing 288, none 26464, nobody 357, guard 233, hard 394, climb 920, noWall 697, glider 2692, building 527, falling 216, digging 563, over 435, headingTunnel 135, edge 1207, job 221, noRoom 847, gone 257, leaving 4, heading 18
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 8 games; shortest: seed 7300421 at 10.62 s: tunnel given at 23,196, lemming 5
+    actions (36): [[5,0.42,"give",null,"build"],[74,4.44,"give",1,"slant"],[88,5.35,"give",2,"build"],[106,6.35,"give",0,"slant"],[114,6.83,"release",4],[129,7.78,"give",4,"dig"],[138,8.18,"give",0,"climb"],[168,9.86,"give",3,"dig"],[168,9.86,"give",3,"tunnel"],[168,9.86,"give",0,"slant"],[168,9.86,"give",5,"tunnel"],[168,9.86,"give",3,"guard"],[168,9.86,"give",0,"build"],[168,9.86,"give",5,"glide"],[168,9.86,"give",4,"tunnel"],[168,9.86,"give",2,"guard"],[168,9.86,"give",4,"climb"],[168,9.86,"give",1,"guard"],[168,9.86,"give",1,"dig"],[168,9.86,"give",6,"build"],[168,9.86,"give",6,"tunnel"],[168,9.86,"give",6,"dig"],[168,9.86,"release",1],[168,9.86,"give",6,"guard"],[168,9.86,"give",6,"guard"],[168,9.86,"release",5],[168,9.86,"give",2,"build"],[168,9.86,"release",1],[168,9.86,"give",5,"guard"],[168,9.86,"give",1,"glide"],[168,9.86,"give",6,"glide"],[168,9.86,"give",6,"glide"],[168,9.86,"give",6,"slant"],[168,9.86,"give",1,"guard"],[168,9.86,"give",1,"tunnel"],[168,9.86,"give",2,"dig"]]
+  FAIL stair pieces went and no ground with them or after in 2 games; shortest: seed 7300114 at 38.82 s: slant given at 140,303, lemming 7
+    actions (33): [[632,37.03,"give",6,"tunnel"],[632,37.03,"give",4,"tunnel"],[632,37.03,"release",6],[632,37.03,"release",2],[632,37.03,"give",6,"guard"],[632,37.03,"give",5,"guard"],[632,37.03,"give",0,"dig"],[632,37.03,"release",9],[632,37.03,"give",7,"slant"],[632,37.03,"release",5],[632,37.03,"give",3,"dig"],[632,37.03,"release",0],[632,37.03,"release",1],[632,37.03,"give",7,"build"],[632,37.03,"give",7,"build"],[632,37.03,"give",8,"build"],[632,37.03,"give",8,"guard"],[632,37.03,"give",8,"guard"],[632,37.03,"give",6,"guard"],[632,37.03,"release",1],[632,37.03,"give",4,"tunnel"],[632,37.03,"give",8,"guard"],[632,37.03,"release",9],[632,37.03,"give",9,"dig"],[632,37.03,"give",5,"glide"],[632,37.03,"release",1],[632,37.03,"give",5,"slant"],[632,37.03,"give",1,"slant"],[1519,90.13,"give",5,"tunnel"],[1519,90.13,"give",2,"glide"],[1519,90.13,"give",3,"slant"],[1519,90.13,"give",6,"build"],[4196,246.16,"release",8]]
+done level1 73 1
+SEED long-way-round 7300009 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 322,360, lemming 9
+SEED long-way-round 7300055 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 332,360, lemming 6
+SEED long-way-round 7300063 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 339,360, lemming 6
+SEED long-way-round 7300108 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 334,360, lemming 5
+SEED long-way-round 7300205 | a spent Dig, Tunnel or Slant removed no ground | slant given at 344,470, lemming 7
+SEED long-way-round 7300328 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 451,496, lemming 7
+SEED long-way-round 7300392 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 336,360, lemming 5
+SEED long-way-round 7300422 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 341,360, lemming 2
+SEED long-way-round 7300510 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 360,360, lemming 4
+SEED long-way-round 7300513 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 298,360, lemming 9
+SEED long-way-round 7300521 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 340,360, lemming 2
+SEED long-way-round 7300540 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 331,481, lemming 6
+SEED long-way-round 7300648 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 298,360, lemming 2
+SEED long-way-round 7300700 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 332,360, lemming 8
+SEED long-way-round 7300749 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 339,360, lemming 7
+SEED long-way-round 7300792 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 385,360, lemming 6
+SEED long-way-round 7300998 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 330,360, lemming 4
+long-way-round: 1000 games, won 189, lost 546, stuck at 400 s 265 (passed 195, finish() 15); 34575 actions (3515 jobs taken, 1022 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 17
+  refusals: nothing 530, hard 2415, none 14043, over 790, climb 515, building 523, gone 1800, noWall 1277, headingTunnel 92, nobody 320, guard 461, job 124, falling 160, digging 123, leaving 3, edge 16, noRoom 27
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 17 games; shortest: seed 7300521 at 19.37 s: tunnel given at 340,360, lemming 2
+    actions (9): [[68,2.27,"give",0,"build"],[167,5.57,"give",1,"guard"],[397,13.23,"give",0,"tunnel"],[504,16.8,"give",2,"tunnel"],[736,24.53,"give",9,"slant"],[1326,44.2,"release",1],[2209,73.63,"finish"],[2209,73.63,"give",0,"glide"],[2209,73.63,"release",null]]
+done long-way-round 73 1
+SEED home-before-dark 7300028 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 429,360, lemming 9
+SEED home-before-dark 7300046 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 339,299, lemming 4
+SEED home-before-dark 7300075 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 190,300, lemming 3
+SEED home-before-dark 7300111 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 76,313, lemming 2
+SEED home-before-dark 7300139 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 366,440, lemming 1
+SEED home-before-dark 7300174 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 406,364, lemming 8
+SEED home-before-dark 7300271 | a spent Dig, Tunnel or Slant removed no ground | dig given at 435,303, lemming 4
+SEED home-before-dark 7300315 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 132,296, lemming 3
+SEED home-before-dark 7300412 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 55,326, lemming 3
+SEED home-before-dark 7300414 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 415,302, lemming 3
+SEED home-before-dark 7300543 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 373,440, lemming 6
+SEED home-before-dark 7300570 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 385,337, lemming 2
+SEED home-before-dark 7300602 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 335,440, lemming 4
+SEED home-before-dark 7300663 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 121,297, lemming 2
+SEED home-before-dark 7300705 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 378,440, lemming 6
+SEED home-before-dark 7300796 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 53,328, lemming 2
+SEED home-before-dark 7300884 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 339,440, lemming 5
+SEED home-before-dark 7300986 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 398,336, lemming 5
+SEED home-before-dark 7300990 | a spent Dig, Tunnel or Slant removed no ground | tunnel given at 429,303, lemming 1
+home-before-dark: 1000 games, won 224, lost 373, stuck at 400 s 403 (passed 231, finish() 26); 46111 actions (4745 jobs taken, 1060 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 19
+  refusals: hard 4168, none 20500, nobody 349, noWall 1015, guard 563, over 686, climb 718, falling 73, building 863, gone 1064, digging 171, nothing 761, headingTunnel 223, job 166, noRoom 65, edge 183, leaving 10, heading 3
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 19 games; shortest: seed 7300884 at 26 s: tunnel given at 339,440, lemming 5
+    actions (11): [[41,1.37,"give",0,"build"],[166,5.53,"give",1,"guard"],[465,15.5,"give",0,"dig"],[709,23.63,"give",4,"tunnel"],[745,24.83,"give",5,"tunnel"],[1017,33.9,"give",4,"dig"],[1279,42.63,"give",8,"dig"],[1724,57.47,"release",1],[2972,99.07,"finish"],[2972,99.07,"give",0,"glide"],[2972,99.07,"release",null]]
+done home-before-dark 73 1
+ALLDONE

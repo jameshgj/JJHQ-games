@@ -1,0 +1,101 @@
+level1
+   184 tunnelled, GROUND STILL AHEAD
+        52.5,296< top 42,293 end 9,293 walk ; 109.5,301< top 39,280 end 9,277 walk ; 148.5,856< top 67,832 end 9,826 walk ; 178.5,854< top 68,821 end 9,826 walk ; 328.5,852> top 440,819 end 471,819 walk ; 379.5,510> top 441,492 end 471,492 walk
+   38 tunnelled, stopped at ice/edge
+        97.5,612> top 129,603 end 279,603 walk ; 238.5,310> top 340,280 end 361,280 walk ; 259.5,304> top 341,280 end 361,278 walk ; 280.5,303> top 352,282 end 361,282 walk ; 304.5,300> top 346,288 end 361,278 walk ; 325.5,296> top 347,290 end 361,290 walk
+   20 refused edge | crack 0 <=14
+        352.5,161> top 474,124 end col 479 crack 0 chest 1 hard face 7 ; 373.5,161> top 475,131 end col 479 crack 0 chest 1 hard face 6 ; 394.5,163> top 476,139 end col 479 crack 0 chest 1 hard face 5 ; 412.5,165> top 474,147 end col 479 crack 0 chest 1 hard face 7 ; 433.5,170> top 475,158 end col 479 crack 0 chest 1 hard face 6
+   7 refused edge | ground right under the stair end
+        448.5,171> top 470,165 end col 469 crack 0 chest 11 hard face 11 ; 454.5,170> top 476,164 end col 475 crack 0 chest 5 hard face 5 ; 460.5,171> top 472,168 end col 471 crack 0 chest 9 hard face 9 ; 466.5,173> top 478,170 end col 477 crack 0 chest 3 hard face 3
+   4 refused edge | crack 3 <=14
+        349.5,162> top 471,125 end col 477 crack 3 chest 3 hard face 10 ; 379.5,161> top 471,134 end col 477 crack 3 chest 3 hard face 10 ; 409.5,164> top 471,146 end col 477 crack 3 chest 3 hard face 10 ; 439.5,170> top 471,161 end col 477 crack 3 chest 3 hard face 10
+   3 refused edge | crack 4 <=14
+        358.5,161> top 470,127 end col 476 crack 4 chest 4 hard face 11 ; 388.5,162> top 470,138 end col 476 crack 4 chest 4 hard face 11 ; 418.5,167> top 470,152 end col 476 crack 4 chest 4 hard face 11
+   3 refused edge | crack 1 <=14
+        361.5,161> top 473,127 end col 479 crack 1 chest 1 hard face 8 ; 391.5,163> top 473,139 end col 479 crack 1 chest 1 hard face 8 ; 421.5,168> top 473,153 end col 479 crack 1 chest 1 hard face 8
+   3 refused edge | crack 2 <=14
+        370.5,160> top 472,130 end col 478 crack 2 chest 2 hard face 9 ; 400.5,163> top 472,142 end col 478 crack 2 chest 2 hard face 9 ; 430.5,170> top 472,158 end col 478 crack 2 chest 2 hard face 9
+   2 refused noWall | crack over 14 (15-23)
+        175.5,303< top 55,267 end col 47 crack 17 chest 15 face 22 ; 337.5,163> top 459,126 end col 465 crack 15 chest 15 hard face 22
+   1 refused noWall | crack 12 <=14
+        340.5,163> top 462,126 end col 468 crack 12 chest 12 hard face 19
+   1 refused edge | crack 9 <=14
+        343.5,163> top 465,126 end col 471 crack 9 chest 9 hard face 16
+   1 refused edge | crack 6 <=14
+        346.5,163> top 468,126 end col 474 crack 6 chest 6 hard face 13
+   1 refused noWall | crack over 14 (none)
+        349.5,286< top 268,262 end col 261 crack 80 chest 14 face 21
+long-way-round
+   113 tunnelled, GROUND STILL AHEAD
+        31.5,642< top 21,639 end 9,639 walk ; 205.5,611> top 327,575 end 471,575 walk ; 262.5,607> top 324,589 end 471,589 walk ; 298.5,609< top 178,573 end 76,573 walk ; 346.5,471> top 448,441 end 471,441 walk ; 397.5,470> top 449,455 end 471,455 walk
+   36 refused edge | crack 0 <=14
+        43.5,229< top 2,217 end col 0 crack 0 chest 1 hard face 3 ; 73.5,230< top 3,209 end col 0 crack 0 chest 1 hard face 3 ; 103.5,227< top 2,197 end col 0 crack 0 chest 1 hard face 3 ; 352.5,227> top 474,191 end col 479 crack 0 chest 1 hard face 7 ; 382.5,230> top 474,203 end col 479 crack 0 chest 1 hard face 7 ; 412.5,225> top 474,207 end col 479 crack 0 chest 1 hard face 7
+   29 tunnelled, stopped at ice/edge
+        109.5,469< top 99,466 end 75,461 walk ; 124.5,474< top 103,468 end 75,468 walk ; 130.5,611< top 120,608 end 75,606 walk ; 139.5,472< top 98,460 end 75,461 walk ; 151.5,611< top 121,602 end 75,602 walk ; 166.5,611< top 116,596 end 75,596 walk
+   27 refused noWall | crack over 14 (far)
+        193.5,360> top 315,324 end col 321 crack 24 chest 15 hard face 22 ; 265.5,607< top 184,583 end col 177 crack 72 chest 8 face 15 ; 280.5,344> top 322,332 end col 328 crack 28 chest 10 hard face 17 ; 289.5,341> top 321,332 end col 327 crack 29 chest 11 hard face 18 ; 340.5,300> top 392,285 end col 398 crack 53 chest 2 face 9 ; 355.5,298> top 387,289 end col 393 crack 62 chest 8 face 15
+   26 refused noWall | crack over 14 (15-23)
+        76.5,360< top 35,348 end col 28 crack 15 chest 12 face 19 ; 196.5,360> top 318,324 end col 324 crack 21 chest 12 hard face 19 ; 217.5,360> top 329,327 end col 335 crack 16 chest 0 hard face 7 ; 286.5,342> top 328,330 end col 334 crack 22 chest 2 hard face 9 ; 379.5,471< top 338,459 end col 331 crack 20 chest 8 face 15 ; 394.5,471< top 333,453 end col 326 crack 17 chest 1 hard face 8
+   22 refused hard | ground right under the stair end
+        16.5,640> top 48,631 end col 52 crack 0 chest 2 hard face 7 ; 28.5,642> top 40,639 end col 39 crack 0 chest 15 hard face 15 ; 238.5,362> top 270,353 end col 270 crack 0 chest 15 hard face 16 ; 319.5,360< top 309,357 end col 308 crack 0 chest 11 hard face 11 ; 328.5,360< top 307,354 end col 307 crack 0 chest 13 hard face 13 ; 433.5,467< top 332,437 end col 325 crack 0 chest 0 hard face 7
+   20 refused edge | ground right under the stair end
+        13.5,230< top 3,227 end col 2 crack 0 chest 3 hard face 3 ; 25.5,230< top 4,224 end col 4 crack 0 chest 5 hard face 5 ; 37.5,229< top 7,220 end col 2 crack 0 chest 3 hard face 7 ; 445.5,234> top 477,225 end col 476 crack 0 chest 4 hard face 4 ; 457.5,232> top 479,226 end col 478 crack 0 chest 2 hard face 2
+   11 tunnelled
+   6 refused edge | crack 2 <=14
+        49.5,228< top 8,216 end col 1 crack 2 chest 2 hard face 9 ; 79.5,231< top 9,210 end col 1 crack 2 chest 2 hard face 9 ; 109.5,228< top 8,198 end col 1 crack 2 chest 2 hard face 9 ; 370.5,227> top 472,197 end col 478 crack 2 chest 2 hard face 9 ; 400.5,228> top 472,207 end col 478 crack 2 chest 2 hard face 9 ; 430.5,229> top 472,217 end col 478 crack 2 chest 2 hard face 9
+   6 refused edge | crack 1 <=14
+        58.5,228< top 8,213 end col 0 crack 1 chest 1 hard face 8 ; 88.5,230< top 7,206 end col 0 crack 1 chest 1 hard face 8 ; 118.5,225< top 8,192 end col 0 crack 1 chest 1 hard face 8 ; 361.5,228> top 473,195 end col 479 crack 1 chest 1 hard face 8 ; 391.5,229> top 473,205 end col 479 crack 1 chest 1 hard face 8 ; 421.5,228> top 473,213 end col 479 crack 1 chest 1 hard face 8
+   6 refused edge | crack 4 <=14
+        61.5,228< top 11,213 end col 3 crack 4 chest 4 hard face 11 ; 91.5,229< top 10,205 end col 3 crack 4 chest 4 hard face 11 ; 121.5,225< top 11,192 end col 3 crack 4 chest 4 hard face 11 ; 358.5,228> top 470,195 end col 476 crack 4 chest 4 hard face 11 ; 388.5,229> top 470,205 end col 476 crack 4 chest 4 hard face 11 ; 418.5,227> top 470,212 end col 476 crack 4 chest 4 hard face 11
+   6 refused edge | crack 3 <=14
+        70.5,228< top 9,210 end col 2 crack 3 chest 3 hard face 10 ; 100.5,228< top 10,201 end col 2 crack 3 chest 3 hard face 10 ; 130.5,228< top 10,192 end col 2 crack 3 chest 3 hard face 10 ; 349.5,228> top 471,192 end col 477 crack 3 chest 3 hard face 10 ; 379.5,230> top 471,203 end col 477 crack 3 chest 3 hard face 10 ; 409.5,226> top 471,208 end col 477 crack 3 chest 3 hard face 10
+   4 refused hard | crack 3 <=14
+        13.5,409> top 45,400 end col 51 crack 3 chest 3 hard face 10 ; 13.5,491> top 45,482 end col 51 crack 3 chest 3 hard face 10 ; 13.5,602> top 45,593 end col 51 crack 3 chest 3 hard face 10 ; 436.5,468< top 335,438 end col 328 crack 3 chest 3 hard face 10
+   4 refused hard | crack 4 <=14
+        88.5,435> top 130,423 end col 136 crack 4 chest 4 hard face 11 ; 304.5,360> top 346,348 end col 352 crack 4 chest 4 face 11 ; 427.5,467< top 337,440 end col 329 crack 4 chest 4 hard face 11 ; 457.5,467< top 337,431 end col 329 crack 4 chest 4 hard face 11
+   3 refused hard | crack 9 <=14
+        208.5,360> top 330,324 end col 336 crack 9 chest 0 hard face 7 ; 400.5,469< top 339,451 end col 332 crack 9 chest 7 hard face 14 ; 442.5,468< top 341,438 end col 334 crack 9 chest 9 hard face 16
+   3 refused hard | crack 7 <=14
+        301.5,360> top 343,348 end col 349 crack 7 chest 7 face 14 ; 430.5,467< top 340,440 end col 332 crack 7 chest 7 hard face 14 ; 460.5,462< top 340,426 end col 332 crack 7 chest 7 hard face 14
+   3 refused hard | crack 1 <=14
+        307.5,360> top 349,348 end col 355 crack 1 chest 1 face 8 ; 424.5,467< top 334,440 end col 326 crack 1 chest 1 hard face 8 ; 454.5,467< top 334,431 end col 326 crack 1 chest 1 hard face 8
+   3 refused hard | crack 2 <=14
+        403.5,469< top 333,448 end col 325 crack 2 chest 0 hard face 7 ; 415.5,467< top 334,443 end col 327 crack 2 chest 2 hard face 9 ; 445.5,467< top 335,434 end col 327 crack 2 chest 2 hard face 9
+   3 refused hard | crack 5 <=14
+        406.5,469< top 336,448 end col 328 crack 5 chest 3 hard face 10 ; 418.5,467< top 337,443 end col 330 crack 5 chest 5 hard face 12 ; 448.5,466< top 338,433 end col 330 crack 5 chest 5 hard face 12
+   3 refused hard | crack 8 <=14
+        409.5,468< top 339,447 end col 331 crack 8 chest 6 hard face 13 ; 421.5,467< top 340,443 end col 333 crack 8 chest 8 hard face 15 ; 451.5,466< top 341,433 end col 333 crack 8 chest 8 hard face 15
+   2 refused edge | crack 6 <=14
+        133.5,228< top 13,192 end col 5 crack 6 chest 6 hard face 13 ; 346.5,229> top 468,193 end col 474 crack 6 chest 6 hard face 13
+   2 refused edge | crack 9 <=14
+        136.5,228< top 16,192 end col 8 crack 9 chest 9 hard face 16 ; 343.5,231> top 465,195 end col 471 crack 9 chest 9 hard face 16
+   2 refused noWall | crack 12 <=14
+        139.5,228< top 19,192 end col 11 crack 12 chest 12 hard face 19 ; 340.5,230> top 462,194 end col 468 crack 12 chest 12 hard face 19
+   2 refused noWall | crack over 14 (none)
+        235.5,362< top 154,338 end col 147 crack 80 chest 3 face 10 ; 238.5,362< top 157,338 end col 150 crack 80 chest 6 face 13
+   2 refused hard | crack 11 <=14
+        373.5,472< top 332,460 end col 325 crack 11 chest 2 face 9 ; 412.5,467< top 342,446 end col 334 crack 11 chest 9 hard face 16
+   2 refused hard | crack 6 <=14
+        397.5,470< top 336,452 end col 329 crack 6 chest 4 hard face 11 ; 439.5,468< top 338,438 end col 331 crack 6 chest 6 hard face 13
+   1 refused hard | crack 12 <=14
+        205.5,360> top 327,324 end col 333 crack 12 chest 3 hard face 10
+   1 refused hard | crack 10 <=14
+        298.5,360> top 340,348 end col 346 crack 10 chest 10 face 17
+   1 SLIVER 7 | ground right under the stair end
+        343.5,470< top 333,467 end col 332 crack 0 chest 23 hard face 23
+   1 SLIVER 9 | ground right under the stair end
+        352.5,471< top 331,465 end col 331 crack 0 chest 22 hard face 22
+   1 refused noWall | ground right under the stair end
+        361.5,300> top 393,291 end col 392 crack 0 chest 11 face 11
+   1 refused hard | crack 14 <=14
+        376.5,472< top 335,460 end col 328 crack 14 chest 5 face 12
+home-before-dark
+   333 tunnelled, GROUND STILL AHEAD
+        37.5,338< top 27,335 end 9,335 walk ; 124.5,577< top 114,574 end 9,577 walk ; 163.5,300< top 43,264 end 9,264 walk ; 211.5,574> top 283,553 end 471,550 walk ; 328.5,440> top 450,404 end 471,404 walk ; 385.5,303> top 447,285 end 471,285 walk
+   84 tunnelled
+   18 refused hard | ground right under the stair end
+        22.5,338> top 54,329 end col 53 crack 0 chest 14 hard face 14 ; 31.5,337> top 43,334 end col 42 crack 0 chest 18 hard face 18 ; 334.5,299< top 324,296 end col 323 crack 0 chest 10 hard face 10 ; 343.5,300< top 322,294 end col 322 crack 0 chest 9 hard face 9 ; 352.5,300< top 322,291 end col 321 crack 0 chest 8 hard face 8 ; 361.5,300< top 320,288 end col 320 crack 0 chest 16 hard face 16
+   8 refused noWall | crack over 14 (15-23)
+        88.5,305< top 38,290 end col 30 crack 16 chest 13 face 20 ; 166.5,300< top 46,264 end col 38 crack 17 chest 17 face 24 ; 244.5,579< top 124,543 end col 116 crack 17 chest 16 face 23 ; 316.5,294> top 438,258 end col 444 crack 17 chest 17 face 24
+   4 refused edge | ground right under the stair end
+        13.5,197< top 3,194 end col 2 crack 0 chest 3 hard face 3 ; 16.5,198< top 6,195 end col 5 crack 0 chest 6 hard face 6 ; 19.5,202< top 9,199 end col 8 crack 0 chest 9 hard face 9 ; 466.5,197> top 478,194 end col 477 crack 0 chest 3 hard face 3
