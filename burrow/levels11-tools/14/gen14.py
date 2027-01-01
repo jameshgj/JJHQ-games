@@ -1,6 +1,6 @@
 # builds Level 14's blueprint ("The Scout"). usage: python3 gen14.py <out folder> [key=value ...]
 # Every number that matters to play is a parameter here; the defaults are the level as installed.
-import json, os, sys
+import json, math, os, sys
 P = dict(
     S=400,                # the run: its floor (feet at y = S)
     sx=86,                # spawn and burrow hole
@@ -9,14 +9,14 @@ P = dict(
     mouth=8,              # the first bit of the run, where the roof is `up` higher (the chamber's floor is)
     L=286,                # the lip: the first column with no floor. The band falls down this column
     over=5,               # the roof reaches this far past the lip, so that a Build at the lip is refused too
-    u=5,                  # the lip stands this far out over the gallery's edge (E = L - u)
+    u=3,                  # the lip stands this far out over the gallery's edge (E = L - u)
     thick=50,             # the shelf under the run
-    D0=160,               # from the run's floor down to the gallery's floor
+    D0=162,               # from the run's floor down to the gallery's floor
     notch=42,             # the gallery's edge above the foot of the notch
     n1=12, h1=30,         # the steep foot of the scree: h1 up in n1 along, right from the gallery's edge
     W=95, slope=0.62,     # where the rock wall stands (from E), and the scree's slope
-    plug0=130, plug1=166, # the snow plug
-    door=78, dx0=34,      # the door, and the left end of its room
+    plug0=116, plug1=152, # the snow plug; the longest stair ends at x 166, clear of it
+    door=70, dx0=30,      # the door, and the left end of its room
     gallery=60,           # the height of the gallery by the plug
     every=1.5, first=0.6,
     guard=2, glide=1, build=1, tunnel=1,
@@ -41,6 +41,8 @@ def poly(m, pts, crisp=True):
     return s
 yt = C - h1 - slope * (W - n1)          # the top of the scree, at the wall
 cx0, cx1 = sx - 56, sx + 17             # the burrow's small chamber: room for the picture of the hole (54 left of it), and its ledge
+# the roof hangs 18.5 to 20 above the run's floor: uneven to look at, and low enough everywhere that no stair fits
+roof = [(cx1 + mouth, 0), (cx1 + mouth + 7, 1.2)] + [(x, 0.7 + 0.8 * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(cx1 + mouth + 14, L - 12, 7)] + [(L - 8, 1.1), (L + over, 0)]
 shapes = [
     {"mat": "snow", "band": [0, 480], "top": top, "bottom": 790},
     {"mat": "soil", "band": [0, 480], "top": 720, "bottom": 1040, "wobble": [7, 0]},
@@ -55,32 +57,38 @@ shapes = [
     poly("air", [[cx0, S - up - ch + 12], [cx0 + 14, S - up - ch], [cx1 - 10, S - up - ch], [cx1, S - up - ch + 10], [cx1, S - up], [cx0, S - up]], False),
     # the rock: a wall on the right that goes down to the bed of the picture (painted after the air, so that the cleft's
     # back wall stays snow). Kept 6 units off the cleft; the exact edge is drawn below
-    poly("stone", [[X + 6, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E + 24, C + 90], [E + 2, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8]], False),
+    poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E + 24, C + 90], [E + 2, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
     # --- what play hangs on, drawn exactly
-    rect("snow", cx1, S - gap - up - 14, L + over, S - gap),             # the run's roof
+    # the run's roof is ice: a tunnel is as tall as 21 and would clip it, so on the run every Tunnel is refused and kept
+    poly("ice", [[cx1 - 4, S - gap - up - 12], [cx1 + 40, S - gap - up - 9], [L - 60, S - gap - 17], [L + over - 2, S - gap - 15], [L + over - 2, S - gap - 3], [cx1, S - gap - 3]], False),
+    rect("ice", cx1, S - gap - up - 6, cx1 + mouth + 6, S - gap),
+    rect("ice", cx1 + mouth, S - gap - 7, L + over, S - gap),
     rect("air", cx1, S - gap - up, cx1 + mouth, S - gap),
     rect("air", cx1, S - gap, L + over, S),                              # the run
+    poly("ice", [[cx1 + mouth, S - gap - 2]] + [[x, S - gap + d] for x, d in roof] + [[L + over, S - gap - 2]]),
     rect("air", cx1 - 14, S - up - 30, cx1, S - up),                     # the chamber's side of the ledge
     rect("ice", cx0 - 12, S - up, cx1, S + 12),                          # the chamber's floor and its ledge: no tunnel back
     rect("snow", cx1, S, L, S + 12),                                     # the run's floor
     rect("ice", cx0 - 12, S - up - 34, cx0, S),                          # the chamber's back wall
-    rect("snow", L - 30, S + 12, L, S + thick),                          # the shelf's front
+    poly("snow", [[L - 40, S + 12], [L, S + 12], [L, S + thick - 16], [L - 5, S + thick - 6], [L - 15, S + thick - 1], [L - 27, S + thick - 3], [L - 40, S + thick - 9]]),  # the shelf's front
     rect("air", L, S - gap, L + 34, S + thick),
     rect("air", E, S + thick, L + 34, F0),                               # the fall
-    rect("air", plug1 + 6, F0 - 40, E, F0),                              # the gallery, flat
+    poly("ice", [[E - 42, F0 + 3], [E - 3, F0 + 3], [E - 3, C + 16], [E - 17, C + 12], [E - 31, F0 + 28]], False),
+    rect("air", plug1, F0 - 24, E, F0),                                  # the gallery, flat right up to the plug
     rect("ice", E - 12, F0, E, C + 10),                                  # its edge: a face of ice
-    rect("snow", plug1 - 4, F0, E - 12, F0 + 12),
+    rect("snow", plug1 - 4, F0, E - 38, F0 + 8),
+    rect("ice", E - 38, F0, E, F0 + 9),
     poly("air", [[E, S + thick + 20], [X, S + thick + 20], [X, yt], [E + n1, C - h1], [E, C]]),
-    poly("stone", [[E, C], [E + n1, C - h1], [X, yt], [X, top + 40], [X + 14, top + 40], [X + 14, yt + 14], [E + n1 + 8, C - h1 + 16], [E, C + 20]]),
-    rect("snow", plug0, F0 - gallery - 6, plug1, F0),                    # the plug
+    poly("stone", [[E, C], [E + n1, C - h1], [X, yt], [X, yt - 46], [X + 14, yt - 46], [X + 14, yt + 14], [E + n1 + 8, C - h1 + 16], [E, C + 20]]),
+    rect("snow", plug0, F0 - 26, plug1, F0),                             # the plug, exact where the tunnel goes
     rect("stone", dx0 - 8, F0, plug1 - 4, F0 + 16),                      # a slab under the door's room and the plug
-    rect("air", dx0 + 8, F0 - 30, plug0, F0),
+    rect("air", dx0 + 8, F0 - 24, plug0, F0),
 ]
 bp = {
     "name": "The Scout", "kicker": "Level 14",
-    "start": "The drop is too far to fall. One can go ahead. Eight must get home. Try for all ten.",
+    "start": "It is a long way down, and there is only one glider. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
-    "lostHint": "Send one down first, and let it make the landing ready.",
+    "lostHint": "One goes down first. The others wait until the landing is ready.",
     "total": 10, "need": 8,
     "jobs": {"guard": guard, "glide": glide, "tunnel": tunnel, "build": build},
     "spawn": {"x": sx, "y": S - up, "dir": 1, "first": first, "every": every},
@@ -90,11 +98,11 @@ bp = {
     "solution": [
         {"text": "Give the first one a glider. It goes down alone.", "at": [L + 24, S + 60]},
         {"text": "Make the next one a guard. The rest wait.", "at": [L - 40, S - 32]},
-        {"text": "The scout comes back down the scree. Build, over the gap.", "at": [E + 62, C - h1 - slope * 50 - 26]},
+        {"text": "As it comes back down the slope, build over the gap.", "at": [E + 62, C - h1 - slope * 50 - 26]},
         {"text": "Tunnel through the snow to the door.", "at": [plug1 + 26, F0 - 26]},
-        {"text": "Send the guard walking. They all land on the steps.", "at": [L - 84, S - 32]},
+        {"text": "Send the guard walking. Everyone lands on the steps.", "at": [L - 84, S - 32]},
     ],
-    "labels": {"ice": [200, S + 30], "snow": [380, 250 + 80], "stone": [420, 560], "soil": [240, 860]},
+    "labels": {"ice": [E - 62, C + 22], "snow": [180, S + 62], "stone": [424, 640], "soil": [150, 860]},
     "shapes": shapes,
 }
 os.makedirs(sys.argv[1], exist_ok=True)

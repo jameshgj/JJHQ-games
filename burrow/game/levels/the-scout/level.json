@@ -10,9 +10,9 @@
     "name": "The Scout",
     "title": "Critter Escape: The Scout",
     "label": "The Scout: a cutaway of snow over soil with small lemmings",
-    "start": "The drop is too far to fall. One can go ahead. Eight must get home. Try for all ten.",
+    "start": "It is a long way down, and there is only one glider. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
-    "lostHint": "Send one down first, and let it make the landing ready.",
+    "lostHint": "One goes down first. The others wait until the landing is ready.",
     "fact": ""
   },
   "total": 10,
@@ -34,8 +34,8 @@
     "dir": 1
   },
   "door": {
-    "x": 78,
-    "y": 560
+    "x": 70,
+    "y": 562
   },
   "camera": {
     "overview": {
@@ -43,7 +43,7 @@
       "y": 520.0
     },
     "noLemmingY": 300,
-    "lowY": 518,
+    "lowY": 520,
     "lowLead": 0
   },
   "burrow": {

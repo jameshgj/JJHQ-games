@@ -38,7 +38,7 @@ export function auto(s, o = {}) {
   if (!did.glide && s.counts.glide && q.g !== null) { const b = s.lems[q.g]; if (b?.alive && !b.glide && (b.state === 'walk' || b.state === 'guard') && b.x > 150) did.glide = R.give(s, b, 'glide'); }
   if (!did.guard && s.counts.guard && q.k !== null) { const b = s.lems[q.k]; if (b && onRun(b) && b.dir > 0 && b.x >= q.gx) did.guard = R.give(s, b, 'guard'); }
   if (!did.build && s.counts.build && q.bx !== null) { const b = s.lems.find((l) => l.alive && l.state === 'walk' && below(l) && l.dir < 0 && l.x <= q.bx && l.x > q.bx - 40); if (b) did.build = R.give(s, b, 'build'); }
-  if (!did.tunnel && s.counts.tunnel && did.build) { const b = s.lems.find((l) => l.alive && l.state === 'walk' && !l.aim && below(l) && l.dir < 0); if (b) did.tunnel = R.give(s, b, 'tunnel'); }
+  if (!did.tunnel && s.counts.tunnel && did.build && q.tn !== false) { const b = s.lems.find((l) => l.alive && l.state === 'walk' && !l.aim && below(l) && l.dir < 0); if (b) did.tunnel = R.give(s, b, 'tunnel'); }
   if (did.build && !did.built && !s.lems.some((l) => l.alive && l.state === 'build')) did.built = s.time;
   if (did.built && s.time > did.built + 0.5 && !q.hold) for (const b of s.lems) if (b.alive && b.state === 'guard') R.release(s, b);
 }
@@ -47,7 +47,7 @@ export function play(s, o = {}, limit = 240, dt = F) {
   while (!s.over && !s.hopeless && s.time < limit) {
     auto(s, o); o.each?.(s);
     R.step(s, dt);
-    if (s.stuck) { const g = s.lems.filter((b) => b.alive && b.state === 'guard'); if (!g.length || s.did.freed > 2) break; s.did.freed = (s.did.freed || 0) + 1; for (const b of g) R.release(s, b); }
+    if (s.stuck && !o.patient?.(s)) { const g = s.lems.filter((b) => b.alive && b.state === 'guard'); if (!g.length || s.did.freed > 2) break; s.did.freed = (s.did.freed || 0) + 1; for (const b of g) R.release(s, b); }
   }
   return s;
 }
