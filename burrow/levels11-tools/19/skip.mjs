@@ -13,7 +13,7 @@ let best = 0, deep = 0;               // deep: games in which eight or more came
 for (let g = 0; g < +games; g++) {
   const s = R.createGame(level, cells), plan = [], told = [];
   const pool = ['build', 'build', 'dig', 'dig', 'slant', 'tunnel', ...(mode === 'B' ? ['guard'] : [])];
-  const xb = 347 + rnd() * 82, xg = 200 + rnd() * 130, rel = 25 + rnd() * 110, xd = 181 + rnd() * 48, tr = 20 + rnd() * 70, relJob = pick(['tunnel', 'slant']);
+  const xb = 351 + rnd() * 82, xg = 200 + rnd() * 138, rel = 25 + rnd() * 110, xd = 181 + rnd() * 48, tr = 20 + rnd() * 70, relJob = pick(['tunnel', 'slant']);
   const n = 2 + int(5);
   for (let i = 0; i < n; i++) plan.push({job: pick(pool), t: 8 + rnd() * 150, id: rnd() < 0.5 ? int(10) : -1, dir: pick([0, 0, 1, -1])});
   plan.sort((a, b) => a.t - b.t);
@@ -22,10 +22,10 @@ for (let g = 0; g < +games; g++) {
   while (!s.over && !s.hopeless && s.time < 280 && !s.stuck) {
     const L = s.lems;
     if (!glided && L[0]?.x > 120) glided = give(L[0], 'glide');
-    if (mode === 'A' && !guarded && L[1] && (L[1].y > 398 ? L[1].x + 60 : L[1].x) >= xg && L[1].state === 'walk') guarded = give(L[1], 'guard');
+    if (mode === 'A' && !guarded && L[1] && (L[1].x) >= xg && L[1].state === 'walk') guarded = give(L[1], 'guard');
     if (mode === 'C' && !dug && L[1]?.state === 'walk' && L[1].x >= xd && L[1].y < 300) dug = give(L[1], 'dig') || dug;
     if (mode === 'C' && dug && !freed && s.time > tr) for (const b of L) if (b.alive && b.state === 'walk' && b.y > 314 && b.y < 392 && b.x < 262 && b.dir > 0 && give(b, relJob)) { freed = true; break; }
-    if (!built && L[0]?.alive && L[0].y > 500 && L[0].dir < 0 && L[0].state === 'walk' && L[0].x <= xb) built = give(L[0], 'build') || L[0].x < 347;
+    if (!built && L[0]?.alive && L[0].y > 500 && L[0].dir < 0 && L[0].state === 'walk' && L[0].x <= xb) built = give(L[0], 'build') || L[0].x < 351;
     if (guarded && !released && s.time > rel) { const b = L.find((l) => l.alive && l.state === 'guard'); if (b) { R.release(s, b); told.push('release @' + s.time.toFixed(1)); } released = true; }
     for (const p of plan) {
       if (p.done || s.time < p.t || s.counts[p.job] <= 0) continue;

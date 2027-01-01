@@ -13,12 +13,12 @@ if (on('b')) {
 if (on('c0')) runs('Dig given to the FIRST lemming, before a scout is ahead', range(181, 229, 4), (x, rec) => play({skip: ['dig'], extra: once('dig', (b) => b.id === 0 && walk(b) && Math.abs(b.y - S1) < 8 && b.x >= x, rec)}), 5);
 if (on('c')) for (let k = 1; k <= 4; k++) runs('c) Dig given to lemming ' + k + ' (the scout is 0), walking right', range(176, 234, 1), (x, rec) => play({skip: ['dig'], extra: once('dig', (b) => b.id === k && walk(b) && Math.abs(b.y - S1) < 8 && b.x >= x, rec)}));
 if (on('build')) {
-  runs('Build given to the scout coming back down the slope', range(429, 336, -1), (x, rec) => play({skip: ['build'], extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir < 0 && b.x <= x, rec)}));
-  runs('Build given to the scout going up the slope', range(338, 429, 1), (x, rec) => play({skip: ['build'], end: 60, extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir > 0 && b.x >= x, rec)}));
+  runs('Build given to the scout coming back down the slope', range(433, 340, -1), (x, rec) => play({skip: ['build'], extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir < 0 && b.x <= x, rec)}));
+  runs('Build given to the scout going up the slope', range(342, 433, 1), (x, rec) => play({skip: ['build'], end: 60, extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir > 0 && b.x >= x, rec)}));
 }
 for (const job of ['slant', 'dig2']) if (on(job)) {
   const j = job === 'dig2' ? 'dig' : 'slant';
-  runs(j + ' given to the scout in the gallery, walking left', range(200, 62, -1), (x, rec) => play({skip: ['slant'], extra: once(j, (b) => b.glide && walk(b) && Math.abs(b.y - 570) < 3 && b.dir < 0 && b.x <= x, rec)}));
-  runs(j + ' given to the scout in the gallery, walking right', range(60, 200, 1), (x, rec) => play({skip: ['slant'], extra: once(j, (b) => b.glide && walk(b) && Math.abs(b.y - 570) < 3 && b.dir > 0 && b.x < 210 && b.x >= x, rec)}));
+  runs(j + ' given to the scout in the gallery, walking left', range(206, 72, -1), (x, rec) => play({skip: ['slant'], extra: once(j, (b) => b.glide && walk(b) && Math.abs(b.y - 570) < 3 && b.dir < 0 && b.x <= x, rec)}));
+  runs(j + ' given to the scout in the gallery, walking right', range(72, 206, 1), (x, rec) => play({skip: ['slant'], extra: once(j, (b) => b.glide && walk(b) && Math.abs(b.y - 570) < 3 && b.dir > 0 && b.x < 216 && b.x >= x, rec)}));
 }
-if (on('guard')) runs('Guard given to the scout in the last passage', range(212, 338, 1), (x, rec) => play({skip: ['guard'], extra: once('guard', (b) => b.glide && walk(b) && Math.abs(b.y - level.door.y) < 6 && b.dir > 0 && b.x >= x, rec), script: demo.map((a) => a.key === 'tunnel' ? {...a, when: (b, s) => rec.t !== undefined && b.state === 'walk' && b.y > 314 && b.y < 366 && b.x < 246 && b.dir > 0 && b.turn > 0.05} : a)}));
+if (on('guard')) runs('Guard given to the scout in the last passage', range(216, 342, 1), (x, rec) => play({skip: ['guard'], extra: once('guard', (b) => b.glide && walk(b) && Math.abs(b.y - level.door.y) < 6 && b.dir > 0 && b.x >= x, rec), script: demo.map((a) => a.key === 'tunnel' ? {...a, when: (b, s) => rec.t !== undefined && b.state === 'walk' && b.y > 314 && b.y < 366 && b.x < 246 && b.dir > 0 && b.turn > 0.05} : a)}));

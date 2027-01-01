@@ -19,9 +19,9 @@ const allTurned = (state) => state.spawned >= state.level.total &&
 export default [
   {key: 'glide', job: 'glide', when: (b) => b.id === 0 && on(b, TOP) && b.x >= 200},
   {key: 'dig', job: 'dig', when: (b, state) => ahead(b, state) && on(b, TOP) && b.dir > 0 && b.x >= 188 && b.x < 214},
-  {key: 'build', job: 'build', when: (b) => scout(b) && b.state === 'walk' && b.y > 520 && b.dir < 0 && b.x < 388 && b.x > 348},
-  {key: 'slant', job: 'slant', when: (b) => scout(b) && on(b, GALLERY) && b.dir < 0 && b.x < 150 && b.x > 110},
-  {key: 'guard', job: 'guard', when: (b, state) => scout(b) && on(b, state.level.door.y) && b.dir > 0 && b.x >= 270 && b.x < 322},
+  {key: 'build', job: 'build', when: (b) => scout(b) && b.state === 'walk' && b.y > 520 && b.dir < 0 && b.x < 392 && b.x > 352},
+  {key: 'slant', job: 'slant', when: (b) => scout(b) && on(b, GALLERY) && b.dir < 0 && b.x < 156 && b.x > 118},
+  {key: 'guard', job: 'guard', when: (b, state) => scout(b) && on(b, state.level.door.y) && b.dir > 0 && b.x >= 274 && b.x < 326},
   {key: 'tunnel', job: 'tunnel', when: (b, state) => guarded(state) && inPit(b, state)},
   {key: 'release', release: true, when: (b, state) => state.counts.tunnel < state.level.jobs.tunnel && allTurned(state)}
 ];

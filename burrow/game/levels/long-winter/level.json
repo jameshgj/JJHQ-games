@@ -34,8 +34,8 @@
     "dir": 1
   },
   "door": {
-    "x": 80,
-    "y": 680
+    "x": 64,
+    "y": 644
   },
   "camera": {
     "overview": {
@@ -43,7 +43,7 @@
       "y": 520.0
     },
     "noLemmingY": 300,
-    "lowY": 638,
+    "lowY": 602,
     "lowLead": 0
   },
   "burrow": {
