@@ -65,7 +65,7 @@ nothing of it), which I ran again after mending what it found.
 - **Can the idea be skipped?** No way found. By the ground: nobody but the one glider survives the lip without the steps; nobody gets into the cave without them (42 of ice) or to the door without the Tunnel.
   Random plays that aim half their taps at the right places and also send guards walking (B, `hunt.mjs`): with the full tray 5,000 plays, 126 of them with eight or more home, and every one of those used Guard, Glide, Build, Tunnel and a guard sent walking. With one job taken out, 5,000 plays each: without Glide, Build or Tunnel nobody home; without a Guard at most 3. (20,000 each on the first ground: the same.) One job taken out, C's player (200 games each): at most 0 home without Glide, Build or Tunnel, 2 without a Guard.
 - **Solver**: `node tests/solve.mjs the-scout report --sims 20000 --seed 1`: the designer's solution passes, no other win among 20,000 plans, at most 1 home. Its plans never send a guard walking, so it cannot win this level by itself; that is why there is a search of our own. Every tap 1 s late: ten home; 200 sloppy runs up to 2 s late: 74% pass; tightest tap the Guard, 1 s.
-- **Fuzz**, 1000 games each on seeds 13, 59, 17 and 71: 0 failed. (Seed 71: the game's "stuck" withdrawn without help in one game, the known kind that does not count.)
+- **Fuzz**, 1000 games each on seeds 13, 59, 17 and 71: 0 failed. (No other remark from it.)
 - **Soft spots**: no Tunnel is needed on a stair; the longest stair ends 14 short of the plug; no ice behind a thin skin of snow; nothing within 30 of the picture's side; one Build and one Tunnel, so no two workers on one ground.
 - **The page**: packed in a scratch copy of the game, in Level 10's place: `check_packed` plays it to ten home at 1x and at 4x (`tables/check_packed_scout.txt`; its two FAIL lines are only the place and name it stands in for). Phone pictures of that page: `page_shots.jpg`.
 - **The independent check** (Opus, built nothing of it; `check/REPORT.md`) looked three times, and twice it made the level better:
@@ -81,7 +81,7 @@ nothing of it), which I ran again after mending what it found.
 
 ## A first-time player
 Most likely the Guard first, on the first one near the edge: all are held, nobody is lost, and nobody can go down. Then the answer of d, or "Start again". Or the Glider first and a moment of watching: the next one falls, then the Guard: eight or nine
-home, a pass. The checker did that from the picture and won with eight. A Build at the edge and a Tunnel too early are refused and kept. Tapping blindly wins 12 of 600 games (C).
+home, a pass. The checker, playing from the bare picture (it had seen a line of the idea first, so not quite cold), did that and won with eight. A Build at the edge and a Tunnel too early are refused and kept. Tapping blindly wins 12 of 600 games (C).
 
 ## For the lead (what to merge: the files; anything to look at by eye, with paths)
 To merge: `burrow/game/levels/the-scout/`, `burrow/levels11-tools/14/`, this note. By eye: `burrow/game/levels/the-scout/sketch.png`, `burrow/levels11-tools/14/page_shots.jpg`.
