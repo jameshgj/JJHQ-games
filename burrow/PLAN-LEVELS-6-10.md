@@ -746,3 +746,9 @@ worker owns.
   at the viewer shot and the WebKit sheet (Level 7 in play on its new picture; the end card with ten coats).
   NOT in this build, by the decision of 19:16: the rules chat's last four changes (proved on its branch).
   The full-test sheet (`tests/FULL_RUN.md`) now says all ten pictures are in and what has been run since it was written.
+- 20:17, THE FULL TEST IS RUNNING IN FOUR CHATS (rows FA to FD taken at 20:11, 20:12, 20:13 and 20:15; the queue task was
+  run four times, 75 seconds apart, under James's approval of 10:17 for this group; each chat on Opus with Sonnet
+  helpers, on its own machine). Each packs `studio` itself: its note must name the same page (`index.html` sha256
+  0720bc7a…). Expected back in about two hours. The coordinator also looked at the page shots of Levels 8, 9 and 10
+  that the picture chats made (`*-in-the-page.jpg`): right. Next: judge every flag, mend what is the page's, then the
+  private page.
