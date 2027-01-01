@@ -1,0 +1,8 @@
+long-way-round seed 1700119 lost [
+ {
+  "kind": "stair pieces went and no ground with them or after",
+  "detail": "slant given at 143,348, lemming 4",
+  "at": 11.07
+ }
+]
+actions [step, time, kind, lemming, job]: [[23,0.77,"release",0],[49,1.63,"release",0],[66,2.2,"give",0,"guard"],[84,2.8,"give",0,"build"],[97,3.23,"give",1,"tunnel"],[107,3.57,"give",1,"slant"],[134,4.47,"give",0,"build"],[143,4.77,"give",4,"tunnel"],[172,5.73,"give",4,"build"],[183,6.1,"give",2,"guard"],[184,6.13,"give",5,"tunnel"],[209,6.97,"give",7,"build"],[212,7.07,"give",6,"slant"],[217,7.23,"give",6,"tunnel"],[220,7.33,"give",1,"dig"],[232,7.73,"release",0],[233,7.77,"give",5,"slant"],[267,8.9,"give",6,"glide"],[285,9.5,"give",4,"dig"],[291,9.7,"give",4,"slant"],[302,10.07,"release",7],[308,10.27,"release",2],[315,10.5,"give",5,"guard"],[316,10.53,"give",9,"tunnel"],[350,11.67,"give",9,"tunnel"],[365,12.17,"give",9,"tunnel"],[373,12.43,"give",4,"glide"],[383,12.77,"give",7,"slant"],[406,13.53,"give",2,"tunnel"],[416,13.87,"give",4,"tunnel"],[421,14.03,"give",8,"guard"],[430,14.33,"give",4,"tunnel"],[452,15.07,"give",5,"build"],[477,15.9,"finish"],[477,15.9,"give",0,"glide"],[477,15.9,"release",null]]

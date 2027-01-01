@@ -1,0 +1,24 @@
+90.082 lemming 3 walk at 319.43 354 ground cut so far 0 tunnels left 2
+90.082 lemming 6 walk at 336.50 360 ground cut so far 0 tunnels left 2
+92.394 say (turn of 9) Tunnel: straight ahead through snow or soil. tunnels left 1
+92.394 say (turn of 1) Walking on. tunnels left 1
+92.394 say (turn of 1) Guard: stands still and turns the others back. tunnels left 1
+92.394 say (turn of 0) Walking on. tunnels left 1
+92.394 say (turn of 0) Tunnel: straight ahead through snow or soil. tunnels left 0
+92.469 lemming 3 walk aim 355.74,345 at 333.13 348 ground cut so far 0 tunnels left 0
+92.469 lemming 6 walk aim 355.86,345 at 314.71 354 ground cut so far 0 tunnels left 0
+93.372 lemming 3 tunnel at 355.74 345 ground cut so far 0 tunnels left 0
+94.138 lemming 6 tunnel at 355.86 345 ground cut so far 0 tunnels left 0
+96.628 lemming 3 walk at 385.04 345 ground cut so far 759 tunnels left 0
+96.628 lemming 6 walk at 378.56 345 ground cut so far 42 tunnels left 0
+96.989 lemming 3 fall at 394.14 345 ground cut so far 759 tunnels left 0
+97.152 lemming 3 walk at 395.14 360 ground cut so far 759 tunnels left 0
+97.260 lemming 6 fall at 394.17 345 ground cut so far 42 tunnels left 0
+97.427 lemming 6 walk at 395.56 360 ground cut so far 42 tunnels left 0
+97.507 lemming 3 fall at 404.08 360 ground cut so far 759 tunnels left 0
+97.809 lemming 6 fall at 404.01 365.82708645029925 ground cut so far 42 tunnels left 0
+97.889 lemming 6 walk at 404.80 371 ground cut so far 42 tunnels left 0
+97.966 lemming 6 fall at 405.28 379.66591438942123 ground cut so far 42 tunnels left 0
+98.301 lemming 3 walk at 405.37 469 ground cut so far 759 tunnels left 0
+98.571 lemming 6 walk at 405.28 469 ground cut so far 42 tunnels left 0
+long-way-round seed 5900532 won []

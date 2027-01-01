@@ -1,0 +1,34 @@
+--- before/fuzz_rules.mjs	2026-12-31 10:19:39.276907380 -0800
++++ critter/tests/fuzz_rules.mjs	2026-12-31 11:30:46.116208220 -0800
+@@ -71,8 +71,13 @@
+   const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
+   const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
+   let had = {};
++  // Whose was a dug box? carve() reports it at once, inside the turn of the lemming that cuts, and every turn begins by
++  // moving on that lemming's own clock, b.t. So the box is that of the lemming whose clock was written last.
++  let turn = null;
++  const watchClock = (b) => { let t = b.t; Object.defineProperty(b, 't', {enumerable: true, get: () => t, set: (v) => { t = v; turn = b; }}); };
+   const state = createGame(level, cells, (type, data) => {
+     if (type in events) events[type]++;
++    if (type === 'spawn') watchClock(data.lem);
+     if (type === 'say' && /given back/.test(state.say))     // under way but with nothing taken yet, then handed back (R1)
+       for (const [b, c] of cutting) if (!c.took && b.state !== c.job && state.say.includes('the ' + c.job + ' is')) c.back = true;
+     if (type === 'step') note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12);
+@@ -84,14 +89,10 @@
+         if (shadow[c] === 2) twigs++; else ground++;
+         shadow[c] = 0;
+       }
+-      let whose = 0;                             // count it for whoever is cutting right there
+-      for (const [b, c] of cutting)
+-        if (b.state === c.job && b.x >= data.i0 - 22 && b.x <= data.i1 + 22 && b.y >= data.j0 - 14 && b.y <= data.j1 + 6) {
+-          whose++;
+-          if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time;
+-        }
++      const c = cutting.get(turn);                // count it for the one whose carve this was, and nobody else
++      if (c) { if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time; }
+       // (the first bite of a job begun and ended in one step is made before the job is in the list)
+-      if (twigs && !ground && !whose && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
++      if (twigs && !ground && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
+     }
+     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
+     if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }

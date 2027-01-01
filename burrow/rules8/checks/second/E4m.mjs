@@ -1,0 +1,8 @@
+import {OLD,S2,draw} from './lib.mjs';import * as NEW from './brk/mend/engine/rules.js';import * as P from './P.mjs';import {shaft} from './E1.mjs';import {room,box,tw,put,run} from './Clib.mjs';
+const show=(R,m)=>{const r=P.follow(R,m.s,m.b,1/60);return !r.ok?'-':r.thru&&!r.ret?'O':r.ret?'b':'s';};
+console.log('O opened/through, - refused, s other. rows: walker this far before the wall; columns: wall 1..12 thick');
+for(const wd of [8,13,16,18,24])for(const hit of [4,15,22,26,60]){const l=R=>[...Array(12).keys()].map(t=>show(R,shaft(1,t+1,wd,60,hit))).join('');console.log('pit',wd,'from',hit,' morning',l(OLD),' snap2',l(S2),' snap3',l(NEW),' heading left',[...Array(12).keys()].map(t=>show(NEW,shaft(-1,t+1,wd,60,hit))).join(''));}
+// a shaft really dug by a digger, thin wall left; walker 40 away on the floor below
+for(const th of [2,3,5,7,8,9,10]){const o=[];for(const R of [OLD,S2,NEW]){const s=room(R);box(s,0,100,320,180,1);box(s,160,40,300,100,1);const g=put(s,160+th+6.5+0.3,1,40);R.give(s,g,'dig');for(let i=0;i<60*30&&g.state!=='walk';i++)R.step(s,1/60);let a=300;for(let i=160;i<300;i++)if(!s.grid.solid[90*320+i]){a=i;break;}g.alive=false;const b=put(s,120,1,100);const r=P.follow(R,s,b,1/60);o.push('wall '+(a-160)+': '+(r.ok?P.kind(r)+' '+r.g:'REFUSED '+r.code));if(R===NEW&&th===5)console.log(draw(s,115,190,76,112,[b]));}console.log(o.join(' | '));}
+// on a stair up to such a wall, flush and with a gap of 5
+for(const gap of [0,5]){console.log('stair, gap',gap,[OLD,S2,NEW].map(R=>[...Array(12).keys()].map(t=>{const s=room(R);box(s,0,100,320,180,1);tw(s,60,70,150,75);box(s,150+gap,20,300,100,1);box(s,150+gap+t+1,20,150+gap+t+14,170,0);const b=put(s,130,1,70);return show(R,{s,b});}).join('')).join(' | '));}

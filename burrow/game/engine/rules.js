@@ -606,8 +606,10 @@ function getsIn(state, b, x, y, w0) {
     if (!floorAt(x)) {
       // Nothing under it: it stops here, having cut as far as its reach (7) ahead; with nothing at chest height ahead
       // (open) its tidying takes what stands within 19. Right, if by then the wall is cut through (a thin wall before a
-      // shaft or a pit). A sliver, if the wall goes on unbroken beyond what it has cut. (The real tunnel loses its floor
-      // at the same column's edge, so it has cut to the same column.)
+      // shaft or a pit). A sliver, if the wall goes on unbroken beyond what it has cut. (Once it has taken a step on a
+      // floor, the real tunnel loses its floor at the same column's edge as this run, and has cut to the same column.
+      // With no floor from its very first step, on a ledge too thin to be one, the length of the game's own step decides
+      // by a column: there it can leave a skin one column thick that this run did not see.)
       return lump !== null && through(x, open ? 19 : 7);
     }
     if (lump !== null && (Math.floor(x) - (face ?? lump)) * dir >= 9) return true;

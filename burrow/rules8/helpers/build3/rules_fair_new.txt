@@ -1,0 +1,2 @@
+random rooms: 136 of 400 taken (136 bored through, 0 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+1633 checks passed, 0 failed

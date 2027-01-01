@@ -1,0 +1,864 @@
+@@1 release says yes
+@@1 released guard walks, facing as before
+@@1 release costs nothing and gives nothing back
+@@1 released guard moves off
+@@1 releasing a walker is refused with a reason
+@@1 release says yes
+@@1 released guard walks, facing as before
+@@1 release costs nothing and gives nothing back
+@@1 released guard moves off
+@@1 releasing a walker is refused with a reason
+@@1 a guard can still be given glide
+@@1 climb refused as climb, got {"code":"climb","text":"Climb is not in the game yet."}
+@@1 dance refused as job, got {"code":"job","text":"That is not a job."}
+@@1 dig refused as nobody, got {"code":"nobody","text":"There is nobody there."}
+@@1 a success clears the refusal
+@@1 dig refused as guard, got {"code":"guard","text":"A guard stays put. Tap it to send it walking."}
+@@1 tunnel refused as guard, got {"code":"guard","text":"A guard stays put. Tap it to send it walking."}
+@@1 slant refused as guard, got {"code":"guard","text":"A guard stays put. Tap it to send it walking."}
+@@1 build refused as guard, got {"code":"guard","text":"A guard stays put. Tap it to send it walking."}
+@@1 guard refused as guard, got {"code":"guard","text":"A guard stays put. Tap it to send it walking."}
+@@1 guard text
+@@1 tunnel refused as none, got {"code":"none","text":"None of those left."}
+@@1 glide refused as glider, got {"code":"glider","text":"It already has a glider."}
+@@1 dig refused as building, got {"code":"building","text":"It is busy building."}
+@@1 dig refused as falling, got {"code":"falling","text":"It is busy falling."}
+@@1 guard refused as digging, got {"code":"digging","text":"It is busy digging."}
+@@1 guard refused as leaving, got {"code":"leaving","text":"It is going home."}
+@@1 guard refused as gone, got {"code":"gone","text":"That one is gone."}
+@@1 guard refused as over, got {"code":"over","text":"The level is over."}
+@@1 owner: a dig at x 248 is taken
+@@1 it walks to the shaft first, in state walk
+@@1 no other job on the way to the spot
+@@1 it arrives without jumping and digs the shaft (largest move 0.74)
+@@1 it gets down into the lower gallery (before the change it stopped on the ice at y 353), y 511
+@@1 the whole band gets down
+@@1 a guard is placed between the band and the drop
+@@1 stuck is set about 20 s after the last new ground
+@@1 released and guarding again
+@@1 stuck is set within 25 s of the guard
+@@1 stuck stays, is announced once, and is not a loss
+@@1 the band is held behind the guard
+@@1 releasing the guard clears stuck
+@@1 the band goes on
+@@1 a lemming pacing a closed room is stuck
+@@1 a job clears stuck
+@@1 not stuck while building
+@@1 all guards: the level goes on and is flagged stuck
+@@1 a released guard gets home: passed, and the level goes on for the other
+@@1 finish ends it, won
+@@1 finish twice is refused
+@@1 two alive of two needed: not over
+@@1 R5 one alive of two needed: hopeless and not over, Too many lost. 2 needed, only 1 left.
+@@1 R5 the last one lost: over, with the count as it ended, Too many lost. 2 needed, only 0 home.
+@@1 reaching need passes and does not end the level
+@@1 won when nobody is left out
+@@1 finish before the pass mark: lost
+@@1 R5 hopeless as soon as need is out of reach: Too many lost. 3 needed, only 2 left.
+@@1 released guard walks -1, after the walker it turned back
+@@1 released guard walks 1, after the walker it turned back
+@@1 only guards out: guardsOnly at once, apart from stuck
+@@1 guardsOnly announced once
+@@1 release clears it; a guard that turned nobody goes on as before
+@@1 not flagged while somebody is walking to the door
+@@1 build taken at x 148
+@@1 walks on to the box from 148
+@@1 no other job on the way there
+@@1 starts the baked stair from 148
+@@1 and finishes it from 148
+@@1 build taken at x 160
+@@1 walks on to the box from 160
+@@1 no other job on the way there
+@@1 starts the baked stair from 160
+@@1 and finishes it from 160
+@@1 build taken at x 171
+@@1 walks on to the box from 171
+@@1 no other job on the way there
+@@1 starts the baked stair from 171
+@@1 and finishes it from 171
+@@1 build taken at x 173
+@@1 starts the baked stair from 173
+@@1 and finishes it from 173
+@@1 build taken at x 195
+@@1 starts the baked stair from 195
+@@1 and finishes it from 195
+@@1 elsewhere (x 146, heading 1) a build is as before
+@@1 elsewhere (x 162, heading -1) a build is as before
+@@1 fell on the way: the build is given back
+@@1 a little ground gone: it settles and stays a guard
+@@1 ground gone: it falls, "released" with fell
+@@1 it walks on where it lands
+@@1 a long drop is judged like any fall
+@@1 the job stays armed while some are left
+@@1 and is put away with the last one
+@@1 a dig at x 214.5 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 214.5 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 218 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 218 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 224 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 224 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 230 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 230 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 235 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 235 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 240 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 240 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 244.5 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 244.5 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 248 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 248 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 253 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 253 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 258 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 258 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 262 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 262 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 266 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 266 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 270.5 heading 1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 270.5 heading -1 goes down the shaft (ended at x 262, y 511)
+@@1 a dig at x 200 (outside the window) gets through where it is
+@@1 a dig at x 208 (outside the window) gets through where it is
+@@1 a dig at x 212 (outside the window) gets through where it is
+@@1 a dig at x 274 (outside the window) gets through where it is
+@@1 a dig at x 279 (outside the window) gets through where it is
+@@1 fell before reaching the spot: the dig is given back
+@@1 walks a little to one side: 147.1 -> 145.1
+@@1 digs at the clear spot, facing as before
+@@1 and gets through, y 177.5500000000016
+@@1 on top of ice it does not wander off
+@@1 more than 8 units needed: digs where asked
+@@1 deep ice does not move the dig
+@@1 dig on ice: refused as hard
+@@1 dig on ice: not spent, still walking, still in hand
+@@1 dig on ice: nothing was removed
+@@1 slant on ice: refused as hard
+@@1 slant on ice: not spent, still walking, still in hand
+@@1 slant on ice: nothing was removed
+@@1 dig on snow over deep ice: taken and spent
+@@1 and stops at the ice, y 130
+@@1 tunnel into a stone face from x 190: refused as hard
+@@1 tunnel into a stone face from x 190: not spent, still walking, still in hand
+@@1 tunnel into a stone face from x 190: nothing was removed
+@@1 tunnel into a stone face from x 196: refused as hard
+@@1 tunnel into a stone face from x 196: not spent, still walking, still in hand
+@@1 tunnel into a stone face from x 196: nothing was removed
+@@1 tunnel through snow toward stone: taken and spent
+@@1 dig on ice, walking left: refused as hard
+@@1 dig on ice, walking left: not spent, still walking, still in hand
+@@1 dig on ice, walking left: nothing was removed
+@@1 slant on ice, walking left: refused as hard
+@@1 slant on ice, walking left: not spent, still walking, still in hand
+@@1 slant on ice, walking left: nothing was removed
+@@1 tunnel into a face, walking right: refused as hard
+@@1 tunnel into a face, walking right: not spent, still walking, still in hand
+@@1 tunnel into a face, walking right: nothing was removed
+@@1 tunnel into a face, walking left: refused as hard
+@@1 tunnel into a face, walking left: not spent, still walking, still in hand
+@@1 tunnel into a face, walking left: nothing was removed
+@@1 slant into a face, walking right: refused as hard
+@@1 slant into a face, walking right: not spent, still walking, still in hand
+@@1 slant into a face, walking right: nothing was removed
+@@1 slant into a face, walking left: refused as hard
+@@1 slant into a face, walking left: not spent, still walking, still in hand
+@@1 slant into a face, walking left: nothing was removed
+@@1 dig with stone behind it: taken and spent
+@@1 tunnel with stone behind it: taken and spent
+@@1 slant with stone behind it: taken and spent
+@@1 on ice near the shaft: it sets off for the shaft
+@@1 stopped short on ice: the dig is given back, and the line says why
+@@1 a dig inside the window at 218 walks to the shaft
+@@1 a dig inside the window at 235 walks to the shaft
+@@1 a dig inside the window at 248 walks to the shaft
+@@1 a dig the rules can move to a clear spot is taken
+@@1 wedged: it cannot get off the spot, x 150.04
+@@1 wedged: the game says it is stuck
+@@1 R2 a stair heading 1 is laid
+@@1 R2 a walker meeting the high end of a stair heading 1 comes out at the low end (x 80, y 100, turned false)
+@@1 R2 a walker climbs a stair heading 1 from its low end (top y 64)
+@@1 R2 a lemming dropped on a stair heading 1 lands on it, y 73
+@@1 R2 a lemming under a new stair heading 1 is unharmed and not moved, y 100
+@@1 R2 and walks on out from under it, x 79
+@@1 R2 a stair heading -1 crosses one heading 1 (12 steps)
+@@1 R2 crossed stairs do not stop a walker heading 1 (x 265, y 100, turned false)
+@@1 R2 crossed stairs do not stop a walker heading -1 (x 75, y 100, turned false)
+@@1 R2 a stair heading -1 is laid
+@@1 R2 a walker meeting the high end of a stair heading -1 comes out at the low end (x 240, y 100, turned false)
+@@1 R2 a walker climbs a stair heading -1 from its low end (top y 64)
+@@1 R2 a lemming dropped on a stair heading -1 lands on it, y 73
+@@1 R2 a lemming under a new stair heading -1 is unharmed and not moved, y 100
+@@1 R2 and walks on out from under it, x 241
+@@1 R2 a stair heading 1 crosses one heading -1 (12 steps)
+@@1 R2 crossed stairs do not stop a walker heading 1 (x 245, y 100, turned false)
+@@1 R2 crossed stairs do not stop a walker heading -1 (x 55, y 100, turned false)
+@@1 R2 a stair against a wall: the walker climbs to the wall and turns, y 79
+@@1 R2 and walks back down
+@@1 R2 dig is refused high on a stair, y 85
+@@1 R2 dig leaves the stair whole (760 -> 760)
+@@1 R2 tunnel is refused high on a stair, y 85
+@@1 R2 tunnel leaves the stair whole (760 -> 760)
+@@1 R2 slant is refused high on a stair, y 85
+@@1 R2 slant leaves the stair whole (760 -> 760)
+@@1 R2 a build is taken on top of a stair
+@@1 R2 and lays all its steps above the first (y 79 -> 43)
+@@1 R2 a walker goes up both (top y 43)
+@@1 R2 pacing a room with a stair in it is noticed as stuck
+@@1 R2 a wrong-way second build on Up and Over boxes nobody in (8 tried, fewest home 10, stuck in 0)
+@@1 R3 heading 1, 160 short of a wall: taken, spent, and it walks
+@@1 R3 and starts at the wall, x 199.7
+@@1 R3 cuts through, spent exactly once
+@@1 R3 heading -1, 160 short of a wall: taken, spent, and it walks
+@@1 R3 and starts at the wall, x 120.0
+@@1 R3 cuts through, spent exactly once
+@@1 R3 the two new lines
+@@1 R3 a drop first: refused as noWall and not spent, got noWall
+@@1 R3 only the level edge ahead: refused as noWall and not spent, got noWall
+@@1 R3 the red door first: refused as noWall and not spent, got noWall
+@@1 R3 a guard between it and the wall: refused as noWall and not spent, got noWall
+@@1 R3 ice first: refused as hard and not spent, got hard
+@@1 R3 ice with snow behind it: refused as hard and not spent, got hard
+@@1 R3 a ledge low enough to step on to is not the wall
+@@1 R3 it goes over the ledge and tunnels at the wall, x 199.7
+@@1 R3 on its way: tunnel refused
+@@1 R3 on its way: dig refused
+@@1 R3 on its way: slant refused
+@@1 R3 on its way: build refused
+@@1 R3 on its way: guard refused
+@@1 R3 on its way: glide refused
+@@1 R3 ground dug from under it on the way: the tunnel is dropped and given back
+@@1 R3 and it carries on as any faller does
+@@1 R3 the wall gone before it gets there: given back
+@@1 R4 a slant is taken on a roof 1 thick
+@@1 R4 roof 1 thick: the lemming is through, y 220 walk
+@@1 R4 a slant is taken on a roof 3 thick
+@@1 R4 roof 3 thick: the lemming is through, y 220 walk
+@@1 R4 a slant is taken on a roof 6 thick
+@@1 R4 roof 6 thick: the lemming is through, y 220 walk
+@@1 R4 a slant is taken on a roof 9 thick
+@@1 R4 roof 9 thick: the lemming is through, y 220 walk
+@@1 R4 from above, cave roof at 131: through, never standing on a crust (y 220 walk)
+@@1 R4 cave roof at 131: one following drops through too, y 220
+@@1 R4 from above, cave roof at 133: through, never standing on a crust (y 220 walk)
+@@1 R4 cave roof at 133: one following drops through too, y 220
+@@1 R4 from above, cave roof at 136: through, never standing on a crust (y 220 walk)
+@@1 R4 cave roof at 136: one following drops through too, y 220
+@@1 R4 from above, cave roof at 139: through, never standing on a crust (y 220 walk)
+@@1 R4 cave roof at 139: one following drops through too, y 220
+@@1 R5 one lost of one to spare: neither hopeless nor over
+@@1 R5 two lost: hopeless, not over, Too many lost. 3 needed, only 2 left.
+@@1 R5 jobs can still be given
+@@1 R5 one gets home and the level goes on for the other
+@@1 R5 the last one home: over, lost, Too many lost. 3 needed, only 2 home.
+@@1 R5 hopeless announced once, then over, not won: hopeless,over
+@@1 R5 nobody left: over and lost, Too many lost. 2 needed, only 0 home.
+@@1 R5 finish ends a hopeless level at once: Finished early. 2 needed, only 0 home.
+@@1 R5 hopeless with two still to come
+@@1 R5 they come out, walk home, and then it is over (home 2)
+@@1 R5 stuck is still noticed while hopeless
+@@1 R5 passed, then a loss: won, 1 home, 1 lost.
+@@1 R6 dig stopped by ice: digStopped hard, got digStopped hard
+@@1 R6 tunnel stopped by ice: digStopped hard, got digStopped hard
+@@1 R6 slant stopped by ice: digStopped hard, got digStopped hard
+@@1 R6 tunnel to the edge: digStopped edge, got digStopped
+@@1 R6 no digStopped for a refusal or a clean break through: 
+@@1 starting state: time is 0, expected 0
+@@1 starting state: over is false, expected false
+@@1 starting state: spawned is 0, expected 0
+@@1 starting state: home is 0, expected 0
+@@1 starting state: lost is 0, expected 0
+@@1 starting state: job is null, expected null
+@@1 starting state: refusal is null, expected null
+@@1 starting state: stuck is false, expected false
+@@1 starting state: passed is false, expected false
+@@1 starting state: guardsOnly is false, expected false
+@@1 starting state: hopeless is false, expected false
+@@1 starting state: hopelessReason is null, expected null
+@@1 starting state: endReason is null, expected null
+@@1 starting state: say is "Hello.", expected "Hello."
+@@1 starting state: lastJob is 0, expected 0
+@@1 starting state: nudged is false, expected false
+@@1 starting state: door is 0, expected 0
+@@1 starting state: doorHold is 0, expected 0
+@@1 starting state: level is set
+@@1 starting state: grid is set
+@@1 starting state: emit is set
+@@1 starting state: random is set
+@@1 starting state: lems is set
+@@1 starting state: counts is set
+@@1 starting state: seen is set
+@@1 starting state: nextSpawn is set
+@@1 starting state: busyAt is set
+@@1 starting state: homeAt is set
+@@1 starting state: newAt is set
+@@1 starting state: stuckCheck is set
+@@1 after two seconds time is still a number (2.0000000000000027)
+@@1 after two seconds door is still a number (0)
+@@1 after two seconds doorHold is still a number (-2.0000000000000027)
+@@1 after two seconds lastJob is still a number (0)
+@@1 after two seconds home is still a number (0)
+@@1 after two seconds lost is still a number (0)
+@@1 after two seconds spawned is still a number (1)
+@@1 R2 heading 1: a low roof over the stair turns nobody (turned false, x 230)
+@@1 R2 heading 1: it drops through the stair to the ground beneath, never inside ground (fell 25)
+@@1 R2 heading 1: and one coming the other way walks out under it
+@@1 R2 heading 1: a low roof near the foot of the stair turns nobody (turned false)
+@@1 R2 heading 1: with only water under the stair it is not dropped in
+@@1 R2 heading 1: the builder stops at the last piece with room over it (5 steps)
+@@1 R2 heading 1: no laid column is without room to stand (0)
+@@1 R2 heading 1: and a walker goes up it and on
+@@1 R2 heading 1: under a high roof all twelve pieces are laid (12)
+@@1 R2 heading -1: a low roof over the stair turns nobody (turned false, x 90)
+@@1 R2 heading -1: it drops through the stair to the ground beneath, never inside ground (fell 25)
+@@1 R2 heading -1: and one coming the other way walks out under it
+@@1 R2 heading -1: a low roof near the foot of the stair turns nobody (turned false)
+@@1 R2 heading -1: with only water under the stair it is not dropped in
+@@1 R2 heading -1: the builder stops at the last piece with room over it (5 steps)
+@@1 R2 heading -1: no laid column is without room to stand (0)
+@@1 R2 heading -1: and a walker goes up it and on
+@@1 R2 heading -1: under a high roof all twelve pieces are laid (12)
+@@1 R2 First Snow build at 52: nobody turns on the stair and the band gets past it (turned 0, furthest x 354)
+@@1 R2 First Snow build at 103: nobody turns on the stair and the band gets past it (turned 0, furthest x 354)
+@@1 R2 First Snow build at 109: nobody turns on the stair and the band gets past it (turned 0, furthest x 354)
+@@1 R2 First Snow build at 136: nobody turns on the stair and the band gets past it (turned 0, furthest x 354)
+@@1 R1 dig heading 1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 tunnel heading 1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 slant heading 1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 tunnel heading 1, stair pieces first and ice later
+@@1 R1 slant heading 1, stair pieces first and ice later
+@@1 R1 dig heading 1 on plain snow next to ice: taken
+@@1 R1 and it digs, y 122.00000000000045
+@@1 R1 dig heading -1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 tunnel heading -1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 slant heading -1, stair pieces and ice in the first bite: refused, not spent (hard)
+@@1 R1 tunnel heading -1, stair pieces first and ice later
+@@1 R1 slant heading -1, stair pieces first and ice later
+@@1 R1 dig heading -1 on plain snow next to ice: taken
+@@1 R1 and it digs, y 122.00000000000045
+@@1 R1 the two lines
+@@1 R1 dig at the edge heading 1: refused as edge, not spent, got edge
+@@1 R1 dig at the edge heading 1: nothing removed
+@@1 R1 slant at the edge heading 1: refused as edge, not spent, got edge
+@@1 R1 slant at the edge heading 1: nothing removed
+@@1 R1 tunnel at the edge heading 1: refused as edge, not spent, got edge
+@@1 R1 tunnel at the edge heading 1: nothing removed
+@@1 R1 slant over a drop heading 1: refused as nothing, not spent, got nothing
+@@1 R1 slant over a drop heading 1: nothing removed
+@@1 R1 slant heading 1 a few units back from the drop: taken
+@@1 R1 and it takes something
+@@1 R1 dig at the edge heading -1: refused as edge, not spent, got edge
+@@1 R1 dig at the edge heading -1: nothing removed
+@@1 R1 slant at the edge heading -1: refused as edge, not spent, got edge
+@@1 R1 slant at the edge heading -1: nothing removed
+@@1 R1 tunnel at the edge heading -1: refused as edge, not spent, got edge
+@@1 R1 tunnel at the edge heading -1: nothing removed
+@@1 R1 slant over a drop heading -1: refused as nothing, not spent, got nothing
+@@1 R1 slant over a drop heading -1: nothing removed
+@@1 R1 slant heading -1 a few units back from the drop: taken
+@@1 R1 and it takes something
+@@1 R1 First Snow: a dig on the first lemming as it comes in is refused at the edge
+@@1 R1 First Snow: a slant on the first lemming as it comes in is refused at the edge
+@@1 G6 First Snow: a Guard for a lemming still left of the picture is refused and kept, x -11.256
+@@1 G6 First Snow: still refused 12 units in, x 12.551999999999994
+@@1 G6 First Snow: taken once it is 24 units in, x 24.455999999999992
+@@1 G6 a Guard within 24 of the right side is refused and kept, x 300.4000000000065
+@@1 G6 only Guard is refused there: Glide is taken
+@@1 G6 taken again once it is 24 units inside, x 295.56400000000633
+@@1 R2 a builder never goes through a thin wall: 0 of 344 did (128 refused as having no room)
+@@1 R2 nor comes to stand inside one: 0 of 344 did
+@@1 R2 nor through one only as high as itself: 0 of 726 did
+@@1 R2 a thin bump no higher than a step does not stop a builder heading 1, pieces 12
+@@1 R2 a thin bump no higher than a step does not stop a builder heading -1, pieces 12
+@@1 R2 heading 1: a walker on a stair passes beneath a thin low roof, not through it: 0 steps inside, x 186.0
+@@1 R2 heading -1: a walker on a stair passes beneath a thin low roof, not through it: 0 steps inside, x 134.0
+@@1 R2 First Snow: the builder on the slope is refused, it has no room
+@@1 R2 First Snow: a builder is not put inside the sliver of slope beside a shaft, steps inside 0
+@@1 R1 build heading 1 under a low roof: refused and not spent, got noRoom
+@@1 R1 build heading 1 under a low roof: nothing laid
+@@1 R1 build heading 1 at a thin wall: refused and not spent, got noRoom
+@@1 R1 build heading 1 at a thin wall: nothing laid
+@@1 R1 build heading 1 at the side of the level: refused and not spent, got noRoom
+@@1 R1 build heading 1 at the side of the level: nothing laid
+@@1 R1 build heading -1 under a low roof: refused and not spent, got noRoom
+@@1 R1 build heading -1 under a low roof: nothing laid
+@@1 R1 build heading -1 at a thin wall: refused and not spent, got noRoom
+@@1 R1 build heading -1 at a thin wall: nothing laid
+@@1 R1 build heading -1 at the side of the level: refused and not spent, got noRoom
+@@1 R1 build heading -1 at the side of the level: nothing laid
+@@1 R1 build First Snow, right-walker at 231 on the top gallery: refused and not spent, got noRoom
+@@1 R1 build First Snow, right-walker at 231 on the top gallery: nothing laid
+@@1 R1 build First Snow, right-walker at 233.5 on the top gallery: refused and not spent, got noRoom
+@@1 R1 build First Snow, right-walker at 233.5 on the top gallery: nothing laid
+@@1 R1 build First Snow, right-walker at 236 on the top gallery: refused and not spent, got noRoom
+@@1 R1 build First Snow, right-walker at 236 on the top gallery: nothing laid
+@@1 R1 build: it sets off for its spot
+@@1 R1 build: no room at the spot: given back, got count 2/2, walk, It never reached the spot, so the build is given back.
+@@1 R1 build stopped short where nothing fits: given back, got count 2/2, walk
+@@1 R3 heading 1: it climbs the stair, walks off the top, and still has the job on the way down
+@@1 R3 heading 1, off the high end of a stair: keeps the tunnel and starts at its wall (tunnel x 280 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading 1: it drops through the stair under a low roof and still has the job
+@@1 R3 heading 1: still on its way while it drops: a glider is refused too, fall headingTunnel
+@@1 R3 heading 1, through a stair: keeps the tunnel and starts at its wall (tunnel x 280 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading 1, a stair met from its high end, walked under: keeps the tunnel and starts at its wall (tunnel x 280 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading 1: up the stair to the wall itself: it tunnels there, y 70
+@@1 R3 heading 1, carried up and over a low wall: given back (walk, 4/4)
+@@1 R3 heading 1: nothing cut, and the line says so: It never reached the spot, so the tunnel is given back.
+@@1 R3 heading 1, turned by a guard past the stair: given back (walk, 4/4)
+@@1 R3 heading 1, off a stair into a pit: given back (fall, 4/4)
+@@1 R3 heading 1: a pending dig goes over a stair and digs at its shaft (dig y 100)
+@@1 R3 heading 1, a pending dig carried up over its shaft: given back (walk, 4/4)
+@@1 R3 heading 1: and no twigs are dug
+@@1 R3 heading 1: a build beside a pending tunneller
+@@1 R3 heading 1: the builder itself turns it, before any piece is laid
+@@1 R3 heading -1: it climbs the stair, walks off the top, and still has the job on the way down
+@@1 R3 heading -1, off the high end of a stair: keeps the tunnel and starts at its wall (tunnel x 40 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading -1: it drops through the stair under a low roof and still has the job
+@@1 R3 heading -1: still on its way while it drops: a glider is refused too, fall headingTunnel
+@@1 R3 heading -1, through a stair: keeps the tunnel and starts at its wall (tunnel x 40 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading -1, a stair met from its high end, walked under: keeps the tunnel and starts at its wall (tunnel x 40 y 100, Tunnel: straight ahead through snow or soil.)
+@@1 R3 heading -1: up the stair to the wall itself: it tunnels there, y 70
+@@1 R3 heading -1, carried up and over a low wall: given back (walk, 4/4)
+@@1 R3 heading -1: nothing cut, and the line says so: It never reached the spot, so the tunnel is given back.
+@@1 R3 heading -1, turned by a guard past the stair: given back (walk, 4/4)
+@@1 R3 heading -1, off a stair into a pit: given back (fall, 4/4)
+@@1 R3 heading -1: a pending dig goes over a stair and digs at its shaft (dig y 100)
+@@1 R3 heading -1, a pending dig carried up over its shaft: given back (walk, 4/4)
+@@1 R3 heading -1: and no twigs are dug
+@@1 R3 heading -1: a build beside a pending tunneller
+@@1 R3 heading -1: the builder itself turns it, before any piece is laid
+@@1 R3 drowned on the way: the tunnel is given back, 4/4
+@@1 R5 the card during play: Too many lost. 8 needed, only 7 left.
+@@1 R5 at the end: Too many lost. 8 needed, only 6 home. (card: Too many lost. 8 needed, only 7 left.)
+@@1 dig heading 1 mid-stair over water: refused and kept, got nothing
+@@1 dig heading 1 mid-stair over water: the stair is whole and the band crosses
+@@1 dig heading -1 mid-stair over water: refused and kept, got nothing
+@@1 dig heading -1 mid-stair over water: the stair is whole and the band crosses
+@@1 tunnel heading 1 mid-stair over water: refused and kept, got nothing
+@@1 tunnel heading 1 mid-stair over water: the stair is whole and the band crosses
+@@1 tunnel heading -1 mid-stair over water: refused and kept, got noWall
+@@1 tunnel heading -1 mid-stair over water: the stair is whole and the band crosses
+@@1 slant heading 1 mid-stair over water: refused and kept, got nothing
+@@1 slant heading 1 mid-stair over water: the stair is whole and the band crosses
+@@1 slant heading -1 mid-stair over water: refused and kept, got nothing
+@@1 slant heading -1 mid-stair over water: the stair is whole and the band crosses
+@@1 dig heading 1 mid-stair over air: refused and kept, got nothing
+@@1 dig heading 1 mid-stair over air: the stair is whole and the band crosses
+@@1 dig heading -1 mid-stair over air: refused and kept, got nothing
+@@1 dig heading -1 mid-stair over air: the stair is whole and the band crosses
+@@1 tunnel heading 1 mid-stair over air: refused and kept, got nothing
+@@1 tunnel heading 1 mid-stair over air: the stair is whole and the band crosses
+@@1 tunnel heading -1 mid-stair over air: refused and kept, got noWall
+@@1 tunnel heading -1 mid-stair over air: the stair is whole and the band crosses
+@@1 slant heading 1 mid-stair over air: refused and kept, got nothing
+@@1 slant heading 1 mid-stair over air: the stair is whole and the band crosses
+@@1 slant heading -1 mid-stair over air: refused and kept, got nothing
+@@1 slant heading -1 mid-stair over air: the stair is whole and the band crosses
+@@1 dig on a stair's foot over ground: taken, y 97
+@@1 dig on a stair's foot: ground and pieces go (294, 36)
+@@1 slant on a stair's foot over ground: taken, y 97
+@@1 slant on a stair's foot: ground and pieces go (240, 131)
+@@1 tunnel on a stair's foot over ground: taken, y 94
+@@1 tunnel on a stair's foot: ground and pieces go (378, 21)
+@@1 dig through a slab with a stair 1 below: taken
+@@1 dig on to a stair 1 below: the stair stays, the digger lands on it and walks on (fall y 115.5, 0 cells cut)
+@@1 dig through a slab with a stair 4 below: taken
+@@1 dig on to a stair 4 below: the stair stays, the digger lands on it and walks on (fall y 118.5, 0 cells cut)
+@@1 dig through a slab with a stair 10 below: taken
+@@1 dig on to a stair 10 below: the stair stays, the digger lands on it and walks on (walk y 122, 0 cells cut)
+@@1 tunnel heading 1 with a stair behind the wall: taken
+@@1 tunnel heading 1: through the wall, the pieces beyond its last bite stay (0 cells cut)
+@@1 tunnel heading -1 with a stair behind the wall: taken
+@@1 tunnel heading -1: through the wall, the pieces beyond its last bite stay (0 cells cut)
+@@1 slant out under a stair: taken
+@@1 slant out under a stair: it ends in the open and the stair stays (0 cells cut)
+@@1 dig with ground ahead: taken
+@@1 dig: pieces laid across it before it took ground: given back, 4/4 fall
+@@1 tunnel with ground ahead: taken
+@@1 tunnel: pieces laid across it before it took ground: given back, 4/4 walk
+@@1 a pending dig whose place is stair only: given back (walk, 4/4)
+@@1 a dig given on the shaft spot over stair only: refused, nothing
+@@1 a pending tunnel whose place is stair only: given back (walk, 4/4)
+@@1 no stair piece goes without ground at the edge of the level: 0 starts, 
+@@1 R8 flush, heading 1, given on the top piece: taken and spent, got taken
+@@0 R8 flush, heading 1, given on the top piece: a full tunnel at height 64 (63 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@0 R8 flush, heading 1, given on the top piece: it ends beyond the wall face (x 183.1, face 188)
+@@1 R8 flush, heading 1, given on the top piece: no piece is laid where the stair already meets the wall
+@@1 R8 flush, heading 1, given on a lower piece: taken and spent, got taken
+@@1 R8 flush, heading 1, given on a lower piece: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@1 R8 flush, heading 1, given on a lower piece: it ends beyond the wall face (x 220.5, face 188)
+@@1 R8 flush, heading 1, given on a lower piece: no piece is laid where the stair already meets the wall
+@@1 R8 flush, heading 1, given on the ground before the stair: taken and spent, got taken
+@@0 R8 flush, heading 1, given on the ground before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@0 R8 flush, heading 1, given on the ground before the stair: it ends beyond the wall face (x 187.7, face 188)
+@@1 R8 flush, heading 1, given on the ground before the stair: no piece is laid where the stair already meets the wall
+@@1 R8 flush, heading -1, given on the top piece: taken and spent, got taken
+@@0 R8 flush, heading -1, given on the top piece: a full tunnel at height 64 (63 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@0 R8 flush, heading -1, given on the top piece: it ends beyond the wall face (x 137.9, face 133)
+@@1 R8 flush, heading -1, given on the top piece: no piece is laid where the stair already meets the wall
+@@1 R8 flush, heading -1, given on a lower piece: taken and spent, got taken
+@@1 R8 flush, heading -1, given on a lower piece: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@1 R8 flush, heading -1, given on a lower piece: it ends beyond the wall face (x 100.5, face 133)
+@@1 R8 flush, heading -1, given on a lower piece: no piece is laid where the stair already meets the wall
+@@1 R8 flush, heading -1, given on the ground before the stair: taken and spent, got taken
+@@1 R8 flush, heading -1, given on the ground before the stair: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+@@1 R8 flush, heading -1, given on the ground before the stair: it ends beyond the wall face (x 100.9, face 133)
+@@1 R8 flush, heading -1, given on the ground before the stair: no piece is laid where the stair already meets the wall
+@@0 R8 gap 1, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 1, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 1, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 189)
+@@0 R8 gap 1, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 1, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2368 steps fallen or turned
+@@0 R8 gap 1, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 1, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 1, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 189)
+@@0 R8 gap 1, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 1, heading 1, given before the stair: five more walk up and through, 0 of 5, 2368 steps fallen or turned
+@@0 R8 gap 3, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 191)
+@@0 R8 gap 3, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 3, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2344 steps fallen or turned
+@@0 R8 gap 3, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 3, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 191)
+@@0 R8 gap 3, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 2344 steps fallen or turned
+@@0 R8 gap 5, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 5, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 5, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 193)
+@@0 R8 gap 5, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 5, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2318 steps fallen or turned
+@@0 R8 gap 5, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 5, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 5, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 193)
+@@0 R8 gap 5, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 5, heading 1, given before the stair: five more walk up and through, 0 of 5, 2318 steps fallen or turned
+@@0 R8 gap 7, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 7, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 7, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 195)
+@@0 R8 gap 7, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 7, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2294 steps fallen or turned
+@@0 R8 gap 7, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 7, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 7, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 195)
+@@0 R8 gap 7, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 7, heading 1, given before the stair: five more walk up and through, 0 of 5, 2294 steps fallen or turned
+@@0 R8 gap 9, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 9, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 9, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 197)
+@@0 R8 gap 9, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 9, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 gap 9, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 9, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 9, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 197)
+@@0 R8 gap 9, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 9, heading 1, given before the stair: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 gap 10, heading 1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 10, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 10, heading 1, given on the top piece: it ends beyond the wall face (x 183.8, face 198)
+@@0 R8 gap 10, heading 1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 10, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2256 steps fallen or turned
+@@0 R8 gap 10, heading 1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 10, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 10, heading 1, given before the stair: it ends beyond the wall face (x 40.8, face 198)
+@@0 R8 gap 10, heading 1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 10, heading 1, given before the stair: five more walk up and through, 0 of 5, 2256 steps fallen or turned
+@@0 R8 gap 1, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 1, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 1, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 132)
+@@0 R8 gap 1, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 1, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+@@0 R8 gap 1, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 1, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 1, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 132)
+@@0 R8 gap 1, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 1, heading -1, given before the stair: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+@@0 R8 gap 3, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 130)
+@@0 R8 gap 3, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 3, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2356 steps fallen or turned
+@@0 R8 gap 3, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 3, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 130)
+@@0 R8 gap 3, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 3, heading -1, given before the stair: five more walk up and through, 0 of 5, 2356 steps fallen or turned
+@@0 R8 gap 5, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 5, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 5, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 128)
+@@0 R8 gap 5, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 5, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 gap 5, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 5, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 5, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 128)
+@@0 R8 gap 5, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 5, heading -1, given before the stair: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 gap 7, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 7, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 7, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 126)
+@@0 R8 gap 7, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 7, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2306 steps fallen or turned
+@@0 R8 gap 7, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 7, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 7, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 126)
+@@0 R8 gap 7, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 7, heading -1, given before the stair: five more walk up and through, 0 of 5, 2306 steps fallen or turned
+@@0 R8 gap 9, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 9, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 9, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 124)
+@@0 R8 gap 9, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 9, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2282 steps fallen or turned
+@@0 R8 gap 9, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 9, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 9, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 124)
+@@0 R8 gap 9, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 9, heading -1, given before the stair: five more walk up and through, 0 of 5, 2282 steps fallen or turned
+@@0 R8 gap 10, heading -1, given on the top piece: taken and spent, got noWall
+@@0 R8 gap 10, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 10, heading -1, given on the top piece: it ends beyond the wall face (x 137.2, face 123)
+@@0 R8 gap 10, heading -1, given on the top piece: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 10, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 gap 10, heading -1, given before the stair: taken and spent, got noWall
+@@0 R8 gap 10, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 gap 10, heading -1, given before the stair: it ends beyond the wall face (x 279.2, face 123)
+@@0 R8 gap 10, heading -1, given before the stair: one piece, new stair cells in exactly the gap columns at rows 64..68 (0 pieces, 0 cells, columns )
+@@0 R8 gap 10, heading -1, given before the stair: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 gap 6 on the way, heading 1: taken, walking to the stair end, nothing laid or cut yet
+@@0 R8 gap 6 on the way, heading 1: the piece is laid with the lemming at the stair end, before any digging (undefined at undefined)
+@@0 R8 gap 6 on the way, heading -1: taken, walking to the stair end, nothing laid or cut yet
+@@0 R8 gap 6 on the way, heading -1: the piece is laid with the lemming at the stair end, before any digging (undefined at undefined)
+@@0 R8 at the very end of the stair, heading 1: taken with its place where it stands, got noWall
+@@0 R8 at the very end of the stair, heading 1: one step later the piece is across (0 cells)
+@@0 R8 at the very end of the stair, heading 1: and it tunnels through
+@@0 R8 at the very end of the stair, heading -1: taken with its place where it stands, got noWall
+@@0 R8 at the very end of the stair, heading -1: one step later the piece is across (0 cells)
+@@0 R8 at the very end of the stair, heading -1: and it tunnels through
+@@0 R8 real stairs up to a wall, heading 1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 26 bad 75:gap 7:noWall, 78:gap 4:noWall, 81:gap 1:noWall, 84:gap 8:noWall
+@@0 R8 real stairs up to a wall, heading -1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 26 bad 75:gap 8:noWall, 78:gap 5:noWall, 81:gap 2:noWall, 84:gap 9:noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: it ends beyond the wall face (x 183.8, face 190)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: five more walk up and through, 0 of 5, 2368 steps fallen or turned
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: it ends beyond the wall face (x 183.8, face 194)
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: it ends beyond the wall face (x 183.8, face 198)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: it ends beyond the wall face (x 183.8, face 196)
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: five more walk up and through, 0 of 5, 2318 steps fallen or turned
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: it ends beyond the wall face (x 183.8, face 197)
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: five more walk up and through, 0 of 5, 2318 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: it ends beyond the wall face (x 183.8, face 190)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: five more walk up and through, 0 of 5, 2368 steps fallen or turned
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: it ends beyond the wall face (x 183.8, face 194)
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: five more walk up and through, 0 of 5, 2306 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: it ends beyond the wall face (x 183.8, face 198)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: five more walk up and through, 0 of 5, 2268 steps fallen or turned
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: taken and spent, got noWall
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: it ends beyond the wall face (x 183.8, face 195)
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: it ends beyond the wall face (x 137.2, face 131)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: it ends beyond the wall face (x 137.2, face 127)
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: five more walk up and through, 0 of 5, 2344 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: it ends beyond the wall face (x 137.2, face 123)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: five more walk up and through, 0 of 5, 2282 steps fallen or turned
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: it ends beyond the wall face (x 137.2, face 125)
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: it ends beyond the wall face (x 137.2, face 124)
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: it ends beyond the wall face (x 137.2, face 131)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: it ends beyond the wall face (x 137.2, face 127)
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: five more walk up and through, 0 of 5, 2318 steps fallen or turned
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: it ends beyond the wall face (x 137.2, face 123)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: five more walk up and through, 0 of 5, 2282 steps fallen or turned
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: taken and spent, got noWall
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: it ends beyond the wall face (x 137.2, face 126)
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: the piece is laid and leaves the ground under it as it was (-1 cells changed)
+@@0 R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: five more walk up and through, 0 of 5, 2344 steps fallen or turned
+@@1 R8 a ledge standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a lump at head height standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a lump at chest height, low enough to pass standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a ledge standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a lump at head height standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a lump at chest height, low enough to pass standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 11, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 gap 20, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 a stair ending in the open, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+@@1 R8 ice, gap 0, heading 1, given on the top piece: refused as hard, kept, nothing changed; got hard
+@@1 R8 ice, gap 0, heading 1, given before the stair: refused as hard, kept, nothing changed; got hard
+@@1 R8 ice, gap 1, heading 1, given on the top piece: refused as hard, kept, nothing changed; got hard
+@@0 R8 ice, gap 1, heading 1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 6, heading 1, given on the top piece: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 6, heading 1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 10, heading 1, given on the top piece: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 10, heading 1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@1 R8 ice, gap 0, heading -1, given on the top piece: refused as hard, kept, nothing changed; got hard
+@@1 R8 ice, gap 0, heading -1, given before the stair: refused as hard, kept, nothing changed; got hard
+@@1 R8 ice, gap 1, heading -1, given on the top piece: refused as hard, kept, nothing changed; got hard
+@@0 R8 ice, gap 1, heading -1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 6, heading -1, given on the top piece: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 6, heading -1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 10, heading -1, given on the top piece: refused as hard, kept, nothing changed; got noWall
+@@0 R8 ice, gap 10, heading -1, given before the stair: refused as hard, kept, nothing changed; got noWall
+@@1 R8 overhang, heading 1, given 14 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading 1, given 14 before it: taken and spent, got noWall
+@@0 R8 overhang, heading 1, given 14 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading 1, given 14 before it: it ends beyond the wall face (x 174.8, face 188)
+@@1 R8 overhang, heading 1, given 20 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading 1, given 20 before it: taken and spent, got nothing
+@@0 R8 overhang, heading 1, given 20 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading 1, given 20 before it: it ends beyond the wall face (x 168.8, face 188)
+@@1 R8 overhang, heading 1, given 50 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading 1, given 50 before it: taken and spent, got nothing
+@@0 R8 overhang, heading 1, given 50 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading 1, given 50 before it: it ends beyond the wall face (x 138.8, face 188)
+@@1 R8 overhang, heading -1, given 14 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading -1, given 14 before it: taken and spent, got noWall
+@@0 R8 overhang, heading -1, given 14 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading -1, given 14 before it: it ends beyond the wall face (x 146.2, face 133)
+@@1 R8 overhang, heading -1, given 20 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading -1, given 20 before it: taken and spent, got nothing
+@@0 R8 overhang, heading -1, given 20 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading -1, given 20 before it: it ends beyond the wall face (x 152.2, face 133)
+@@1 R8 overhang, heading -1, given 50 before it: a walker left alone drops through the stair there and goes on
+@@0 R8 overhang, heading -1, given 50 before it: taken and spent, got nothing
+@@0 R8 overhang, heading -1, given 50 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+@@0 R8 overhang, heading -1, given 50 before it: it ends beyond the wall face (x 182.2, face 133)
+@@0 R8 turned on its way, heading 1: a guard in its way, given back (4/4, Guard: stands still and turns the others back.)
+@@1 R8 turned on its way, heading 1: no piece laid and nothing cut
+@@0 R8 turned on its way, heading -1: a guard in its way, given back (4/4, Guard: stands still and turns the others back.)
+@@1 R8 turned on its way, heading -1: no piece laid and nothing cut
+@@1 R8 a floor 1 thick, heading 1: taken and spent, got taken
+@@0 R8 a floor 1 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@0 R8 a floor 1 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+@@1 R8 a floor 5 thick, heading 1: taken and spent, got taken
+@@0 R8 a floor 5 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@0 R8 a floor 5 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+@@1 R8 a floor 9 thick, heading 1: taken and spent, got taken
+@@0 R8 a floor 9 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@0 R8 a floor 9 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+@@1 R8 a floor 1 thick, heading -1: taken and spent, got taken
+@@0 R8 a floor 1 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@1 R8 a floor 1 thick, heading -1: it ends beyond the wall face (x 119.8, face 120)
+@@1 R8 a floor 5 thick, heading -1: taken and spent, got taken
+@@0 R8 a floor 5 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@1 R8 a floor 5 thick, heading -1: it ends beyond the wall face (x 119.8, face 120)
+@@1 R8 a floor 9 thick, heading -1: taken and spent, got taken
+@@0 R8 a floor 9 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+@@1 R8 a floor 9 thick, heading -1: it ends beyond the wall face (x 119.8, face 120)
+@@1 R8 two digs at the same spot: both taken
+@@1 R8 one does all the digging (1120, 0)
+@@0 R8 the one that removed nothing is given back, once, with the line; the other is not (2/4, Dig: straight down, until it breaks through or meets ice or stone. | Dig: straight down, until it breaks through or meets ice or stone.)
+@@1 R8 two digs at the same spot: both taken
+@@1 R8 one does all the digging (1120, 0)
+@@0 R8 the one that removed nothing is given back, once, with the line; the other is not (2/4, Dig: straight down, until it breaks through or meets ice or stone. | Dig: straight down, until it breaks through or meets ice or stone.)
+@@1 R8 two tunnels, one 0 behind the other, heading 1: both taken
+@@1 R8 two tunnels, one 0 behind the other, heading 1: bored through between them (840 + 0)
+@@0 R8 two tunnels, one 0 behind the other, heading 1: none is spent having removed nothing (2 spent, 1 cut ground)
+@@1 R8 two tunnels, one 5 behind the other, heading 1: both taken
+@@1 R8 two tunnels, one 5 behind the other, heading 1: bored through between them (777 + 63)
+@@1 R8 two tunnels, one 5 behind the other, heading 1: none is spent having removed nothing (2 spent, 2 cut ground)
+@@1 R8 two tunnels, one 0 behind the other, heading -1: both taken
+@@1 R8 two tunnels, one 0 behind the other, heading -1: bored through between them (840 + 0)
+@@0 R8 two tunnels, one 0 behind the other, heading -1: none is spent having removed nothing (2 spent, 1 cut ground)
+@@1 R8 two tunnels, one 5 behind the other, heading -1: both taken
+@@1 R8 two tunnels, one 5 behind the other, heading -1: bored through between them (777 + 63)
+@@1 R8 two tunnels, one 5 behind the other, heading -1: none is spent having removed nothing (2 spent, 2 cut ground)
+@@1 R8 the wall 20 ahead is carved away before it gets there, heading 1: begun at once
+@@0 R8 the wall 20 ahead is carved away before it gets there, heading 1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+@@1 R8 the wall 20 ahead is carved away before it gets there, heading -1: begun at once
+@@0 R8 the wall 20 ahead is carved away before it gets there, heading -1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+@@1 R8 a dig that takes ground is not given back (1120 cells)
+@@1 R8 a tunnel that takes ground is not given back (840 cells)
+@@1 R8 a slant that takes ground is not given back (1961 cells)
+@@1 R8 5900532 from 312.86 and 320, steps of 0.0333: the whole wall is bored through (693 + 147 cells)
+@@1 R8 5900532 from 312.86 and 320, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+@@0 R8 5900532 from 355.86 and 355.74, steps of 0.0333: the whole wall is bored through (21 + 126 cells)
+@@1 R8 5900532 from 355.86 and 355.74, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+@@0 R8 5900532 from 320 and 355.86, steps of 0.0333: the whole wall is bored through (126 + 21 cells)
+@@1 R8 5900532 from 320 and 355.86, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+@@1 R8 5900532 from 312.86 and 320, steps of 0.0167: the whole wall is bored through (693 + 147 cells)
+@@1 R8 5900532 from 312.86 and 320, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+@@0 R8 5900532 from 355.86 and 355.74, steps of 0.0167: the whole wall is bored through (21 + 126 cells)
+@@1 R8 5900532 from 355.86 and 355.74, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+@@0 R8 5900532 from 320 and 355.86, steps of 0.0167: the whole wall is bored through (126 + 21 cells)
+@@1 R8 5900532 from 320 and 355.86, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+@@0 R8 5900532 from 312.86 and 320, steps of 0.0127: the whole wall is bored through (0 + 147 cells)
+@@0 R8 5900532 from 312.86 and 320, steps of 0.0127: none spent for nothing (2 spent, 1 cut ground)
+@@0 R8 5900532 from 355.86 and 355.74, steps of 0.0127: the whole wall is bored through (0 + 147 cells)
+@@0 R8 5900532 from 355.86 and 355.74, steps of 0.0127: none spent for nothing (2 spent, 1 cut ground)
+@@0 R8 5900532 from 320 and 355.86, steps of 0.0127: the whole wall is bored through (147 + 0 cells)
+@@0 R8 5900532 from 320 and 355.86, steps of 0.0127: none spent for nothing (2 spent, 1 cut ground)
+@@0 R8 5900532 one lemming 7 short, steps of 0.0333: bored through (21 cells)
+@@0 R8 5900532 one lemming 7 short, steps of 0.0167: bored through (21 cells)
+@@0 R8 5900532 one lemming 7 short, steps of 0.0127: bored through (0 cells)
+@@0 R8 5900532 one lemming 7 short, steps of 0.0125: bored through (0 cells)
+@@1 R8 a slant on a thin floor is as before: [true,1,71,0,"walk",171.4,220], was [true,1,71,0,"walk",171.4,220]
+@@1 R8 a slant on a stair top over air is as before: [false,0,0,0,"walk",196,70], was [false,0,0,0,"walk",196,70]
+@@1 R8 a slant on a stair over ground is as before: [true,1,718,116,"slant",136,132.00000000000136], was [true,1,718,116,"slant",136,132.00000000000136]
+@@1 R8 a slant on a stair top against a wall, air beneath is as before: [true,1,44,6,"walk",72.5,100], was [true,1,44,6,"walk",72.5,100]
+@@1 R8 a slant on a stair top against a wall it can follow down is as before: [true,1,88,4,"walk",74.5,100], was [true,1,88,4,"walk",74.5,100]

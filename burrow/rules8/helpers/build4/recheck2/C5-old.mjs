@@ -1,0 +1,3 @@
+// the piece is down, then a guard stands on it (put there by hand: it would have to land there)
+import {room,box,tw,put,run,each} from './Clib.mjs';
+for(const gap of [3,6,9,10])for(const dx of [1,4,7])each('gap '+gap+', guard lands '+dx+' ahead on the piece',s=>{box(s,0,100,320,180,1);tw(s,60,70,150,75);box(s,150+gap,20,220,100,1);return put(s,145,1,70);},(s,R,o,d)=>{const b=s.lems[0];if(!R.give(s,b,'tunnel'))return 'refused';let on=false;const e=s.emit;s.emit=(t,x)=>{if(t==='step')on=true;e(t,x);};for(let i=0;i<200&&!on;i++)R.step(s,1/30);const g=put(s,b.x+d*dx,d,70);g.state='guard';run(R,s,15);return 'x';});

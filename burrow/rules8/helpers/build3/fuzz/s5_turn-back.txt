@@ -1,0 +1,2 @@
+turn-back: 200 games, won 67, lost 72, stuck at 400 s 61 (passed 70, finish() 4); 6981 actions (521 jobs taken, 225 releases); stuck flag withdrawn without help in 0 games; guards that fell 4; failed games 0
+  refusals: guard 58, none 4314, climb 111, digging 69, over 156, job 19, hard 54, falling 12, nobody 44, gone 107

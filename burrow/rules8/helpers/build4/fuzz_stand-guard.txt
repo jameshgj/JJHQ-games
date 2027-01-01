@@ -1,0 +1,2 @@
+stand-guard: 200 games, won 38, lost 136, stuck at 400 s 26 (passed 40, finish() 1); 4359 actions (405 jobs taken, 223 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: noWall 528, over 179, guard 100, none 1789, climb 77, gone 133, headingTunnel 10, job 14, nobody 53, digging 4, falling 5, leaving 2

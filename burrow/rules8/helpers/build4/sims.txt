@@ -1,0 +1,10 @@
+{"home":10,"lost":0,"out":0,"time":78.809,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":70.366,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":50.292,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":58.182,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":87.947,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":34.609,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":44.753,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":83.909,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":79.829,"over":true,"passed":true}
+{"home":10,"lost":0,"out":0,"time":97.552,"over":true,"passed":true}

@@ -1,0 +1,92 @@
+GIVE 103 tunnel lem 3 at 337.166 360 dir 1 -> state tunnel aim None
+FAIL 103.05 a spent Dig, Tunnel or Slant removed no ground
+104.25 endsAtStair lem@347.966,360 inBox=stair box x348.116..355.116 y339..359.99 -> bite cut dry t=0.12 (first twig t=0.02) drybox x349.05..356.05 y339.00..359.99 ground:21 cells i 356..356 j 339..359 [(356, 339), (356, 340), (356, 341), (356, 342), (356, 343), (356, 344)]
+104.25 CARVE lem@347.966,360 tunnel box i348..355 j339..359 ground 0 stair 10 [s:10 cells i 348..349 j 354..358]
+104.35 CARVE lem@348.866,360 tunnel box i349..356 j339..359 ground 21 stair 0 [g:21 cells i 356..356 j 339..359]
+104.45 CARVE lem@349.916,360 tunnel box i350..357 j339..359 ground 21 stair 0 [g:21 cells i 357..357 j 339..359]
+104.55 CARVE lem@350.966,360 tunnel box i351..358 j339..359 ground 21 stair 0 [g:21 cells i 358..358 j 339..359]
+104.65 CARVE lem@351.866,360 tunnel box i352..359 j339..359 ground 21 stair 0 [g:21 cells i 359..359 j 339..359]
+104.8 CARVE lem@352.916,360 tunnel box i353..360 j339..359 ground 21 stair 0 [g:21 cells i 360..360 j 339..359]
+104.9 CARVE lem@353.966,360 tunnel box i354..361 j339..359 ground 21 stair 0 [g:21 cells i 361..361 j 339..359]
+105 CARVE lem@354.866,360 tunnel box i355..362 j339..359 ground 21 stair 0 [g:21 cells i 362..362 j 339..359]
+105.1 CARVE lem@355.916,360 tunnel box i356..363 j339..359 ground 21 stair 0 [g:21 cells i 363..363 j 339..359]
+105.25 CARVE lem@356.966,360 tunnel box i357..364 j339..359 ground 21 stair 0 [g:21 cells i 364..364 j 339..359]
+105.35 CARVE lem@357.866,360 tunnel box i358..365 j339..359 ground 21 stair 0 [g:21 cells i 365..365 j 339..359]
+105.45 CARVE lem@358.916,360 tunnel box i359..366 j339..359 ground 21 stair 0 [g:21 cells i 366..366 j 339..359]
+105.55 CARVE lem@359.966,360 tunnel box i360..367 j339..359 ground 21 stair 0 [g:21 cells i 367..367 j 339..359]
+105.65 CARVE lem@360.866,360 tunnel box i361..368 j339..359 ground 21 stair 0 [g:21 cells i 368..368 j 339..359]
+105.8 CARVE lem@361.916,360 tunnel box i362..369 j339..359 ground 21 stair 0 [g:21 cells i 369..369 j 339..359]
+105.9 CARVE lem@362.966,360 tunnel box i363..370 j339..359 ground 21 stair 0 [g:21 cells i 370..370 j 339..359]
+106 CARVE lem@363.866,360 tunnel box i364..371 j339..359 ground 21 stair 0 [g:21 cells i 371..371 j 339..359]
+106.1 CARVE lem@364.916,360 tunnel box i365..372 j339..359 ground 21 stair 0 [g:21 cells i 372..372 j 339..359]
+106.25 CARVE lem@365.966,360 tunnel box i366..373 j339..359 ground 21 stair 0 [g:21 cells i 373..373 j 339..359]
+106.35 CARVE lem@366.866,360 tunnel box i367..374 j339..359 ground 21 stair 0 [g:21 cells i 374..374 j 339..359]
+106.45 CARVE lem@367.916,360 tunnel box i368..375 j339..359 ground 21 stair 0 [g:21 cells i 375..375 j 339..359]
+106.55 CARVE lem@368.966,360 tunnel box i369..376 j339..359 ground 21 stair 0 [g:21 cells i 376..376 j 339..359]
+106.65 CARVE lem@369.866,360 tunnel box i370..377 j339..359 ground 21 stair 0 [g:21 cells i 377..377 j 339..359]
+106.8 CARVE lem@370.916,360 tunnel box i371..378 j339..359 ground 21 stair 0 [g:21 cells i 378..378 j 339..359]
+106.9 CARVE lem@371.966,360 tunnel box i372..379 j339..359 ground 21 stair 0 [g:21 cells i 379..379 j 339..359]
+107 CARVE lem@372.866,360 tunnel box i373..380 j339..359 ground 21 stair 0 [g:21 cells i 380..380 j 339..359]
+107.1 CARVE lem@373.916,360 tunnel box i374..381 j339..359 ground 21 stair 0 [g:21 cells i 381..381 j 339..359]
+107.25 CARVE lem@374.966,360 tunnel box i375..382 j339..359 ground 21 stair 0 [g:21 cells i 382..382 j 339..359]
+107.35 CARVE lem@375.866,360 tunnel box i376..383 j339..359 ground 21 stair 0 [g:21 cells i 383..383 j 339..359]
+107.45 CARVE lem@376.916,360 tunnel box i377..384 j339..359 ground 21 stair 0 [g:21 cells i 384..384 j 339..359]
+107.55 CARVE lem@377.966,360 tunnel box i378..385 j339..359 ground 21 stair 0 [g:21 cells i 385..385 j 339..359]
+107.65 CARVE lem@378.866,360 tunnel box i379..386 j339..359 ground 21 stair 0 [g:21 cells i 386..386 j 339..359]
+107.8 CARVE lem@379.916,360 tunnel box i380..387 j339..359 ground 21 stair 0 [g:21 cells i 387..387 j 339..359]
+107.9 CARVE lem@380.966,360 tunnel box i381..388 j339..359 ground 21 stair 0 [g:21 cells i 388..388 j 339..359]
+108 CARVE lem@381.866,360 tunnel box i382..389 j339..359 ground 21 stair 0 [g:21 cells i 389..389 j 339..359]
+108.1 CARVE lem@382.916,360 tunnel box i383..390 j339..359 ground 21 stair 0 [g:21 cells i 390..390 j 339..359]
+108.25 CARVE lem@383.966,360 tunnel box i384..391 j339..359 ground 21 stair 0 [g:21 cells i 391..391 j 339..359]
+108.35 CARVE lem@384.866,360 tunnel box i385..392 j339..359 ground 21 stair 0 [g:21 cells i 392..392 j 339..359]
+108.45 CARVE lem@385.916,360 tunnel box i386..393 j339..359 ground 21 stair 0 [g:21 cells i 393..393 j 339..359]
+108.45 state tunnel->walk at 386.066,360 aim=None hadAim=None
+JOBOVER {'t': 108.45, 'st': 'walk', 'took': True, 'back': False, 'owes': None}
+TOTAL own carves: ground 798, stair 10; endsAtStair calls with inBox ground/null: 325
+counted cells (distinct) over all dry runs: 21 cells i 356..356 j 339..359
+fate: {(3, 'tunnel'): 21}
+ dry run at 104.25 : {"(3, 'tunnel', 104.35)"} [(356, 339), (356, 340), (356, 341), (356, 342), (356, 343), (356, 344), (356, 345), (356, 346), (356, 347), (356, 348), (356, 349), (356, 350)]
+ dry run at 104.25 : {"(3, 'tunnel', 104.35)"} [(356, 339), (356, 340), (356, 341), (356, 342), (356, 343), (356, 344), (356, 345), (356, 346), (356, 347), (356, 348), (356, 349), (356, 350)]
+  taken by: t=104.35 lem 3 tunnel @348.866,360 box i349..356 j339..359 ground 21 stair 0 counted-cells 21; its job: [(103, 'tunnel', 337.166, 360)]
+FIRST stair-only carve t= 104.25 others cutting: []
+x from 327 to 376; @ = lemming 3 (on its feet row) at 347.97,360.00 dir 1
+330 .............................HHHHHHHHHHHHHHHHHHHHH
+331 .............................HHHHHHHHHHHHHHHHHHHHH
+332 =======......................HHHHHHHHHHHHHHHHHHHHH
+333 =======......................HHHHHHHHHHHHHHHHHHHHH
+334 =======......................HHHHHHHHHHHHHHHHHHHHH
+335 =======......................HHHHHHHHHHHHHHHHHHHHH
+336 =======......................HHHHHHHHHHHHHHHHHHHHH
+337 .............................HHHHHHHHHHHHHHHHHHHHH
+338 .............................HHHHHHHHHHHHHHHHHHHHH
+339 .............................#####################
+340 .............................#####################
+341 .............................#####################
+342 .............................#####################
+343 .............................#####################
+344 .............................#####################
+345 .............................#####################
+346 .............................#####################
+347 .............................#####################
+348 .............................#####################
+349 .............................#####################
+350 .............................#####################
+351 .............................#####################
+352 .............................#####################
+353 .............................#####################
+354 ........===============......#####################
+355 ........===============......#####################
+356 ........===============......#####################
+357 =======================......#####################
+358 =======================......#####################
+359 =============.......@........#####################
+360 #############HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+361 #############HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+362 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+363 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+364 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+365 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+366 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+367 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+368 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+369 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH

@@ -1,0 +1,90 @@
+GIVE 103 tunnel lem 3 at 337.166 360 dir 1 -> state tunnel aim None
+104.25 endsAtStair lem@347.966,360 inBox=stair box x348.116..355.116 y339..359.99 -> bite cut dry t=0.68 (first twig t=0.02) drybox x354.09..361.09 y339.00..359.99 ground:21 cells i 361..361 j 339..359 [(361, 339), (361, 340), (361, 341), (361, 342), (361, 343), (361, 344)]
+104.25 CARVE lem@347.966,360 tunnel box i348..355 j339..359 ground 0 stair 10 [s:10 cells i 348..349 j 354..358]
+FAIL 105.8 stair pieces went with no ground for over a second
+FAIL 105.85 stair pieces went with no ground for over a second
+FAIL 105.9 stair pieces went with no ground for over a second
+FAIL 105.95 stair pieces went with no ground for over a second
+FAIL 106 stair pieces went with no ground for over a second
+FAIL 106.05 stair pieces went with no ground for over a second
+FAIL 106.1 stair pieces went with no ground for over a second
+FAIL 106.15 stair pieces went with no ground for over a second
+FAIL 106.2 stair pieces went with no ground for over a second
+FAIL 106.25 stair pieces went with no ground for over a second
+FAIL 106.3 stair pieces went with no ground for over a second
+FAIL 106.35 stair pieces went with no ground for over a second
+FAIL 106.4 stair pieces went with no ground for over a second
+FAIL 106.45 stair pieces went with no ground for over a second
+FAIL 106.5 stair pieces went with no ground for over a second
+FAIL 106.55 stair pieces went with no ground for over a second
+FAIL 106.6 stair pieces went with no ground for over a second
+FAIL 106.65 stair pieces went with no ground for over a second
+FAIL 106.7 stair pieces went with no ground for over a second
+FAIL 106.75 stair pieces went with no ground for over a second
+FAIL 106.8 stair pieces went with no ground for over a second
+FAIL 106.85 stair pieces went with no ground for over a second
+FAIL 106.9 stair pieces went with no ground for over a second
+FAIL 106.95 stair pieces went with no ground for over a second
+FAIL 107 stair pieces went with no ground for over a second
+FAIL 107.05 stair pieces went with no ground for over a second
+FAIL 107.1 stair pieces went with no ground for over a second
+FAIL 107.15 stair pieces went with no ground for over a second
+FAIL 107.2 stair pieces went with no ground for over a second
+FAIL 107.25 stair pieces went with no ground for over a second
+FAIL 107.3 stair pieces went with no ground for over a second
+FAIL 107.35 stair pieces went with no ground for over a second
+FAIL 107.4 stair pieces went with no ground for over a second
+FAIL 107.45 stair pieces went with no ground for over a second
+FAIL 107.5 stair pieces went with no ground for over a second
+107.55 CARVE lem@378.116,360 tunnel box i384..391 j339..359 ground 21 stair 0 [g:21 cells i 391..391 j 339..359]
+107.55 CARVE lem@378.116,360 tunnel box i387..394 j339..359 ground 42 stair 0 [g:42 cells i 392..393 j 339..359]
+107.55 state tunnel->walk at 378.116,360 aim=None hadAim=None
+JOBOVER {'t': 107.55, 'st': 'walk', 'took': True, 'back': False, 'owes': None}
+TOTAL own carves: ground 63, stair 10; endsAtStair calls with inBox ground/null: 272
+counted cells (distinct) over all dry runs: 21 cells i 361..361 j 339..359
+fate: {(6, 'tunnel'): 21}
+ dry run at 104.25 : {"(6, 'tunnel', 104.25)"} [(361, 339), (361, 340), (361, 341), (361, 342), (361, 343), (361, 344), (361, 345), (361, 346), (361, 347), (361, 348), (361, 349), (361, 350)]
+ dry run at 104.25 : {"(6, 'tunnel', 104.25)"} [(361, 339), (361, 340), (361, 341), (361, 342), (361, 343), (361, 344), (361, 345), (361, 346), (361, 347), (361, 348), (361, 349), (361, 350)]
+  taken by: t=104.25 lem 6 tunnel @353.872,360 box i354..361 j339..359 ground 21 stair 0 counted-cells 21; its job: [(103, 'tunnel', 342.772, 360)]
+FIRST stair-only carve t= 104.25 others cutting: [[6, 'tunnel', 353.57, 360]]
+x from 327 to 376; @ = lemming 3 (on its feet row) at 347.97,360.00 dir 1
+330 .............................HHHHHHHHHHHHHHHHHHHHH
+331 .............................HHHHHHHHHHHHHHHHHHHHH
+332 =======......................HHHHHHHHHHHHHHHHHHHHH
+333 =======......................HHHHHHHHHHHHHHHHHHHHH
+334 =======......................HHHHHHHHHHHHHHHHHHHHH
+335 =======......................HHHHHHHHHHHHHHHHHHHHH
+336 =======......................HHHHHHHHHHHHHHHHHHHHH
+337 .............................HHHHHHHHHHHHHHHHHHHHH
+338 .............................HHHHHHHHHHHHHHHHHHHHH
+339 ..................................################
+340 ..................................################
+341 ..................................################
+342 ..................................################
+343 ..................................################
+344 ..................................################
+345 ..................................################
+346 ..................................################
+347 ..................................################
+348 ..................................################
+349 ..................................################
+350 ..................................################
+351 ..................................################
+352 ..................................################
+353 ..................................################
+354 ........===============...........################
+355 ........===============...........################
+356 ........===============...........################
+357 =======================...........################
+358 =======================...........################
+359 =============.......@.....6.......################
+360 #############HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+361 #############HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+362 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+363 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+364 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+365 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+366 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+367 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+368 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+369 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH

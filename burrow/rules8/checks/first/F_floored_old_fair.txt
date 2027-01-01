@@ -1,0 +1,42 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 flush, heading 1, given on the top piece: a full tunnel at height 64 (63 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 flush, heading 1, given on the top piece: it ends beyond the wall face (x 183.1, face 188)
+FAIL: R8 flush, heading 1, given on the ground before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 flush, heading 1, given on the ground before the stair: it ends beyond the wall face (x 187.7, face 188)
+FAIL: R8 flush, heading -1, given on the top piece: a full tunnel at height 64 (63 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 flush, heading -1, given on the top piece: it ends beyond the wall face (x 137.9, face 133)
+FAIL: R8 gap 1, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 1, heading 1, given before the stair: it ends beyond the wall face (x 188.7, face 189)
+FAIL: R8 gap 1, heading 1, given before the stair: five more walk up and through, 0 of 5, 2218 steps fallen or turned
+FAIL: R8 gap 3, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.7, face 191)
+FAIL: R8 gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 2194 steps fallen or turned
+FAIL: R8 gap 5, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 5, heading 1, given before the stair: it ends beyond the wall face (x 192.7, face 193)
+FAIL: R8 gap 5, heading 1, given before the stair: five more walk up and through, 0 of 5, 2168 steps fallen or turned
+FAIL: R8 gap 7, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 7, heading 1, given before the stair: it ends beyond the wall face (x 194.7, face 195)
+FAIL: R8 gap 7, heading 1, given before the stair: five more walk up and through, 0 of 5, 2144 steps fallen or turned
+FAIL: R8 gap 9, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 9, heading 1, given before the stair: it ends beyond the wall face (x 196.7, face 197)
+FAIL: R8 gap 9, heading 1, given before the stair: five more walk up and through, 0 of 5, 2118 steps fallen or turned
+FAIL: R8 gap 10, heading 1, given before the stair: a full tunnel at height 64 (147 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 gap 10, heading 1, given before the stair: it ends beyond the wall face (x 197.7, face 198)
+FAIL: R8 gap 10, heading 1, given before the stair: five more walk up and through, 0 of 5, 2104 steps fallen or turned
+FAIL: R8 at the very end of the stair, heading 1: and it tunnels through
+FAIL: R8 at the very end of the stair, heading -1: and it tunnels through
+FAIL: R8 real stairs up to a wall, heading 1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 2 bad 102:gap 0:84 cells, 132:gap 0:84 cells
+FAIL: R8 real stairs up to a wall, heading -1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 2 bad 93:gap 0:84 cells, 123:gap 0:84 cells
+FAIL: R8 5900532 from 355.86 and 355.74, steps of 0.0333: the whole wall is bored through (21 + 126 cells)
+FAIL: R8 5900532 from 320 and 355.86, steps of 0.0333: the whole wall is bored through (126 + 21 cells)
+FAIL: R8 5900532 from 355.86 and 355.74, steps of 0.0167: the whole wall is bored through (21 + 126 cells)
+FAIL: R8 5900532 from 320 and 355.86, steps of 0.0167: the whole wall is bored through (126 + 21 cells)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0127: the whole wall is bored through (0 + 147 cells)
+FAIL: R8 5900532 from 355.86 and 355.74, steps of 0.0127: the whole wall is bored through (0 + 147 cells)
+FAIL: R8 5900532 from 320 and 355.86, steps of 0.0127: the whole wall is bored through (147 + 0 cells)
+FAIL: R8 5900532 one lemming 7 short, steps of 0.0333: bored through (21 cells)
+FAIL: R8 5900532 one lemming 7 short, steps of 0.0167: bored through (21 cells)
+FAIL: R8 5900532 one lemming 7 short, steps of 0.0127: bored through (0 cells)
+FAIL: R8 5900532 one lemming 7 short, steps of 0.0125: bored through (0 cells)
+908 checks passed, 39 failed

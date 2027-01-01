@@ -1,0 +1,15 @@
+exit 0 13 home-before-dark
+exit 0 13 long-way-round
+exit 0 13 level1
+exit 0 5 dig-down
+exit 0 5 stand-guard
+exit 0 5 soft-landing
+exit 0 5 turn-back
+exit 0 13 two-ways-down
+exit 0 5 level1
+exit 0 5 hold-the-line
+exit 0 5 up-and-over
+exit 0 5 long-way-round
+exit 0 5 home-before-dark
+exit 0 5 two-ways-down
+ALL

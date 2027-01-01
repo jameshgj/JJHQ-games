@@ -1,0 +1,2 @@
+import {NEW,OLD,draw} from './rc/lib.mjs';import {room,put,follow,kind} from './rc/P.mjs';
+for(const dt of [1/60,1/30,1/20]){const s=room();for(let i=3;i<317;i++)for(let j=126;j<200;j++)s.grid.solid[j*320+i]=0;for(let i=130;i<138;i++)for(let j=20;j<120;j++)s.grid.solid[j*320+i]=1;const b=put(s,128.83,1,120);const r=follow(NEW,s,b,dt);console.log('floor 6 deep, wall 8 thick, x 128.83, dt',dt.toFixed(4),kind(r),r.g);if(dt===1/60)console.log(draw(r.s,115,145,96,128,[b],r.base).split('\n').filter((_,i)=>i%4==0).join('\n'));}

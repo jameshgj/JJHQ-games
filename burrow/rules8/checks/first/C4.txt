@@ -1,0 +1,144 @@
+guard at 138 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@138,100> 1:guard@138,70>
+guard at 138 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@183,100< 1:guard@182,70<
+guard at 138 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@137,100> 1:guard@138,70>
+guard at 138 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@184,100< 1:guard@182,70<
+guard at 140 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@134,100> 1:guard@140,70>
+guard at 140 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@187,100< 1:guard@180,70<
+guard at 140 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@54,100> 1:guard@140,70>
+guard at 140 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@266,100< 1:guard@180,70<
+guard at 142 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@130,100> 1:guard@142,70>
+guard at 142 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@191,100< 1:guard@178,70<
+guard at 142 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@57,100> 1:guard@142,70>
+guard at 142 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@263,100< 1:guard@178,70<
+guard at 144 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@126,100> 1:guard@144,70>
+guard at 144 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@195,100< 1:guard@176,70<
+guard at 144 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@61,100> 1:guard@144,70>
+guard at 144 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@260,100< 1:guard@176,70<
+guard at 146 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@122,100> 1:guard@146,70>
+guard at 146 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@199,100< 1:guard@174,70<
+guard at 146 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@64,100> 1:guard@146,70>
+guard at 146 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@256,100< 1:guard@174,70<
+guard at 148 set after the tunnel is taken     old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@118,100> 1:guard@148,70>
+guard at 148 set after the tunnel is taken     old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@203,100< 1:guard@172,70<
+guard at 148 set after the tunnel is taken     new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@67,100> 1:guard@148,70>
+guard at 148 set after the tunnel is taken     new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@253,100< 1:guard@172,70<
+guard at 149.5 set after the tunnel is taken   old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@114,100> 1:guard@150,70>
+guard at 149.5 set after the tunnel is taken   old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@206,100< 1:guard@171,70<
+guard at 149.5 set after the tunnel is taken   new R | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@70,100> 1:guard@150,70>
+guard at 149.5 set after the tunnel is taken   new L | tunnel ok,guard ok | ground -42 stair +0  | tunnels left 3 | Guard: stands still and turns the others back. | 0:walk@250,100< 1:guard@171,70<
+guard set behind the taker at its heels, taker 142 old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@135,100> 1:guard@145,70>
+guard set behind the taker at its heels, taker 142 old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@186,100< 1:guard@175,70<
+guard set behind the taker at its heels, taker 142 new R | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@134,100> 1:guard@145,70>
+guard set behind the taker at its heels, taker 142 new L | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@186,100< 1:guard@175,70<
+guard set behind the taker at its heels, taker 144 old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@133,100> 1:guard@147,70>
+guard set behind the taker at its heels, taker 144 old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@188,100< 1:guard@173,70<
+guard set behind the taker at its heels, taker 144 new R | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@132,100> 1:guard@147,70>
+guard set behind the taker at its heels, taker 144 new L | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@188,100< 1:guard@173,70<
+guard set behind the taker at its heels, taker 146 old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@131,100> 1:guard@149,70>
+guard set behind the taker at its heels, taker 146 old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@190,100< 1:guard@171,70<
+guard set behind the taker at its heels, taker 146 new R | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@130,100> 1:guard@149,70>
+guard set behind the taker at its heels, taker 146 new L | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@190,100< 1:guard@171,70<
+guard set behind the taker at its heels, taker 148 old R | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@129,100> 1:walk@129,100>
+guard set behind the taker at its heels, taker 148 old L | tunnel noWall,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. | 0:walk@192,100< 1:walk@191,100<
+guard set behind the taker at its heels, taker 148 new R | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@107,100> 1:walk@110,100>
+guard set behind the taker at its heels, taker 148 new L | tunnel ok,guard ok | ground -0 stair +0  | tunnels left 4 | Guard: stands still and turns the others back. / It never reached the wall, so the tunnel  | 0:walk@214,100< 1:walk@210,100<
+real stair from 60, wall leans out 0 in 12     old R | build ok,tunnel noWall | ground -0 stair +760 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@131,100<
+real stair from 60, wall leans out 0 in 12     old L | build ok,tunnel noWall | ground -0 stair +760 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@189,100>
+real stair from 60, wall leans out 0 in 12     new R | build ok,tunnel ok | ground -1470 stair +770 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@292,100>
+real stair from 60, wall leans out 0 in 12     new L | build ok,tunnel ok | ground -1470 stair +775 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@27,100<
+real stair from 63, wall leans out 0 in 12     old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@136,100<
+real stair from 63, wall leans out 0 in 12     old L | build ok,tunnel ok | ground -42 stair +760 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@206,85>
+real stair from 63, wall leans out 0 in 12     new R | build ok,tunnel ok | ground -1470 stair +740 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@286,100>
+real stair from 63, wall leans out 0 in 12     new L | build ok,tunnel ok | ground -1470 stair +760 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@33,100<
+real stair from 66, wall leans out 0 in 12     old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@134,100<
+real stair from 66, wall leans out 0 in 12     old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@186,100>
+real stair from 66, wall leans out 0 in 12     new R | build ok,tunnel ok | ground -1470 stair +725 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@289,100>
+real stair from 66, wall leans out 0 in 12     new L | build ok,tunnel ok | ground -1470 stair +730 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@30,100<
+real stair from 60, wall leans out 2 in 12     old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@135,100<
+real stair from 60, wall leans out 2 in 12     old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@185,100>
+real stair from 60, wall leans out 2 in 12     new R | build ok,tunnel ok | ground -165 stair +720 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@137,100<
+real stair from 60, wall leans out 2 in 12     new L | build ok,tunnel ok | ground -158 stair +725 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@184,100>
+real stair from 63, wall leans out 2 in 12     old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@133,100<
+real stair from 63, wall leans out 2 in 12     old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@186,100>
+real stair from 63, wall leans out 2 in 12     new R | build ok,tunnel ok | ground -165 stair +705 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@134,100<
+real stair from 63, wall leans out 2 in 12     new L | build ok,tunnel ok | ground -158 stair +710 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@187,100>
+real stair from 66, wall leans out 2 in 12     old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@127,100<
+real stair from 66, wall leans out 2 in 12     old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@193,100>
+real stair from 66, wall leans out 2 in 12     new R | build ok,tunnel ok | ground -163 stair +680 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@129,100<
+real stair from 66, wall leans out 2 in 12     new L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@193,100>
+real stair from 60, wall leans out 3 in 12     old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@132,100<
+real stair from 60, wall leans out 3 in 12     old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@188,100>
+real stair from 60, wall leans out 3 in 12     new R | build ok,tunnel ok | ground -171 stair +705 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@133,100<
+real stair from 60, wall leans out 3 in 12     new L | build ok,tunnel ok | ground -160 stair +710 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@187,100>
+real stair from 63, wall leans out 3 in 12     old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@126,100<
+real stair from 63, wall leans out 3 in 12     old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@194,100>
+real stair from 63, wall leans out 3 in 12     new R | build ok,tunnel ok | ground -162 stair +680 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@127,100<
+real stair from 63, wall leans out 3 in 12     new L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@194,100>
+real stair from 66, wall leans out 3 in 12     old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@124,100<
+real stair from 66, wall leans out 3 in 12     old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@196,100>
+real stair from 66, wall leans out 3 in 12     new R | build ok,tunnel ok | ground -162 stair +665 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@125,100<
+real stair from 66, wall leans out 3 in 12     new L | build ok,tunnel ok | ground -162 stair +670 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@196,100>
+real stair from 60, wall leans out 5 in 12     old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@125,100<
+real stair from 60, wall leans out 5 in 12     old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@195,100>
+real stair from 60, wall leans out 5 in 12     new R | build ok,tunnel ok | ground -151 stair +660 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@127,100<
+real stair from 60, wall leans out 5 in 12     new L | build ok,tunnel ok | ground -151 stair +665 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@193,100>
+real stair from 63, wall leans out 5 in 12     old R | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@132,100<
+real stair from 63, wall leans out 5 in 12     old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@197,100>
+real stair from 63, wall leans out 5 in 12     new R | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@132,100<
+real stair from 63, wall leans out 5 in 12     new L | build ok,tunnel ok | ground -151 stair +650 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@196,100>
+real stair from 66, wall leans out 5 in 12     old R | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@129,100<
+real stair from 66, wall leans out 5 in 12     old L | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@191,100>
+real stair from 66, wall leans out 5 in 12     new R | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@129,100<
+real stair from 66, wall leans out 5 in 12     new L | build ok,tunnel noWall | ground -0 stair +565 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@191,100>
+real stair from 60, wall leans back 1 in 12    old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@111,100<
+real stair from 60, wall leans back 1 in 12    old L | build ok,tunnel ok | ground -62 stair +750 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@215,85>
+real stair from 60, wall leans back 1 in 12    new R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@111,100<
+real stair from 60, wall leans back 1 in 12    new L | build ok,tunnel ok | ground -1553 stair +750 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@41,100<
+real stair from 63, wall leans back 1 in 12    old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@109,100<
+real stair from 63, wall leans back 1 in 12    old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@210,100>
+real stair from 63, wall leans back 1 in 12    new R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@109,100<
+real stair from 63, wall leans back 1 in 12    new L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@210,100>
+real stair from 66, wall leans back 1 in 12    old R | build ok,tunnel ok | ground -1566 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@285,100>
+real stair from 66, wall leans back 1 in 12    old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@222,100>
+real stair from 66, wall leans back 1 in 12    new R | build ok,tunnel ok | ground -1559 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@267,100>
+real stair from 66, wall leans back 1 in 12    new L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@222,100>
+real stair from 60, wall leans back 2 in 12    old R | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@266,100<
+real stair from 60, wall leans back 2 in 12    old L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@52,100>
+real stair from 60, wall leans back 2 in 12    new R | build ok,tunnel ok | ground -1657 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@266,100<
+real stair from 60, wall leans back 2 in 12    new L | build ok,tunnel noWall | ground -0 stair +695 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@52,100>
+real stair from 63, wall leans back 2 in 12    old R | build ok,tunnel ok | ground -21 stair +685 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@84,94<
+real stair from 63, wall leans back 2 in 12    old L | build ok,tunnel ok | ground -21 stair +690 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@236,94>
+real stair from 63, wall leans back 2 in 12    new R | build ok,tunnel ok | ground -1657 stair +685 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@260,100>
+real stair from 63, wall leans back 2 in 12    new L | build ok,tunnel ok | ground -1657 stair +690 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@60,100<
+real stair from 66, wall leans back 2 in 12    old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@274,100<
+real stair from 66, wall leans back 2 in 12    old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@45,100>
+real stair from 66, wall leans back 2 in 12    new R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@274,100<
+real stair from 66, wall leans back 2 in 12    new L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@45,100>
+real stair from 60, wall leans back 3 in 12    old R | build ok,tunnel ok | ground -1756 stair +671 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@266,100<
+real stair from 60, wall leans back 3 in 12    old L | build ok,tunnel ok | ground -1756 stair +676 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@56,100>
+real stair from 60, wall leans back 3 in 12    new R | build ok,tunnel ok | ground -1756 stair +671 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@266,100<
+real stair from 60, wall leans back 3 in 12    new L | build ok,tunnel ok | ground -1756 stair +676 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@56,100>
+real stair from 63, wall leans back 3 in 12    old R | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@275,100<
+real stair from 63, wall leans back 3 in 12    old L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@46,100>
+real stair from 63, wall leans back 3 in 12    new R | build ok,tunnel ok | ground -1772 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@277,100<
+real stair from 63, wall leans back 3 in 12    new L | build ok,tunnel noWall | ground -0 stair +630 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 4 |  | 0:walk@46,100>
+real stair from 66, wall leans back 3 in 12    old R | build ok,tunnel ok | ground -8 stair +622 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@62,100<
+real stair from 66, wall leans back 3 in 12    old L | build ok,tunnel ok | ground -8 stair +627 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@258,100>
+real stair from 66, wall leans back 3 in 12    new R | build ok,tunnel ok | ground -1772 stair +622 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@269,100<
+real stair from 66, wall leans back 3 in 12    new L | build ok,tunnel ok | ground -1772 stair +627 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@52,100>
+real stair from 60, wall leans back 5 in 12    old R | build ok,tunnel ok | ground -1976 stair +592 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@285,100<
+real stair from 60, wall leans back 5 in 12    old L | build ok,tunnel ok | ground -1976 stair +597 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@36,100>
+real stair from 60, wall leans back 5 in 12    new R | build ok,tunnel ok | ground -1976 stair +592 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@285,100<
+real stair from 60, wall leans back 5 in 12    new L | build ok,tunnel ok | ground -1976 stair +597 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@36,100>
+real stair from 63, wall leans back 5 in 12    old R | build ok,tunnel ok | ground -4 stair +556 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@284,100<
+real stair from 63, wall leans back 5 in 12    old L | build ok,tunnel ok | ground -4 stair +561 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@36,100>
+real stair from 63, wall leans back 5 in 12    new R | build ok,tunnel ok | ground -2003 stair +556 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@303,100<
+real stair from 63, wall leans back 5 in 12    new L | build ok,tunnel ok | ground -2003 stair +561 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@17,100>
+real stair from 66, wall leans back 5 in 12    old R | build ok,tunnel ok | ground -2003 stair +541 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@295,100<
+real stair from 66, wall leans back 5 in 12    old L | build ok,tunnel ok | ground -2003 stair +546 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@25,100>
+real stair from 66, wall leans back 5 in 12    new R | build ok,tunnel ok | ground -2003 stair +541 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@295,100<
+real stair from 66, wall leans back 5 in 12    new L | build ok,tunnel ok | ground -2003 stair +546 piece15,piece15,piece15,piece15,piece15,piece15 | tunnels left 3 |  | 0:walk@25,100>
+thin wall taken from the far side after the piece is laid old R | tunnel noWall,tunnel ok | ground -42 stair +0  | tunnels left 3 |  | 0:walk@143,100< 1:walk@185,100>
+thin wall taken from the far side after the piece is laid old L | tunnel noWall,tunnel ok | ground -42 stair +0  | tunnels left 3 |  | 0:walk@176,100> 1:walk@135,100<
+thin wall taken from the far side after the piece is laid new R | tunnel ok,tunnel ok | ground -63 stair +50 piece15 | tunnels left 3 | It never reached the wall, so the tunnel is given back. | 0:walk@185,100> 1:walk@155,100<
+thin wall taken from the far side after the piece is laid new L | tunnel ok,tunnel ok | ground -63 stair +50 piece15 | tunnels left 3 | It never reached the wall, so the tunnel is given back. | 0:walk@134,100< 1:walk@164,100>

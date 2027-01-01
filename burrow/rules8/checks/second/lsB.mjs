@@ -1,0 +1,2 @@
+import fs from 'node:fs';const [,,l,pat]=process.argv;const a=JSON.parse(fs.readFileSync('out/B2_'+l+'.json'));
+for(const b of a)if(!pat||b.c.includes(pat))console.log([b.seed,'t'+b.t,'L'+b.lem,b.x,b.y,b.dir,'| O',b.o.why,b.o.x,b.o.y,b.o.want,'gap',b.o.gap,'f',b.o.face,'T',b.o.T,b.o.stair?'stair':'','|',b.c.slice(0,14),b.code,b.g,'busy',b.busy,'| F',JSON.stringify(b.force),'| BR',JSON.stringify(b.br)].join(' '));

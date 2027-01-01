@@ -1,0 +1,10 @@
+dig-down: {"ended":2272,"flagged_none":3,"flagged_but_removed":0,"none_not_flagged_back":0,"none_not_flagged_took":0} | boxes charged 143844 of which to the wrong lemming 0
+hold-the-line: undefined | boxes charged 0 of which to the wrong lemming 0
+home-before-dark: {"ended":2230,"flagged_none":15,"flagged_but_removed":0,"none_not_flagged_back":0,"none_not_flagged_took":0} | boxes charged 109380 of which to the wrong lemming 0
+level1: {"ended":2574,"flagged_none":9,"flagged_but_removed":0,"none_not_flagged_back":2,"none_not_flagged_took":0} | boxes charged 258655 of which to the wrong lemming 0
+long-way-round: {"ended":1168,"flagged_none":13,"flagged_but_removed":0,"none_not_flagged_back":1,"none_not_flagged_took":0} | boxes charged 82088 of which to the wrong lemming 0
+soft-landing: undefined | boxes charged 0 of which to the wrong lemming 0
+stand-guard: {"ended":689,"flagged_none":33,"flagged_but_removed":0,"none_not_flagged_back":0,"none_not_flagged_took":0} | boxes charged 24770 of which to the wrong lemming 0
+turn-back: {"ended":1296,"flagged_none":0,"flagged_but_removed":0,"none_not_flagged_back":0,"none_not_flagged_took":0} | boxes charged 122261 of which to the wrong lemming 0
+two-ways-down: {"ended":4103,"flagged_none":41,"flagged_but_removed":0,"none_not_flagged_back":0,"none_not_flagged_took":0} | boxes charged 168950 of which to the wrong lemming 0
+up-and-over: undefined | boxes charged 0 of which to the wrong lemming 0

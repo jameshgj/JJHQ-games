@@ -1,0 +1,317 @@
+GIVE 1594 92.394 lem 1 tunnel before {"x":95.51180003553031,"y":360,"dir":-1,"st":"guard","aim":null} counts.tunnel 2
+  -> false {"code":"guard","text":"A guard stays put. Tap it to send it walking."} state guard aim null counts.tunnel 2
+GIVE 1594 92.394 lem 6 tunnel before {"x":312.86097912915363,"y":354,"dir":1,"st":"walk","aim":null} counts.tunnel 2
+--- picture at the give t=92.394 lem6 x=312.86097912915363 y=354 dir=1 state=walk; cols 287..346, rows 324..373
+ 324 ..........................................................HH
+ 325 ............................................................
+ 326 ............................................................
+ 327 ............................................................
+ 328 ............................................................
+ 329 ............................................................
+ 330 ..............................===============...............
+ 331 ..............................===============...............
+ 332 ..............................===============...............
+ 333 ....................=========================...............
+ 334 ....................=========================...............
+ 335 ....................===============.........................
+ 336 ..........=========================.........................
+ 337 ..........=========================.........................
+ 338 ..........===============!..................................
+ 339 =========================!..................................
+ 340 =========================!..................................
+ 341 ==HHHHH========..........!..................................
+ 342 HHHHHHHH=======..........!..................................
+ 343 HHHHHHHH=======..........!..................................
+ 344 HHHHHHHHH................!..................................
+ 345 HHHHHHHHH................!............................======
+ 346 HHHHHHHHHHH..............!............................======
+ 347 HHHHHHHHHHH..............!............................======
+ 348 HHHHHHHHHHH..............!..................================
+ 349 HHHHHHHHHHH..............!..................================
+ 350 HHHHHHHHHHH..............!..................===============.
+ 351 HHHHHHHHHHH..............!........=========================.
+ 352 HHHHHHHHHHH..............!........=========================.
+ 353 HHHHHHHHHHH..............L........===============...........
+ 354 HHHHHHHHHHH.............=========================...........
+ 355 HHHHHHHHHHH.............=========================...........
+ 356 HHHHHHHHHHH.............===============.....................
+ 357 HHHHHHHHHHH...=========================.....................
+ 358 HHHHHHHHHHH...=========================.....................
+ 359 HHHHHHHHHHH...===============...............................
+ 360 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 361 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 362 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 363 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 364 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 365 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 366 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 367 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 368 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 369 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 370 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 371 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 372 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 373 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+column x=312 rows 354..383 below feet: ======HHHHHHHHHHHHHHHHHHHHHH##
+ahead feet(y-1)     ........===============.......
+ahead chest(y-10.5) ..............................
+ahead head(y-17)    =========.....................
+others near: 0:walk@335.1,348.0 dir 1  2:walk@307.0,357.0 dir 1  3:walk@331.2,348.0 dir 1  4:walk@338.2,348.0 dir 1  5:walk@298.1,360.0 dir 1  7:walk@308.7,357.0 dir 1  8:walk@315.5,354.0 dir 1  9:walk@311.5,354.0 dir 1
+  TR 6 giveTunnel {"x":312.86097912915363,"y":354,"t":86.41695057557017,"bite":"stair","atHand":false,"wallAhead":{"x":355.86097912915363,"y":345}}
+  -> true  state walk aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 1
+GIVE 1594 92.394 lem 5 tunnel before {"x":298.0999129192717,"y":360,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"hard","text":"Ice and stone cannot be dug."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 3 dig before {"x":331.2366169683596,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 0 guard before {"x":335.11905472538695,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> true  state guard aim null counts.tunnel 1
+GIVE 1594 92.394 lem 1 slant before {"x":95.51180003553031,"y":360,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"hard","text":"Ice and stone cannot be dug."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 2 build before {"x":306.97319920704143,"y":357,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 5 slant before {"x":298.0999129192717,"y":360,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"hard","text":"Ice and stone cannot be dug."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 6 build before {"x":312.86097912915363,"y":354,"dir":1,"st":"walk","aim":{"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}} counts.tunnel 1
+  -> false {"code":"none","text":"None of those left."} state walk aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 1
+GIVE 1594 92.394 lem 4 climb before {"x":338.16496415275884,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"climb","text":"Climb is not in the game yet."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 4 slant before {"x":338.16496415275884,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"nothing","text":"There is nothing there to dig."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 9 guard before {"x":311.4536586316322,"y":354,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 1
+GIVE 1594 92.394 lem 3 tunnel before {"x":331.2366169683596,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 1
+  TR 3 giveTunnel {"x":331.2366169683596,"y":348,"t":89.11768227525505,"bite":"stair","atHand":false,"wallAhead":{"x":355.7366169683596,"y":345}}
+  -> true  state walk aim {"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 0
+GIVE 1594 92.394 lem 9 climb before {"x":311.4536586316322,"y":354,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"climb","text":"Climb is not in the game yet."} state walk aim null counts.tunnel 0
+GIVE 1594 92.394 lem 7 guard before {"x":308.66322339735353,"y":357,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 0
+GIVE 1594 92.394 lem 2 build before {"x":306.97319920704143,"y":357,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 0
+GIVE 1594 92.394 lem 3 tunnel before {"x":331.2366169683596,"y":348,"dir":1,"st":"walk","aim":{"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"}} counts.tunnel 0
+  -> false {"code":"none","text":"None of those left."} state walk aim {"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 0
+GIVE 1594 92.394 lem 3 slant before {"x":331.2366169683596,"y":348,"dir":1,"st":"walk","aim":{"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"}} counts.tunnel 0
+  -> false {"code":"headingTunnel","text":"It is on its way to tunnel."} state walk aim {"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 0
+GIVE 1594 92.394 lem 2 build before {"x":306.97319920704143,"y":357,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 0
+GIVE 1594 92.394 lem 6 tunnel before {"x":312.86097912915363,"y":354,"dir":1,"st":"walk","aim":{"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}} counts.tunnel 0
+--- picture at the give t=92.394 lem6 x=312.86097912915363 y=354 dir=1 state=walk; cols 287..346, rows 324..373
+ 324 ..........................................................HH
+ 325 ............................................................
+ 326 ............................................................
+ 327 ............................................................
+ 328 ............................................................
+ 329 ............................................................
+ 330 ..............................===============...............
+ 331 ..............................===============...............
+ 332 ..............................===============...............
+ 333 ....................=========================...............
+ 334 ....................=========================...............
+ 335 ....................===============.........................
+ 336 ..........=========================.........................
+ 337 ..........=========================.........................
+ 338 ..........===============!..................................
+ 339 =========================!..................................
+ 340 =========================!..................................
+ 341 ==HHHHH========..........!..................................
+ 342 HHHHHHHH=======..........!..................................
+ 343 HHHHHHHH=======..........!..................................
+ 344 HHHHHHHHH................!..................................
+ 345 HHHHHHHHH................!............................======
+ 346 HHHHHHHHHHH..............!............................======
+ 347 HHHHHHHHHHH..............!............................======
+ 348 HHHHHHHHHHH..............!..................================
+ 349 HHHHHHHHHHH..............!..................================
+ 350 HHHHHHHHHHH..............!..................===============.
+ 351 HHHHHHHHHHH..............!........=========================.
+ 352 HHHHHHHHHHH..............!........=========================.
+ 353 HHHHHHHHHHH..............L........===============...........
+ 354 HHHHHHHHHHH.............=========================...........
+ 355 HHHHHHHHHHH.............=========================...........
+ 356 HHHHHHHHHHH.............===============.....................
+ 357 HHHHHHHHHHH...=========================.....................
+ 358 HHHHHHHHHHH...=========================.....................
+ 359 HHHHHHHHHHH...===============...............................
+ 360 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 361 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 362 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 363 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 364 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 365 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 366 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 367 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 368 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 369 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 370 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 371 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 372 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 373 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+column x=312 rows 354..383 below feet: ======HHHHHHHHHHHHHHHHHHHHHH##
+ahead feet(y-1)     ........===============.......
+ahead chest(y-10.5) ..............................
+ahead head(y-17)    =========.....................
+others near: 0:walk@335.1,348.0 dir 1  2:walk@307.0,357.0 dir 1  3:walk@331.2,348.0 dir 1  4:walk@338.2,348.0 dir 1  5:walk@298.1,360.0 dir 1  7:walk@308.7,357.0 dir 1  8:walk@315.5,354.0 dir 1  9:walk@311.5,354.0 dir 1
+  -> false {"code":"none","text":"None of those left."} state walk aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"} counts.tunnel 0
+GIVE 1594 92.394 lem 8 slant before {"x":315.52885896120836,"y":354,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"hard","text":"Ice and stone cannot be dug."} state walk aim null counts.tunnel 0
+GIVE 1594 92.394 lem 0 build before {"x":335.11905472538695,"y":348,"dir":1,"st":"walk","aim":null} counts.tunnel 0
+  -> false {"code":"none","text":"None of those left."} state walk aim null counts.tunnel 0
+step 1595 @92.469 state walk x 314.71 y 354.00 dir 1 t 86.492 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 333.13 348 1 89.193 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1596 @92.489 state walk x 315.21 y 354.00 dir 1 t 86.512 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 333.63 348 1 89.213 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1597 @92.529 state walk x 316.20 y 354.00 dir 1 t 86.552 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 334.64 348 1 89.253 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1598 @92.617 state walk x 318.36 y 354.00 dir 1 t 86.640 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 336.85 348 1 89.340 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1599 @92.669 state walk x 319.66 y 354.00 dir 1 t 86.692 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 338.17 348 1 89.393 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1600 @92.755 state walk x 321.78 y 351.00 dir 1 t 86.778 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 340.33 348 1 89.479 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1601 @92.800 state walk x 322.88 y 351.00 dir 1 t 86.823 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 341.45 345 1 89.523 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1602 @92.878 state walk x 324.82 y 351.00 dir 1 t 86.901 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 343.43 345 1 89.602 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1603 @92.948 state walk x 326.54 y 351.00 dir 1 t 86.971 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 345.19 345 1 89.672 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1604 @92.978 state walk x 327.28 y 351.00 dir 1 t 87.001 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 345.94 345 1 89.701 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1605 @93.009 state walk x 328.06 y 351.00 dir 1 t 87.032 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 346.74 345 1 89.733 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1606 @93.078 state walk x 329.76 y 351.00 dir 1 t 87.101 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 348.47 345 1 89.802 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1607 @93.129 state walk x 331.02 y 348.00 dir 1 t 87.152 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 349.75 345 1 89.853 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1608 @93.175 state walk x 332.14 y 348.00 dir 1 t 87.197 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 350.90 345 1 89.898 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1609 @93.219 state walk x 333.24 y 348.00 dir 1 t 87.242 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 352.02 345 1 89.943 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1610 @93.271 state walk x 334.53 y 348.00 dir 1 t 87.294 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 353.34 345 1 89.995 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1611 @93.344 state walk x 336.33 y 348.00 dir 1 t 87.367 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 355.17 345 1 90.068 undefined
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+  TR 3 begin {"x":355.7366169683596,"y":345,"t":90.0955142645801,"arrived":true,"aim":{"x":355.7366169683596,"y":345,"dir":1,"baked":false,"job":"tunnel"},"bite":"cut"}
+step 1612 @93.372 state walk x 337.01 y 348.00 dir 1 t 87.395 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 tunnel 355.74 345 1 0.000 false
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+  TR 3 endsAtStair {"x":355.7366169683596,"y":345,"t":0.013714415824506434,"bit":true,"inBox":"ground","x0":355.8600467107802,"y0":324,"x1":362.8600467107802,"y1":344.99}
+  dug @93.413 {"i0":355,"j0":324,"i1":362,"j1":344,"baked":false} ground 150 stair 0 lem6 walk 337.01 348.00
+  TR 3 tunnel carve {"x":355.7366169683596,"y":345,"t":0.013714415824506434,"bit":true,"why":null,"nx":355.8600467107802,"fx":362.8600467107802}
+  TR 3 tunnel end test {"x":355.8600467107802,"y":345,"t":0.013714415824506434,"bit":true,"open":false,"floorAtSTEP1":false,"endsL839":true}
+step 1613 @93.413 state walk x 338.03 y 348.00 dir 1 t 87.436 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 356.21 345 1 0.041 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1614 @93.492 state walk x 339.97 y 348.00 dir 1 t 87.514 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 358.18 345 1 0.120 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1615 @93.543 state walk x 341.23 y 345.00 dir 1 t 87.566 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 359.47 345 1 0.171 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1616 @93.631 state walk x 343.40 y 345.00 dir 1 t 87.654 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 361.69 345 1 0.259 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1617 @93.685 state walk x 344.75 y 345.00 dir 1 t 87.708 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 362.61 345 -1 0.313 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1618 @93.755 state walk x 346.48 y 345.00 dir 1 t 87.778 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 362.61 345 -1 0.383 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1619 @93.792 state walk x 347.39 y 345.00 dir 1 t 87.815 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 362.61 345 -1 0.420 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1620 @93.888 state walk x 349.77 y 345.00 dir 1 t 87.911 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 361.15 345 -1 0.516 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1621 @93.944 state walk x 351.13 y 345.00 dir 1 t 87.966 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 359.76 345 -1 0.572 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1622 @94.037 state walk x 353.43 y 345.00 dir 1 t 88.059 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 357.42 345 -1 0.665 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+step 1623 @94.113 state walk x 355.31 y 345.00 dir 1 t 88.136 bit undefined counts.tunnel 0 aim {"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"}
+  lem3 walk 355.50 345 -1 0.741 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state walk
+  TR 6 begin {"x":355.86097912915363,"y":345,"t":88.1608822490762,"arrived":true,"aim":{"x":355.86097912915363,"y":345,"dir":1,"baked":false,"job":"tunnel"},"bite":"cut"}
+step 1624 @94.138 state tunnel x 355.86 y 345.00 dir 1 t 0.000 bit false counts.tunnel 0 aim null
+  lem3 walk 354.86 345 -1 0.766 true
+  check: cutting {"job":"tunnel","took":false,"began":false,"at":"313,354"} state tunnel
+  TR 6 endsAtStair {"x":355.86097912915363,"y":345,"t":0.012735214891533057,"bit":false,"inBox":null,"x0":355.9755960631774,"y0":324,"x1":362.9755960631774,"y1":344.99}
+  TR 6 tunnel carve {"x":355.86097912915363,"y":345,"t":0.012735214891533057,"bit":false,"why":null,"nx":355.9755960631774,"fx":362.9755960631774}
+  TR 6 tunnel end test {"x":355.9755960631774,"y":345,"t":0.012735214891533057,"bit":false,"open":false,"floorAtSTEP1":false,"endsL839":true}
+step 1625 @94.164 state walk x 355.98 y 345.00 dir 1 t 0.025 bit false counts.tunnel 0 aim null
+--- picture tunnel ended t=94.164 lem6 x=355.9755960631774 y=345 dir=1 state=walk; cols 330..389, rows 315..364
+ 315 ......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....
+ 316 .....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....
+ 317 ......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....
+ 318 ......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH#...
+ 319 ......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH###.
+ 320 .......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH###.
+ 321 ........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH####
+ 322 ...........HHHHHHHHHHHHHHH##################################
+ 323 .............HHHHHHHHHHHHH##################################
+ 324 ...............HHHHHHHHHH........###########################
+ 325 ..................HHHHHH.........###########################
+ 326 .................................###########################
+ 327 .................................###########################
+ 328 .................................###########################
+ 329 .........................!.......###########################
+ 330 ==.......................!.......###########################
+ 331 ==.......................!.......###########################
+ 332 ==.......................!.......###########################
+ 333 ==.......................!.......###########################
+ 334 ==.......................!.......###########################
+ 335 .........................!.......###########################
+ 336 .........................!.......###########################
+ 337 .........................!.......###########################
+ 338 .........................!.......###########################
+ 339 .........................!.......###########################
+ 340 .........................!.......###########################
+ 341 .........................!.......###########################
+ 342 .........................!.......###########################
+ 343 .........................!.......###########################
+ 344 .........................L.......###########################
+ 345 ...........===============##################################
+ 346 ...........===============##################################
+ 347 ...........===============##################################
+ 348 .=========================##################################
+ 349 .=========================##################################
+ 350 .===============..........##################################
+ 351 ================..........##################################
+ 352 ================..........##################################
+ 353 ======....................##################################
+ 354 ======....................##################################
+ 355 ======....................##################################
+ 356 ..........................##################################
+ 357 ..........................##################################
+ 358 ..........................##################################
+ 359 ..........................##################################
+ 360 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 361 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 362 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 363 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+ 364 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+column x=355 rows 345..374 below feet: =====..........HHHHHHHHHHHHHHH
+ahead feet(y-1)     .......#######################
+ahead chest(y-10.5) .......#######################
+ahead head(y-17)    .......#######################
+others near: 0:walk@340.9,348.0 dir -1  2:walk@347.9,345.0 dir 1  3:walk@354.2,345.0 dir -1  4:walk@334.8,348.0 dir -1  5:walk@336.9,348.0 dir 1  7:walk@350.1,345.0 dir 1  8:walk@360.6,345.0 dir 1  9:walk@354.3,345.0 dir 1
+  lem3 walk 354.22 345 -1 0.792 true
+  check: cutting {"job":"tunnel","took":false,"began":true,"at":"313,354"} state walk
+FAILS [{"kind":"a spent Dig, Tunnel or Slant removed no ground","detail":"tunnel given at 313,354, lemming 6","at":94.16}]

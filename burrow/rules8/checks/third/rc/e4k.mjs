@@ -1,0 +1,2 @@
+import {NEW,OLD,S2} from './lib.mjs';import * as P from './P.mjs';import {room,box,tw,put} from './Clib.mjs';
+for(const gap of [0,5])for(let t=0;t<12;t++)console.log('gap',gap,'wall',t+1,[OLD,S2,NEW].map(R=>{const s=room(R);box(s,0,100,320,180,1);tw(s,60,70,150,75);box(s,150+gap,20,300,100,1);box(s,150+gap+t+1,20,150+gap+t+14,170,0);const r=P.follow(R,s,put(s,130,1,70),1/60);return P.kind(r)+' '+(r.g||0)+' '+(r.end||'')}).join(' | '));

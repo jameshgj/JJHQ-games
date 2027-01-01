@@ -1,0 +1,11 @@
+--- build2/before/fuzz_rules.mjs	2026-12-31 13:28:58.304267978 -0800
++++ /home/claude/work/critter/tests/fuzz_rules.mjs	2026-12-31 13:28:58.320414545 -0800
+@@ -254,7 +254,7 @@
+     for (const [b, c] of cutting) {
+       if (b.state === c.job) {
+         c.began = true;
+-        // stair rows lying on ground go a moment before it does; longer than that with none is cutting pieces alone
++        // stair rows lying on ground are held and go in the same carve as it does; taken with none for this long is cutting pieces alone
+         if (c.owes != null && state.time - c.owes > 1.5) fail('stair pieces went with no ground for over a second', c.job + ' given at ' + c.at + ', lemming ' + b.id);
+         continue;
+       }

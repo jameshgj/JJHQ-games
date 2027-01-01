@@ -1,0 +1,12 @@
+level1 tries 700 games 146
+┌───────────────────────────────────────┬─────┬────────┬──────┐
+│ (index)                               │ old │ second │ mine │
+├───────────────────────────────────────┼─────┼────────┼──────┤
+│ right: refused, no wall               │ 511 │ 511    │ 511  │
+│ right: bored through                  │ 167 │ 169    │ 167  │
+│ refused, unclear place                │ 16  │ 16     │ 16   │
+│ taken, bored, but my test saw no wall │ 1   │ 1      │ 1    │
+│ REFUSED though a wall is in reach     │ 2   │ 0      │ 0    │
+│ given back                            │ 3   │ 3      │ 5    │
+└───────────────────────────────────────┴─────┴────────┴──────┘
+sills {}

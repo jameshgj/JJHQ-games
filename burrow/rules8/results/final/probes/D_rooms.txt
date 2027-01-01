@@ -1,0 +1,3 @@
+rooms gives on a stair 4000 with ice in the bite 1842 
+ this morning {"refused hard":1162,"refused noWall":263,"refused nothing":315,"bored 400+":57,"SLIVER":14,"stopped by edge <190":5,"bored 190-399":1,"stopped by hard 190+":1,"stopped by edge 190+":23,"small, out":1} 
+ snap3        {"refused hard":1369,"bored 400+":290,"stopped by edge 190+":96,"stopped by hard 190+":30,"stopped by edge <190":17,"small, out":23,"bored 190-399":6,"THIN WALL OPENED, more beyond":5,"stopped by hard <190":5,"SLIVER":1}

@@ -1,0 +1,32 @@
+== game 1700319: lemming 9, old rules destroyed 58 stair cells (x 253..262, y 441..446)
+ -- old rules: carves by lemming 9 in the window, and every carve that took any of those cells (t, lemming, job, ground, stair, of-those)
+    34.367 L9 slant ground 0 stair 30 of-those 30
+    34.400 L9 slant ground 0 stair 40 of-those 40
+    34.433 L9 slant ground 0 stair 6 of-those 6
+    34.533 L9 slant ground 0 stair 6 of-those 6
+    of the 58 cells, ever removed in this game: 58; standing at the end: 0
+ -- new rules: carves by lemming 9 in the window, and every carve that took any of those cells (t, lemming, job, ground, stair, of-those)
+
+    of the 58 cells, ever removed in this game: 0; standing at the end: 58
+== game 1300720: lemming 9, old rules destroyed 7 stair cells (x 112..113, y 291..295)
+ -- old rules: carves by lemming 9 in the window, and every carve that took any of those cells (t, lemming, job, ground, stair, of-those)
+    16.600 L9 dig ground 0 stair 4 of-those 4
+    16.667 L9 dig ground 0 stair 1 of-those 1
+    16.767 L9 dig ground 0 stair 1 of-those 1
+    16.867 L9 dig ground 0 stair 1 of-those 1
+    of the 7 cells, ever removed in this game: 7; standing at the end: 0
+ -- new rules: carves by lemming 9 in the window, and every carve that took any of those cells (t, lemming, job, ground, stair, of-those)
+
+    of the 7 cells, ever removed in this game: 0; standing at the end: 7
+== game 1700319
+   removals counted 82, distinct cells 58
+   old lines in the window: [(34, 'Build: lays twelve twig steps, up and ahead.'), (34, 'Dig: straight down, until it breaks through or meets ice or stone.'), (34, 'Slant: digs down at a slope the others can walk.'), (34, 'Guard: stands still and turns the others back. Send it home too when the others are through.'), (34.033, 'Walking on.'), (34.033, 'Tunnel: straight ahead through snow or soil.'), (34.033, 'Guard: stands still and turns the others back. Send it home too when the others are through.'), (34.033, 'Build: lays twelve twig steps, up and ahead.'), (34.367, 'It never reached the wall, so the tunnel is given back.'), (34.667, 'It never reached the spot, so the slant is given back.')]
+   old of those cells, stair at the end (t=76.3): 0 of 58
+   new lines in the window: [(34, 'Build: lays twelve twig steps, up and ahead.'), (34, 'Dig: straight down, until it breaks through or meets ice or stone.'), (34, 'Slant: digs down at a slope the others can walk.'), (34, 'Guard: stands still and turns the others back. Send it home too when the others are through.'), (34.033, 'Walking on.'), (34.033, 'Tunnel: straight ahead through snow or soil.'), (34.033, 'Guard: stands still and turns the others back. Send it home too when the others are through.'), (34.033, 'Build: lays twelve twig steps, up and ahead.'), (34.367, 'It never reached the wall, so the tunnel is given back.'), (34.567, 'It never reached the spot, so the slant is given back.')]
+   new of those cells, stair at the end (t=76.3): 58 of 58
+== game 1300720
+   removals counted 7, distinct cells 7
+   old lines in the window: [(16.567, 'Dig: straight down, until it breaks through or meets ice or stone.'), (16.567, 'Walking on.'), (16.567, 'Dig: straight down, until it breaks through or meets ice or stone.'), (16.567, 'Walking on.'), (17.033, 'Ice and stone cannot be dug.'), (17.033, 'Ice and stone cannot be dug.')]
+   old of those cells, stair at the end (t=35.23): 0 of 7
+   new lines in the window: [(16.567, 'Dig: straight down, until it breaks through or meets ice or stone.'), (16.567, 'Walking on.'), (16.567, 'Dig: straight down, until it breaks through or meets ice or stone.'), (16.567, 'Walking on.'), (16.933, 'Ice and stone cannot be dug.'), (16.933, 'It never reached the spot, so the dig is given back.'), (17.033, 'Ice and stone cannot be dug.')]
+   new of those cells, stair at the end (t=35.23): 7 of 7

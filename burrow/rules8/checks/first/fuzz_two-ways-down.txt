@@ -1,0 +1,2 @@
+two-ways-down: 300 games, won 57, lost 11, stuck at 400 s 232 (passed 57, finish() 6); 13992 actions (1631 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: noWall 840, digging 103, none 7475, headingTunnel 30, nobody 97, climb 200, hard 452, edge 51, heading 8, over 111, job 51, glider 48, falling 32, gone 22, leaving 1

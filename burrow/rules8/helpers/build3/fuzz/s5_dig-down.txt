@@ -1,0 +1,2 @@
+dig-down: 200 games, won 101, lost 4, stuck at 400 s 95 (passed 102, finish() 2); 9892 actions (459 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: hard 1301, none 5655, over 106, climb 155, digging 60, job 36, falling 16, nobody 51, heading 8, leaving 1

@@ -1,0 +1,9 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: dig: pieces laid across it before it took ground: given back, 5/4 fall
+FAIL: R8 held, a second digger takes the thin floor under the pieces first: the first is given back, the other spent (4/4)
+FAIL: R8 held, the wall turns to ice, heading 1: the pieces stay, given back (0 cells gone, 5/4)
+FAIL: R8 held, the level's edge is met, heading 1: the pieces stay, given back (edge, 0 cells gone, 5/4)
+FAIL: R8 held, the wall turns to ice, heading -1: the pieces stay, given back (0 cells gone, 5/4)
+FAIL: R8 held, the level's edge is met, heading -1: the pieces stay, given back (edge, 0 cells gone, 5/4)
+941 checks passed, 6 failed

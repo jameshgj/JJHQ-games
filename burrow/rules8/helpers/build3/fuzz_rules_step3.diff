@@ -1,0 +1,11 @@
+--- before/fuzz_rules.mjs	2026-12-31 14:53:40.454959179 -0800
++++ /home/claude/work/critter/tests/fuzz_rules.mjs	2026-12-31 14:56:55.823400711 -0800
+@@ -100,6 +100,8 @@
+       if (twigs && !ground && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
+     }
+     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
++    // at work, so begun: a job can begin and end within one step, and then it is never seen in that state
++    if ((type === 'digging' || type === 'tunnelling') && cutting.has(data.lem)) cutting.get(data.lem).began = true;
+     if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }
+     if (type === 'digStopped' && !(data.lem.state === 'walk' && (data.why === 'hard' || data.why === 'edge')))
+       fail('digStopped is wrong', data.why + ' ' + data.lem.state);

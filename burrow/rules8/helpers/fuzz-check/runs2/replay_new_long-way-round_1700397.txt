@@ -1,0 +1,8 @@
+long-way-round seed 1700397 won [
+ {
+  "kind": "a spent Dig, Tunnel or Slant removed no ground",
+  "detail": "tunnel given at 334,360, lemming 2",
+  "at": 176.05
+ }
+]
+actions [step, time, kind, lemming, job]: [[215,3.58,"give",0,"build"],[581,9.68,"give",1,"guard"],[1198,19.97,"give",0,"tunnel"],[10503,175.05,"give",7,"build"],[10503,175.05,"give",0,"guard"],[10503,175.05,"give",5,"dig"],[10503,175.05,"give",7,"tunnel"],[10503,175.05,"give",8,"tunnel"],[10503,175.05,"give",7,"slant"],[10503,175.05,"give",7,"guard"],[10503,175.05,"give",2,"tunnel"],[10503,175.05,"give",8,"build"],[10503,175.05,"give",6,"slant"],[10503,175.05,"give",0,"guard"],[10503,175.05,"give",3,"guard"],[10503,175.05,"give",3,"slant"],[10503,175.05,"give",4,"slant"],[10503,175.05,"give",1,"glide"],[10503,175.05,"give",5,"guard"],[10503,175.05,"give",5,"nonsense"],[11176,186.27,"give",8,"slant"],[17372,289.53,"give",1,"tunnel"],[17372,289.53,"give",0,"tunnel"],[17372,289.53,"release",0],[17372,289.53,"give",7,"tunnel"],[17372,289.53,"give",7,"guard"],[17372,289.53,"release",1],[17372,289.53,"release",4],[17372,289.53,"release",6],[17372,289.53,"give",5,"guard"],[17372,289.53,"give",5,"slant"],[17372,289.53,"release",9],[17372,289.53,"give",0,"build"],[17372,289.53,"give",0,"tunnel"],[17372,289.53,"give",5,"slant"],[17372,289.53,"give",1,"build"],[17372,289.53,"give",2,"build"],[17372,289.53,"give",8,"guard"],[17372,289.53,"give",0,"tunnel"],[17372,289.53,"give",0,"guard"],[17372,289.53,"release",0],[17372,289.53,"give",5,"slant"],[19545,325.75,"finish"],[19545,325.75,"give",0,"glide"],[19545,325.75,"release",null]]

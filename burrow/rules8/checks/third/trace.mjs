@@ -1,0 +1,2 @@
+import * as I from './brk/instr/engine/rules.js';import {room,put,follow,kind} from './rc/P.mjs';
+for(const [t,x0] of [[8,128.83],[8,127.83],[2,123.83]])for(const dt of [1/60,1/50,1/30]){const s=room();for(let i=3;i<317;i++)for(let j=126;j<200;j++)s.grid.solid[j*320+i]=0;for(let i=130;i<130+t;i++)for(let j=20;j<120;j++)s.grid.solid[j*320+i]=1;const b=put(s,x0,1,120);globalThis.LOG=null;const r=follow(I,s,b,dt);console.log('t',t,'x',x0,'dt',dt.toFixed(4),kind(r),r.g,'walked',r.walked,'began',r.sx,'real stop',r.x,'real +8',r.x+8,'dry',JSON.stringify(LOG));}

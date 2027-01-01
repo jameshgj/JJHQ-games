@@ -1,0 +1,56 @@
+stairs by gap {"no build":4,"gap 0 take":23,"gap 1 take":7,"gap 2 take":6,"gap 4 take":6,"gap 5 take":6,"gap 7 take":6,"gap 8 take":6,"gap 3 take":6,"gap 6 take":6,"gap 9 take":4,"gap 10 take":4,"gap null none":5}
+
+== builder, low
+┌──────────────────────┬─────┬─────┐
+│ (index)              │ old │ new │
+├──────────────────────┼─────┼─────┤
+│ right: bored through │ 279 │ 279 │
+└──────────────────────┴─────┴─────┘
+
+== walker on stair, facing
+┌───────────────────────────────────┬─────┬─────┐
+│ (index)                           │ old │ new │
+├───────────────────────────────────┼─────┼─────┤
+│ right: bored through              │ 30  │ 299 │
+│ REFUSED though a wall is in reach │ 243 │ 0   │
+│ SLIVER                            │ 26  │ 0   │
+│ right: refused, no wall           │ 40  │ 40  │
+│ right: refused, ice/stone         │ 1   │ 1   │
+└───────────────────────────────────┴─────┴─────┘
+
+== walker on stair, away
+┌───────────────────────────┬─────┬─────┐
+│ (index)                   │ old │ new │
+├───────────────────────────┼─────┼─────┤
+│ right: refused, no wall   │ 339 │ 339 │
+│ right: refused, ice/stone │ 1   │ 1   │
+└───────────────────────────┴─────┴─────┘
+
+== walker before, facing
+┌───────────────────────────────────┬─────┬─────┐
+│ (index)                           │ old │ new │
+├───────────────────────────────────┼─────┼─────┤
+│ right: bored through              │ 27  │ 121 │
+│ REFUSED though a wall is in reach │ 85  │ 0   │
+│ SLIVER                            │ 9   │ 0   │
+│ right: refused, no wall           │ 9   │ 9   │
+└───────────────────────────────────┴─────┴─────┘
+
+== walker before, away
+┌─────────────────────────┬─────┬─────┐
+│ (index)                 │ old │ new │
+├─────────────────────────┼─────┼─────┤
+│ right: refused, no wall │ 130 │ 130 │
+└─────────────────────────┴─────┴─────┘
+
+== builder
+┌───────────────────────────────────┬─────┬─────┐
+│ (index)                           │ old │ new │
+├───────────────────────────────────┼─────┼─────┤
+│ SLIVER                            │ 73  │ 0   │
+│ right: bored through              │ 3   │ 532 │
+│ REFUSED though a wall is in reach │ 456 │ 0   │
+│ right: refused, no wall           │ 45  │ 45  │
+└───────────────────────────────────┴─────┴─────┘
+sill pieces {"gap 1 laid 1":30,"gap 2 laid 2":17,"gap 4 laid 4":31,"gap 5 laid 5":30,"gap 7 laid 7":17,"gap 8 laid 8":33,"gap 3 laid 3":34,"gap 6 laid 6":18,"gap 2 laid 1":37,"gap 3 laid 2":69,"gap 5 laid 4":18,"gap 6 laid 5":48,"gap 8 laid 7":35,"gap 9 laid 8":27,"gap 4 laid 3":26,"gap 7 laid 6":70,"gap 10 laid 9":47,"gap 2 laid 1.2":8,"gap 3 laid 2.2":9,"gap 5 laid 4.2":30,"gap 6 laid 5.2":9,"gap 8 laid 7.2":8,"gap 9 laid 8.2":31,"gap 2 laid 1.8":9,"gap 4 laid 3.8":33,"gap 5 laid 4.8":9,"gap 7 laid 6.8":9,"gap 8 laid 7.8":33,"gap 10 laid 9.8":9}
+followers {"old":{"n":23,"ok":30,"h":{"0":17,"5":6}},"new":{"n":165,"ok":825,"h":{"5":165}}}

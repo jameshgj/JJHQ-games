@@ -1,0 +1,8 @@
+two-ways-down seed 1700685 stuck [
+ {
+  "kind": "a spent Dig, Tunnel or Slant removed no ground",
+  "detail": "tunnel given at 175,580, lemming 0",
+  "at": 51.7
+ }
+]
+actions [step, time, kind, lemming, job]: [[191,9.55,"give",0,"dig"],[454,22.7,"give",1,"dig"],[857,42.85,"give",0,"tunnel"],[918,45.9,"give",4,"glide"],[918,45.9,"give",2,"glide"],[918,45.9,"give",2,"tunnel"],[993,49.65,"give",2,"dig"]]

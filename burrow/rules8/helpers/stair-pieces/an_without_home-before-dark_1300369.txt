@@ -1,0 +1,41 @@
+GIVE 49.533 tunnel lem 8 at 437.364 303 dir 1 -> state tunnel aim None
+49.567 CARVE lem@437.364,303 tunnel box i437..444 j282..302 ground 10 stair 45 [g:10 cells i 438..444 j 301..302] [s:45 cells i 437..444 j 282..290]
+FAIL 49.567 a spent Dig, Tunnel or Slant removed no ground
+49.633 CARVE lem@437.964,303 tunnel box i438..445 j282..302 ground 2 stair 8 [g:2 cells i 445..445 j 301..302] [s:8 cells i 445..445 j 283..290]
+49.733 CARVE lem@438.864,303 tunnel box i439..446 j282..302 ground 2 stair 8 [g:2 cells i 446..446 j 301..302] [s:8 cells i 446..446 j 283..290]
+49.833 CARVE lem@439.914,303 tunnel box i440..447 j282..302 ground 2 stair 8 [g:2 cells i 447..447 j 301..302] [s:8 cells i 447..447 j 283..290]
+49.967 CARVE lem@440.964,303 tunnel box i441..448 j282..302 ground 2 stair 8 [g:2 cells i 448..448 j 301..302] [s:8 cells i 448..448 j 283..290]
+50.067 CARVE lem@441.864,303 tunnel box i442..449 j282..302 ground 2 stair 5 [g:2 cells i 449..449 j 301..302] [s:5 cells i 449..449 j 286..290]
+50.167 CARVE lem@442.914,303 tunnel box i443..450 j282..302 ground 2 stair 5 [g:2 cells i 450..450 j 301..302] [s:5 cells i 450..450 j 286..290]
+50.3 CARVE lem@443.964,303 tunnel box i444..451 j282..302 ground 3 stair 5 [g:3 cells i 451..451 j 300..302] [s:5 cells i 451..451 j 286..290]
+50.4 CARVE lem@444.864,303 tunnel box i445..452 j282..302 ground 3 stair 5 [g:3 cells i 452..452 j 300..302] [s:5 cells i 452..452 j 286..290]
+50.5 CARVE lem@445.914,303 tunnel box i446..453 j282..302 ground 3 stair 5 [g:3 cells i 453..453 j 300..302] [s:5 cells i 453..453 j 286..290]
+50.633 CARVE lem@446.964,303 tunnel box i447..454 j282..302 ground 3 stair 5 [g:3 cells i 454..454 j 300..302] [s:5 cells i 454..454 j 286..290]
+50.733 CARVE lem@447.864,303 tunnel box i448..455 j282..302 ground 4 stair 5 [g:4 cells i 455..455 j 299..302] [s:5 cells i 455..455 j 286..290]
+50.833 CARVE lem@448.914,303 tunnel box i449..456 j282..302 ground 4 stair 5 [g:4 cells i 456..456 j 299..302] [s:5 cells i 456..456 j 286..290]
+50.967 CARVE lem@449.964,303 tunnel box i450..457 j282..302 ground 5 stair 5 [g:5 cells i 457..457 j 298..302] [s:5 cells i 457..457 j 286..290]
+51.067 CARVE lem@450.864,303 tunnel box i451..458 j282..302 ground 6 stair 5 [g:6 cells i 458..458 j 297..302] [s:5 cells i 458..458 j 286..290]
+51.167 CARVE lem@451.914,303 tunnel box i452..459 j282..302 ground 7 stair 0 [g:7 cells i 459..459 j 296..302]
+51.3 CARVE lem@452.964,303 tunnel box i453..460 j282..302 ground 9 stair 0 [g:9 cells i 460..460 j 294..302]
+51.4 CARVE lem@453.864,303 tunnel box i454..461 j282..302 ground 14 stair 0 [g:14 cells i 461..461 j 289..302]
+51.5 CARVE lem@454.914,303 tunnel box i455..462 j282..302 ground 21 stair 0 [g:21 cells i 462..462 j 282..302]
+51.633 CARVE lem@455.964,303 tunnel box i456..463 j282..302 ground 21 stair 0 [g:21 cells i 463..463 j 282..302]
+51.733 CARVE lem@456.864,303 tunnel box i457..464 j282..302 ground 21 stair 0 [g:21 cells i 464..464 j 282..302]
+51.833 CARVE lem@457.914,303 tunnel box i458..465 j282..302 ground 21 stair 0 [g:21 cells i 465..465 j 282..302]
+51.967 CARVE lem@458.964,303 tunnel box i459..466 j282..302 ground 21 stair 0 [g:21 cells i 466..466 j 282..302]
+52.067 CARVE lem@459.864,303 tunnel box i460..467 j282..302 ground 21 stair 0 [g:21 cells i 467..467 j 282..302]
+52.167 CARVE lem@460.914,303 tunnel box i461..468 j282..302 ground 21 stair 0 [g:21 cells i 468..468 j 282..302]
+52.3 CARVE lem@461.964,303 tunnel box i462..469 j282..302 ground 21 stair 0 [g:21 cells i 469..469 j 282..302]
+52.4 CARVE lem@462.864,303 tunnel box i463..470 j282..302 ground 21 stair 0 [g:21 cells i 470..470 j 282..302]
+52.5 CARVE lem@463.914,303 tunnel box i464..471 j282..302 ground 21 stair 0 [g:21 cells i 471..471 j 282..302]
+52.633 CARVE lem@464.964,303 tunnel box i465..472 j282..302 ground 21 stair 0 [g:21 cells i 472..472 j 282..302]
+52.733 CARVE lem@465.864,303 tunnel box i466..473 j282..302 ground 21 stair 0 [g:21 cells i 473..473 j 282..302]
+52.833 CARVE lem@466.914,303 tunnel box i467..474 j282..302 ground 21 stair 0 [g:21 cells i 474..474 j 282..302]
+52.967 CARVE lem@467.964,303 tunnel box i468..475 j282..302 ground 21 stair 0 [g:21 cells i 475..475 j 282..302]
+53.067 CARVE lem@468.864,303 tunnel box i469..476 j282..302 ground 21 stair 0 [g:21 cells i 476..476 j 282..302]
+53.167 CARVE lem@469.914,303 tunnel box i470..477 j282..302 ground 21 stair 0 [g:21 cells i 477..477 j 282..302]
+53.3 state tunnel->walk at 470.964,303 aim=None hadAim=None
+JOBOVER {'t': 53.3, 'st': 'walk', 'took': True, 'back': False, 'owes': None}
+TOTAL own carves: ground 419, stair 127; endsAtStair calls with inBox ground/null: 225
+counted cells (distinct) over all dry runs: -
+fate: {}

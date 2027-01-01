@@ -1,0 +1,2 @@
+level1: 300 games, won 58, lost 43, stuck at 400 s 199 (passed 59, finish() 7); 13955 actions (3069 jobs taken, 250 releases); stuck flag withdrawn without help in 0 games; guards that fell 10; failed games 0
+  refusals: none 5732, guard 50, noWall 165, building 116, climb 191, heading 2, digging 119, over 149, edge 324, nothing 78, glider 655, falling 48, nobody 110, noRoom 202, job 47, hard 71, gone 80, leaving 2, headingTunnel 19

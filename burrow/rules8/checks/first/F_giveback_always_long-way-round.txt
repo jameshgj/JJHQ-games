@@ -1,0 +1,6 @@
+long-way-round: 300 games, won 35, lost 165, stuck at 400 s 100 (passed 58, finish() 2); 7641 actions (1097 jobs taken, 263 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 128
+  refusals: over 200, nothing 137, hard 736, none 2036, noWall 382, guard 183, job 24, building 128, climb 113, gone 598, nobody 102, falling 45, digging 51, noRoom 16, leaving 9, headingTunnel 35, edge 14
+  FAIL a job that removed ground was given back in 128 games; shortest: seed 447100101 at 30.67 s: slant given at 419,467, lemming 0
+    actions (3): [[81,2.7,"give",0,"build"],[226,7.53,"give",1,"guard"],[661,22.03,"give",0,"slant"]]
+  FAIL a job count above what the level gives in 1 games; shortest: seed 447100122 at 13.37 s: slant 3
+    actions (20): [[7,0.46,"give",null,"build"],[50,3.52,"give",0,"build"],[136,8.42,"give",1,"guard"],[208,12.85,"give",8,"slant"],[290,17.78,"give",4,"build"],[317,19.39,"give",0,"tunnel"],[343,20.87,"give",5,"tunnel"],[379,23.04,"give",8,"slant"],[402,24.48,"give",1,"guard"],[474,28.67,"release",1],[494,29.77,"give",7,"guard"],[511,30.72,"give",3,"slant"],[527,31.7,"give",null,"guard"],[598,36.08,"release",4],[621,37.63,"give",9,"tunnel"],[648,39.09,"release",0],[649,39.12,"give",1,"build"],[993,59.44,"finish"],[993,59.44,"give",0,"glide"],[993,59.44,"release",null]]

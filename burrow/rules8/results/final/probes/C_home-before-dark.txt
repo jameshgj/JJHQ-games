@@ -1,0 +1,4 @@
+home-before-dark games 300 seed 81000 gives of cutting/building jobs 6352 tunnel begun again after a first look 124 highest begins per job 2 longest aim (s) 18.4 [81203,2,"136.9","tunnel"]
+last job of each lemming {"tunnel begins 2":64,"build begins 0":1275,"tunnel begins 1":347,"dig begins 0":155,"slant begins 0":153,"tunnel begins 0":246,"dig begins 1":19}
+given back {"tunnel begin":186,"dig begin":6,"tunnel jobOver":30,"tunnel dropAim":45,"slant jobOver":1}
+reports 0 [[81000,"12.8","record begins",1,"tunnel"],[81000,"123.4","record begins",2,"tunnel"]]

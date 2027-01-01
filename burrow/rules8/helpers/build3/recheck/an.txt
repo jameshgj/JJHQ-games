@@ -1,0 +1,68 @@
+===== level1 700
+second slivers+partials 0
+other differences from second 2
+  seed 2114 t 31.1 lem 5 [212.3, 309, 1] o {'x': 400.9, 'y': 393, 'want': 'take', 'face': 401, 'gap': 0} floor9 9 | second right: bored through 45 False None | mine given back None 0 | old right: bored through
+  seed 2144 t 30.05 lem 9 [101.8, 149, -1] o {'x': 28.3, 'y': 193, 'want': 'take', 'face': 27, 'gap': 0} floor9 9 | second right: bored through 45 False None | mine given back None 0 | old right: bored through
+mine refused-in-reach 0  (code, face, floor9, second, old): count
+===== long-way-round 700
+second slivers+partials 4
+  seed 3018 t 31.6 lem 8 x,y 168.1 306 face None gap None floor9 None | second SLIVER 163 | mine refused, unclear place nothing 0 | old refused, unclear place
+  seed 3046 t 35.1 lem 7 x,y 160.3 306 face 154 gap 5 floor9 5 | second SLIVER 163 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 3192 t 22.5 lem 8 x,y 160.4 313 face 151 gap 8 floor9 5 | second SLIVER 160 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 3206 t 23.4 lem 6 x,y 161.4 312 face 151 gap 9 floor9 5 | second SLIVER 144 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+other differences from second 8
+  seed 3007 t 15.93 lem 6 [209, 353, -1] o {'x': 152.2, 'y': 338, 'want': 'messy', 'gap': None} floor9 None | second bored, unclear place 271 True None | mine refused, unclear place nothing 0 | old refused, unclear place
+  seed 3020 t 18.95 lem 9 [38.2, 351, -1] o {'x': 25.2, 'y': 351, 'want': 'messy', 'gap': None} floor9 None | second bored, unclear place 171 True None | mine refused, unclear place noWall 0 | old refused, unclear place
+  seed 3100 t 18.83 lem 3 [148.5, 360, -1] o {'x': 23, 'y': 348, 'want': 'take', 'face': 14, 'gap': 8} floor9 8 | second right: bored through 159 True None | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 3100 t 21.73 lem 3 [75.5, 360, -1] o {'x': 23, 'y': 348, 'want': 'take', 'face': 14, 'gap': 8} floor9 8 | second right: bored through 165 True None | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 3114 t 30.78 lem 7 [172.9, 360, -1] o {'x': 24.2, 'y': 348, 'want': 'take', 'face': 14, 'gap': 9} floor9 8 | second right: bored through 165 True None | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 3251 t 16.2 lem 6 [154.3, 338, -1] o {'x': 148.2, 'y': 338, 'want': 'messy', 'gap': None} floor9 None | second bored, unclear place 271 True None | mine refused, unclear place noWall 0 | old refused, unclear place
+  seed 3263 t 25.2 lem 6 [78.1, 360, -1] o {'x': 23.3, 'y': 348, 'want': 'take', 'face': 14, 'gap': 8} floor9 8 | second right: bored through 159 True None | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 3263 t 38.6 lem 7 [92.5, 360, -1] o {'x': 23, 'y': 348, 'want': 'take', 'face': 14, 'gap': 8} floor9 8 | second right: bored through 165 True None | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+mine refused-in-reach 36  (code, face, floor9, second, old): count
+   28 ('hard', 356, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   2 ('noWall', 14, 8, 'right: bored through', 'REFUSED though a wall is in reach')
+   2 ('noWall', 151, 5, 'SLIVER', 'REFUSED though a wall is in reach')
+   1 ('noWall', 154, 5, 'SLIVER', 'REFUSED though a wall is in reach')
+   3 ('nothing', 14, 8, 'right: bored through', 'REFUSED though a wall is in reach')
+===== home-before-dark 700
+second slivers+partials 20
+  seed 4025 t 26.15 lem 8 x,y 21.4 268 face 20 gap 1 floor9 7 | second PARTIAL 168 | mine REFUSED though a wall is in reach nothing 0 | old PARTIAL
+  seed 4025 t 28.5 lem 6 x,y 21 268 face 20 gap 1 floor9 7 | second PARTIAL 168 | mine REFUSED though a wall is in reach noWall 0 | old PARTIAL
+  seed 4025 t 34.2 lem 8 x,y 21.4 268 face 20 gap 1 floor9 7 | second SLIVER 152 | mine REFUSED though a wall is in reach noWall 0 | old SLIVER
+  seed 4054 t 27.9 lem 4 x,y 21.1 268 face 20 gap 1 floor9 7 | second SLIVER 152 | mine REFUSED though a wall is in reach noWall 0 | old SLIVER
+  seed 4064 t 24.7 lem 6 x,y 23.1 252 face 20 gap 2 floor9 9 | second SLIVER 156 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4075 t 27.93 lem 0 x,y 31 274 face 20 gap 10 floor9 5 | second SLIVER 152 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4081 t 20.97 lem 4 x,y 27.1 264 face 20 gap 6 floor9 9 | second PARTIAL 168 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4081 t 22.8 lem 7 x,y 27.1 264 face 20 gap 6 floor9 9 | second PARTIAL 173 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4105 t 21.13 lem 9 x,y 29.2 267 face 20 gap 8 floor9 8 | second PARTIAL 173 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4114 t 18.9 lem 9 x,y 23.2 275 face 19 gap 3 floor9 6 | second SLIVER 150 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4114 t 27.83 lem 6 x,y 23.1 275 face 19 gap 3 floor9 6 | second SLIVER 150 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4114 t 33.37 lem 9 x,y 23 275 face 19 gap 3 floor9 6 | second SLIVER 150 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4124 t 38.3 lem 5 x,y 21 268 face 20 gap 1 floor9 7 | second SLIVER 152 | mine REFUSED though a wall is in reach noWall 0 | old SLIVER
+  seed 4129 t 20.83 lem 1 x,y 24.2 255 face 20 gap 3 floor9 9 | second SLIVER 155 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4129 t 29.87 lem 5 x,y 24 255 face 20 gap 3 floor9 9 | second SLIVER 155 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4137 t 27.73 lem 9 x,y 28 278 face 18 gap 9 floor9 6 | second SLIVER 145 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4144 t 35.97 lem 8 x,y 31.3 274 face 20 gap 10 floor9 5 | second SLIVER 152 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4161 t 48.33 lem 9 x,y 23 266 face 20 gap 2 floor9 8 | second PARTIAL 168 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+  seed 4164 t 28.92 lem 4 x,y 29.2 249 face 20 gap 8 floor9 9 | second SLIVER 153 | mine REFUSED though a wall is in reach nothing 0 | old REFUSED though a wall is in reach
+  seed 4177 t 20.7 lem 9 x,y 28.4 269 face 20 gap 7 floor9 7 | second SLIVER 153 | mine REFUSED though a wall is in reach noWall 0 | old REFUSED though a wall is in reach
+other differences from second 0
+mine refused-in-reach 31  (code, face, floor9, second, old): count
+   1 ('building', 462, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   7 ('hard', 19, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   1 ('noWall', 14, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   1 ('noWall', 16, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   2 ('noWall', 19, 6, 'SLIVER', 'REFUSED though a wall is in reach')
+   1 ('noWall', 20, 7, 'PARTIAL', 'PARTIAL')
+   1 ('noWall', 20, 7, 'SLIVER', 'REFUSED though a wall is in reach')
+   3 ('noWall', 20, 7, 'SLIVER', 'SLIVER')
+   2 ('noWall', 20, 8, 'PARTIAL', 'REFUSED though a wall is in reach')
+   2 ('noWall', 20, 9, 'PARTIAL', 'REFUSED though a wall is in reach')
+   1 ('noWall', 20, 9, 'SLIVER', 'REFUSED though a wall is in reach')
+   1 ('nothing', 14, 9, 'REFUSED though a wall is in reach', 'REFUSED though a wall is in reach')
+   1 ('nothing', 18, 6, 'SLIVER', 'REFUSED though a wall is in reach')
+   1 ('nothing', 19, 6, 'SLIVER', 'REFUSED though a wall is in reach')
+   2 ('nothing', 20, 5, 'SLIVER', 'REFUSED though a wall is in reach')
+   1 ('nothing', 20, 7, 'PARTIAL', 'PARTIAL')
+   3 ('nothing', 20, 9, 'SLIVER', 'REFUSED though a wall is in reach')

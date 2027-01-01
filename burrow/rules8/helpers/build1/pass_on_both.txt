@@ -1,0 +1,97 @@
+R8 flush, heading 1, given on the top piece: taken and spent, got taken
+R8 flush, heading 1, given on the top piece: no piece is laid where the stair already meets the wall
+R8 flush, heading 1, given on a lower piece: taken and spent, got taken
+R8 flush, heading 1, given on a lower piece: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+R8 flush, heading 1, given on a lower piece: it ends beyond the wall face (x 220.5, face 188)
+R8 flush, heading 1, given on a lower piece: no piece is laid where the stair already meets the wall
+R8 flush, heading 1, given on the ground before the stair: taken and spent, got taken
+R8 flush, heading 1, given on the ground before the stair: no piece is laid where the stair already meets the wall
+R8 flush, heading -1, given on the top piece: taken and spent, got taken
+R8 flush, heading -1, given on the top piece: no piece is laid where the stair already meets the wall
+R8 flush, heading -1, given on a lower piece: taken and spent, got taken
+R8 flush, heading -1, given on a lower piece: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+R8 flush, heading -1, given on a lower piece: it ends beyond the wall face (x 100.5, face 133)
+R8 flush, heading -1, given on a lower piece: no piece is laid where the stair already meets the wall
+R8 flush, heading -1, given on the ground before the stair: taken and spent, got taken
+R8 flush, heading -1, given on the ground before the stair: a full tunnel at height 64 (840 ground cells, rows 43..63, Tunnel: straight ahead through snow or soil.)
+R8 flush, heading -1, given on the ground before the stair: it ends beyond the wall face (x 100.9, face 133)
+R8 flush, heading -1, given on the ground before the stair: no piece is laid where the stair already meets the wall
+R8 a ledge standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+R8 a lump at head height standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+R8 a lump at chest height, low enough to pass standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got noWall
+R8 a ledge standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+R8 a lump at head height standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+R8 a lump at chest height, low enough to pass standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading 1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading 1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 gap 11, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 gap 20, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading -1, given at the very end: refused as noWall, kept, nothing changed; got noWall
+R8 a stair ending in the open, heading -1, given before the stair: refused as noWall, kept, nothing changed; got noWall
+R8 ice, gap 0, heading 1, given on the top piece: refused as hard, kept, nothing changed; got hard
+R8 ice, gap 0, heading 1, given before the stair: refused as hard, kept, nothing changed; got hard
+R8 ice, gap 1, heading 1, given on the top piece: refused as hard, kept, nothing changed; got hard
+R8 ice, gap 0, heading -1, given on the top piece: refused as hard, kept, nothing changed; got hard
+R8 ice, gap 0, heading -1, given before the stair: refused as hard, kept, nothing changed; got hard
+R8 ice, gap 1, heading -1, given on the top piece: refused as hard, kept, nothing changed; got hard
+R8 overhang, heading 1, given 14 before it: a walker left alone drops through the stair there and goes on
+R8 overhang, heading 1, given 20 before it: a walker left alone drops through the stair there and goes on
+R8 overhang, heading 1, given 50 before it: a walker left alone drops through the stair there and goes on
+R8 overhang, heading -1, given 14 before it: a walker left alone drops through the stair there and goes on
+R8 overhang, heading -1, given 20 before it: a walker left alone drops through the stair there and goes on
+R8 overhang, heading -1, given 50 before it: a walker left alone drops through the stair there and goes on
+R8 turned on its way, heading 1: no piece laid and nothing cut
+R8 turned on its way, heading -1: no piece laid and nothing cut
+R8 a floor 1 thick, heading 1: taken and spent, got taken
+R8 a floor 5 thick, heading 1: taken and spent, got taken
+R8 a floor 9 thick, heading 1: taken and spent, got taken
+R8 a floor 1 thick, heading -1: taken and spent, got taken
+R8 a floor 1 thick, heading -1: it ends beyond the wall face (x 87.9, face 120)
+R8 a floor 5 thick, heading -1: taken and spent, got taken
+R8 a floor 5 thick, heading -1: it ends beyond the wall face (x 87.9, face 120)
+R8 a floor 9 thick, heading -1: taken and spent, got taken
+R8 a floor 9 thick, heading -1: it ends beyond the wall face (x 87.9, face 120)
+R8 two digs at the same spot: both taken
+R8 one does all the digging (1120, 0)
+R8 two digs at the same spot: both taken
+R8 one does all the digging (1120, 0)
+R8 two tunnels, one 0 behind the other, heading 1: both taken
+R8 two tunnels, one 0 behind the other, heading 1: bored through between them (840 + 0)
+R8 two tunnels, one 5 behind the other, heading 1: both taken
+R8 two tunnels, one 5 behind the other, heading 1: bored through between them (777 + 63)
+R8 two tunnels, one 5 behind the other, heading 1: none is spent having removed nothing (2 spent, 2 cut ground)
+R8 two tunnels, one 0 behind the other, heading -1: both taken
+R8 two tunnels, one 0 behind the other, heading -1: bored through between them (840 + 0)
+R8 two tunnels, one 5 behind the other, heading -1: both taken
+R8 two tunnels, one 5 behind the other, heading -1: bored through between them (777 + 63)
+R8 two tunnels, one 5 behind the other, heading -1: none is spent having removed nothing (2 spent, 2 cut ground)
+R8 the wall 20 ahead is carved away before it gets there, heading 1: begun at once
+R8 the wall 20 ahead is carved away before it gets there, heading -1: begun at once
+R8 a dig that takes ground is not given back (1120 cells)
+R8 a tunnel that takes ground is not given back (840 cells)
+R8 a slant that takes ground is not given back (1961 cells)
+R8 5900532 from 312.86 and 320, steps of 0.0333: the whole wall is bored through (42 + 798 cells)
+R8 5900532 from 312.86 and 320, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+R8 5900532 from 355.86 and 355.74, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+R8 5900532 from 320 and 355.86, steps of 0.0333: none spent for nothing (2 spent, 2 cut ground)
+R8 5900532 from 312.86 and 320, steps of 0.0167: the whole wall is bored through (42 + 798 cells)
+R8 5900532 from 312.86 and 320, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+R8 5900532 from 355.86 and 355.74, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+R8 5900532 from 320 and 355.86, steps of 0.0167: none spent for nothing (2 spent, 2 cut ground)
+R8 a slant on a thin floor is as before: [true,1,71,0,"walk",171.4,220], was [true,1,71,0,"walk",171.4,220]
+R8 a slant on a stair top over air is as before: [false,0,0,0,"walk",196,70], was [false,0,0,0,"walk",196,70]
+R8 a slant on a stair over ground is as before: [true,1,718,116,"slant",136,132.00000000000136], was [true,1,718,116,"slant",136,132.00000000000136]
+R8 a slant on a stair top against a wall, air beneath is as before: [true,1,44,6,"walk",72.5,100], was [true,1,44,6,"walk",72.5,100]
+R8 a slant on a stair top against a wall it can follow down is as before: [true,1,88,4,"walk",74.5,100], was [true,1,88,4,"walk",74.5,100]

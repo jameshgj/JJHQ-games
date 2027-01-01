@@ -1,0 +1,20 @@
+== before/rules.js
+dig on a piece 3 above the ground                    {"end":[true,854,56,1,"dig",160,159],"firstPieceGone":0.033}
+tunnel, pieces leaning across its way, 1             {"end":[true,840,27,1,"walk",211.25,100],"firstPieceGone":0.033}
+slant through a piece into ground, 1                 {"end":[true,1182,87,1,"slant",154,148],"firstPieceGone":0.033}
+dig through two courses of pieces, 1                 {"end":[true,840,98,1,"dig",160,158],"firstPieceGone":0.033}
+tunnel from a piece 3 up into a wall, 1              {"end":[true,840,28,1,"walk",216.5,100],"firstPieceGone":0.033}
+tunnel, pieces leaning across its way, -1            {"end":[true,840,27,1,"walk",108.75,100],"firstPieceGone":0.033}
+slant through a piece into ground, -1                {"end":[true,1182,87,1,"slant",166,148],"firstPieceGone":0.033}
+dig through two courses of pieces, -1                {"end":[true,840,98,1,"dig",160,158],"firstPieceGone":0.033}
+tunnel from a piece 3 up into a wall, -1             {"end":[true,840,28,1,"walk",103.5,100],"firstPieceGone":0.033}
+== /home/claude/work/critter/engine/rules.js
+dig on a piece 3 above the ground                    {"end":[true,854,56,1,"dig",160,159],"firstPieceGone":0.567}
+tunnel, pieces leaning across its way, 1             {"end":[true,840,27,1,"walk",211.25,100],"firstPieceGone":0.467}
+slant through a piece into ground, 1                 {"end":[true,1182,87,1,"slant",154,148],"firstPieceGone":0.7}
+dig through two courses of pieces, 1                 {"end":[true,840,98,1,"dig",160,158],"firstPieceGone":0.667}
+tunnel from a piece 3 up into a wall, 1              {"end":[true,840,28,1,"walk",216.5,100],"firstPieceGone":0.233}
+tunnel, pieces leaning across its way, -1            {"end":[true,840,27,1,"walk",108.75,100],"firstPieceGone":0.467}
+slant through a piece into ground, -1                {"end":[true,1182,87,1,"slant",166,148],"firstPieceGone":0.7}
+dig through two courses of pieces, -1                {"end":[true,840,98,1,"dig",160,158],"firstPieceGone":0.667}
+tunnel from a piece 3 up into a wall, -1             {"end":[true,840,28,1,"walk",103.5,100],"firstPieceGone":0.233}

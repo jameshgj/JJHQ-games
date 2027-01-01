@@ -1,0 +1,8 @@
+level1 seed 1700319 lost [
+ {
+  "kind": "stair pieces went and no ground with them or after",
+  "detail": "slant given at 250,443, lemming 9",
+  "at": 34.67
+ }
+]
+actions [step, time, kind, lemming, job]: [[191,6.37,"give",0,"glide"],[250,8.33,"give",1,"glide"],[280,9.33,"give",2,"glide"],[344,11.47,"give",3,"glide"],[366,12.2,"give",4,"glide"],[439,14.63,"give",5,"glide"],[456,15.2,"give",6,"glide"],[510,17,"give",7,"glide"],[535,17.83,"give",8,"glide"],[611,20.37,"give",9,"glide"],[635,21.17,"give",5,"dig"],[1020,34,"give",1,"build"],[1020,34,"give",6,"dig"],[1020,34,"give",9,"slant"],[1020,34,"give",2,"guard"],[1020,34,"release",8],[1020,34,"give",0,"glide"],[1020,34,"give",6,"tunnel"],[1020,34,"give",2,"glide"],[1020,34,"give",2,"slant"],[1020,34,"release",9],[1020,34,"give",7,"slant"],[1020,34,"give",4,"glide"],[1020,34,"give",7,"build"],[1020,34,"give",6,"glide"],[1021,34.03,"give",9,"build"],[1021,34.03,"give",2,"build"],[1021,34.03,"give",8,"dig"],[1021,34.03,"give",4,"build"],[1021,34.03,"release",2],[1021,34.03,"release",1],[1021,34.03,"give",4,"dig"],[1021,34.03,"give",2,"tunnel"],[1021,34.03,"give",8,"slant"],[1021,34.03,"give",4,"glide"],[1021,34.03,"give",3,"guard"],[1021,34.03,"give",4,"dig"],[1021,34.03,"give",8,"build"],[1690,56.33,"give",3,"build"],[2289,76.3,"finish"],[2289,76.3,"give",0,"glide"],[2289,76.3,"release",null]]

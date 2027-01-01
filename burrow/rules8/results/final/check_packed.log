@@ -1,0 +1,63 @@
+ok    opens on a start card, nothing playing
+ok    arrows are shown
+ok    start card: "Level 1", name, pass mark, no opening words ("Level 1 Dig Down Pass mark: 8 of 10 home Play")
+ok    Dig Down: the word "Lesson" nowhere, no Finish button
+ok    Dig Down: home 10 of 10, lost 0
+ok    with the speed at 4x, Dig Down: home 10 of 10, lost 0
+ok    starts clean: Stand Guard
+ok    start card: "Level 2", name, pass mark, no opening words ("Level 2 Stand Guard Pass mark: 8 of 10 home Play")
+ok    Stand Guard: the word "Lesson" nowhere, no Finish button
+ok    Stand Guard: home 10 of 10, lost 0
+ok    with the speed at 4x, Stand Guard: home 10 of 10, lost 0
+ok    starts clean: Soft Landing
+ok    start card: "Level 3", name, pass mark, no opening words ("Level 3 Soft Landing Pass mark: 8 of 10 home Play")
+ok    Soft Landing: the word "Lesson" nowhere, no Finish button
+ok    Soft Landing: home 10 of 10, lost 0
+ok    with the speed at 4x, Soft Landing: home 10 of 10, lost 0
+ok    starts clean: Turn Back
+ok    start card: "Level 4", name, pass mark, no opening words ("Level 4 Turn Back Pass mark: 8 of 10 home Play")
+ok    Turn Back: the word "Lesson" nowhere, no Finish button
+ok    Turn Back: home 10 of 10, lost 0
+ok    with the speed at 4x, Turn Back: home 10 of 10, lost 0
+ok    starts clean: First Snow
+ok    start card: "Level 5", name, pass mark, no opening words ("Level 5 First Snow Pass mark: 8 of 10 home Play")
+ok    First Snow: the word "Lesson" nowhere, no Finish button
+ok    First Snow: home 10 of 10, lost 0
+ok    with the speed at 4x, First Snow: home 10 of 10, lost 0
+ok    starts clean: Up and Over
+ok    start card: "Level 6", name, pass mark, no opening words ("Level 6 Up and Over Pass mark: 8 of 10 home Play")
+ok    Up and Over: the word "Lesson" nowhere, no Finish button
+ok    Up and Over: home 10 of 10, lost 0
+ok    with the speed at 4x, Up and Over: home 10 of 10, lost 0
+ok    starts clean: Hold the Line
+ok    start card: "Level 7", name, pass mark, no opening words ("Level 7 Hold the Line Pass mark: 8 of 10 home Play")
+ok    Hold the Line: the word "Lesson" nowhere, no Finish button
+ok    Hold the Line: home 10 of 10, lost 0
+ok    with the speed at 4x, Hold the Line: home 10 of 10, lost 0
+ok    starts clean: Two Ways Down
+ok    start card: "Level 8", name, pass mark, no opening words ("Level 8 Two Ways Down Pass mark: 8 of 10 home Play")
+ok    Two Ways Down: the word "Lesson" nowhere, no Finish button
+ok    Two Ways Down: home 10 of 10, lost 0
+ok    with the speed at 4x, Two Ways Down: home 10 of 10, lost 0
+ok    starts clean: The Long Way Round
+ok    start card: "Level 9", name, pass mark, no opening words ("Level 9 The Long Way Round Pass mark: 8 of 10 home Play")
+ok    The Long Way Round: the word "Lesson" nowhere, no Finish button
+ok    The Long Way Round: home 10 of 10, lost 0
+ok    with the speed at 4x, The Long Way Round: home 10 of 10, lost 0
+ok    starts clean: Home Before Dark
+ok    start card: "Level 10", name, pass mark, no opening words ("Level 10 Home Before Dark Pass mark: 8 of 10 home Play")
+ok    Home Before Dark: the word "Lesson" nowhere, no Finish button
+ok    Home Before Dark: home 10 of 10, lost 0
+ok    with the speed at 4x, Home Before Dark: home 10 of 10, lost 0
+ok    starts clean: Dig Down
+ok    ten levels in the order of A6: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark
+ok    demo pace with the speed button at 1x, 2x, 4x: 15.81 / 15.81 / 15.81
+ok    five switches and the way round end on the first level
+ok    after five switches, Dig Down: home 10 of 10, lost 0
+ok    12 quick taps land on Soft Landing
+ok    pause toggles once per press, seven job buttons
+ok    level= in the address
+ok    in play with nothing to say: the line is empty and hidden, no Finish ("", null)
+ok    film mode plays the demo: home 10 of 10
+ok    console errors: none
+exit 0

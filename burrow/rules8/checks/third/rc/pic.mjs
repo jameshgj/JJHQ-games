@@ -1,0 +1,1 @@
+import fs from 'node:fs';const [,,l,seed,t]=process.argv;const a=JSON.parse(fs.readFileSync('out/B2_'+l+'.json'));const b=a.find(b=>b.seed==seed&&(!t||b.t==t));console.log(b.c,b.x,b.y,b.dir,JSON.stringify(b.o),b.code);console.log(b.pic.split('\n').map(r=>r.slice(0,160)).join('\n'));

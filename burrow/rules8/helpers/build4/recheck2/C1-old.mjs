@@ -1,0 +1,21 @@
+import {room,box,tw,put,run,G,S,show,each,giveT} from './Clib.mjs';
+// stair: a flat run of pieces at y=70 from x 60 to 150; the wall from 150+gap; walker at 120
+const base=(gap,o={})=>(s)=>{if(!o.nofloor)box(s,0,100,320,180,1);tw(s,60,70,150,75);box(s,150+gap,o.top??20,o.to??220,o.bot??100,o.v??1);o.more?.(s);return put(s,o.x??120,1,70);};
+for(const g of [0,1,2,5,9,10,11,12])each('gap '+g,base(g),giveT());
+for(const g of [0,1,4,8])for(const lean of [1,3,6,12])each('gap '+g+' face leans out over: '+lean+' in 12 rows',base(g,{more:s=>{for(let j=70;j<100;j++){const cut=Math.min(30,Math.floor((j-69)*lean/12));box(s,150+g,j,150+g+cut,j+1,0);}}}),giveT());
+for(const th of [1,3,6,9,10,11,14])each('gap 4, wall is a block '+th+' below the top',base(4,{nofloor:true,bot:70+th}),giveT());
+for(const lean of [1,3,6,12])each('gap 6, face leans back '+lean+' in 12',base(8,{more:s=>{for(let j=20;j<100;j++){const c=Math.floor((j-58)*lean/12);if(c>0)box(s,158-Math.min(c,8),j,158,j+1,1);}}}),giveT());
+each('water under the gap',base(6,{nofloor:true,more:s=>box(s,40,100,156,130,4)}),giveT());
+each('deadly drop under the gap',base(6,{nofloor:true}),giveT());
+each('hole at chest rows 60-64',base(5,{more:s=>box(s,155,60,220,64,0)}),giveT());
+each('hole at feet rows 64-70',base(5,{more:s=>box(s,155,64,220,70,0)}),giveT());
+each('hole at head 50-60',base(5,{more:s=>box(s,155,50,220,60,0)}),giveT());
+each('wall 2 thick',base(5,{to:157}),giveT());
+each('wall snow face 6 then ice',base(5,{more:s=>box(s,161,20,220,100,3)}),giveT());
+each('wall snow face 9 then ice',base(5,{more:s=>box(s,164,20,220,100,3)}),giveT());
+each('wall snow face 25 then ice',base(5,{more:s=>box(s,180,20,220,100,3)}),giveT());
+each('ice below the feet only',base(5,{more:s=>box(s,155,70,220,100,3)}),giveT());
+each('low roof over the end (18 up)',base(5,{more:s=>box(s,130,20,160,52,1)}),giveT());
+each('low roof over the end (16 up)',base(5,{more:s=>box(s,130,20,160,54,1)}),giveT());
+each('low roof over the gap only (14 up)',base(5,{more:s=>box(s,151,20,160,56,1)}),giveT());
+each('low roof over the gap only (10 up)',base(5,{more:s=>box(s,151,20,160,60,1)}),giveT());

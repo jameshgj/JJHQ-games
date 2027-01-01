@@ -1,0 +1,16 @@
+import {NEW,clone,W,H,st,sol,gr,draw} from './rc/lib.mjs';import {follow,kind,makeReal,setLevel} from './rc/P.mjs';
+const Sd=+process.argv[2]||30,step=process.argv[3]==='pic';
+for(const l of ['level1','long-way-round','home-before-dark']){setLevel(l);let n=0,tries=0;const H2={},where={},kinds={};let pieces=0,tot=0,pics=0;const seen=new Set();
+ while(n<Sd&&tries++<12000){const m=makeReal();if(!m||!m.s.grid.stair.some(v=>v))continue;const r=follow(NEW,m.s,m.b,1/30);if(!r.ok||r.ret||r.g<190||r.sx===null)continue;const dir=m.b.dir,s0=m.s,w=W(s0);
+  const t=clone(r.s);const sy=Math.floor(r.y);let i=Math.floor(r.sx);if(!st(t,i,sy)&&!st(t,i-dir,sy))continue;   // it began on a stair (or the piece it laid)
+  if(!st(t,i,sy))i-=dir;let h=sy,go=true;while(go){go=false;for(const k of [0,1,2,3,-1,4,5,-2,6,7,8,9])if(st(t,i-dir,h+k)&&!st(t,i-dir,h+k-1)){i-=dir;h+=k;go=true;break;}if(i<3||i>w-3)break;}
+  // ground before the foot
+  const q=[];for(let k=0;k<5;k++){const x=i-dir*(3+k*4)+0.5;if(x<5||x>w-5)continue;let y=h-6;while(y<h+14&&!gr(t,Math.floor(x),y))y++;if(y>=h+14||y<=h-6)continue;let room=true;for(let a=1;a<=17;a++)if(gr(t,Math.floor(x),y-a))room=false;if(room)q.push([x,y]);}
+  if(!q.length){where['(no ground at the foot, skipped)']=(where['(no ground at the foot, skipped)']||0)+1;continue;}
+  while(q.length<5)q.push([q[0][0]+dir*0.6*(q.length-4),q[0][1]]);
+  const key=Math.round(r.sx)+','+sy;if(seen.has(key))continue;seen.add(key);n++;if(r.pieces)pieces++;kinds[kind(r)]=(kinds[kind(r)]||0)+1;
+  t.lems=[];t.spawned=t.level.total;t.home=0;t.over=false;const L=q.map(([x,y],k)=>{const b={...m.b,id:200+k,x,y,dir,state:'walk',t:0,turn:0,land:0,fall:0,aim:null,alive:true,glide:false,gliding:false,through:false,held:null,v:22.5+k*.7};t.lems.push(b);return b;});
+  const end=r.x-dir*3;let ok=0;const st8=L.map(()=>null),last=L.map(b=>({...b}));for(let k=0;k<60*40;k++){NEW.step(t,1/30);L.forEach((b,z)=>{if(st8[z])return;if(b.state==='exit'){st8[z]='home by the door before the tunnel';return;}if(!b.alive||b.state==='dead'){st8[z]='died';return;}if((b.x-end)*dir>=0&&Math.abs(b.y-sy)<6){st8[z]='through';ok++;return;}if(b.dir!==dir){const on=st(t,Math.floor(last[z].x),Math.floor(last[z].y));const inT=(b.x-r.sx)*dir>=0;st8[z]=(inT?'turned in the tunnel':'turned before the tunnel')+(on?' on a stair':' on ground');return;}if((b.x-r.sx)*dir>12&&b.y>sy+12){st8[z]='went on below';return;}last[z]={x:b.x,y:b.y};});if(st8.every(Boolean))break;}
+  st8.forEach(v=>where[v??'not there in 80 s']=(where[v??'not there in 80 s']||0)+1);H2[ok]=(H2[ok]||0)+1;tot+=ok;
+  if(ok<5&&pics++<4){console.log(l,'ok',ok,'start',m.b.x.toFixed(1),m.b.y,'dir',dir,'sx',r.sx.toFixed(1),'end',r.x.toFixed(1),sy,'cells',r.g,'stop',r.stop,'pieces',r.pieces,'foot',i,h,st8.join(','),L.map(b=>b.x.toFixed(0)+','+b.y.toFixed(0)).join(' '));if(step)console.log(draw(t,Math.floor(Math.min(i,r.sx))-25,Math.floor(Math.max(i,r.sx))+30,sy-22,h+10,[{x:last[0].x,y:last[0].y}],s0.grid.solid).split('\n').filter((_,i)=>i%2).join('\n'));}}
+ console.log('==',l,'places',n,'with a laid piece',pieces,'| through',tot,'of',n*5,'| per place',JSON.stringify(H2),'| where',JSON.stringify(where),'| tunnels',JSON.stringify(kinds));}

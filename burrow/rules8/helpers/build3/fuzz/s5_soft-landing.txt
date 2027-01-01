@@ -1,0 +1,2 @@
+soft-landing: 200 games, won 90, lost 110, stuck at 400 s 0 (passed 90, finish() 0); 4458 actions (1143 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: over 200, glider 1195, none 641, climb 64, job 14, leaving 13, nobody 55, gone 122

@@ -1,0 +1,12 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 a floor 1 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a floor 1 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+FAIL: R8 a floor 5 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a floor 5 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+FAIL: R8 a floor 9 thick, heading 1: a full tunnel at height 100 (147 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a floor 9 thick, heading 1: it ends beyond the wall face (x 199.7, face 200)
+FAIL: R8 a floor 1 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a floor 5 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a floor 9 thick, heading -1: a full tunnel at height 100 (168 ground cells, rows 79..99, Tunnel: straight ahead through snow or soil.)
+855 checks passed, 9 failed

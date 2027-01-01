@@ -1,0 +1,39 @@
+now 1633 before 947 added-or-changed 702 removed 16
+fail on 2nd 375 pass on both 327
+unchanged checks failing on 2nd 0
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given on the top piece: taken and spent
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given on the top piece: a full tunnel at height N
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given on the top piece: it ends beyond the wall face
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given on the top piece: five more walk up and through, N of N, N steps fallen or turned
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given at the very end: taken and spent
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given at the very end: a full tunnel at height N
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given at the very end: it ends beyond the wall face
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given at the very end: five more walk up and through, N of N, N steps fallen or turned
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given before the stair: taken and spent
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given before the stair: a full tunnel at height N
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given before the stair: it ends beyond the wall face
+18 RN a wall cut back N, N rows below the feet, gap N, heading N, given before the stair: five more walk up and through, N of N, N steps fallen or turned
+6 RN a face leaning out N in N, gap N, heading N, given on the top piece: taken and spent
+6 RN a face leaning out N in N, gap N, heading N, given on the top piece: a full tunnel at height N
+6 RN a face leaning out N in N, gap N, heading N, given on the top piece: it ends beyond the wall face
+6 RN a face leaning out N in N, gap N, heading N, given at the very end: taken and spent
+6 RN a face leaning out N in N, gap N, heading N, given at the very end: a full tunnel at height N
+6 RN a face leaning out N in N, gap N, heading N, given at the very end: it ends beyond the wall face
+6 RN a face leaning out N in N, gap N, heading N, given before the stair: taken and spent
+6 RN a face leaning out N in N, gap N, heading N, given before the stair: a full tunnel at height N
+6 RN a face leaning out N in N, gap N, heading N, given before the stair: it ends beyond the wall face
+6 RN a brim N out and N deep, gap N, heading N: refused and kept, or bored through
+6 RN a brim N out and N deep, gap N, heading N: all bored through
+6 RN a real stair from N to a wall leaning out N in N, heading N: bored
+6 RN nothing but pieces N ahead when the wall goes, heading N: given back
+5 RN a real stair from N to a wall leaning out N in N, heading N: refused as noWall, kept, nothing changed; got noWall
+4 RN a floor N thick and a wall N thick, heading N, given N before it: taken, spent, and the wall is bored away
+4 RN a guard N short of the stair end, heading N: given back
+4 RN a guard N short of the stair end, heading N: no piece laid, nothing cut
+4 RN a builder N short of the stair end, heading N: given back
+4 RN a builder N short of the stair end, heading N: no piece laid, nothing cut
+4 RN gap N and a builder adds to the stair, heading N: the builder lays one piece
+2 RN gap N and the stair lengthened by N, heading N: lays only what is still missing
+1 RN random rooms reach both boring and piece laying: N of N taken , refused nothing N, noWall N, hard N
+1 RN random rooms: the count never above what the level gives
+removed: [('R8 a floor 1 thick, heading 1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 1 thick, heading 1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 5 thick, heading 1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 5 thick, heading 1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 9 thick, heading 1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 9 thick, heading 1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 10 thick, heading 1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 10 thick, heading 1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 1 thick, heading -1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 1 thick, heading -1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 5 thick, heading -1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 5 thick, heading -1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 9 thick, heading -1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 9 thick, heading -1, given 3 before the wall: as before rules 8', 1), ('R8 a floor 10 thick, heading -1, given 60 before the wall: as before rules 8', 1), ('R8 a floor 10 thick, heading -1, given 3 before the wall: as before rules 8', 1)]

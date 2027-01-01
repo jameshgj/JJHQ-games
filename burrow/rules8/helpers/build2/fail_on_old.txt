@@ -1,0 +1,26 @@
+FAIL: R8 held, a dig on a piece 3 above the ground: no carve takes pieces without ground (3 of 64 did)
+FAIL: R8 held, a tunnel with pieces leaning across its way, heading 1: no carve takes pieces without ground (4 of 44 did)
+FAIL: R8 held, a slant through a piece into ground, heading 1: no carve takes pieces without ground (7 of 71 did)
+FAIL: R8 held, a dig through two courses of pieces, heading 1: no carve takes pieces without ground (6 of 66 did)
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading 1: no carve takes pieces without ground (2 of 42 did)
+FAIL: R8 held, a tunnel with pieces leaning across its way, heading -1: no carve takes pieces without ground (4 of 44 did)
+FAIL: R8 held, a slant through a piece into ground, heading -1: no carve takes pieces without ground (7 of 71 did)
+FAIL: R8 held, a dig through two courses of pieces, heading -1: no carve takes pieces without ground (6 of 66 did)
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading -1: no carve takes pieces without ground (2 of 42 did)
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading 1: the pieces all stand (6 cells gone)
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading -1: the pieces all stand (6 cells gone)
+FAIL: R8 held, a second digger takes the thin floor under the pieces first: the pieces all stand (28 cells gone)
+FAIL: R8 held, the wall turns to ice, heading 1: the pieces stay, given back (18 cells gone, 4/4)
+FAIL: R8 held, the level's edge is met, heading 1: the pieces stay, given back (edge, 6 cells gone, 4/4)
+FAIL: R8 held, the wall turns to ice, heading -1: the pieces stay, given back (18 cells gone, 4/4)
+FAIL: R8 held, the level's edge is met, heading -1: the pieces stay, given back (edge, 6 cells gone, 4/4)
+FAIL: R8 held, the pieces are cut by another, heading 1: held, then cut by the other
+FAIL: R8 held, the pieces are cut by another and laid again, heading 1: held, then cut by the other
+FAIL: R8 held, the pieces are cut by another, heading -1: held, then cut by the other
+FAIL: R8 held, the pieces are cut by another and laid again, heading -1: held, then cut by the other
+FAIL: R8 held, the wall is gone before the job reaches it, heading 1: the pieces stay, given back (18 cells gone, 4/4)
+FAIL: R8 held, the wall is gone before the job reaches it, heading -1: the pieces stay, given back (18 cells gone, 4/4)
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading 1: given back there (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading 1: no piece laid, nothing cut, it walks on off the end (5 events, walk y 100)
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading -1: given back there (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading -1: no piece laid, nothing cut, it walks on off the end (2 events, walk y 100)

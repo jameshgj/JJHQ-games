@@ -1,0 +1,17 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: the piece is laid and leaves the ground under it as it was (8 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: the piece is laid and leaves the ground under it as it was (12 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: the piece is laid and leaves the ground under it as it was (3 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: the piece is laid and leaves the ground under it as it was (8 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: the piece is laid and leaves the ground under it as it was (12 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: the piece is laid and leaves the ground under it as it was (4 cells changed)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: the piece is laid and leaves the ground under it as it was (3 cells changed)
+933 checks passed, 14 failed

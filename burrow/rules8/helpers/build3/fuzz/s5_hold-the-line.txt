@@ -1,0 +1,2 @@
+hold-the-line: 200 games, won 40, lost 139, stuck at 400 s 21 (passed 41, finish() 1); 3287 actions (465 jobs taken, 205 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: gone 150, over 190, guard 54, none 1415, building 46, climb 48, nobody 44, job 9, falling 8

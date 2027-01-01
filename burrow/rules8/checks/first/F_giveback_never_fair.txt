@@ -1,0 +1,20 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: dig: pieces laid across it before it took ground: given back, 3/4 fall
+FAIL: tunnel: pieces laid across it before it took ground: given back, 3/4 walk
+FAIL: R8 the one that removed nothing is given back, once, with the line; the other is not (2/4, Dig: straight down, until it breaks through or meets ice or stone. | Dig: straight down, until it breaks through or meets ice or stone.)
+FAIL: R8 the one that removed nothing is given back, once, with the line; the other is not (2/4, Dig: straight down, until it breaks through or meets ice or stone. | Dig: straight down, until it breaks through or meets ice or stone.)
+FAIL: R8 two tunnels, one 0 behind the other, heading 1: none is spent having removed nothing (2 spent, 1 cut ground)
+FAIL: R8 two tunnels, one 0 behind the other, heading -1: none is spent having removed nothing (2 spent, 1 cut ground)
+FAIL: R8 the wall 20 ahead is carved away before it gets there, heading 1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 the wall 20 ahead is carved away before it gets there, heading -1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading 1: the first is given back, the other spent (2/4)
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading -1: the first is given back, the other spent (2/4)
+FAIL: R8 held, a second digger takes the thin floor under the pieces first: the first is given back, the other spent (2/4)
+FAIL: R8 held, the wall turns to ice, heading 1: the pieces stay, given back (0 cells gone, 3/4)
+FAIL: R8 held, the level's edge is met, heading 1: the pieces stay, given back (edge, 0 cells gone, 3/4)
+FAIL: R8 held, the wall turns to ice, heading -1: the pieces stay, given back (0 cells gone, 3/4)
+FAIL: R8 held, the level's edge is met, heading -1: the pieces stay, given back (edge, 0 cells gone, 3/4)
+FAIL: R8 held, the wall is gone before the job reaches it, heading 1: the pieces stay, given back (0 cells gone, 3/4)
+FAIL: R8 held, the wall is gone before the job reaches it, heading -1: the pieces stay, given back (0 cells gone, 3/4)
+930 checks passed, 17 failed

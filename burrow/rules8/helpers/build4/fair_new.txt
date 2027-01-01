@@ -1,0 +1,36 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+random rooms: 135 of 400 taken (135 bored through, 0 given back, a piece laid in 115), refused nothing 151, noWall 43, hard 71
+FAIL: R8 a wall 1 thick, a pit 8 wide, on the flat, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, on the flat, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, on the flat, heading 1: taken and cut through, out into the gap; 15 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, on the flat, heading 1: taken and cut through, out into the gap; 10 of 20 wrong: 26+0 refused noWall; 26+0.25 refused noWall; 26+0.5 refused noWall; 26+0.75 refused noWall
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 0, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 0, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 0, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 0, heading 1: taken and cut through, out into the gap; 15 of 20 wrong: 22+0 refused nothing; 22+0.25 refused nothing; 22+0.5 refused nothing; 22+0.75 refused nothing
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 3, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 3, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 3, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 3, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 8, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 8, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 8, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 8, heading 1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 1 thick, a pit 8 wide, on the flat, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, on the flat, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, on the flat, heading -1: taken and cut through, out into the gap; 15 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, on the flat, heading -1: taken and cut through, out into the gap; 10 of 20 wrong: 26+0 refused noWall; 26+0.25 refused noWall; 26+0.5 refused noWall; 26+0.75 refused noWall
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 0, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 0, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 0, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 0, heading -1: taken and cut through, out into the gap; 15 of 20 wrong: 22+0 refused nothing; 22+0.25 refused nothing; 22+0.5 refused nothing; 22+0.75 refused nothing
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 3, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 3, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 3, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 3, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 1 thick, a pit 8 wide, stair gap 8, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 3 thick, a pit 8 wide, stair gap 8, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 5 thick, a pit 8 wide, stair gap 8, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+FAIL: R8 a wall 8 thick, a pit 8 wide, stair gap 8, heading -1: taken and cut through, out into the gap; 20 of 20 wrong: 3+0 refused noWall; 3+0.25 refused noWall; 3+0.5 refused noWall; 3+0.75 refused noWall
+2053 checks passed, 32 failed

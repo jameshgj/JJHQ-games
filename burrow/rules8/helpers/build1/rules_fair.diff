@@ -1,0 +1,336 @@
+--- /home/claude/work/out/rules8/before/tests/rules_fair.mjs	2026-12-31 10:04:12.233024210 -0800
++++ tests/rules_fair.mjs	2026-12-31 13:13:27.903345286 -0800
+@@ -1331,5 +1331,333 @@
+   check(!bad.length, 'no stair piece goes without ground at the edge of the level: ' + bad.length + ' starts, ' + bad.slice(0, 4).join(' '));
+ }
+ 
++// ------------------------------------------------------------------ rules 8: helpers
++const R8_W = 320;
++const groundSum = (s) => s.grid.solid.reduce((a, v, c) => a + (v && !s.grid.stair[c] ? 1 : 0), 0);
++const groundAt = (s) => s.grid.solid.map((v, c) => (v && !s.grid.stair[c] ? 1 : 0));
++// ground cells gone since `was`: how many, and the box they lay in
++function gone(s, was) {
++  const g = {n: 0, i0: 1e9, i1: -1, j0: 1e9, j1: -1}, w = s.level.size.w;
++  was.forEach((v, c) => {
++    if (!v || s.grid.solid[c]) return;
++    const i = c % w, j = (c - i) / w;
++    g.n++; g.i0 = Math.min(g.i0, i); g.i1 = Math.max(g.i1, i); g.j0 = Math.min(g.j0, j); g.j1 = Math.max(g.j1, j);
++  });
++  return g;
++}
++// A whole stair heading dir on the flat floor, and a wall 40 thick `gap` columns beyond its high end (null: no wall).
++// foot: where it starts; end: its last column; top: the height of the feet on the top piece; face: the wall's near side.
++function toWall(dir, gap, v = 1, under = 100) {
++  const s = empty(), w = R8_W, foot = dir > 0 ? 60 : 260;
++  stamp(s, foot, dir);
++  let end = dir > 0 ? -1 : w, top = 1e9;
++  s.grid.stair.forEach((v2, c) => { if (v2) { const i = c % w; end = dir > 0 ? Math.max(end, i) : Math.min(end, i); top = Math.min(top, (c - i) / w); } });
++  const t = {s, dir, foot, end, top, face: null};
++  if (gap !== null) {
++    const near = end + dir * (gap + 1);                 // the wall's first column
++    box(s, dir > 0 ? near : near - 39, 20, dir > 0 ? near + 40 : near + 1, under, v);
++    t.face = dir > 0 ? near : near + 1;
++  }
++  return t;
++}
++// a walker facing the wall, `back` units short of the stair's high end: on whatever stair or ground is there
++function onStair(t, back) {
++  const x = (t.dir > 0 ? t.end + 1 : t.end) - t.dir * back;
++  let y = 0;
++  while (y < 100 && !isStair(t.s, x - t.dir * 0.01, y + 0.5)) y++;
++  return put(t.s, x - t.dir * 0.01, t.dir, y);
++}
++const beforeStair = (t, d = 20) => put(t.s, t.foot - t.dir * d, t.dir, 100);
++// Give the walker a tunnel and see it through: taken, spent once, a full tunnel through the wall at the top piece's height.
++function bores(t, b, what, floorAt = t.top) {
++  const {s, dir, face} = t, n = s.counts.tunnel, was = groundAt(s);
++  const ok = give(s, b, 'tunnel');
++  check(ok === true && s.counts.tunnel === n - 1, what + ': taken and spent, got ' + (ok ? 'taken' : s.refusal.code));
++  until(s, () => !b.aim && b.state !== 'tunnel', 30);
++  const g = gone(s, was);
++  check(g.n >= 40 * 21 && g.j0 === floorAt - 21 && g.j1 === floorAt - 1 && s.counts.tunnel === n - 1,
++    what + ': a full tunnel at height ' + floorAt + ' (' + g.n + ' ground cells, rows ' + g.j0 + '..' + g.j1 + ', ' + s.say + ')');
++  check(b.alive && (b.x - face) * dir > 0, what + ': it ends beyond the wall face (x ' + b.x.toFixed(1) + ', face ' + face + ')');
++}
++// five more, set down before the foot of the stair: all up it and through, none down a gap on the way
++function followers(t, what) {
++  const {s, dir, face, top} = t, band = [];
++  for (let k = 0; k < 5; k++) band.push(beforeStair(t, 8 + 3 * k));
++  let fell = 0;
++  const through = new Set();
++  until(s, () => {
++    for (const b of band) {
++      const past = (b.x - face) * dir;
++      if (past < 0 && (b.state === 'fall' || b.dir !== dir)) fell++;
++      if (past > 30 && b.dir === dir) through.add(b);
++    }
++    return through.size === 5;
++  }, 30);
++  check(through.size === 5 && !fell, what + ': five more walk up and through, ' + through.size + ' of 5, ' + fell + ' steps fallen or turned');
++}
++// refused, kept and nothing changed
++function keeps8(t, b, code, what) {
++  const {s} = t, n = s.counts.tunnel, lem = JSON.stringify(b), grid = () => Buffer.from([...s.grid.solid, ...s.grid.stair, ...s.grid.wood]).toString('base64'), was = grid();
++  const ok = give(s, b, 'tunnel');
++  check(!ok && s.refusal.code === code && s.refusal.text === REFUSAL[code] && s.counts.tunnel === n && JSON.stringify(b) === lem && grid() === was,
++    what + ': refused as ' + code + ', kept, nothing changed; got ' + (ok ? 'taken' : s.refusal.code));
++}
++// count, per lemming, the ground cells it cuts: a dug box is reported inside the turn of the lemming that cuts it, and
++// every turn begins by moving on that lemming's clock
++function whoCuts(s) {
++  const took = new Map(), lines = [];
++  let turn = null, was = groundAt(s);
++  for (const b of s.lems) { let t = b.t; Object.defineProperty(b, 't', {enumerable: true, get: () => t, set: (v) => { t = v; turn = b; }}); }
++  s.emit = (type) => {
++    if (type === 'say') lines.push(s.say);
++    if (type !== 'dug') return;
++    const now = groundAt(s);
++    let n = 0;
++    for (let c = 0; c < now.length; c++) if (was[c] && !now[c]) n++;
++    was = now;
++    took.set(turn, (took.get(turn) ?? 0) + n);
++  };
++  return {took: (b) => took.get(b) ?? 0, lines};
++}
++const GIVEN = (job) => 'It never reached the ' + (job === 'tunnel' ? 'wall' : 'spot') + ', so the ' + job + ' is given back.';
++
++// ------------------------------------------------------------------ rules 8, A: a stair up to a wall, flush against it
++for (const dir of [1, -1]) {
++  const way = 'R8 flush, heading ' + dir;
++  for (const [place, make] of [['on the top piece', (t) => onStair(t, 5)], ['on a lower piece', (t) => onStair(t, 62)], ['on the ground before the stair', (t) => beforeStair(t)]]) {
++    const t = toWall(dir, 0);
++    let laidMore = 0;
++    t.s.emit = (type) => { if (type === 'step') laidMore++; };
++    const b = make(t);
++    bores(t, b, way + ', given ' + place);
++    check(laidMore === 0, way + ', given ' + place + ': no piece is laid where the stair already meets the wall');
++  }
++}
++
++// ------------------------------------------------------------------ rules 8, B: a stair that stops short of the wall
++// (the stair is laid whole by a builder on open floor and stamped in; the wall is then set the given gap beyond its end)
++for (const dir of [1, -1]) for (const gap of [1, 3, 5, 7, 9, 10]) for (const [place, make] of [['on the top piece', (t) => onStair(t, 5)], ['before the stair', (t) => beforeStair(t)]]) {
++  const t = toWall(dir, gap), {s, end, top} = t, what = 'R8 gap ' + gap + ', heading ' + dir + ', given ' + place;
++  const snap = () => ({solid: s.grid.solid.slice(), stair: s.grid.stair.slice(), wood: s.grid.wood.slice()});
++  const was = snap(), changed = [];
++  let pieces = 0, at = null;
++  const diff = () => { const out = []; for (let c = 0; c < was.solid.length; c++) if (was.solid[c] !== s.grid.solid[c] || was.stair[c] !== s.grid.stair[c] || was.wood[c] !== s.grid.wood[c]) out.push(c); return out; };
++  s.emit = (type) => { if (type === 'step') { pieces++; changed.push(...diff()); at = snap(); } if (type === 'dug' && !at.dug) at.dug = true; };
++  const b = make(t);
++  bores(t, b, what);
++  const cols = new Set(changed.map((c) => c % R8_W)), rows = new Set(changed.map((c) => (c - c % R8_W) / R8_W));
++  const want = [...Array(gap).keys()].map((k) => end + dir * (k + 1));
++  check(pieces === 1 && changed.length === gap * 5 && want.every((i) => cols.has(i)) && cols.size === gap &&
++    Math.min(...rows) === top && Math.max(...rows) === top + 4 && changed.every((c) => !was.solid[c] && at.stair[c] && at.solid[c]),
++    what + ': one piece, new stair cells in exactly the gap columns at rows ' + top + '..' + (top + 4) + ' (' + pieces + ' pieces, ' + changed.length + ' cells, columns ' + [...cols].sort((a, c) => a - c).join(' ') + ')');
++  followers(t, what);
++}
++// nothing in the world changes on the way: only when it stands at the end of the stair is the piece laid, then the tunnel starts
++for (const dir of [1, -1]) {
++  const t = toWall(dir, 6), {s} = t, b = beforeStair(t), was = stairCells(s), g = groundSum(s), what = 'R8 gap 6 on the way, heading ' + dir;
++  const events = [];
++  s.emit = (type) => { if (type === 'step' || type === 'dug') events.push({type, x: b.x, aim: b.aim && {...b.aim}}); };
++  check(give(s, b, 'tunnel') === true && b.state === 'walk' && b.aim?.sill === true && stairCells(s) === was && groundSum(s) === g,
++    what + ': taken, walking to the stair end, nothing laid or cut yet');
++  until(s, () => b.state === 'tunnel', 30);
++  check(events.length >= 1 && events[0].type === 'step' && Math.abs(events[0].x - (dir > 0 ? t.end + 1 : t.end)) <= 0.5,
++    what + ': the piece is laid with the lemming at the stair end, before any digging (' + events[0]?.type + ' at ' + events[0]?.x.toFixed(1) + ')');
++}
++// given by a walker that already stands at the very end of the stair: the piece is laid in the next step
++for (const dir of [1, -1]) {
++  const t = toWall(dir, 8), {s, top} = t, b = onStair(t, 0.4), was = stairCells(s), what = 'R8 at the very end of the stair, heading ' + dir;
++  const ok = give(s, b, 'tunnel');
++  check(ok && b.aim?.sill === true && b.aim.x === b.x && stairCells(s) === was, what + ': taken with its place where it stands, got ' + (ok ? JSON.stringify(b.aim) : s.refusal.code));
++  step(s, DT);
++  check(stairCells(s) === was + 40 && b.aim?.job === 'tunnel' && !b.aim.sill && b.y === top, what + ': one step later the piece is across (' + (stairCells(s) - was) + ' cells)');
++  until(s, () => !b.aim && b.state !== 'tunnel', 20);
++  check((b.x - t.face) * dir > 0 && b.alive, what + ': and it tunnels through');
++}
++// stairs a builder really built up to a tall wall, from several starting places (whatever gap each leaves)
++for (const dir of [1, -1]) {
++  const gaps = [], bad = [];
++  for (let from = 60; from <= 150; from += 3) {
++    const s = empty(), face = dir > 0 ? 200 : 120;
++    box(s, dir > 0 ? face : face - 40, 0, dir > 0 ? face + 40 : face, 100, 1);
++    const q = laid(s, dir > 0 ? from : 320 - from, dir);
++    let end = dir > 0 ? -1 : R8_W;
++    s.grid.stair.forEach((v, c) => { if (v) end = dir > 0 ? Math.max(end, c % R8_W) : Math.min(end, c % R8_W); });
++    const gap = dir > 0 ? face - end - 1 : end - face;
++    if (q.q >= 12 || q.q < 2) continue;
++    const t = {s, dir, face, end, top: q.y, foot: dir > 0 ? from : 320 - from}, b = onStair(t, 4), was = groundAt(s);
++    gaps.push(gap);
++    if (!give(s, b, 'tunnel')) { bad.push(from + ':gap ' + gap + ':' + s.refusal.code); continue; }
++    until(s, () => !b.aim && b.state !== 'tunnel', 30);
++    if (gone(s, was).n < 840) bad.push(from + ':gap ' + gap + ':' + gone(s, was).n + ' cells');
++  }
++  check(gaps.length >= 15 && new Set(gaps).size >= 5 && !bad.length,
++    'R8 real stairs up to a wall, heading ' + dir + ': ' + gaps.length + ' stairs with gaps ' + [...new Set(gaps)].sort((a, c) => a - c).join(' ') + ', all bored through; ' + bad.length + ' bad ' + bad.slice(0, 4).join(', '));
++}
++
++// a wall whose face is not upright, standing out under the stair's top, above the chest, or both (up-and-over's left wall
++// is like this), and a ledge or a lump standing free
++for (const dir of [1, -1]) for (const [gap, out, down, brow] of [[2, 1, 1, 0], [6, 2, 1, 0], [10, 1, 1, 0], [8, 3, 5, 0], [9, 4, 2, 0], [2, 1, 1, 1], [6, 0, 1, 2], [10, 1, 1, 1], [7, 3, 4, 3]]) {
++  const t = toWall(dir, gap), {s, top, face} = t, what = 'R8 a wall with a foot ' + out + ' out and ' + down + ' down, a brow ' + brow + ' out, gap ' + gap + ', heading ' + dir;
++  box(s, dir > 0 ? face - out : face, top + down, dir > 0 ? face : face + out, 100, 1);
++  box(s, dir > 0 ? face - brow : face, 20, dir > 0 ? face : face + brow, top - 13, 1);
++  const before = {wood: s.grid.wood.slice(), solid: s.grid.solid.slice(), stair: s.grid.stair.slice()};
++  let touched = -1;
++  s.emit = (type) => { if (type === 'step') touched = before.solid.reduce((a, v, c) => a + (v && !before.stair[c] && (s.grid.wood[c] !== before.wood[c] || s.grid.stair[c]) ? 1 : 0), 0); };
++  bores(t, onStair(t, 5), what);
++  check(touched === 0, what + ': the piece is laid and leaves the ground under it as it was (' + touched + ' cells changed)');
++  followers(t, what);
++}
++for (const dir of [1, -1]) {
++  const t = toWall(dir, 9), {s, end, top} = t;
++  box(s, dir > 0 ? end + 4 : end - 5, top + 3, dir > 0 ? end + 6 : end - 3, top + 6, 1);
++  keeps8(t, onStair(t, 5), 'noWall', 'R8 a ledge standing free in the gap, heading ' + dir);
++  for (const [what, y0, y1] of [['a lump at head height', top - 16, top - 12], ['a lump at chest height, low enough to pass', top - 7, top - 4]]) {
++    const u = toWall(dir, 9);
++    box(u.s, dir > 0 ? u.end + 4 : u.end - 5, y0, dir > 0 ? u.end + 6 : u.end - 3, y1, 1);
++    keeps8(u, onStair(u, 5), 'noWall', 'R8 ' + what + ' standing free in the gap, heading ' + dir);
++  }
++}
++
++// ------------------------------------------------------------------ rules 8, C and D: too far to a wall, or no wall at all
++for (const dir of [1, -1]) {
++  for (const gap of [11, 20, null]) for (const [place, make] of [['on the top piece', (t) => onStair(t, 5)], ['at the very end', (t) => onStair(t, 0.4)], ['before the stair', (t) => beforeStair(t)]]) {
++    const t = toWall(dir, gap);
++    keeps8(t, make(t), 'noWall', 'R8 ' + (gap === null ? 'a stair ending in the open' : 'gap ' + gap) + ', heading ' + dir + ', given ' + place);
++  }
++}
++
++// ------------------------------------------------------------------ rules 8, E: ice or stone at the top
++for (const dir of [1, -1]) for (const gap of [0, 1, 6, 10]) for (const [place, make] of [['on the top piece', (t) => onStair(t, 5)], ['before the stair', (t) => beforeStair(t)]]) {
++  const t = toWall(dir, gap, 3);
++  keeps8(t, make(t), 'hard', 'R8 ice, gap ' + gap + ', heading ' + dir + ', given ' + place);
++}
++
++// ------------------------------------------------------------------ rules 8, F: a wall a walker would drop through the stair at
++// (open beneath the stair: the wall hangs from above and reaches 13 below the top piece's height)
++for (const dir of [1, -1]) {
++  for (const [back, at] of [[14, 'at once'], [20, 'walking'], [50, 'walking']]) {
++    const probe = toWall(dir, 0);
++    const t = toWall(dir, 0, 1, probe.top + 13), what = 'R8 overhang, heading ' + dir + ', given ' + back + ' before it';
++    const scout = beforeStair(t), dropped = follow(t.s, scout, () => scout.state === 'fall' && scout.y > t.top + 9, 20);
++    check(dropped.done && !dropped.turned, what + ': a walker left alone drops through the stair there and goes on');
++    scout.alive = false;
++    const b = onStair(t, back), y = b.y;
++    bores(t, b, what, at === 'at once' ? y : t.top);
++  }
++}
++
++// ------------------------------------------------------------------ rules 8, G: turned by a guard on its way up
++for (const dir of [1, -1]) {
++  const t = toWall(dir, 5), {s} = t, b = beforeStair(t), n = s.counts.tunnel, was = stairCells(s), g = groundSum(s), what = 'R8 turned on its way, heading ' + dir;
++  const ok = give(s, b, 'tunnel');
++  const guard = onStair(t, 40);
++  give(s, guard, 'guard');
++  until(s, () => !b.aim, 20);
++  check(ok && guard.state === 'guard' && !b.aim && b.state === 'walk' && s.counts.tunnel === n && s.say === GIVEN('tunnel'),
++    what + ': a guard in its way, given back (' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
++  run(s, 3);
++  check(stairCells(s) === was && groundSum(s) === g, what + ': no piece laid and nothing cut');
++}
++
++// ------------------------------------------------------------------ rules 8, H: a thin floor is a floor
++for (const dir of [1, -1]) for (const thick of [1, 5, 9]) {
++  const s = empty(), face = dir > 0 ? 200 : 120, what = 'R8 a floor ' + thick + ' thick, heading ' + dir;
++  box(s, 4, 100 + thick, 316, 220, 0);
++  box(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 40 : face, 100, 1);
++  const b = put(s, face - dir * 60, dir);
++  bores({s, dir, face, top: 100}, b, what);
++}
++
++// ------------------------------------------------------------------ rules 8, I: nothing for nothing
++for (const dir of [1, -1]) {
++  const s = empty(), a = put(s, 160, dir), b = put(s, 160, dir), n = s.counts.dig, c = whoCuts(s);
++  check(give(s, a, 'dig') && give(s, b, 'dig') && s.counts.dig === n - 2, 'R8 two digs at the same spot: both taken');
++  until(s, () => a.state !== 'dig' && b.state !== 'dig', 30);
++  check(c.took(a) > 0 && c.took(b) === 0, 'R8 one does all the digging (' + c.took(a) + ', ' + c.took(b) + ')');
++  check(s.counts.dig === n - 1 && c.lines.filter((l) => l === GIVEN('dig')).length === 1,
++    'R8 the one that removed nothing is given back, once, with the line; the other is not (' + s.counts.dig + '/' + n + ', ' + c.lines.join(' | ') + ')');
++}
++for (const dir of [1, -1]) for (const behind of [0, 5]) {
++  const s = empty(), face = dir > 0 ? 200 : 120, what = 'R8 two tunnels, one ' + behind + ' behind the other, heading ' + dir;
++  box(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 40 : face, 100, 1);
++  const a = put(s, face - dir * 8, dir), b = put(s, face - dir * (8 + behind), dir), n = s.counts.tunnel, c = whoCuts(s);
++  check(give(s, a, 'tunnel') && give(s, b, 'tunnel'), what + ': both taken');
++  until(s, () => a.state !== 'tunnel' && b.state !== 'tunnel', 30);
++  const spent = n - s.counts.tunnel, cutters = [a, b].filter((l) => c.took(l) > 0).length;
++  // side by side the second has only air; 5 behind, it cuts what the first left when that one came out into the open
++  check(c.took(a) + c.took(b) === 840 && (behind ? c.took(b) > 0 : c.took(b) === 0), what + ': bored through between them (' + c.took(a) + ' + ' + c.took(b) + ')');
++  check(spent === cutters && spent === (behind ? 2 : 1) && c.lines.filter((l) => l === GIVEN('tunnel')).length === 2 - spent,
++    what + ': none is spent having removed nothing (' + spent + ' spent, ' + cutters + ' cut ground)');
++}
++for (const dir of [1, -1]) {
++  const s = empty(), face = dir > 0 ? 200 : 120, what = 'R8 the wall 20 ahead is carved away before it gets there, heading ' + dir;
++  box(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 40 : face, 100, 1);
++  const b = put(s, face - dir * 20, dir), n = s.counts.tunnel;
++  check(give(s, b, 'tunnel') === true && b.state === 'tunnel', what + ': begun at once');
++  carve(s, dir > 0 ? face : face - 40, 40, dir > 0 ? face + 39.99 : face - 0.01, 99.99);
++  until(s, () => b.state !== 'tunnel', 20);
++  check(s.counts.tunnel === n && s.say === GIVEN('tunnel'), what + ': given back (' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
++}
++for (const job of ['dig', 'tunnel', 'slant']) {
++  const s = empty(), n = s.counts[job];
++  if (job === 'tunnel') box(s, 200, 40, 240, 100, 1);
++  const b = put(s, job === 'tunnel' ? 190 : 100), c = whoCuts(s);
++  give(s, b, job);
++  until(s, () => b.state !== job, 40);
++  run(s, 1);
++  check(c.took(b) > 0 && s.counts[job] === n - 1 && !c.lines.some((l) => /given back/.test(l)), 'R8 a ' + job + ' that takes ground is not given back (' + c.took(b) + ' cells)');
++}
++
++// ------------------------------------------------------------------ rules 8, J: two tunnels from a stair top with air beneath
++// (The fuzz, seed 5900532 on an earlier level 9: floor at 360, the wall's face at 363, stair rows 345..349 up to it.)
++{
++  const room = () => {
++    const w = 480, h = 420, cells = new Uint8Array(w * h);
++    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (j >= 360 || (i >= 363 && i < 403 && j >= 300)) cells[j * w + i] = 1;
++    const s = createGame({size: {w, h}, total: 2, need: 1, jobs: {tunnel: 2}, spawn: {x: 160, y: 345, dir: 1, first: 1e9, every: 1},
++      backLimit: 0, door: {x: 20, y: 100}, text: {start: '', allHome: ''}}, cells);
++    s.spawned = 2; s.home = 1;
++    for (let j = 345; j <= 349; j++) for (let i = 290; i < 363; i++) s.grid.solid[j * w + i] = s.grid.stair[j * w + i] = s.grid.wood[j * w + i] = 1;
++    return s;
++  };
++  for (const dt of [1 / 30, 1 / 60, 0.0127]) for (const [xa, xb] of [[312.86, 320], [355.86, 355.74], [320, 355.86]]) {
++    const s = room(), a = put(s, xa, 1, 345), b = put(s, xb, 1, 345), n = s.counts.tunnel, c = whoCuts(s);
++    const what = 'R8 5900532 from ' + xa + ' and ' + xb + ', steps of ' + dt.toFixed(4);
++    const took = give(s, a, 'tunnel') && give(s, b, 'tunnel');
++    for (let i = 0; i < 2000 && (a.aim || b.aim || a.state === 'tunnel' || b.state === 'tunnel' || i < 2); i++) step(s, dt);
++    const spent = n - s.counts.tunnel, cutters = [a, b].filter((l) => c.took(l) > 0).length;
++    check(took && c.took(a) + c.took(b) >= 840, what + ': the whole wall is bored through (' + c.took(a) + ' + ' + c.took(b) + ' cells)');
++    check(spent === cutters && spent >= 1, what + ': none spent for nothing (' + spent + ' spent, ' + cutters + ' cut ground)');
++  }
++  for (const dt of [1 / 30, 1 / 60, 0.0127, 0.0125]) {
++    const s = room(), b = put(s, 355.86, 1, 345), n = s.counts.tunnel, c = whoCuts(s);
++    const ok = give(s, b, 'tunnel');
++    for (let i = 0; i < 2000 && (b.aim || b.state === 'tunnel'); i++) step(s, dt);
++    check(ok && c.took(b) >= 840 && s.counts.tunnel === n - 1, 'R8 5900532 one lemming 7 short, steps of ' + dt.toFixed(4) + ': bored through (' + c.took(b) + ' cells)');
++  }
++}
++
++// ------------------------------------------------------------------ rules 8, K: a slant is as it was
++// (the numbers are those of the rules before rules 8, got by running these same cases against them)
++{
++  const cases = {
++    'on a thin floor': (s) => { box(s, 4, 105, 316, 220, 0); return put(s, 100); },
++    'on a stair top over air': (s) => { twigs(s, 80, 70, 200, 75); return put(s, 100, 1, 70); },
++    'on a stair over ground': (s) => { twigs(s, 80, 96, 200, 100); return put(s, 100, 1, 96); },
++    'on a stair top against a wall, air beneath': (s) => { twigs(s, 80, 70, 150, 75); box(s, 150, 20, 190, 100, 1); return put(s, 144, 1, 70); },
++    'on a stair top against a wall it can follow down': (s) => { twigs(s, 80, 70, 150, 75); box(s, 150, 20, 230, 100, 1); return put(s, 146, 1, 70); }
++  };
++  const was = {'on a thin floor': [true, 1, 71, 0, 'walk', 171.4, 220], 'on a stair top over air': [false, 0, 0, 0, 'walk', 196, 70],
++    'on a stair over ground': [true, 1, 718, 116, 'slant', 136, 132.00000000000136], 'on a stair top against a wall, air beneath': [true, 1, 44, 6, 'walk', 72.5, 100],
++    'on a stair top against a wall it can follow down': [true, 1, 88, 4, 'walk', 74.5, 100]};
++  for (const [name, make] of Object.entries(cases)) {
++    const s = empty(), b = make(s), n = s.counts.slant, g = groundSum(s), t = stairCells(s);
++    const ok = give(s, b, 'slant');
++    run(s, 4);
++    const got = [ok, n - s.counts.slant, g - groundSum(s), t - stairCells(s), b.state, +b.x.toFixed(1), b.y];
++    check(JSON.stringify(got) === JSON.stringify(was[name]), 'R8 a slant ' + name + ' is as before: ' + JSON.stringify(got) + ', was ' + JSON.stringify(was[name]));
++  }
++}
++
+ console.log(passed + ' checks passed, ' + failed + ' failed');
+ process.exit(failed ? 1 : 0);

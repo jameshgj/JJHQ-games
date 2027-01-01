@@ -1,0 +1,4 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: dig on to a stair 1 below: the stair stays, the digger lands on it and walks on (walk y 220, 0 cells cut)
+946 checks passed, 1 failed

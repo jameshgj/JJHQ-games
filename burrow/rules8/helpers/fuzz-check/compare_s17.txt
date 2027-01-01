@@ -1,0 +1,40 @@
+dig-down | counts identical
+    orig failed games 0 []
+    mended failed games 3 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 3 games [seed 1700089 a]']
+     dig-down: 1000 games, won 446, lost 38, stuck at 400 s 516 (passed 450, finish() 15); 52312 actions (2274 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+stand-guard | counts identical
+    orig failed games 0 []
+    mended failed games 33 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 33 games [seed 1700448 a]']
+     stand-guard: 1000 games, won 198, lost 690, stuck at 400 s 112 (passed 212, finish() 15); 23127 actions (2054 jobs taken, 1157 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+soft-landing | counts identical
+    orig failed games 0 []
+    mended failed games 0 []
+     soft-landing: 1000 games, won 474, lost 526, stuck at 400 s 0 (passed 474, finish() 11); 25525 actions (5861 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+turn-back | counts identical
+    orig failed games 0 []
+    mended failed games 0 []
+     turn-back: 1000 games, won 345, lost 369, stuck at 400 s 286 (passed 358, finish() 16); 37021 actions (2618 jobs taken, 1172 releases); stuck flag withdrawn without help in 1 games; guards that fell 19; failed games 0
+level1 | counts identical
+    orig failed games 0 []
+    mended failed games 10 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 9 games [seed 1700470 a]', 'FAIL stair pieces went and no ground with them or after in 1 games [seed 1700319 a]']
+     level1: 1000 games, won 167, lost 159, stuck at 400 s 674 (passed 181, finish() 22); 62427 actions (11107 jobs taken, 986 releases); stuck flag withdrawn without help in 0 games; guards that fell 34; failed games 0
+up-and-over | counts identical
+    orig failed games 0 []
+    mended failed games 0 []
+     up-and-over: 1000 games, won 524, lost 22, stuck at 400 s 454 (passed 566, finish() 22); 49806 actions (2321 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+hold-the-line | counts identical
+    orig failed games 0 []
+    mended failed games 0 []
+     hold-the-line: 1000 games, won 203, lost 737, stuck at 400 s 60 (passed 209, finish() 12); 19008 actions (2401 jobs taken, 1095 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+two-ways-down | counts identical
+    orig failed games 0 []
+    mended failed games 41 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 41 games [seed 1700685 a]']
+     two-ways-down: 1000 games, won 200, lost 30, stuck at 400 s 770 (passed 200, finish() 23); 59983 actions (5703 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+long-way-round | counts identical
+    orig failed games 1 ['FAIL stair pieces went and no ground with them or after in 1 games [seed 1700358 a]']
+    mended failed games 13 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 13 games [seed 1700397 a]']
+     long-way-round: 1000 games, won 191, lost 590, stuck at 400 s 219 (passed 196, finish() 16); 32297 actions (3356 jobs taken, 988 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 1
+home-before-dark | counts identical
+    orig failed games 0 []
+    mended failed games 15 ['FAIL a spent Dig, Tunnel or Slant removed no ground in 15 games [seed 1700533 a]']
+     home-before-dark: 1000 games, won 222, lost 400, stuck at 400 s 378 (passed 229, finish() 19); 47526 actions (4675 jobs taken, 1065 releases); stuck flag withdrawn without help in 0 games; guards that fell 2; failed games 0

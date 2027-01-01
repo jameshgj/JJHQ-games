@@ -1,0 +1,216 @@
+GIVE 41.867 slant lem 8 at 3.295 172 dir 1 -> state slant aim None
+41.9 CARVE lem@3.295,172 slant box i3..10 j151..172 ground 2 stair 0 [g:2 cells i 3..4 j 172..172]
+42 CARVE lem@4.195,172.9 slant box i4..11 j152..173 ground 5 stair 0 [g:5 cells i 4..8 j 173..173]
+42.1 CARVE lem@5.245,173.95 slant box i5..12 j153..174 ground 5 stair 0 [g:5 cells i 5..9 j 174..174]
+42.233 CARVE lem@6.295,175 slant box i6..13 j154..175 ground 4 stair 36 [g:4 cells i 6..9 j 175..175] [s:36 cells i 6..13 j 171..175]
+42.233 endsAtStair lem@6.445,175.15 inBox=stair box x6.595..13.595 y154.3..175.29 -> bite cut dry t=0.10 (first twig t=0.02) drybox x7.35..14.35 y155.05..176.04 ground:3 cells i 7..9 j 176..176 [(7, 176), (8, 176), (9, 176)]
+42.233 CARVE lem@6.445,175.15 slant box i6..13 j154..175 ground 0 stair 25 [s:25 cells i 9..13 j 170..174]
+42.3 endsAtStair lem@6.895,175.6 inBox=stair box x7.045..14.045 y154.75..175.74 -> bite cut dry t=0.06 (first twig t=0.02) drybox x7.44..14.44 y155.14..176.13 ground:3 cells i 7..9 j 176..176 [(7, 176), (8, 176), (9, 176)]
+42.3 CARVE lem@6.895,175.6 slant box i7..14 j154..175 ground 0 stair 6 [s:6 cells i 14..14 j 170..175]
+42.333 CARVE lem@7.195,175.9 slant box i7..14 j155..176 ground 3 stair 0 [g:3 cells i 7..9 j 176..176]
+42.4 endsAtStair lem@7.945,176.65 inBox=stair box x8.095..15.095 y155.8..176.79 -> bite cut dry t=0.04 (first twig t=0.02) drybox x8.31..15.31 y156.01..177.00 ground:2 cells i 8..9 j 177..177 [(8, 177), (9, 177)]
+42.4 CARVE lem@7.945,176.65 slant box i8..15 j155..176 ground 0 stair 6 [s:6 cells i 15..15 j 170..175]
+42.433 CARVE lem@8.245,176.95 slant box i8..15 j156..177 ground 2 stair 0 [g:2 cells i 8..9 j 177..177]
+42.533 endsAtStair lem@8.995,177.7 inBox=stair box x9.145..16.145 y156.85..177.84 -> bite cut dry t=0.04 (first twig t=0.02) drybox x9.36..16.36 y157.06..178.05 ground:1 cells i 9..9 j 178..178 [(9, 178)]
+42.533 CARVE lem@8.995,177.7 slant box i9..16 j156..177 ground 0 stair 6 [s:6 cells i 16..16 j 170..175]
+42.567 CARVE lem@9.295,178 slant box i9..16 j157..178 ground 1 stair 0 [g:1 cells i 9..9 j 178..178]
+42.633 endsAtStair lem@9.895,178.6 inBox=stair box x10.045..17.045 y157.75..178.74 -> bite cut dry t=0.50 (first twig t=0.02) drybox x14.40..21.40 y162.10..183.09 ground:8 cells i 14..21 j 183..183 [(14, 183), (15, 183), (16, 183), (17, 183), (18, 183), (19, 183)]
+42.633 CARVE lem@9.895,178.6 slant box i10..17 j157..178 ground 0 stair 5 [s:5 cells i 17..17 j 170..174]
+42.733 endsAtStair lem@10.945,179.65 inBox=stair box x11.095..18.095 y158.8..179.79 -> bite cut dry t=0.50 (first twig t=0.02) drybox x15.45..22.45 y163.15..184.14 ground:8 cells i 15..22 j 184..184 [(15, 184), (16, 184), (17, 184), (18, 184), (19, 184), (20, 184)]
+42.733 CARVE lem@10.945,179.65 slant box i11..18 j158..179 ground 0 stair 5 [s:5 cells i 18..18 j 170..174]
+42.867 endsAtStair lem@11.995,180.7 inBox=stair box x12.145..19.145 y159.85..180.84 -> bite cut dry t=0.48 (first twig t=0.02) drybox x16.32..23.32 y164.02..185.01 ground:8 cells i 16..23 j 185..185 [(16, 185), (17, 185), (18, 185), (19, 185), (20, 185), (21, 185)]
+42.867 CARVE lem@11.995,180.7 slant box i12..19 j159..180 ground 0 stair 5 [s:5 cells i 19..19 j 170..174]
+42.967 endsAtStair lem@12.895,181.6 inBox=stair box x13.045..20.045 y160.75..181.74 -> bite cut dry t=0.46 (first twig t=0.02) drybox x17.04..24.04 y164.74..185.73 ground:1 cells i 24..24 j 185..185 [(24, 185)]
+42.967 CARVE lem@12.895,181.6 slant box i13..20 j160..181 ground 0 stair 5 [s:5 cells i 20..20 j 170..174]
+43.067 endsAtStair lem@13.945,182.65 inBox=stair box x14.095..21.095 y161.8..182.79 -> bite cut dry t=0.50 (first twig t=0.02) drybox x18.45..25.45 y166.15..187.14 ground:2 cells i 24..25 j 187..187 [(24, 187), (25, 187)]
+43.067 CARVE lem@13.945,182.65 slant box i14..21 j161..182 ground 0 stair 5 [s:5 cells i 21..21 j 170..174]
+43.1 endsAtStair lem@14.095,182.8 inBox=stair box x14.245..21.245 y161.95..182.94 -> bite cut dry t=0.48 (first twig t=0.02) drybox x18.42..25.42 y166.12..187.11 ground:2 cells i 24..25 j 187..187 [(24, 187), (25, 187)]
+43.1 CARVE lem@14.095,182.8 slant box i14..21 j161..182 ground 0 stair 15 [s:15 cells i 19..21 j 167..171]
+43.2 endsAtStair lem@14.995,183.7 inBox=stair box x15.145..22.145 y162.85..183.84 -> bite cut dry t=0.48 (first twig t=0.02) drybox x19.32..26.32 y167.02..188.01 ground:3 cells i 24..26 j 188..188 [(24, 188), (25, 188), (26, 188)]
+43.2 CARVE lem@14.995,183.7 slant box i15..22 j162..183 ground 0 stair 8 [s:8 cells i 22..22 j 167..174]
+43.3 endsAtStair lem@15.895,184.6 inBox=stair box x16.045..23.045 y163.75..184.74 -> bite cut dry t=0.50 (first twig t=0.02) drybox x20.40..27.40 y168.10..189.09 ground:4 cells i 24..27 j 189..189 [(24, 189), (25, 189), (26, 189), (27, 189)]
+43.3 CARVE lem@15.895,184.6 slant box i16..23 j163..184 ground 0 stair 8 [s:8 cells i 23..23 j 167..174]
+43.4 endsAtStair lem@16.945,185.65 inBox=stair box x17.095..24.095 y164.8..185.79 -> bite cut dry t=0.50 (first twig t=0.02) drybox x21.45..28.45 y169.15..190.14 ground:5 cells i 24..28 j 190..190 [(24, 190), (25, 190), (26, 190), (27, 190), (28, 190)]
+43.4 CARVE lem@16.945,185.65 slant box i17..24 j164..185 ground 0 stair 5 [s:5 cells i 24..24 j 167..171]
+43.533 endsAtStair lem@17.995,186.7 inBox=stair box x18.145..25.145 y165.85..186.84 -> bite cut dry t=0.60 (first twig t=0.02) drybox x23.40..30.40 y171.10..192.09 ground:7 cells i 24..30 j 192..192 [(24, 192), (25, 192), (26, 192), (27, 192), (28, 192), (29, 192)]
+43.533 CARVE lem@17.995,186.7 slant box i18..25 j165..186 ground 0 stair 5 [s:5 cells i 25..25 j 167..171]
+43.633 endsAtStair lem@18.895,187.6 inBox=stair box x19.045..26.045 y166.75..187.74 -> bite cut dry t=0.62 (first twig t=0.02) drybox x24.48..31.48 y172.18..193.17 ground:8 cells i 24..31 j 193..193 [(24, 193), (25, 193), (26, 193), (27, 193), (28, 193), (29, 193)]
+43.633 CARVE lem@18.895,187.6 slant box i19..26 j166..187 ground 0 stair 5 [s:5 cells i 26..26 j 167..171]
+43.733 endsAtStair lem@19.945,188.65 inBox=stair box x20.095..27.095 y167.8..188.79 -> bite cut dry t=0.60 (first twig t=0.02) drybox x25.35..32.35 y173.05..194.04 ground:8 cells i 25..32 j 194..194 [(25, 194), (26, 194), (27, 194), (28, 194), (29, 194), (30, 194)]
+43.733 CARVE lem@19.945,188.65 slant box i20..27 j167..188 ground 0 stair 5 [s:5 cells i 27..27 j 167..171]
+43.867 endsAtStair lem@20.995,189.7 inBox=stair box x21.145..28.145 y168.85..189.84 -> bite cut dry t=0.60 (first twig t=0.02) drybox x26.40..33.40 y174.10..195.09 ground:8 cells i 26..33 j 195..195 [(26, 195), (27, 195), (28, 195), (29, 195), (30, 195), (31, 195)]
+43.867 CARVE lem@20.995,189.7 slant box i21..28 j168..189 ground 0 stair 4 [s:4 cells i 28..28 j 168..171]
+43.967 endsAtStair lem@21.895,190.6 inBox=stair box x22.045..29.045 y169.75..190.74 -> bite cut dry t=0.58 (first twig t=0.02) drybox x27.12..34.12 y174.82..195.81 ground:21 cells i 34..34 j 175..195 [(34, 175), (34, 176), (34, 177), (34, 178), (34, 179), (34, 180)]
+43.967 CARVE lem@21.895,190.6 slant box i22..29 j169..190 ground 0 stair 3 [s:3 cells i 29..29 j 169..171]
+44.067 endsAtStair lem@22.945,191.65 inBox=stair box x23.095..30.095 y170.8..191.79 -> bite cut dry t=0.46 (first twig t=0.02) drybox x27.09..34.09 y174.79..195.78 ground:22 cells i 34..34 j 174..195 [(34, 174), (34, 175), (34, 176), (34, 177), (34, 178), (34, 179)]
+44.067 CARVE lem@22.945,191.65 slant box i23..30 j170..191 ground 0 stair 2 [s:2 cells i 30..30 j 170..171]
+FAIL 44.167 stair pieces went with no ground for over a second
+44.2 endsAtStair lem@23.995,192.7 inBox=stair box x24.145..31.145 y171.85..192.84 -> bite cut dry t=0.34 (first twig t=None) drybox x27.06..34.06 y174.76..195.75 ground:22 cells i 34..34 j 174..195 [(34, 174), (34, 175), (34, 176), (34, 177), (34, 178), (34, 179)]
+44.2 CARVE lem@23.995,192.7 slant box i24..31 j171..192 ground 0 stair 1 [s:1 cells i 31..31 j 171..171]
+FAIL 44.2 stair pieces went with no ground for over a second
+FAIL 44.233 stair pieces went with no ground for over a second
+FAIL 44.267 stair pieces went with no ground for over a second
+FAIL 44.3 stair pieces went with no ground for over a second
+FAIL 44.333 stair pieces went with no ground for over a second
+FAIL 44.367 stair pieces went with no ground for over a second
+FAIL 44.4 stair pieces went with no ground for over a second
+FAIL 44.433 stair pieces went with no ground for over a second
+FAIL 44.467 stair pieces went with no ground for over a second
+FAIL 44.5 stair pieces went with no ground for over a second
+44.533 CARVE lem@26.995,195.7 slant box i27..34 j174..195 ground 22 stair 0 [g:22 cells i 34..34 j 174..195]
+44.567 CARVE lem@27.295,196 slant box i27..34 j175..196 ground 1 stair 0 [g:1 cells i 34..34 j 196..196]
+44.633 CARVE lem@27.895,196.6 slant box i28..35 j175..196 ground 22 stair 0 [g:22 cells i 35..35 j 175..196]
+44.667 CARVE lem@28.195,196.9 slant box i28..35 j176..197 ground 2 stair 0 [g:2 cells i 34..35 j 197..197]
+44.733 CARVE lem@28.945,197.65 slant box i29..36 j176..197 ground 22 stair 0 [g:22 cells i 36..36 j 176..197]
+44.767 CARVE lem@29.245,197.95 slant box i29..36 j177..198 ground 3 stair 0 [g:3 cells i 34..36 j 198..198]
+44.867 CARVE lem@29.995,198.7 slant box i30..37 j177..198 ground 22 stair 0 [g:22 cells i 37..37 j 177..198]
+44.9 CARVE lem@30.295,199 slant box i30..37 j178..199 ground 4 stair 0 [g:4 cells i 34..37 j 199..199]
+44.967 CARVE lem@30.895,199.6 slant box i31..38 j178..199 ground 22 stair 0 [g:22 cells i 38..38 j 178..199]
+45 CARVE lem@31.195,199.9 slant box i31..38 j179..200 ground 5 stair 0 [g:5 cells i 34..38 j 200..200]
+45.067 CARVE lem@31.945,200.65 slant box i32..39 j179..200 ground 22 stair 0 [g:22 cells i 39..39 j 179..200]
+45.1 CARVE lem@32.245,200.95 slant box i32..39 j180..201 ground 6 stair 0 [g:6 cells i 34..39 j 201..201]
+45.2 CARVE lem@32.995,201.7 slant box i33..40 j180..201 ground 22 stair 0 [g:22 cells i 40..40 j 180..201]
+45.233 CARVE lem@33.295,202 slant box i33..40 j181..202 ground 7 stair 0 [g:7 cells i 34..40 j 202..202]
+45.3 CARVE lem@33.895,202.6 slant box i34..41 j181..202 ground 22 stair 0 [g:22 cells i 41..41 j 181..202]
+45.333 CARVE lem@34.195,202.9 slant box i34..41 j182..203 ground 8 stair 0 [g:8 cells i 34..41 j 203..203]
+45.4 CARVE lem@34.945,203.65 slant box i35..42 j182..203 ground 22 stair 0 [g:22 cells i 42..42 j 182..203]
+45.433 CARVE lem@35.245,203.95 slant box i35..42 j183..204 ground 8 stair 0 [g:8 cells i 35..42 j 204..204]
+45.533 CARVE lem@35.995,204.7 slant box i36..43 j183..204 ground 22 stair 0 [g:22 cells i 43..43 j 183..204]
+45.567 CARVE lem@36.295,205 slant box i36..43 j184..205 ground 8 stair 0 [g:8 cells i 36..43 j 205..205]
+45.633 CARVE lem@36.895,205.6 slant box i37..44 j184..205 ground 22 stair 0 [g:22 cells i 44..44 j 184..205]
+45.667 CARVE lem@37.195,205.9 slant box i37..44 j185..206 ground 8 stair 0 [g:8 cells i 37..44 j 206..206]
+45.733 CARVE lem@37.945,206.65 slant box i38..45 j185..206 ground 22 stair 0 [g:22 cells i 45..45 j 185..206]
+45.767 CARVE lem@38.245,206.95 slant box i38..45 j186..207 ground 8 stair 0 [g:8 cells i 38..45 j 207..207]
+45.867 CARVE lem@38.995,207.7 slant box i39..46 j186..207 ground 22 stair 0 [g:22 cells i 46..46 j 186..207]
+45.9 CARVE lem@39.295,208 slant box i39..46 j187..208 ground 8 stair 0 [g:8 cells i 39..46 j 208..208]
+45.967 CARVE lem@39.895,208.6 slant box i40..47 j187..208 ground 22 stair 0 [g:22 cells i 47..47 j 187..208]
+46 CARVE lem@40.195,208.9 slant box i40..47 j188..209 ground 8 stair 0 [g:8 cells i 40..47 j 209..209]
+46.067 CARVE lem@40.945,209.65 slant box i41..48 j188..209 ground 22 stair 0 [g:22 cells i 48..48 j 188..209]
+46.1 CARVE lem@41.245,209.95 slant box i41..48 j189..210 ground 8 stair 0 [g:8 cells i 41..48 j 210..210]
+46.2 CARVE lem@41.995,210.7 slant box i42..49 j189..210 ground 22 stair 0 [g:22 cells i 49..49 j 189..210]
+46.233 CARVE lem@42.295,211 slant box i42..49 j190..211 ground 8 stair 0 [g:8 cells i 42..49 j 211..211]
+46.3 CARVE lem@42.895,211.6 slant box i43..50 j190..211 ground 22 stair 0 [g:22 cells i 50..50 j 190..211]
+46.333 CARVE lem@43.195,211.9 slant box i43..50 j191..212 ground 8 stair 0 [g:8 cells i 43..50 j 212..212]
+46.4 CARVE lem@43.945,212.65 slant box i44..51 j191..212 ground 22 stair 0 [g:22 cells i 51..51 j 191..212]
+46.433 CARVE lem@44.245,212.95 slant box i44..51 j192..213 ground 8 stair 0 [g:8 cells i 44..51 j 213..213]
+46.533 CARVE lem@44.995,213.7 slant box i45..52 j192..213 ground 22 stair 0 [g:22 cells i 52..52 j 192..213]
+46.567 CARVE lem@45.295,214 slant box i45..52 j193..214 ground 8 stair 0 [g:8 cells i 45..52 j 214..214]
+46.633 CARVE lem@45.895,214.6 slant box i46..53 j193..214 ground 22 stair 0 [g:22 cells i 53..53 j 193..214]
+46.667 CARVE lem@46.195,214.9 slant box i46..53 j194..215 ground 8 stair 0 [g:8 cells i 46..53 j 215..215]
+46.733 CARVE lem@46.945,215.65 slant box i47..54 j194..215 ground 22 stair 0 [g:22 cells i 54..54 j 194..215]
+46.767 CARVE lem@47.245,215.95 slant box i47..54 j195..216 ground 8 stair 0 [g:8 cells i 47..54 j 216..216]
+46.867 CARVE lem@47.995,216.7 slant box i48..55 j195..216 ground 22 stair 0 [g:22 cells i 55..55 j 195..216]
+46.9 CARVE lem@48.295,217 slant box i48..55 j196..217 ground 8 stair 0 [g:8 cells i 48..55 j 217..217]
+46.967 CARVE lem@48.895,217.6 slant box i49..56 j196..217 ground 22 stair 0 [g:22 cells i 56..56 j 196..217]
+47 CARVE lem@49.195,217.9 slant box i49..56 j197..218 ground 8 stair 0 [g:8 cells i 49..56 j 218..218]
+47.067 CARVE lem@49.945,218.65 slant box i50..57 j197..218 ground 22 stair 0 [g:22 cells i 57..57 j 197..218]
+47.1 CARVE lem@50.245,218.95 slant box i50..57 j198..219 ground 8 stair 0 [g:8 cells i 50..57 j 219..219]
+47.2 CARVE lem@50.995,219.7 slant box i51..58 j198..219 ground 22 stair 0 [g:22 cells i 58..58 j 198..219]
+47.233 CARVE lem@51.295,220 slant box i51..58 j199..220 ground 8 stair 0 [g:8 cells i 51..58 j 220..220]
+47.3 CARVE lem@51.895,220.6 slant box i52..59 j199..220 ground 22 stair 0 [g:22 cells i 59..59 j 199..220]
+47.333 CARVE lem@52.195,220.9 slant box i52..59 j200..221 ground 8 stair 0 [g:8 cells i 52..59 j 221..221]
+47.4 CARVE lem@52.945,221.65 slant box i53..60 j200..221 ground 22 stair 0 [g:22 cells i 60..60 j 200..221]
+47.433 CARVE lem@53.245,221.95 slant box i53..60 j201..222 ground 8 stair 0 [g:8 cells i 53..60 j 222..222]
+47.533 CARVE lem@53.995,222.7 slant box i54..61 j201..222 ground 22 stair 0 [g:22 cells i 61..61 j 201..222]
+47.567 CARVE lem@54.295,223 slant box i54..61 j202..223 ground 8 stair 0 [g:8 cells i 54..61 j 223..223]
+47.633 CARVE lem@54.895,223.6 slant box i55..62 j202..223 ground 22 stair 0 [g:22 cells i 62..62 j 202..223]
+47.667 CARVE lem@55.195,223.9 slant box i55..62 j203..224 ground 8 stair 0 [g:8 cells i 55..62 j 224..224]
+47.733 CARVE lem@55.945,224.65 slant box i56..63 j203..224 ground 22 stair 0 [g:22 cells i 63..63 j 203..224]
+47.767 CARVE lem@56.245,224.95 slant box i56..63 j204..225 ground 8 stair 0 [g:8 cells i 56..63 j 225..225]
+47.867 CARVE lem@56.995,225.7 slant box i57..64 j204..225 ground 22 stair 0 [g:22 cells i 64..64 j 204..225]
+47.9 CARVE lem@57.295,226 slant box i57..64 j205..226 ground 8 stair 0 [g:8 cells i 57..64 j 226..226]
+47.967 CARVE lem@57.895,226.6 slant box i58..65 j205..226 ground 22 stair 0 [g:22 cells i 65..65 j 205..226]
+48 CARVE lem@58.195,226.9 slant box i58..65 j206..227 ground 8 stair 0 [g:8 cells i 58..65 j 227..227]
+48.067 CARVE lem@58.945,227.65 slant box i59..66 j206..227 ground 22 stair 0 [g:22 cells i 66..66 j 206..227]
+48.1 CARVE lem@59.245,227.95 slant box i59..66 j207..228 ground 8 stair 0 [g:8 cells i 59..66 j 228..228]
+48.2 CARVE lem@59.995,228.7 slant box i60..67 j207..228 ground 22 stair 0 [g:22 cells i 67..67 j 207..228]
+48.233 CARVE lem@60.295,229 slant box i60..67 j208..229 ground 8 stair 0 [g:8 cells i 60..67 j 229..229]
+48.3 CARVE lem@60.895,229.6 slant box i61..68 j208..229 ground 22 stair 0 [g:22 cells i 68..68 j 208..229]
+48.333 CARVE lem@61.195,229.9 slant box i61..68 j209..230 ground 8 stair 0 [g:8 cells i 61..68 j 230..230]
+48.4 CARVE lem@61.945,230.65 slant box i62..69 j209..230 ground 22 stair 0 [g:22 cells i 69..69 j 209..230]
+48.433 CARVE lem@62.245,230.95 slant box i62..69 j210..231 ground 8 stair 0 [g:8 cells i 62..69 j 231..231]
+48.533 CARVE lem@62.995,231.7 slant box i63..70 j210..231 ground 22 stair 0 [g:22 cells i 70..70 j 210..231]
+48.567 CARVE lem@63.295,232 slant box i63..70 j211..232 ground 8 stair 0 [g:8 cells i 63..70 j 232..232]
+48.633 CARVE lem@63.895,232.6 slant box i64..71 j211..232 ground 22 stair 0 [g:22 cells i 71..71 j 211..232]
+48.667 CARVE lem@64.195,232.9 slant box i64..71 j212..233 ground 8 stair 0 [g:8 cells i 64..71 j 233..233]
+48.733 CARVE lem@64.945,233.65 slant box i65..72 j212..233 ground 22 stair 0 [g:22 cells i 72..72 j 212..233]
+48.767 CARVE lem@65.245,233.95 slant box i65..72 j213..234 ground 8 stair 0 [g:8 cells i 65..72 j 234..234]
+48.767 CARVE lem@65.395,234 slant box i58..58 j234..241 ground 8 stair 0 [g:8 cells i 58..58 j 234..241]
+48.767 CARVE lem@65.395,234 slant box i59..59 j234..241 ground 8 stair 0 [g:8 cells i 59..59 j 234..241]
+48.767 CARVE lem@65.395,234 slant box i60..60 j234..242 ground 9 stair 0 [g:9 cells i 60..60 j 234..242]
+48.767 CARVE lem@65.395,234 slant box i61..61 j234..242 ground 9 stair 0 [g:9 cells i 61..61 j 234..242]
+48.767 CARVE lem@65.395,234 slant box i62..62 j234..242 ground 9 stair 0 [g:9 cells i 62..62 j 234..242]
+48.767 CARVE lem@65.395,234 slant box i63..63 j234..243 ground 10 stair 0 [g:10 cells i 63..63 j 234..243]
+48.767 CARVE lem@65.395,234 slant box i64..64 j234..243 ground 10 stair 0 [g:10 cells i 64..64 j 234..243]
+48.767 CARVE lem@65.395,234 slant box i65..65 j234..243 ground 9 stair 0 [g:9 cells i 65..65 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i66..66 j234..243 ground 9 stair 0 [g:9 cells i 66..66 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i67..67 j234..243 ground 9 stair 0 [g:9 cells i 67..67 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i68..68 j234..243 ground 9 stair 0 [g:9 cells i 68..68 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i69..69 j234..243 ground 9 stair 0 [g:9 cells i 69..69 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i70..70 j234..243 ground 9 stair 0 [g:9 cells i 70..70 j 235..243]
+48.767 CARVE lem@65.395,234 slant box i71..71 j234..243 ground 9 stair 0 [g:9 cells i 71..71 j 235..243]
+48.767 state slant->fall at 65.395,234 aim=None hadAim=None
+JOBOVER {'t': 48.767, 'st': 'fall', 'took': True, 'back': False, 'owes': None}
+TOTAL own carves: ground 1290, stair 165; endsAtStair calls with inBox ground/null: 394
+counted cells (distinct) over all dry runs: 98 cells i 7..34 j 174..195
+fate: {(8, 'slant'): 28, (4, 'dig'): 24, (0, 'dig'): 46}
+ dry run at 42.233 : {"(8, 'slant', 42.333)"} [(7, 176), (8, 176), (9, 176)]
+ dry run at 44.2 : {"(8, 'slant', 44.533)"} [(34, 174), (34, 175), (34, 176), (34, 177), (34, 178), (34, 179), (34, 180), (34, 181), (34, 182), (34, 183), (34, 184), (34, 185)]
+  taken by: t=42.333 lem 8 slant @7.195,175.9 box i7..14 j155..176 ground 3 stair 0 counted-cells 3; its job: [(41.867, 'slant', 3.295, 172)]
+  taken by: t=42.433 lem 8 slant @8.245,176.95 box i8..15 j156..177 ground 2 stair 0 counted-cells 2; its job: [(41.867, 'slant', 3.295, 172)]
+  taken by: t=42.567 lem 8 slant @9.295,178 box i9..16 j157..178 ground 1 stair 0 counted-cells 1; its job: [(41.867, 'slant', 3.295, 172)]
+  taken by: t=42.7 lem 4 dig @17.086,181.983 box i10..23 j181..183 ground 14 stair 0 counted-cells 8; its job: [(41.867, 'dig', 17.086, 173)]
+  taken by: t=42.8 lem 4 dig @17.086,182.9 box i10..23 j182..184 ground 14 stair 0 counted-cells 8; its job: [(41.867, 'dig', 17.086, 173)]
+  taken by: t=42.867 lem 4 dig @17.086,183.817 box i10..23 j183..185 ground 14 stair 0 counted-cells 8; its job: [(41.867, 'dig', 17.086, 173)]
+  taken by: t=42.967 lem 0 dig @27.432,183.917 box i20..33 j183..185 ground 10 stair 0 counted-cells 1; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.167 lem 0 dig @27.432,185.933 box i20..33 j185..187 ground 10 stair 0 counted-cells 2; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.233 lem 0 dig @27.432,186.85 box i20..33 j186..188 ground 10 stair 0 counted-cells 3; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.333 lem 0 dig @27.432,187.95 box i20..33 j187..189 ground 10 stair 0 counted-cells 4; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.433 lem 0 dig @27.432,188.867 box i20..33 j188..190 ground 10 stair 0 counted-cells 5; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.6 lem 0 dig @27.432,190.883 box i20..33 j190..192 ground 10 stair 0 counted-cells 7; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.7 lem 0 dig @27.432,191.983 box i20..33 j191..193 ground 10 stair 0 counted-cells 8; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.8 lem 0 dig @27.432,192.9 box i20..33 j192..194 ground 10 stair 0 counted-cells 8; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=43.867 lem 0 dig @27.432,193.817 box i20..33 j193..195 ground 10 stair 0 counted-cells 8; its job: [(41.867, 'dig', 27.432, 172)]
+  taken by: t=44.533 lem 8 slant @26.995,195.7 box i27..34 j174..195 ground 22 stair 0 counted-cells 22; its job: [(41.867, 'slant', 3.295, 172)]
+FIRST stair-only carve t= 42.233 others cutting: [[0, 'dig', 27.43, 176.03], [4, 'dig', 17.09, 177.03]]
+x from -14 to 35; @ = lemming 8 (on its feet row) at 6.45,175.15 dir 1
+145               ....................................
+146               ....................................
+147               ....................................
+148               ....................................
+149               ....................................
+150               ....................................
+151               ....................................
+152               ....................................
+153               ....................................
+154               ....................................
+155               ....................................
+156               ....................................
+157               ....................................
+158               ....................................
+159               ....................................
+160               ....................................
+161               ....................................
+162               ....................................
+163               ....................................
+164               ....................................
+165               ....................................
+166               ....................................
+167               ....................................
+168               ....................................
+169               ....................................
+170               .........===============...........#
+171               #.====...===============........####
+172               ###===...===============..........##
+173               ####==...===============..........##
+174               #####=...===============..........##
+175               ######@.......===.................##
+176               ##########.................0......##
+177               ##########.......4................##
+178               ##########..............############
+179               ####################################
+180               ####################################
+181               ####################################
+182               ####################################
+183               ####################################
+184               ####################################

@@ -1,0 +1,2 @@
+import fs from 'node:fs';const a=process.argv.slice(2);
+for(const f of a){const d=JSON.parse(fs.readFileSync('out/P_'+f+'.json'));for(const b of d.filter(b=>b.why==='SLIVER'||(b.f&&(b.f.g>=400||b.f.k.startsWith('THIN'))))){console.log(f,'no',b.n,b.why,b.note,'dt',b.dt,'at',b.x.toFixed(1),b.y,'dir',b.dir,'g',b.g,'stop',b.stop,'f',JSON.stringify(b.f),'morning',b.old,b.oldg,'x',b.px,b.py);console.log(b.pic.split('\n').filter((_,i)=>i%2).join('\n'));}}

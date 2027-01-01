@@ -2220,5 +2220,23 @@ for (const dir of [1, -1]) for (const th of [5, 20]) {
   if (process.env.TELL_PAIRS) console.log(told.join('\n'));
 }
 
+// ------------------------------------------------------------------ rules 8, X: lumps before the wall are not the wall
+// (The third independent check, 31 Dec: the dry run took the first ground of any kind for the face of the wall it was to
+// bore, and no check noticed when that was put back. A stair that stops 4 short of a wall 40 thick; a lump over the top
+// piece, 12 to 8 columns before the wall and 5 to 8 above the feet; another in the gap itself, 4 to 13 above the feet.
+// No piece can be laid past the second lump, and a tunnel begun on the stair would cut the lumps (135 cells) and stop
+// at the stair's end with the wall untouched: a sliver. Refused and kept.)
+for (const dir of [1, -1]) {
+  const t = toWall(dir, 4), {s, face, top} = t, wall = dir > 0 ? face : face - 1;      // wall: the wall's first column
+  const lump = (a, b, up0, up1) => box(s, Math.min(wall - dir * a, wall - dir * b), top - up1, Math.max(wall - dir * a, wall - dir * b) + 1, top - up0 + 1, 1);
+  lump(12, 8, 5, 8);
+  lump(4, 1, 4, 13);
+  const b = onStair(t, 14), g = groundSum(s), n = s.counts.tunnel, was = stairCells(s);
+  const ok = give(s, b, 'tunnel');
+  for (let i = 0; i < 600 && (b.aim || b.state === 'tunnel' || i < 2); i++) step(s, DT);
+  check(!ok && s.counts.tunnel === n && groundSum(s) === g && stairCells(s) === was,
+    'R8 lumps before the wall, heading ' + dir + ': refused and kept, nothing cut, no piece laid (' + (ok ? 'taken, ' + (g - groundSum(s)) + ' cells cut, ' + (n - s.counts.tunnel) + ' spent' : s.refusal.code) + ')');
+}
+
 console.log(passed + ' checks passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

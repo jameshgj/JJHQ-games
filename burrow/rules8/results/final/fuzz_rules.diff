@@ -1,0 +1,68 @@
+--- before/tests/fuzz_rules.mjs	2026-12-31 10:04:12.233358534 -0800
++++ /home/claude/work/critter/tests/fuzz_rules.mjs	2026-12-31 14:56:55.823400711 -0800
+@@ -71,10 +71,20 @@
+   const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
+   const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
+   let had = {};
++  // Whose was a dug box? carve() reports it at once, inside the turn of the lemming that cuts, and every turn begins by
++  // moving on that lemming's own clock, b.t. So the box is that of the lemming whose clock was written last.
++  let turn = null;
++  const watchClock = (b) => { let t = b.t; Object.defineProperty(b, 't', {enumerable: true, get: () => t, set: (v) => { t = v; turn = b; }}); };
+   const state = createGame(level, cells, (type, data) => {
+     if (type in events) events[type]++;
+-    if (type === 'say' && /given back/.test(state.say))     // under way but with nothing taken yet, then handed back (R1)
+-      for (const [b, c] of cutting) if (!c.took && b.state !== c.job && state.say.includes('the ' + c.job + ' is')) c.back = true;
++    if (type === 'spawn') watchClock(data.lem);
++    if (type === 'say' && /given back/.test(state.say)) {   // under way but with nothing taken yet, then handed back (R1)
++      const c = cutting.get(turn);                // the one whose turn it is: its own job went back, nobody else's
++      if (c && turn.state !== c.job && state.say.includes('the ' + c.job + ' is')) {
++        if (c.took) fail('a job that removed ground was given back', c.job + ' given at ' + c.at + ', lemming ' + turn.id);
++        else c.back = true;
++      }
++    }
+     if (type === 'step') note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12);
+     if (type === 'dug') {                        // what went: ground, stair pieces or both (shadow holds what was there)
+       let ground = 0, twigs = 0;
+@@ -84,16 +94,14 @@
+         if (shadow[c] === 2) twigs++; else ground++;
+         shadow[c] = 0;
+       }
+-      let whose = 0;                             // count it for whoever is cutting right there
+-      for (const [b, c] of cutting)
+-        if (b.state === c.job && b.x >= data.i0 - 22 && b.x <= data.i1 + 22 && b.y >= data.j0 - 14 && b.y <= data.j1 + 6) {
+-          whose++;
+-          if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time;
+-        }
++      const c = cutting.get(turn);                // count it for the one whose carve this was, and nobody else
++      if (c) { if (ground) { c.took = true; c.owes = null; } else if (twigs) c.owes ??= state.time; }
+       // (the first bite of a job begun and ended in one step is made before the job is in the list)
+-      if (twigs && !ground && !whose && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
++      if (twigs && !ground && !state.lems.some((b) => CUTS.includes(b.state))) fail('stair pieces went with no job and no ground', '');
+     }
+     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).began = true;      // begun and over in one step
++    // at work, so begun: a job can begin and end within one step, and then it is never seen in that state
++    if ((type === 'digging' || type === 'tunnelling') && cutting.has(data.lem)) cutting.get(data.lem).began = true;
+     if (type === 'stepPlaced') { const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true; }
+     if (type === 'digStopped' && !(data.lem.state === 'walk' && (data.why === 'hard' || data.why === 'edge')))
+       fail('digStopped is wrong', data.why + ' ' + data.lem.state);
+@@ -179,7 +187,10 @@
+   };
+ 
+   const check = (sub = 0.02) => {
+-    for (const k in state.counts) if (!(state.counts[k] >= 0)) fail('count below zero', k + ' ' + state.counts[k]);
++    for (const k in state.counts) {
++      if (!(state.counts[k] >= 0)) fail('count below zero', k + ' ' + state.counts[k]);
++      if (state.counts[k] > (level.jobs[k] ?? 0)) fail('a job count above what the level gives', k + ' ' + state.counts[k]);
++    }
+     let alive = 0;
+     for (const b of state.lems) {
+       if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) { fail('position is not a number', 'lemming ' + b.id); continue; }
+@@ -245,7 +256,7 @@
+     for (const [b, c] of cutting) {
+       if (b.state === c.job) {
+         c.began = true;
+-        // stair rows lying on ground go a moment before it does; longer than that with none is cutting pieces alone
++        // stair rows lying on ground are held and go in the same carve as it does; taken with none for this long is cutting pieces alone
+         if (c.owes != null && state.time - c.owes > 1.5) fail('stair pieces went with no ground for over a second', c.job + ' given at ' + c.at + ', lemming ' + b.id);
+         continue;
+       }

@@ -1,0 +1,8 @@
+import {NEW,OLD,S2} from './lib.mjs';import {room,box,tw,put,G} from './Clib.mjs';import {pair} from './F3.mjs';
+const one=(name,mk,after)=>{console.log(name);for(const [t,R] of [['morning',OLD],['snap2',S2],['snap3',NEW]]){const s=room(R);const b=mk(s);const g=G(s);const ok=R.give(s,b,'tunnel');after?.(s,R);const says=[];s.emit=t=>{if(t==='say')says.push(s.say);};let i=0;while(i++<60*60&&b.alive&&(b.aim||b.state==='tunnel'))R.step(s,1/60);console.log('   ',t,ok?'taken':s.refusal.code,'cells',g-G(s),'left',s.counts.tunnel,b.state,b.x.toFixed(0)+','+b.y.toFixed(0),(says.at(-1)??'').slice(0,60));}};
+one('begun on plain ground, inside the wall its floor becomes a stair laid over a cavity 30 wide',s=>{box(s,0,100,320,180,1);box(s,160,40,290,100,1);box(s,190,100,220,140,0);tw(s,190,100,220,105);return put(s,140,1,100);});
+one('a wall taken away meanwhile (dug by others), a second wall 80 further on, no stair',s=>{box(s,0,100,320,180,1);box(s,160,40,165,100,1);box(s,240,40,290,100,1);return put(s,120,1,100);},(s)=>box(s,160,40,165,100,0));
+one('the same, no second wall',s=>{box(s,0,100,320,180,1);box(s,160,40,165,100,1);return put(s,120,1,100);},(s)=>box(s,160,40,165,100,0));
+// two tunnellers on plain ground, wall 20 thick, then another wall
+console.log('two on plain ground, 10 apart: wall 20 thick, and a second wall 60 on: [first,second] cells, spent');
+for(const bk of [3,10,25,40]){const s=room(NEW);box(s,0,100,320,180,1);box(s,160,40,180,100,1);box(s,240,40,290,100,1);put(s,130,1,100);put(s,130-bk,1,100);console.log('  ',bk,[OLD,S2,NEW].map(R=>{const r=pair(R,s,[0,1],1/60);return JSON.stringify(r.took)+' spent '+r.spent;}).join(' | '));}

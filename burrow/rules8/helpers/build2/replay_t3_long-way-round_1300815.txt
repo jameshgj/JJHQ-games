@@ -1,0 +1,8 @@
+long-way-round seed 1300815 won [
+ {
+  "kind": "stair pieces went with no ground for over a second",
+  "detail": "tunnel given at 337,360, lemming 3",
+  "at": 105.8
+ }
+]
+actions [step, time, kind, lemming, job]: [[71,3.55,"give",0,"build"],[151,7.55,"give",1,"guard"],[399,19.95,"give",0,"tunnel"],[2060,103,"release",1],[2060,103,"give",7,"build"],[2060,103,"give",3,"tunnel"],[2060,103,"give",6,"slant"],[2060,103,"give",7,"guard"],[2060,103,"give",1,"glide"],[2060,103,"give",2,"slant"],[2060,103,"release",8],[2060,103,"give",6,"slant"],[2060,103,"give",8,"guard"],[2060,103,"give",6,"tunnel"],[2060,103,"give",2,"guard"],[2060,103,"give",4,"slant"],[2060,103,"give",6,"build"],[2297,114.85,"give",6,"slant"],[4340,217,"give",2,"guard"],[4340,217,"give",1,"slant"],[4340,217,"give",2,"tunnel"],[4340,217,"give",1,"tunnel"],[4340,217,"give",1,"build"],[4340,217,"give",9,"slant"],[4340,217,"give",4,"guard"],[4340,217,"give",1,"guard"],[4340,217,"give",2,"slant"],[4340,217,"give",8,"build"],[4340,217,"give",5,"glide"],[4340,217,"give",8,"slant"],[4340,217,"give",1,"build"],[4340,217,"give",4,"guard"],[4340,217,"give",2,"slant"],[4340,217,"give",0,"tunnel"],[4340,217,"give",7,"tunnel"],[4340,217,"give",4,"climb"],[4340,217,"give",7,"tunnel"],[4340,217,"give",2,"guard"],[4340,217,"give",7,"guard"],[4340,217,"release",8],[4340,217,"give",9,"slant"],[4340,217,"give",2,"tunnel"],[4340,217,"give",4,"dig"],[4340,217,"give",5,"slant"],[4340,217,"give",8,"slant"],[4340,217,"give",9,"build"],[4340,217,"give",9,"tunnel"],[4848,242.4,"finish"],[4848,242.4,"give",0,"glide"],[4848,242.4,"release",null]]

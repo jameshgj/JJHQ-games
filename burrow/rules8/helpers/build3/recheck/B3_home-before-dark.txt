@@ -1,0 +1,13 @@
+home-before-dark tries 700 games 182
+┌───────────────────────────────────┬─────┬────────┬──────┐
+│ (index)                           │ old │ second │ mine │
+├───────────────────────────────────┼─────┼────────┼──────┤
+│ right: refused, no wall           │ 537 │ 537    │ 537  │
+│ right: bored through              │ 102 │ 113    │ 113  │
+│ REFUSED though a wall is in reach │ 37  │ 11     │ 31   │
+│ refused, unclear place            │ 6   │ 6      │ 6    │
+│ PARTIAL                           │ 2   │ 6      │ 0    │
+│ SLIVER                            │ 3   │ 14     │ 0    │
+│ right: refused, ice/stone         │ 13  │ 13     │ 13   │
+└───────────────────────────────────┴─────┴────────┴──────┘
+sills {}

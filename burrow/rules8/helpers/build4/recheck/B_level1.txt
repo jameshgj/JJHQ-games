@@ -1,0 +1,38 @@
+level1 tries 700 games 146
+┌───────────────────────────────────────┬─────┬─────┐
+│ (index)                               │ old │ new │
+├───────────────────────────────────────┼─────┼─────┤
+│ right: refused, no wall               │ 511 │ 511 │
+│ right: bored through                  │ 167 │ 166 │
+│ refused, unclear place                │ 16  │ 16  │
+│ taken, bored, but my test saw no wall │ 1   │ 1   │
+│ REFUSED though a wall is in reach     │ 2   │ 0   │
+│ given back                            │ 3   │ 6   │
+└───────────────────────────────────────┴─────┴─────┘
+sills {"gap 9 laid 7.4":1,"gap 7 laid 6":1}
+## refused, unclear place 16 
+    refused, unclear place | seed 2007 t33.92 lem 9 at 101.4,291 dir -1 | {"o":{"why":"fall","x":43.27566400000006,"y":276,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 2011 t17.87 lem 5 at 183.3,272 dir 1 | {"o":{"why":"fall","x":187.83119999999806,"y":272,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2014 t50.63 lem 5 at 67.2,265 dir 1 | {"o":{"why":"fall","x":78.86663999999985,"y":265,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":3}
+    refused, unclear place | seed 2016 t20.48 lem 8 at 154.5,278 dir 1 | {"o":{"why":"fall","x":187.68608000000177,"y":272,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 2016 t26.07 lem 1 at 130.3,287 dir 1 | {"o":{"why":"fall","x":187.64452800000154,"y":272,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":2}
+    refused, unclear place | seed 2016 t34.63 lem 0 (ground) at 71.0,297 dir 1 | {"o":{"why":"fall","x":187.76400000000223,"y":272,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 2026 t28.80 lem 5 at 124.9,282 dir 1 | {"o":{"why":"fall","x":170.86439999999834,"y":270,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2028 t26.03 lem 1 at 167.3,301 dir -1 | {"o":{"why":"fall","x":45.33172799999987,"y":268,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2028 t29.02 lem 0 at 113.4,286 dir -1 | {"o":{"why":"fall","x":45.288,"y":268,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2072 t27.70 lem 1 at 153.5,291 dir -1 | {"o":{"why":"fall","x":47.36476799999989,"y":267,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2073 t36.70 lem 8 (ground) at 196.6,310 dir 1 | {"o":{"why":"fall","x":340.6371200000067,"y":274,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":2}
+    refused, unclear place | seed 2088 t55.72 lem 5 at 152.8,297 dir -1 | {"o":{"why":"fall","x":47.19528000000005,"y":267,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2126 t15.10 lem 4 at 4.3,171 dir 1 | {"o":{"why":"fall","x":43.78047999999997,"y":175,"dir":1,"want":"messy","gap":9,"stair":true,"T":26,"face":53},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2126 t18.85 lem 3 (ground) at 28.7,180 dir 1 | {"o":{"why":"fall","x":43.83659199999989,"y":175,"dir":1,"want":"messy","gap":9,"stair":true,"T":26,"face":53},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2138 t38.85 lem 3 at 65.2,275 dir 1 | {"o":{"why":"fall","x":112.68772800000045,"y":263,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 2142 t35.85 lem 0 at 88.4,291 dir 1 | {"o":{"why":"fall","x":172.88400000000166,"y":270,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+## taken, bored, but my test saw no wall 1 
+    taken, bored, but my test saw no wall | seed 2015 t34.00 lem 1 at 337.3,292 dir 1 | {"o":{"why":"blocked","x":337.2762720000036,"y":292,"dir":1,"want":"none","gap":null,"stair":false,"T":0},"code":null,"g":344,"st":0,"bored":17,"x":360.976272,"y":292,"sill":null,"stop":"hard","busy":2,"end":"walk"}
+## given back 6 
+    given back | seed 2091 t32.57 lem 3 (ground) at 32.2,279 dir 1 | {"o":{"why":"turn","x":312.66670400000316,"y":314,"dir":1,"want":"take","gap":0,"stair":false,"T":60,"face":313},"code":null,"g":0,"st":13,"bored":19,"x":312.72427200000004,"y":322,"sill":null,"stop":null,"busy":2,"end":"walk"}
+    given back | seed 2114 t31.10 lem 5 (ground) at 212.3,309 dir 1 | {"o":{"why":"turn","x":400.8588000000055,"y":393,"dir":1,"want":"take","gap":0,"stair":false,"T":60,"face":401},"code":null,"g":0,"st":0,"bored":21,"x":401.2158399999977,"y":402,"sill":null,"stop":null,"busy":2,"end":"walk"}
+    given back | seed 2119 t32.70 lem 7 at 243.6,295 dir 1 | {"o":{"why":"turn","x":353.6698720000026,"y":278,"dir":1,"want":"take","gap":5,"stair":false,"T":60,"face":359},"code":null,"g":0,"st":0,"bored":0,"x":286.1555839999988,"y":304.5,"sill":null,"stop":null,"busy":2,"end":"fall"}
+    given back | seed 2139 t27.53 lem 3 (ground) at 191.6,307 dir -1 | {"o":{"why":"turn","x":173.14238400000124,"y":316,"dir":-1,"want":"take","gap":0,"stair":false,"T":8,"face":172},"code":null,"g":0,"st":0,"bored":0,"x":186.99657600000143,"y":307,"sill":null,"stop":null,"busy":3,"end":"fall"}
+    given back | seed 2144 t28.30 lem 9 at 144.1,135 dir -1 | {"o":{"why":"turn","x":44.082608000000064,"y":177,"dir":-1,"want":"take","gap":0,"stair":false,"T":1,"face":43},"code":null,"g":0,"st":23,"bored":21,"x":43.740191999998835,"y":185,"sill":null,"stop":null,"busy":1,"end":"walk"}
+    given back | seed 2144 t30.05 lem 9 at 101.8,149 dir -1 | {"o":{"why":"turn","x":28.347200000000036,"y":193,"dir":-1,"want":"take","gap":0,"stair":false,"T":60,"face":27},"code":null,"g":0,"st":1,"bored":20,"x":28.279103999999506,"y":200,"sill":null,"stop":null,"busy":1,"end":"walk"}

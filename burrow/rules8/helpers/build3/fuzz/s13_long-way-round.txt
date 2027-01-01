@@ -1,0 +1,2 @@
+long-way-round: 1000 games, won 200, lost 557, stuck at 400 s 243 (passed 205, finish() 20); 31983 actions (3472 jobs taken, 1006 releases); stuck flag withdrawn without help in 0 games; guards that fell 3; failed games 0
+  refusals: noWall 1232, hard 2467, gone 1675, none 12165, climb 462, falling 160, leaving 17, over 806, guard 420, building 549, nobody 309, nothing 452, job 107, headingTunnel 100, digging 110, edge 14, noRoom 33

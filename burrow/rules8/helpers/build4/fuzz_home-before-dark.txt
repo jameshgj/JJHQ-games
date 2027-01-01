@@ -1,0 +1,2 @@
+home-before-dark: 200 games, won 47, lost 94, stuck at 400 s 59 (passed 48, finish() 5); 7650 actions (808 jobs taken, 179 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 0
+  refusals: gone 200, over 174, none 3315, climb 120, noWall 157, guard 90, hard 735, digging 17, nothing 127, headingTunnel 27, nobody 58, building 97, noRoom 13, job 31, edge 21, falling 10, heading 3, leaving 3
