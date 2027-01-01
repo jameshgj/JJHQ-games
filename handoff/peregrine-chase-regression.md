@@ -2,7 +2,7 @@
 READY
 All six runs finished and the one line that differs (P1: PASS on NEW, SKIP on OLD) is judged: a timing flicker. One thing about the title screen is for the builder.
 
-Started by the hourly queue task. Job taken 2026-12-31 18:01 UTC; this note finished 2027-01-01 about 02:50 UTC.
+Started by the hourly queue task. Job taken 2026-12-31 18:01 UTC; this note finished 2027-01-01 about 02:40 UTC.
 
 - NEW: this branch, cut from the head of `peregrine-td` at commit `4afddca897c7606cff66353538f6eaba8b8412ca`. Nothing outside `handoff/` differs from that commit.
 - OLD: `studio` at commit `ac98463d6115ed12553b567d290fd4693f70e423`, in a second folder.
@@ -122,7 +122,7 @@ Run as written on both copies. The logs differ only in the game time printed on 
 ### Who checked what
 - The Sonnet helpers that ran the tests wrote the first comparison. I did not build it: I counted the verdicts afresh with my own script and paired every line (`lead_numdiff.txt`): the same totals and the same single differing line.
 - The two probes `probe_load` and `probe_title` are mine.
-- An Opus helper that built none of this checked the note against the raw files with its own scripts (`check.py.txt`, `check2.py.txt`; 2027-01-01, about 02:40 UTC). It counted the six runs afresh, paired the lines itself (483 and 483, one verdict differs), checked the P1 table against the six logs, tallied the 48 rows of `probe_load` and the six of `probe_title`, and confirmed every count and value here. It ran no browser and no test.
+- An Opus helper that built none of this checked the note against the raw files with its own scripts (`check.py.txt`, `check2.py.txt`; 2027-01-01, 02:36 to 02:38 UTC). It counted the six runs afresh, paired the lines itself (483 and 483, one verdict differs), checked the P1 table against the six logs, tallied the 48 rows of `probe_load` and the six of `probe_title`, and confirmed every count and value here. It ran no browser and no test.
 - It found six places where the note said more than the files show, and all six are put right above: the last 30 actions of seed 1007 called "the same"; all 7 skipped lines put down to the machine; the 18 readings said to "differ a little"; the probe's second page called the suite's own state; "either copy gives either result" without saying that the test never said SKIP on NEW; seed 1007 said to fail "on every run".
 - It could not check the two descriptions of pictures: the pictures are not in the repository.
 
