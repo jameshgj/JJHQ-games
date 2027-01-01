@@ -7,9 +7,9 @@ cd "$(dirname "$0")/.." || { echo "NOT READY: cannot find the repository"; exit 
 command -v node >/dev/null 2>&1 || { echo "NOT READY: node is missing (want version 22)"; exit 1; }
 command -v python3 >/dev/null 2>&1 || { echo "NOT READY: python3 is missing"; exit 1; }
 
-# puppeteer-core, pinned in toolkit/package-lock.json
+# puppeteer-core 26.3.0, as toolkit/setup.sh installs it (the lock file is not in git, so npm ci cannot be used: found by the skull job on a new machine, 31 Dec)
 if ! (cd toolkit && node -e "require('puppeteer-core')" >/dev/null 2>&1); then
-  (cd toolkit && npm ci --silent >/dev/null 2>&1) || { echo "NOT READY: npm ci failed in toolkit/"; exit 1; }
+  (cd toolkit && npm install --no-audit --no-fund --no-save --no-package-lock puppeteer-core@26.3.0 >/dev/null 2>&1) || { echo "NOT READY: npm install of puppeteer-core failed in toolkit/"; exit 1; }
 fi
 (cd toolkit && node -e "require('puppeteer-core')" >/dev/null 2>&1) || { echo "NOT READY: puppeteer-core does not load"; exit 1; }
 
