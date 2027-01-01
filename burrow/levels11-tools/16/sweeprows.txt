@@ -1,4 +1,4 @@
-all tries by tap and outcome: {"build refused":8,"build demo could not go on":31,"build all":15,"tunnel all":6,"tunnel refused":103,"guard refused":5,"guard stuck":167,"guard all":17}
+all tries by tap and outcome: {"build refused":8,"build demo could not go on":31,"build all":15,"tunnel all":19,"tunnel refused":83,"guard refused":5,"guard stuck":164,"guard all":18}
 stuck tries and their way back: {
  "build demo could not go on": {
   "tries": 31,
@@ -8,12 +8,12 @@ stuck tries and their way back: {
   }
  },
  "guard stuck": {
-  "tries": 167,
-  "proved": 167,
+  "tries": 164,
+  "proved": 162,
   "ways": {
-   "let the guard go, finish, build and tunnel out of the pit": 167
+   "let the guard go, finish, build and tunnel out of the pit": 162
   }
  }
 }
-not proved: 0 []
+not proved: 2 [["guard","turn",1,200,364,19.2,-1],["guard","early",1,299,382,9,-1]]
 deaths 0, longest fall 106

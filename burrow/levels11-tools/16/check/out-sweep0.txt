@@ -1,0 +1,6 @@
+base 0: 863 accepted extra taps, 911 games, deaths 0, longest drop 106, 81 s
+home: taps {"0":1,"7":1,"8":5,"9":14,"10":842}
+build | room floor > 46 taps, worst 7 home; below 8: 1 e.g. {"t":13.5,"n":810,"id":2,"job":"build","x":312.7,"y":400,"dir":1,"place":"room floor","home":7,"temper":0,"time":274,"left":"G0T1B0"}
+guard | room stair top/step < 48 taps, worst 0 home; below 8: 1 e.g. {"t":13.5,"n":810,"id":0,"job":"guard","x":234,"y":364,"dir":-1,"place":"room stair top/step","home":0,"temper":0,"time":274,"left":"G0T2B1"}
+build | room stair top/step > 7 taps, worst 9 home; below 8: 0 e.g. {"t":13.5,"n":810,"id":4,"job":"build","x":280,"y":376,"dir":1,"place":"room stair top/step","home":9,"temper":0,"time":274,"left":"G0T1B0"}
+build | ridge < 18 taps, worst 8 home; below 8: 0 e.g. {"t":21.5,"n":1290,"id":3,"job":"build","x":140.6,"y":407,"dir":-1,"place":"ridge","home":8,"temper":0,"time":282,"left":"G0T1B0"}

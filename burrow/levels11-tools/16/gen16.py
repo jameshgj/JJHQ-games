@@ -31,17 +31,19 @@ shapes = [
     # the ice wall, from above the roof to under the floor; no snow on its face
     ice(356, 272, 380, 435),
     # the wall between the room and the left cave: snow face x 218, and its far face x 184
-    snow(200, 298, 218, 377), air(218, 298, 228, 377), snow(184, 340, 218, 377), air(170, 340, 184, 377),
+    snow(200, 298, 218, 377), air(218, 298, 228, 377), snow(184, 316, 218, 377), air(170, 316, 184, 377),
     # the ice step in the room and under the wall, and the shelf it runs on into
     ice(184, 377, 228, 412),
     air(12, 377, 154, 407), air(154, 389, 184, 407),
     # the ridge: top, the pit's snow face, the shaft's left wall
-    snow(66, 407, 156, 419), snow(66, 407, 82, 468), snow(140, 407, 156, 462),
+    snow(66, 407, 156, 419), snow(66, 407, 98, 492),      # (wide enough to leave no crumbs beside the pit's ice)
+    snow(140, 407, 156, 462),
     ice(154, 377, 184, 389),
     # the shaft
-    air(156, 389, 184, 462), snow(184, 412, 196, 450),
+    air(156, 389, 184, 462), snow(184, 412, 196, 436),
     # the pit: air, floor, ice step
-    air(12, 407, 66, 467), snow(12, 467, 66, 480), ice(56, 456, 80, 479),
+    air(12, 407, 66, 467), snow(12, 467, 66, 480),
+    poly('ice', [[56, 456], [79, 456], [83, 460], [84, 468], [80, 476], [72, 481], [62, 480], [56, 477]], crisp=True),
     ice(0, 370, 12, 487),
     # the ice curtain, wide at the roof, about 10 at the tip (36 above the ridge)
     poly('ice', [[104, 270], [144, 270], [137, 306], [133, 336], [130, 352], [130, 371], [120, 371], [119, 356], [115, 334], [111, 304]], crisp=True),

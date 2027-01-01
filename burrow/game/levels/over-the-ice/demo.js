@@ -9,7 +9,7 @@ const rest = (state) => state.spawned >= state.level.total &&
 
 export default [
   {key: 'build', job: 'build', when: (b) => walk(b) && b.dir < 0 && b.y === 400 && b.x <= 352 && b.x > 346},
-  {key: 'tunnel', job: 'tunnel', when: (b, state) => walk(b) && b.dir < 0 && b.y < 399 && b.y > 360 && b.x > 300 &&
+  {key: 'tunnel', job: 'tunnel', when: (b, state) => walk(b) && b.dir < 0 && b.y < 399 && b.y > 387 && b.x > 240 &&
     !state.lems.some((l) => l.alive && l.state === 'build')},
   {key: 'guard', job: 'guard', when: (b) => ridge(b) && b.dir < 0 && b.x < 148},
   {key: 'release', release: true, when: (b, state) => rest(state)}

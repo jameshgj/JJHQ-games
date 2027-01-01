@@ -33,7 +33,7 @@ all('pit ice step, top 456, x from 56', 56, 456, 80, 467, ICE);
 all('left ice margin face', 11, 377, 12, 467, ICE);
 all('shaft left wall', 155, 407, 156, 455, SNOW);
 all('shaft', 156, 389, 184, 455, AIR);
-all('shaft right wall', 184, 412, 185, 450, SNOW);
+all('shaft right wall', 184, 412, 185, 436, SNOW);
 all('curtain tip solid', 120, 370, 130, 371, ICE);
 all('under the curtain', 100, 371, 150, 407, AIR);
 all('beside the tip', 131, 365, 153, 371, AIR);

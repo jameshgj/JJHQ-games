@@ -1,0 +1,4 @@
+// Try to find a way on from a state: my careful player in many temperaments. Returns the best result and how.
+import {clone} from './lib.mjs'; import {carryOn} from './player.mjs';
+export const TEMPERS = [{}, {guard: false}, {buildX: 335}, {guardX: 145}, {guardX: 100}, {buildX: 320, guardX: 120}, {buildX: 300}, {relAt: 'soon'}, {guard: false, buildX: 335}, {pitX: 20}, {pitX: 30}, {guard: false, pitX: 20}, {guard: false, buildX: 320, pitX: 30}, {freeGuard: false}, {tunX: 300}, {guardX: 80}, {freeGuard: 'now'}, {freeGuard: 'now', buildX: 330}, {freeGuard: 'now', pitX: 20}];
+export function best(s, want = 10, tempers = TEMPERS) { let b = null; for (let i = 0; i < tempers.length; i++) { const c = clone(s); carryOn(c, tempers[i]); if (!b || c.home > b.s.home) b = {s: c, i}; if (c.home >= want || (b.s.home >= 8 && i >= 2)) break; } return b; }

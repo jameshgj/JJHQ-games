@@ -1,0 +1,10 @@
+// Beyond the brief: TWO extra random wrong taps in one game (my player plays on between them), then my player in 8 tempers. node d-pairs.mjs <games> <seed>
+import {newGame, act, tick, place, R} from './lib.mjs'; import {carryOn} from './player.mjs'; import {best, TEMPERS} from './answers.mjs'; import {leftOf} from './common.mjs'; import {writeFileSync} from 'fs';
+const N = +process.argv[2], rnd = R.createRandom(+(process.argv[3] ?? 5)), h = {}, bad = {}, list = []; let deaths = 0, drop = 0, n = 0;
+for (let g = 0; g < N; g++) { const s = newGame(), times = [2 + rnd() * 34, 2 + rnd() * 34].sort((a, b) => a - b), what = [];
+  for (const t of times) { carryOn(s, {max: Math.max(0.02, t - s.time)}); for (let tries = 0; tries < 30 && !s.over; tries++) { const live = s.lems.filter((b) => b.alive), jobs = ['guard', 'tunnel', 'build'].filter((j) => s.counts[j]); if (!jobs.length) break; const b = live[Math.floor(rnd() * live.length)], j = jobs[Math.floor(rnd() * jobs.length)]; if (b && act(s, b.id, j)) { what.push(j + ' ' + place(b).replace(/ \((building|digging|guard)\)/, '') + (b.dir > 0 ? '>' : '<')); break; } for (let i = 0; i < 6; i++) tick(s); } }
+  if (what.length < 2) continue; n++; const b = best(s, 10, [TEMPERS[0], TEMPERS[1], TEMPERS[4], TEMPERS[16], TEMPERS[9], TEMPERS[2], TEMPERS[3], TEMPERS[18]]); h[b.s.home] = (h[b.s.home] ?? 0) + 1; deaths += b.s.info.deaths; drop = Math.max(drop, b.s.info.maxDrop);
+  if (b.s.home < 8) { const k = what.join(' + '); bad[k] = (bad[k] ?? 0) + 1; list.push({what, replay: s.replay, home: b.s.home, left: leftOf(b.s)}); } }
+writeFileSync('out-pairs.json', JSON.stringify(list)); const ok = Object.entries(h).filter(([k]) => +k >= 8).reduce((a, [, v]) => a + v, 0);
+console.log(`two wrong taps: ${n} games, still 8 or more ${ok} = ${(100 * ok / n).toFixed(0)}%, homes ${JSON.stringify(h)}, deaths ${deaths}, longest drop ${drop.toFixed(0)}`);
+console.log(Object.entries(bad).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => v + 'x ' + k).join('\n'));
