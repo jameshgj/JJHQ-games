@@ -101,3 +101,19 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   and the page's rules scenarios 45 of 45. Its branch `work/critter-escape-rules-next` is kept; nothing of it is in
   `burrow/game`. The missing step is row N1b (an Opus chat that built none of it checks it; brief "Step N1b"),
   for the hourly task at 03:02. After that the queue has nothing to start until James has picked from the mock-ups.
+- 1 Jan, 06:38: N1b READY (an Opus chat that built none of it, 03:02 to 05:33; row done): THE JOINED RULES CAN BE THE BASE
+  OF 2.8 AS THEY STAND (`work/critter-escape-rules-next` at `c69d11e`; it merges cleanly with today's `studio`).
+  Every claim of the N1 note PASS, four with advice, one MISS that stops nothing: the cure offered for icy floors
+  applies but fails six checks, so it waits for a decision (a Tunnel at ice under a stair: refused as ice, as B says,
+  or walk on up the stair, as the other line did). Its own probes: 31,093 single taps and 17,671 with random ice (no
+  ice cut, no job spent for nothing), 16,161 games with two to four workers on one ground (none spent for nothing;
+  on the delivered rules 286), 32,605 Tunnels against an oracle, 33 made cases at four frame times, fuzz 32,000
+  games with 0 failed. For the spec of 2.8 (step S1): three draft sentences need more words (a Tunnel tapped before
+  a stair whose foot lies on ice higher than the feet is refused; "starts at once" only with no crack between; "taken
+  nothing" means not one cell of ground); low on a stair close to the picture's side the "edge" answer is missed
+  (Level 9, 3 of 5,798); a thin skin of snow before ice at a stair's end spends a Tunnel (none on the real levels:
+  to cure before new levels put ice walls near stairs); four conditions have no check; and two old faults on no list
+  yet (a Tunnel spent on a crumb behind a lemming that has just turned; see its note, finding 8).
+  Nothing of this is in `burrow/game`: the delivered build stays as tested until James has played it.
+  The queue is CLOSED and has no row waiting or taken. Waiting on James: the live site; his picks from mock-ups 54 to
+  56; the weasel.
