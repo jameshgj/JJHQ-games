@@ -1,0 +1,6 @@
+dt 1/120: 65 of 839 starts from x 370 on pass; x 382.00 to 382.99, t 8.835 to 8.88; home counts {"7":774,"8":65}
+dt 1/60: 32 of 419 starts from x 370 on pass; x 382.02 to 382.98, t 8.828 to 8.871; home counts {"7":387,"8":32}
+dt 1/50: 27 of 350 starts from x 370 on pass; x 382.03 to 383.00, t 8.825 to 8.868; home counts {"7":323,"8":27}
+dt 1/30: 16 of 209 starts from x 370 on pass; x 382.02 to 382.95, t 8.811 to 8.853; home counts {"7":193,"8":16}
+dt 1/20: 11 of 140 starts from x 370 on pass; x 382.05 to 382.98, t 8.796 to 8.837; home counts {"7":129,"8":11}
+dt 1/15: 8 of 104 starts from x 370 on pass; x 382.02 to 382.88, t 8.778 to 8.817; home counts {"7":96,"8":8}

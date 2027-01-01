@@ -17,3 +17,8 @@ Own harness: `lib.mjs` (clone, tap, run on engine/rules.js). Ground in letters: 
   but in the single frame in which the dig stops a left-facing Tunnel is TAKEN and wasted (7 home).
   Second back digs (`out_tunnel345_k2.txt`): a Tunnel to the third one while the second still digs is taken and leaves two (7 home, level lost) for most of 1.2 to 4.7 s
   after the Dig; after the dig has stopped always 9.
+- No-pit pass pinned down (`skip_last_unit.mjs`, `out_skip_last_unit.txt`): every start at x 382.0 to 383.0 (the stair there has 6 pieces, not 7, and is done 0.85 s sooner), 8 home,
+  at 1/120, 1/60, 1/50, 1/30, 1/20 and 1/15 s. From 370 to 382: 7 home, lemming 3 is turned back about a third of a second before the builder is done.
+- First stair, finely spaced starts (`stair1_fine.mjs`, `out_stair1_fine.txt`): 1,748 at 1/60 s and 582 at 1/20 s, all ten get down the hole and out of the hollow on to it. PASS.
+- One wrong tap put into the sensible play at every 0.1 s (`onewrong.mjs X1`, `out_onewrong*.txt`): a Build wasted anywhere (hill, chute-1 top, shore, on the stair) ends with 0 home, all alive.
+  A Dig on the bridge (x 383 to 390, 455 to 459) is taken, walks a few units, is given back in 0.3 s (`digstair3.mjs`): harmless.

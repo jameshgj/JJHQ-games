@@ -1,4 +1,4 @@
 # progress
-done: sweep (731 s), no-tap deaths, shaft
-in hand: whodigs (point c)
-next: d, e, solver, fuzz, sims, RESULTS
+done: sweep, a, b, c
+in hand: d, e (every.mjs queue, official/runde.sh)
+next: solver, fuzz, sims, RESULTS

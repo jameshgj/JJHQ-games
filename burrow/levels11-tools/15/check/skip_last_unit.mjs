@@ -6,7 +6,7 @@ const lead = (s) => s.lems.filter((b) => b.state === 'walk' && b.y > 568 && b.y 
 for (const dt of dts) {
   let wins = 0, tries = 0, lo = 999, hi = 0, tl = 99, th = 0, show = null; const homes = {};
   for (let ph = 0; ph < 12; ph++) {                     // phases of the frame clock: a first step shorter by a part of dt
-    const s = fresh(); if (ph) R.step(s, dt * ph / 12);
+    const s = fresh(); run(s, (s) => s.lems.length > 0, 9, dt); if (ph) R.step(s, dt * ph / 12);
     run(s, (s) => s.lems[0]?.x >= 370, 30, dt);
     while (s.lems[0].state === 'walk') {
       const c = clone(s); const x = c.lems[0].x;
