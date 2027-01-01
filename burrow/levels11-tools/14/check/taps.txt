@@ -1,0 +1,33 @@
+1. glider only when the first is already in the air (y > 540)
+     10.6s glide #1 at 286,543> taken
+     -> 9 home, 1 lost at 11.7, 64 s; left {"guard":1,"glide":0,"build":0,"tunnel":0}
+2. the two taps at the lip mixed up: guard on #1 at 280, glider on #2
+     9.4s guard #1 at 281,400> taken; 9.4s glide #2 at 262,400> taken
+     -> 9 home, 1 lost at 11.3, 64 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+3. glider on the holding guard after #1 went without
+     10.9s glide #2 at 262,400> taken
+     -> 9 home, 1 lost at 10.9, 67 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+4. scout made a guard on the ramp (x 330, going up), sent on by my player
+     15.8s guard #1 at 330,551> taken
+     -> 10 home, 0 lost, 64 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+5. scout made a guard in the crack, and the top guard sent walking 2 s later
+     13.8s guard #1 at 286,594> taken
+     -> 10 home, 0 lost, 64 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+6. scout made a guard on the stair, the band comes down on him
+     30.3s guard #1 at 199,522< taken
+     -> 10 home, 0 lost, 64 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+7. top guard sent walking 1 s after a Build begun high (x 365)
+     19.7s guard #2 sent walking
+     -> 10 home, 0 lost, 63 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+8. the same, and nobody puts it right (second guard never used)
+     19.7s guard #2 sent walking
+     -> 9 home, 1 lost at 23.8, 53 s; left {"guard":0,"glide":0,"build":0,"tunnel":0}
+9. Build and Tunnel tapped on the scout in the crack and going up
+     13.8s build #1 at 286,594> refused: No room to build here.; 13.8s tunnel #1 at 286,594> refused: Ice and stone cannot be dug.; 16.2s build #1 at 340,545> refused: No room to build here.; 16.2s tunnel #1 at 340,545> refused: Ice and stone cannot be dug.
+     -> 10 home, 0 lost, 64 s; left {"guard":1,"glide":0,"build":0,"tunnel":0}
+10. first guard at the burrow (x 100), Build on one inside it
+     1.2s guard #1 at 100,389> taken; 5.0s build #2 at 30,381> taken
+     -> 0 home, 3 lost at 24.3, 24.6, 26.2, 27 s, hopeless; left {"guard":0,"glide":0,"build":0,"tunnel":1}
+11. first guard at the burrow (x 100), second at once on one behind the hole
+     1.2s guard #1 at 100,389> taken; 2.9s guard #2 at 82,389< taken; 4.5s glide #1 at 100,389> refused: None of those left.; 5.5s guard #1 sent walking
+     -> 0 home, 3 lost at 14.9, 15.5, 16.4, 17 s, hopeless; left {"guard":0,"glide":0,"build":1,"tunnel":1}

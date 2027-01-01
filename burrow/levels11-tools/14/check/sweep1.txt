@@ -1,0 +1,20 @@
+asked 14205 taken 2694
+guard    taken 2473 home {"10":2473} | refused {"guard":126,"falling":94,"leaving":72,"building":26,"headingTunnel":32,"digging":18}
+glide    taken 80 home {"0":11,"8":14,"9":23,"10":32} | refused {"none":2761}
+tunnel   taken 0 home {} | refused {"hard":927,"guard":102,"falling":30,"none":1756,"building":26}
+build    taken 15 home {"10":15} | refused {"noRoom":680,"guard":73,"falling":27,"none":2046}
+release  taken 126 home {"10":126} | refused {"notGuard":2715}
+build taken by place/dir/home {"ramp/stair<10":15}
+tunnel taken by place/dir/home {}
+under eight: 11 {"late glide run k3 no stair 0":6,"late glide run k4 no stair 0":3,"high stair glide run k3 no stair 0":2}
+high stair t 5.23 glide #3 89> run had 1 -> home 0 lost 3
+high stair t 5.73 glide #3 102> run had 1 -> home 0 lost 3
+late       t 5.23 glide #3 89> run had 1 -> home 0 lost 3
+late       t 5.73 glide #3 102> run had 1 -> home 0 lost 3
+late       t 6.23 glide #3 112> run had 1 -> home 0 lost 3
+late       t 6.73 glide #3 125> run had 1 -> home 0 lost 3
+late       t 6.73 glide #4 89> run had 1 -> home 0 lost 3
+late       t 7.23 glide #4 101> run had 1 -> home 0 lost 3
+late       t 7.23 glide #3 138> run had 1 -> home 0 lost 3
+late       t 7.73 glide #3 150> run had 1 -> home 0 lost 3
+late       t 7.73 glide #4 111> run had 1 -> home 0 lost 3

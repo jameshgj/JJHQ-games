@@ -1,0 +1,5 @@
+games 15379 without any extra tap 7141 home -> games {"0":728,"8":177,"9":546,"10":13928}
+death places {"286,594 fall":2349,"286,594 fall WITH STAIR":28}
+wins that skip the idea 0
+causes {"build spent in the burrow (nobody dead: stuck)":245,"build spent in the burrow":45,"guard sent walking, no guard left":333,"glider to an odd one":54,"both guards given at odd places (nobody dead: stuck)":23,"guard sent walking, no guard left (nobody dead: stuck)":23,"guard sent walking":3,"glider to an odd one (nobody dead: stuck)":2}
+guard sent walking, no guard left :: {"home":0,"lost":3,"t":20,"did":["release #1 11.9s 227,400<","release #4 13.6s 227,400>"],"left":{"g":0,"gl":0,"b":1,"t":1},"o":[196,227,302]}
