@@ -1,0 +1,35 @@
+The older tests on the final game code (commit 9cb39cf; nothing in peregrine/game/ changed after it). 2027-01-01 UTC, two cores, software drawing, one browser at a time.
+Each line: the run, its exit code, its seconds, lines that begin PASS, lines that begin FAIL, and its last line of output.
+
+node peregrine/tests/top_test.mjs
+    exit 0, 809 s, PASS 120, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/chase_test.mjs
+    exit 0, 167 s, PASS 26, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/guns_test.mjs
+    exit 0, 94 s, PASS 14, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/recorder_test.mjs
+    exit 0, 98 s, PASS 16, FAIL 0; last line: PASS a clock rounded to 1 ms gives even steps {"sum":10,"worst":0}
+PAGE=<clone>/peregrine/game/index.html#raised node toolkit/touch_test.mjs
+    exit 0, 50 s, PASS 6, FAIL 0; last line: PASS no errors []
+OUT=<dir> node peregrine/tests/sizes_test.mjs
+    exit 0, 205 s, PASS 0, FAIL 0; last line: # all four sizes ok
+node peregrine/tests/level_test.mjs
+    exit 0, 172 s, PASS 10, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/enemy_test.mjs
+    exit 0, 101 s, PASS 17, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/aim_test.mjs
+    exit 0, 19 s, PASS 11, FAIL 0; last line: PASS no page errors []
+OLD=<the starting commit 1d9b303>/peregrine/game node peregrine/tests/rock_same_test.mjs
+    exit 0, 11 s, PASS 3, FAIL 0; last line: PASS the rock that is never hit is off the floor, and nothing that flies by itself goes into it {"standsProudO
+node peregrine/tests/rock_test.mjs
+    exit 0, 57 s, PASS 11, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/nan_test.mjs
+    exit 0, 362 s, PASS 15, FAIL 0; last line: PASS no page errors []
+node peregrine/tests/deep_fly.mjs
+    exit 0, 15 s, PASS 8, FAIL 0; last line: PASS no page errors
+node peregrine/tests/feel_test.mjs
+    exit 0, 376 s, PASS 1, FAIL 0; last line: PASS all marks
+
+top_test.mjs on the untouched starting commit 1d9b303 (a second checkout, run first, 2026-12-31 22:04 to 22:18 UTC): 120 PASS, 0 FAIL, exit 0.
+The 120 lines that passed there are, name for name, the 120 that pass on the final code.
+The chase game's guards were not also run on the starting commit: all of them pass on the final code.
