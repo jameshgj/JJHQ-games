@@ -1,0 +1,65 @@
+# Critter Escape: levels 11 to 20 (the second half of Season 1, Snow)
+
+Plan of 31 Dec 2026, 20:25 Pacific, written by the coordinator while the full test of the ten-level build runs.
+Nothing here touches that build. Briefs are in `PLAN-LEVELS-11-20-briefs.md`; the dated log goes at the foot of this file.
+
+## What James has already decided (his words are in `BRIEF.md`)
+- Levels 11 to 20 are built straight, with no level mock-ups first (30 Dec, on the mock-ups of 6 to 10: "Looks awesome, yes.").
+- Levels 15 to 20: "An adult has to think". About twenty levels a season.
+- The blast job is "A thump, and it lives".
+- Anything new to LOOK at gets cheap, light mock-ups in several really different versions, agreed with him before heavy
+  building or rendering; and real research, so it is grounded in reality.
+- How work runs: `COMMAND-CENTRE.md`, `WORKERS.md`, `QUEUE.md` (one standing hourly task; worker chats on Opus with Sonnet helpers).
+
+## What is new in this stretch
+1. CLIMB, the fifth job. Its button has sat greyed in the bar since Level 1; the rules say "not in the game yet". One
+   `climb` pose is already in every coat's sheet (cell 12).
+2. THUMP, an eighth job. Nothing of it exists.
+3. Eight jobs in a bar made for seven: on a phone 360 wide each button would be about 41 px, under a comfortable tap.
+4. The least weasel (storyboard `mocks/45-weasel-hunting-storyboard.jpg`, sent to James on 29 Dec, no verdict yet;
+   `reference/weasel-in-play.md` has the true facts and two ways it could play, A and B).
+
+## The coordinator's working design (until James picks from the mock-ups)
+- CLIMB is kept for good, like the glider. A climber that walks into a wall of snow, soil or stone too high to step
+  climbs straight up it, pulls over the lip and walks on. Under an overhang or a roof it lets go, drops and turns back.
+  It cannot grip ICE: it paws, slides and turns back. A high fall still needs a glider.
+- THUMP is timed. Tap Thump, tap a critter: it walks on while a small 3, 2, 1 counts over its head, then jumps and stamps.
+  A round bowl of soft ground (snow, soil, twig steps) about 36 units wide and 20 deep gives way under it; ice and stone
+  stay. It lands in the bowl, shakes its head and walks on. It lives.
+- The bar shows only the jobs a level gives, so the buttons grow instead of shrinking.
+- The weasel comes in Levels 17 and 18 if James says yes; otherwise those two are mixed levels with drops and water.
+
+## Shape of the ten levels (proposal; names come with the grounds)
+| level | what it is |
+|---|---|
+| 11 | Climb taught: one wall, one climber, a stair let down for the rest |
+| 12 | Climb mixed with Guard and Build; an ice wall that cannot be climbed |
+| 13 | Thump taught: a thin floor, the count, the right spot |
+| 14 | Thump mixed with Dig and Tunnel; ice under the snow stops the bowl |
+| 15, 16 | everything so far, two ways down, no spare job: an adult has to think |
+| 17, 18 | the weasel arrives (on James's yes), or two more of the kind of 15 and 16 |
+| 19 | all eight jobs, a long way, deadly drops and water |
+| 20 | the season's last level: the whole band, no spares, one clean idea |
+
+## The table (who builds, who checks, what runs beside what)
+| step | what | builds | checks | runs beside | waits for |
+|---|---|---|---|---|---|
+| M1 | research, then light mock-ups: Climb, Thump, the bar with eight jobs (`mocks/54`, `55`, `56`) | worker chat (Sonnet renders) | its Opus helper; the coordinator judges before James sees them | anything | nothing |
+| J1 | James picks, in ONE message with the weasel question | | | | M1, and the ten-level build delivered |
+| N1 | next rules base: the rules chat's last four changes (proved on `work/critter-escape-rules-8b`) joined; ten levels proved again | lead copies files; Sonnet helper runs sims, sweeps, fuzz | the branch's Opus check; the coordinator reads it | M1 | the ten-level build delivered |
+| S1 | `TAPS.md` 2.8: Climb and Thump, every edge case in a table | coordinator decides; a Sonnet helper drafts the table | Opus reads spec against rules | N1 | J1 |
+| R1 | rules: Climb and Thump; `rules_fair`, fuzz, solver and sweep know them | rules chat (Sonnet, high) | Opus, independent | A1 | S1 |
+| A1 | new cells in nine coats (three chats, three coats each, as job K3) and the job pictures | worker chats | each chat's checker; the coordinator's eye | R1 | J1 |
+| L1 | Levels 11 to 14: grounds and solutions, every-start sweep (two chats) | worker chats (Sonnet, high) | Opus, independent, real data | each other | R1 |
+| L2 | Levels 15 to 20 (three chats, two levels each) | the same | the same | each other | R1, and what L1 taught |
+| P1 | the page: Climb and Thump drawn and heard, the bar, twenty levels, loading | page builder (Sonnet, medium) | the tests | L1, L2 | R1, A1 |
+| X1 | pictures of Levels 11 to 20 with the ONE render tool (Level 10's `--pit` merged in first) | worker chats, one or two levels each | each chat's checker; the coordinator looks | each other | each level's ground final |
+| T1 | tests brought to 2.8, then the full test in four chats | tests chat, then four | the coordinator judges every flag | | P1, X1 |
+| D1 | James's private page; the live site on his word | coordinator | | | T1 |
+
+Carried over, small: the page's web font; landscape; the list "Open after 2.7" in `TAPS.md`.
+Budget rule for every job: past about 300,000 tokens, stop and hand back what exists.
+
+## Log
+- 31 Dec, 20:25: plan written; job M1 added to the queue (the hourly task takes it at 21:02). Nothing else of this
+  stretch starts before the ten-level build is delivered.
