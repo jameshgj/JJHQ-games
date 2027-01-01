@@ -11,16 +11,16 @@ const p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));awai
 await p.goto(URL0+'#q=low&mp=.06'+(process.env.SPEED?'&speed='+process.env.SPEED:''));await p.waitForFunction('window.__ready===true',{timeout:300000});
 await p.addScriptTag({content:fs.readFileSync(path.join(here,'top_thumbs.js'),'utf8')});
 const lines=[],say=s=>{lines.push(s);console.log(s);},pc=v=>Math.round(v*100)+'%';
-say('thumb    seed  downed/of    hits  best chain  whole flights  capsules  ended');
+say('thumb    seed  downed/of    hits  best chain  whole flights  capsules  heavy       ended');
 const sum={};
 for(const who of WHO){ const rows=[];
   for(const seed of SEEDS){
-    const r=await p.evaluate((who,seed)=>{__flyTop(0,'still',seed);const step=__thumb(who,seed),G=__game;for(let i=0;i<75*60&&G.mode==='play';i++){step(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){__simSkip(2.5);break;}}
-      const q=__tally();return q;},who,seed);
+    const r=await p.evaluate((who,seed)=>{__flyTop(0,'still',seed);const step=__thumb(who,seed),G=__game;let big=null;for(let i=0;i<75*60&&G.mode==='play';i++){big=big||G.tf.find(e=>e.role==='heavy');step(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){__simSkip(2.5);break;}}
+      const q=__tally();q.heavy=big&&big.hp<=0?big.pass:0;return q;},who,seed);
     const lostAt=r.alive?null:+r.t.toFixed(1);rows.push({...r,lostAt});
-    say(`${who.padEnd(8)} ${String(seed).padStart(4)}  ${String(r.downed).padStart(3)}/${r.total} ${pc(r.downed/r.total).padStart(4)}  ${String(r.hits).padStart(4)}  ${String(r.best).padStart(10)}  ${String(r.whole).padStart(13)}  ${String(r.caps).padStart(8)}  ${r.alive?(r.mode==='end'?'finished':'still flying at '+r.t.toFixed(1)):'lost at '+(lostAt-1.8).toFixed(1)+' s: '+r.why}`); }
+    say(`${who.padEnd(8)} ${String(seed).padStart(4)}  ${String(r.downed).padStart(3)}/${r.total} ${pc(r.downed/r.total).padStart(4)}  ${String(r.hits).padStart(4)}  ${String(r.best).padStart(10)}  ${String(r.whole).padStart(13)}  ${String(r.caps).padStart(8)}  ${(r.heavy?'pass '+r.heavy:'got away').padEnd(10)}  ${r.alive?(r.mode==='end'?'finished':'still flying at '+r.t.toFixed(1)):'lost at '+(lostAt-1.8).toFixed(1)+' s: '+r.why}`); }
   const d=rows.map(r=>r.downed/r.total),h=rows.map(r=>r.hits),fin=rows.filter(r=>r.alive&&r.mode==='end').length,lost=rows.filter(r=>!r.alive).map(r=>+(r.lostAt-1.8).toFixed(1));
-  sum[who]=`SUMMARY ${who}: downed ${pc(d.reduce((a,c)=>a+c,0)/d.length)} (${pc(Math.min(...d))} to ${pc(Math.max(...d))}), hit ${(h.reduce((a,c)=>a+c,0)/h.length).toFixed(1)} times (${Math.min(...h)} to ${Math.max(...h)}), finished ${fin} of ${rows.length}${lost.length?', lost at '+lost.join(', ')+' s':''}`; }
+  sum[who]=`SUMMARY ${who}: downed ${pc(d.reduce((a,c)=>a+c,0)/d.length)} (${pc(Math.min(...d))} to ${pc(Math.max(...d))}), hit ${(h.reduce((a,c)=>a+c,0)/h.length).toFixed(1)} times (${Math.min(...h)} to ${Math.max(...h)}), finished ${fin} of ${rows.length}${lost.length?', lost at '+lost.join(', ')+' s':''}; heavy downed in ${rows.filter(r=>r.heavy).length} of ${rows.length} (pass 1: ${rows.filter(r=>r.heavy===1).length}, pass 2: ${rows.filter(r=>r.heavy===2).length})`; }
 for(const who of WHO)say(sum[who]);
 if(errs.length)say('PAGE ERRORS: '+errs.slice(0,5).join(' | '));
 if(process.env.OUT)fs.writeFileSync(process.env.OUT,lines.join('\n')+'\n');
