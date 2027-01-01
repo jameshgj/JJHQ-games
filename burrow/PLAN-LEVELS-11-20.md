@@ -53,12 +53,13 @@ Who does what (the table his sheet asks for):
 | F | the full test on that exact pack (`game/tests/FULL_RUN.md`) | four worker chats, started together | each list has its own independent checker; the lead judges, mends and retests |
 | D | his private page updated; one message to James | the lead | `list_files` and the page's hash |
 
-The queue (1 Jan): `QUEUE.md` is OPEN since 11:10 and the hourly task is on again since 11:12, under James's standing
-approval of 31 Dec: it starts one chat an hour, at two minutes past, on the first ready row. Levels 19 and 20 wait for
-13 to 16, whose ideas they reuse. In the lead's chat, on Sonnet helpers: the page (Step G), Level 11 and Level 12.
-Starting several chats at once means running the task now, once per job. At 11:13 the app's auto mode refused that
-("Run Routine Now"): it needs James's own yes in the chat, whatever he approved before. He was asked at 11:16, once, for
-all the groups of this plan together: the level chats, then the ten picture chats, then the four full-test chats.
+The queue (1 Jan): `QUEUE.md` is OPEN since 11:10 and the hourly task on since 11:12. Running the task now, several
+times, was refused by the app's auto mode at 11:13 until James had been asked in the chat. Asked at 11:17 for all the
+groups of this plan together; at 11:25 he answered "Yes": the level chats now, then the ten picture chats and the four
+full-test chats as each group is ready, one run of the task per job. Eight level chats took their rows between 11:44
+and 11:52 (L13 to L20; the first run waited 17 minutes before it went through, the rest went at once, 70 seconds
+apart). Levels 18 to 20 read the branches of 13 to 16 as they go (briefs, "Step L"). L11 and L12 are with Sonnet helpers
+in the lead's chat, beside the page helper (Step G).
 Not asked any more: an early release of levels 1 to 10 (he answered with the whole release in mind). The live site gets
 all twenty, on his yes, when they are tested and on his private page.
 
@@ -193,3 +194,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   night on his private page). The queue was opened and the hourly task switched on; running it seven times at once was
   refused by the app's auto mode, so he was asked for his yes for all the groups together. A third helper started in
   the lead's chat (Level 12). The page helper had T1 to T4 in the code and a first pack within ten minutes.
+- 1 Jan, 11:25 to 11:54: James: "Yes". All ten levels are in work: eight worker chats (L13 to L20, rows taken 11:44 to
+  11:52) and two helpers here. LEVEL 11 has its steps 1 to 5 (helper, Sonnet, 267,000 tokens, 53 minutes): cliff of 240
+  with an iced face, a cave half-way down, the slope cut leftward by one walking back from the Guard; ten home in 62 s;
+  sweep: Guard 42 of 42 all home, Slant 170 tries with none lost (52 all home, 32 refused, 78 stuck with the spare still
+  winning); first death with no taps at 11.6 s; the solver finds no win that skips the cave (one skips the Guard: two
+  Slants); fuzz 0 failed on four seeds. The lead read its note and looked at its sketch: it stands; its independent
+  Opus check (step 6) is running. The page helper has T1 to T4 in the code and its targeted checks green; the whole
+  scenario suite is running at both sizes.

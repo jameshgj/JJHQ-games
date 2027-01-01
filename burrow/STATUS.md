@@ -2,17 +2,18 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2027-01-01, 11:16 (Pacific)
+Last updated: 2027-01-01, 11:54 (Pacific)
 
 ## Now (1 Jan, 11:16 Pacific)
 
 - THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md`: levels 11 to 20 on the six jobs the game
   has. Told to James: all twenty, tested, on his private page by Saturday 2 Jan at night; the live site on his yes.
   Climb and Thump are the next update. The weasel and the 3D chase game are PARKED by James (1 Jan, 11:07).
-- `QUEUE.md` is OPEN and the hourly task on: one chat an hour takes the first ready row. Starting the level chats
-  together waits for James's yes in the chat (asked at 11:16; the app refuses to run the task on the lead's say-so).
-- In the lead's chat: helpers on the page for twenty levels (brief "Step G"; `game/TAPS.md` T1 to T4), Level 11 and
-  Level 12.
+- ALL TEN LEVELS ARE IN WORK (11:54): eight worker chats took L13 to L20 between 11:44 and 11:52 (James's "Yes" of 11:25
+  covers running the queue task once per job for the level chats, then the picture chats and the full-test chats as each
+  group is ready); L11 and L12 are with Sonnet helpers in the lead's chat. L11 is designed (no lost row; ten home in
+  62 s) and in its independent Opus check. The page helper (brief "Step G"; `game/TAPS.md` T1 to T4) has the code done
+  and the whole scenario suite running.
 - `game/` on this branch carries the joined rules (788 checks) and `TAPS.md` 2.8 in the making. The build on his page
   is the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
 
