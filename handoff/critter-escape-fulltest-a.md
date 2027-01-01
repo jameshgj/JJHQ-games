@@ -1,5 +1,5 @@
 # Critter Escape: full test, list A
-NOT READY: the runs are in hand (started 31 Dec 2026, 20:13 Pacific).
+NOT READY: all four commands have run; the four reds (one cause, in a test's set-up) are being mended and run again.
 
 List A of `burrow/game/tests/FULL_RUN.md`: the scenarios at 390x844 with home, the real-time checks alone, the packed
 check from disk and served. Queue row FA.
@@ -15,8 +15,17 @@ check from disk and served. Queue row FA.
 - Setup, pack, the run started: `/home/claude/work/out/messy/full26/A/run_a.sh` (the sheet's four commands in order,
   detached; times and exit codes in `times.txt` beside it).
 
+- The four commands (20:13 to 20:49):
+  1. scenarios 390x844 with home, `--with26`: finished, exit 1, 1887 s, 1193 checks, 1189 pass, 4 fail.
+  2. the real-time set alone: finished, exit 0, 180 s, 39 checks, 39 pass.
+  3. `check_packed` from disk: finished, exit 0, 38 s, 62 ok, 0 FAIL.
+  4. `check_packed --http`: finished, exit 0, 38 s, 62 ok, 0 FAIL.
+- The four reds are one thing: `A7f`, `P1`, `P1b`, `S3` all stop in `stuckPassed()` (`tests/lib/messy_play.mjs`), which waits
+  for eight home on Stand Guard and then wants two still walking. Since the wave at the door went to the eighth (rules, 31
+  Dec) the ninth is already in the doorway by then.
+
 ## Not done
-- All four commands, the judging of their flags, the independent check.
+- The mend of that set-up and the run of those tags again; the independent check.
 
 ## Checked (what, how, by whom, the numbers)
 ## Not checked
