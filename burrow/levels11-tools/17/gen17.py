@@ -96,7 +96,7 @@ bp = {
         {"text": "Low enough, tunnel back under the stone.", "at": [110, S - 14]},
         {"text": "The first one out builds, over the lower lake.", "at": [xo + 30, S - 14]},
         {"text": "Send the guard home last.", "at": [xi + 20, y0 - 9]}],
-    "shapes": shapes, "labels": {"water": [(W + W2) / 2, y0 + 20], "ice": [250, r - 32], "stone": [250, S + 78], "soil": [120, S - 50], "snow": [60, 320]},
+    "shapes": shapes, "labels": {"water": [(W + xe) / 2 - 100, lake + 24], "ice": [340, r - 32], "stone": [330, S + 104], "soil": [170, S + 170], "snow": [60, 320]},
     "organic_seed": seed}
 os.makedirs(sys.argv[1], exist_ok=True)
 json.dump(bp, open(os.path.join(sys.argv[1], 'blueprint.json'), 'w'), indent=1)
