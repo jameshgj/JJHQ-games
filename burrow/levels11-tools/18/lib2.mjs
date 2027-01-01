@@ -8,15 +8,15 @@ export function clone(s) {
 }
 export const stands = (s) => {
   if (s.lems.some((l) => l.alive && l.state === 'build')) return false;
-  for (let y = F - 40; y < F; y++) if (s.grid.stair[y * 480 + L - 1]) return true;
+  for (let y = F - 130; y < F; y++) if (s.grid.stair[y * 480 + L - 1]) return true;
   return false;
 };
 export const G1 = {key: 'glide1', job: 'glide', when: (b) => at(b, T) && b.dir > 0 && b.x >= 250};
 export const Gd1 = {key: 'guard1', job: 'guard', when: (b) => at(b, T) && b.dir > 0 && !b.glide && b.x >= 300};
 export const G2 = {key: 'glide2', job: 'glide', when: (b) => at(b, T) && b.dir < 0 && b.x < 240};
 export const Gd2 = {key: 'guard2', job: 'guard', when: (b, s) => at(b, T) && b.dir < 0 && !b.glide && b.x < 215 && s.lems.some((l) => l.alive && l.glide && l.dir < 0 && l.x < b.x - 2 && l.x < 240)};
-export const Tn = {key: 'tunnel', job: 'tunnel', when: (b) => at(b, B) && b.dir < 0 && b.x < 372};
-export const Bd = {key: 'build', job: 'build', when: (b) => at(b, F) && b.dir > 0 && b.x >= 44};
+export const Tn = {key: 'tunnel', job: 'tunnel', when: (b) => at(b, B) && b.dir < 0 && b.x < 396};
+export const Bd = {key: 'build', job: 'build', when: (b) => b.glide && walks(b) && b.dir > 0 && b.x >= 40 && b.x < 152 && b.y > T + 40 && b.y <= F};
 export const Rel1 = {key: 'release1', release: true, when: (b, s) => b.x < 240 && stands(s)};
 export const Rel2 = {key: 'release2', release: true, when: (b, s) => s.spawned >= 10 && s.lems.every((l) => l === b || !l.alive || l.y > T + 8)};
 export const DEMO = [G1, Gd1, G2, Gd2, Tn, Bd, Rel1, Rel2];

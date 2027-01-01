@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import {R, level, cells, T, F, A, B, FT, DEMO, frame, newGame} from './lib2.mjs';
 const rows = JSON.parse(fs.readFileSync('sweep.json'));
-const where = (b) => b.state === 'dead' ? 'dead' : (b.y < T + 5 ? 'shelf' : Math.abs(b.y - F) < 40 && b.x < 172 ? 'crevasse' : Math.abs(b.y - A) < 6 ? 'pit' : Math.abs(b.y - B) < 6 ? 'hall' : Math.abs(b.y - 535) < 6 ? 'ledge' : 'y' + Math.round(b.y)) + (b.state === 'guard' ? ' guard' : '');
+const where = (b) => b.state === 'dead' ? 'dead' : (b.y < T + 5 ? 'shelf' : b.y > F - 100 && b.y < F + 4 && b.x < 172 ? 'crevasse' : Math.abs(b.y - 553) < 6 ? 'pit step' : Math.abs(b.y - A) < 6 ? 'pit' : Math.abs(b.y - B) < 6 ? 'hall' : Math.abs(b.y - 535) < 6 ? 'ledge' : 'y' + Math.round(b.y)) + (b.state === 'guard' ? ' guard' : '');
 const out = [], groups = {};
 for (const row of rows.filter((r) => ['stuck', 'lost', 'pass'].includes(r.cls))) {
   const s = newGame(), done = [], acts = [...DEMO]; const i = DEMO.findIndex((a) => a.key === row.tap); let who = null;

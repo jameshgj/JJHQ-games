@@ -12,12 +12,12 @@ if (on('a')) {
   const airCol = (x, y0, y1) => { for (let y = y0; y < y1; y++) if (sol(x, y)) return 'BLOCKED at ' + y; return 'open'; };
   const floorOf = (x, y0) => { let y = y0; while (y < H && !sol(x, y)) y++; return y; };
   for (const [name, xs] of [['left', [150, 152, 154, 156]], ['right', [422, 424, 430, 440, 459]]])
-    for (const x of xs) console.log(name, 'x', x, 'floor', floorOf(x, T - 30), 'drop', floorOf(x, T - 30) - T, airCol(x, T - 40, floorOf(x, T - 30)));
+    for (const x of xs) console.log(name, 'x', x, 'floor', floorOf(x, T - 19), 'drop', floorOf(x, T - 19) - T, airCol(x, T - 19, floorOf(x, T - 19)));
   console.log('lip cells: left', sol(L - 1, T), sol(L, T), ' right', sol(RL - 1, T), sol(RL, T));
   // every floor a walker can stand on, and the first wall each way from it
   const floor = (x, y) => y < H && sol(x, y) && (() => { for (let k = 1; k <= 17; k++) if (sol(x, y - k)) return false; return true; })();
   const walls = new Map();
-  for (const y of [T, F, A, B, B + level.burrow.y * 0, 535]) for (let x = 2; x < W - 2; x++) {
+  for (let y = T; y <= 640; y++) for (let x = 2; x < W - 2; x++) {
     if (!floor(x, y)) continue;
     for (const d of [-1, 1]) {
       const nx = x + d; if (floor(nx, y)) continue;
