@@ -13,7 +13,8 @@
 // A ship out of its place after the picture was turned or resized is told apart (kinds of their own): the page keeps the ship's place in the canyon through a turn, holds
 // it there while paused and brings it to its place on the new picture only when RESUME takes hold, in one jump sideways (PROBE=turn and PROBE=turnside in
 // top_messy_probe.mjs show it).  TF3 as written does not allow for that.
-// "With a still finger the ship never moves more than 12 px in one frame" is judged in frames before which no finger has moved for two frames.  12 px is the allowance
+// "With a still finger the ship never moves more than 12 px in one frame" is judged in frames before which no finger has gone down, moved or lifted for two frames
+// (a tap on a button counts as a finger too, so the frame right after a tap on RESUME is rarely judged: PROBE=turnside shows what happens there).  12 px is the allowance
 // for a frame of 1/60 s; a longer frame (this machine draws about 18 a second, and some stretches are stepped at 1/30 and 1/20 s) is allowed in proportion, since a wall
 // that sweeps across a still ship pushes it as fast as the level runs.  The most seen is printed with every session, in px for a 1/60 s frame.
 //
@@ -65,7 +66,7 @@ function inPage(L,K){
       const ov=__tm_over();if(!(ov<=L.over))note(K.rock,{...at,points:ov,x:r1(s.x-r.l),y:r1(s.y-r.t)});
       if(same&&p1.ok&&o.t>=p1.t){const d=Math.hypot(o.x-p1.x,o.y-p1.y),dt=o.t-p1.t;
         if(o.paused&&p1.paused){if(dt===0&&p2&&p2.W===o.W&&p2.H===o.H&&!(d<=L.pausedPx))note(K.paused,{...at,px:+d.toFixed(2)});}   // p2: the first look at a new size can fall before the page has heard of it
-        else if(!o.paused&&dt>0&&dt<=.25&&p2&&p2.ok&&p2.W===o.W&&p2.H===o.H&&p2.f===p1.f&&p1.f===o.f){const k=Math.max(1,dt*60);w.judged++;      // the frame in which RESUME takes hold is judged too
+        else if(!o.paused&&dt>0&&dt<=.25&&p2&&p2.ok&&p2.W===o.W&&p2.H===o.H&&p2.f===p1.f&&p1.f===o.f){const k=Math.max(1,dt*60);w.judged++;      // a frame in which RESUME takes hold is judged too, but only when no finger event fell in the two frames before it, and the tap on RESUME is one
           if(!sinceTurn){if(d>w.px)w.px=+d.toFixed(2);if(d/k>w.per60)w.per60=+(d/k).toFixed(2);}
           if(!(d<=L.px12*k))note(sinceTurn?K.stillTurn:K.still,{...at,px:r1(d),frameSeconds:+dt.toFixed(4),allowedPx:r1(12*k),from:[r1(p1.x),r1(p1.y)],to:[r1(o.x),r1(o.y)],fingers:o.f||'none',resumedInThisFrame:p1.paused});}
         if(!o.paused&&!p1.paused)sinceTurn=false; } }
