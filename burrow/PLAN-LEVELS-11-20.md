@@ -94,3 +94,10 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   STILL DUE before a fact card is written: the research note's links opened by a reader who did not write it (the
   first chat could not open four pages). NOT YET SHOWN TO JAMES: they go to him in one message, with the bar and the
   question of the weasel (`mocks/45`), once the ten-level build is on his private page.
+- 1 Jan, 02:34: N1 came back at 00:18, NOT READY only because its budget ran out before the independent check: one
+  `rules.js` with both lines (788 checks; A or B taken out makes exactly their own checks fail), the ten levels at
+  the same times to the thousandth, 7,955 sweep rows with 57 changed only in a refused Tunnel's words, all the stair
+  proofs of both lines, 22,000 fuzz games with 0 failed (about 230 of 20,000 fail on the delivered rules), packed 62
+  and the page's rules scenarios 45 of 45. Its branch `work/critter-escape-rules-next` is kept; nothing of it is in
+  `burrow/game`. The missing step is row N1b (an Opus chat that built none of it checks it; brief "Step N1b"),
+  for the hourly task at 03:02. After that the queue has nothing to start until James has picked from the mock-ups.

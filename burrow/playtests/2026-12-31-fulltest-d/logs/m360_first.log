@@ -1,0 +1,24 @@
+360x640  /home/claude/work/out/messy/full26/pack  seeds from 43001  --with26
+dig-down     10 games, 10 clean, 840 actions; ended: lost 2, stuck card 4, won all 3, guards only 1
+stand-guard  10 games, 10 clean, 653 actions; ended: lost 10
+soft-landing 10 games, 10 clean, 917 actions; ended: lost 9, stuck card 1
+turn-back    10 games, 10 clean, 893 actions; ended: lost 4, stuck card 5, won all 1
+level1       10 games, 8 clean, 894 actions; ended: stuck card 9, lost 1
+up-and-over  10 games, 10 clean, 778 actions; ended: guards only 1, won all 4, stuck card 3, lost 2
+hold-the-line10 games, 9 clean, 759 actions; ended: lost 8, guards only 2
+two-ways-down10 games, 7 clean, 903 actions; ended: lost 2, stuck card 8
+long-way-round10 games, 9 clean, 721 actions; ended: stuck card 5, lost 4, guards only 1
+home-before-dark10 games, 10 clean, 755 actions; ended: stuck card 3, lost 7
+2 distinct failure(s); the demo started by the hook 64 time(s)
+
+[C3] a coat is little in one place and not in another  [coat 1]
+   in 7 game(s); replay: node tests/messy_taps.mjs --replay 430014 --size 360x640 --build /home/claude/work/out/messy/full26/pack --with26   (level1, step 2)
+   actions:
+     1. tap Play on the start card @180,352   (t=0.0)
+     2. wait 7.1 s   (t=0.0)
+
+[C3] more than three coats are little  [5,1,8,9]
+   in 4 game(s); replay: node tests/messy_taps.mjs --replay 430014 --size 360x640 --build /home/claude/work/out/messy/full26/pack --with26   (level1, step 2)
+   actions:
+     1. tap Play on the start card @180,352   (t=0.0)
+     2. wait 7.1 s   (t=0.0)

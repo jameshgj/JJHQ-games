@@ -1,0 +1,49 @@
+410013 turn-back stuck card  actions 92 gives 8 releases 3 demos 0 loading taps 0 failures 0
+410023 turn-back guards only actions 80 gives 8 releases 2 demos 0 loading taps 0 failures 0
+410033 turn-back lost        actions 87 gives 6 releases 2 demos 1 loading taps 0 failures 0
+410043 turn-back lost        actions 95 gives 9 releases 1 demos 1 loading taps 0 failures 0
+410053 turn-back lost        actions 19 gives 0 releases 0 demos 0 loading taps 0 failures 0
+410063 turn-back won all     actions 79 gives 3 releases 1 demos 0 loading taps 0 failures 0
+410073 turn-back won all     actions 83 gives 7 releases 3 demos 1 loading taps 0 failures 0
+410083 turn-back lost        actions 43 gives 1 releases 1 demos 0 loading taps 0 failures 0
+410093 turn-back stuck card  actions 84 gives 7 releases 2 demos 0 loading taps 0 failures 0
+410103 turn-back won all     actions 27 gives 2 releases 1 demos 0 loading taps 0 failures 0
+410113 turn-back stuck card  actions 76 gives 5 releases 2 demos 2 loading taps 0 failures 0
+410123 turn-back lost        actions 19 gives 0 releases 0 demos 0 loading taps 0 failures 0
+410133 turn-back stuck card  actions 94 gives 6 releases 2 demos 1 loading taps 0 failures 0
+410143 turn-back lost        actions 84 gives 1 releases 0 demos 0 loading taps 0 failures 0
+410153 turn-back lost        actions 74 gives 6 releases 2 demos 1 loading taps 0 failures 0
+410163 turn-back lost        actions 83 gives 8 releases 2 demos 1 loading taps 0 failures 0
+410173 turn-back lost        actions 83 gives 5 releases 2 demos 0 loading taps 0 failures 0
+410183 turn-back stuck card  actions 84 gives 4 releases 2 demos 0 loading taps 0 failures 0
+410193 turn-back stuck card  actions 91 gives 7 releases 2 demos 0 loading taps 0 failures 0
+410203 turn-back won         actions 89 gives 3 releases 2 demos 0 loading taps 0 failures 0
+{
+ "games": 20,
+ "actions": 1466,
+ "results": { "stuck card": 6, "guards only": 1, "lost": 9, "won all": 3, "won": 1
+ },
+ "level": { "give": 79, "guardChosen": 55, "release": 32, "choose": 120, "empty": 78, "refuse": 43, "letGo": 32, "ignored": 10
+ },
+ "button": { "button": 145, "inHand": 137, "refuse": 19, "noneLeft": 61, "give": 17, "ignored": 2
+ },
+ "jobs": { "guard": 44, "slant": 42, "glide": 9, "build": 1
+ },
+ "jobUnsure": 0,
+ "releases": 32,
+ "cardTaps": { "start": 39, "end": 7, "stuck/hopeless": 3, "hopeless": 10, "leave": 5, "watching": 7
+ },
+ "demo": 8,
+ "bursts": 25,
+ "drags": 25,
+ "pinches": 30,
+ "waits": 484,
+ "waited": 946.3000000000002,
+ "refusals": { "A guard stays put. Tap it to send it walking.": 8, "None of those left.": 61, "It is busy falling.": 18, "It is going home.": 10, "It is busy digging.": 11, "Ice and stone cannot be dug.": 7, "It already has a glider.": 8
+ },
+ "press": { "soundCard": 11, "homeCard": 6, "cardA": 49, "guard": 93, "slant": 83, "tunnel": 10, "zoom": 11, "homeEnd": 3, "endAgain": 3, "climb": 9, "build": 9, "fast": 13, "dig": 12, "prev": 5, "cardB": 2, "pause": 24, "resume": 4, "again": 6, "glide": 22, "sound": 3, "next": 2, "endNext": 1
+ },
+ "other": 0,
+ "loading": 0,
+ "burstTaps": 125
+}

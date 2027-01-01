@@ -1,0 +1,58 @@
+== furthest_messy
+10/20 games, 1 distinct failures, 138 s
+20/20 games, 3 distinct failures, 236 s
+3 distinct failure(s); the demo started by the hook 10 time(s)
+[L1] a tap on the level answered "give" where TAPS.md allows give  [got give:1, allowed give:0; job guard, chosen -]
+   in 7 game(s); replay: node tests/messy_taps.mjs --replay 470013 --size 360x640 --build /home/claude/work/out/messy/full26/D/check/packs/furthest --with26   (turn-back, step 6)
+[L1] a tap on the level answered "give" where TAPS.md allows give or give or give  [got give:6, allowed give:5 give:3 give:9; job guard, chosen 2]
+   in 1 game(s); replay: node tests/messy_taps.mjs --replay 470020 --size 360x640 --build /home/claude/work/out/messy/full26/D/check/packs/furthest --with26   (dig-down, step 81)
+[L1] a tap on the level answered "give" where TAPS.md allows give or give  [got give:2, allowed give:3 give:1; job guard, chosen -]
+   in 1 game(s); replay: node tests/messy_taps.mjs --replay 470023 --size 360x640 --build /home/claude/work/out/messy/full26/D/check/packs/furthest --with26   (turn-back, step 10)
+== furthest_scen
+FAIL WIN  turn-back: won with ten home by real taps  :: saw time 419.4, job slant, chosen -, card stuck, home 0, lost 0, line "" | 0 guard 350,363; 1 walk 233,360; 2 walk 191,360; 3 walk 74,361; 4 walk 124,358; 5 walk 187,360; 6 walk 298,360; 7 walk 234,360; 8
+FAIL WIN  hold-the-line: won with ten home by real taps  :: saw time 47.3, job null, chosen -, card end, home 9, lost 1, OVER, line "" | 
+FAIL WIN  two-ways-down: won with ten home by real taps  :: saw time 449.0, job tunnel, chosen -, card stuck, home 0, lost 0, line "" | 0 walk 45,582; 1 walk 6,578; 2 walk 9,578; 3 walk 200,580; 4 walk 127,583; 5 walk 116,581; 6 walk 185,580; 7 walk 8,578; 8 w
+FAIL WIN  long-way-round: won with ten home by real taps  :: saw time 433.5, job slant, chosen -, card stuck, home 0, lost 0, line "" | 0 walk 408,468; 1 guard 146,360; 2 walk 433,490; 3 walk 422,479; 4 walk 354,471; 5 walk 319,470; 6 walk 453,510; 7 walk 339,
+39 checks, 35 pass, 4 fail; rules touched: G1 G2 L1 L2 L4 WIN
+failing rules: WIN; took 335 s
+== nosheet_messy_old
+10/10 games, 1 distinct failures, 105 s
+1 distinct failure(s); the demo started by the hook 7 time(s)
+[C3] a coat is little in one place and not in another  [coat 1]
+   in 10 game(s); replay: node tests/messy_taps.mjs --replay 430010 --size 360x640 --build /home/claude/work/out/messy/full26/D/check/packs/no_sheet9 --with26   (dig-down, step 29)
+== nosheet_messy_new
+10/10 games, 0 distinct failures, 106 s
+0 distinct failure(s); the demo started by the hook 7 time(s)
+== nosheet_scen
+FAIL C1   Dig Down: in the ten, all nine coats appear, one of them twice  :: saw coats by id 5 8 1 4 1 2 3 7 6 1
+FAIL C1   Stand Guard: in the ten, all nine coats appear, one of them twice  :: saw coats by id 4 8 2 1 5 1 6 3 2 7
+FAIL C1   Soft Landing: in the ten, all nine coats appear, one of them twice  :: saw coats by id 3 2 7 1 6 4 1 3 5 8
+FAIL C1   Turn Back: in the ten, all nine coats appear, one of them twice  :: saw coats by id 8 3 4 5 1 2 1 6 7 4
+FAIL C1   First Snow: in the ten, all nine coats appear, one of them twice  :: saw coats by id 1 1 6 5 2 8 7 5 4 3
+FAIL C1   Up and Over: in the ten, all nine coats appear, one of them twice  :: saw coats by id 1 6 2 4 3 1 5 6 7 8
+FAIL C1   Hold the Line: in the ten, all nine coats appear, one of them twice  :: saw coats by id 7 8 1 3 5 6 2 1 4 7
+FAIL C1   Two Ways Down: in the ten, all nine coats appear, one of them twice  :: saw coats by id 2 8 1 3 1 5 6 7 8 4
+FAIL C1   The Long Way Round: in the ten, all nine coats appear, one of them twice  :: saw coats by id 6 3 8 1 1 7 5 4 1 2
+FAIL C1   Home Before Dark: in the ten, all nine coats appear, one of them twice  :: saw coats by id 8 6 4 2 1 3 1 5 1 7
+FAIL C1   the eight extra sheets are refused (the check really blocked them)  :: saw refused 7: lem_5.webp lem_2.webp lem_3.webp lem_4.webp lem_6.webp lem_7.webp lem_8.webp
+FAIL C1   once they have arrived, within a few seconds nine coats are listed among the ten, each lemming in the coat it has in an ordinary game  :: saw alive at the release 10; after 0.2 s 5 8 1 4 1 2 3 7 6 1 | ordinary 5 8 1 4 1 2 3 7 6 1
+FAIL C1   different coats are drawn from different pictures, the two that share a coat from the same one: nine pictures in all  :: saw 0: coat 5 from picture 1 (67); 1: coat 8 from picture 2 (60); 2: coat 1 from picture 3 (53); 3: coat 4 from picture 4 (48); 4
+53 checks, 40 pass, 13 fail; rules touched: C1
+failing rules: C1; took 155 s
+== final_latefull_late
+10/10 games, 0 distinct failures, 112 s
+0 distinct failure(s); the demo started by the hook 7 time(s)
+== old_latefull_late
+10/10 games, 0 distinct failures, 110 s
+0 distinct failure(s); the demo started by the hook 7 time(s)
+== strict_real_late
+10/10 games, 0 distinct failures, 111 s
+0 distinct failure(s); the demo started by the hook 7 time(s)
+== strict_latefull_late
+10/10 games, 1 distinct failures, 112 s
+1 distinct failure(s); the demo started by the hook 7 time(s)
+[C3] one lemming is little at one moment and not at another  [Stand Guard 4, drawn in coat 5]
+   in 10 game(s); replay: node tests/messy_taps.mjs --replay 430010 --size 360x640 --build /home/claude/work/out/messy/full26/D/check/packs/late_full --with26   (dig-down, step 40)
+== late_scen
+69 checks, 69 pass, 0 fail; rules touched: C1 C3
+failing rules: none; took 245 s

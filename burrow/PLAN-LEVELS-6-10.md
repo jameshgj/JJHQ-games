@@ -783,3 +783,24 @@ worker owns.
   the lead's machine through a Sonnet helper (no judging, numbers only): the whole scenario suite at both sizes side
   by side, the real-clock set alone, the packed check over http, the ten wins by real touches at both sizes (list D's
   missing part), 30 games of random play, the Safari-engine pass: about an hour and a half. Then the private page.
+- 1 Jan, 02:34, THE FULL TEST IS IN, ALL FOUR LISTS READY, NO FAULT OF THE PAGE THAT MATTERS; AND A RESTART.
+  LIST C, READY 31 Dec 23:32 (joined, row FC done): 200 games of random play at 390x844 with home, 15,867 actions,
+  200 clean. Its Opus check played 37 games again and broke pages on purpose: random play caught five of eight small
+  faults; what it cannot see the scenario suite does (lists A and B), except a level shipped on its flat picture, which
+  only eyes guard (the coordinator looked at all ten, twice). Five things for the next version, none a fault by TAPS:
+  the packer should stop when a picture is missing; with nobody tapping Levels 9 and 10 are out of reach 6.4 s after
+  the clock starts; the line "Eight are home" never shows when both guards stand; the hint line fades under a lemming
+  (TAPS does not say so); a double tap with a job in hand can spend two (right by L1; a child may not think so).
+  LIST D, READY 1 Jan 00:35 (joined, row FD done): all ten levels won by real touches at 390x844 and 360x640 (21 ok
+  each), random play at 360x640 100 clean. Both its flags were the TESTS' faults and both tests are mended and taken:
+  `messy_taps.mjs` (a little one still drawn in the first coat taught the test that the first coat is little) and
+  `phone_qa.mjs` (on Level 10 the Tunnel went to a neighbour under the finger, as L1 says, and the test never tapped
+  again). For the next version: the tail of the y in Level 9's name loses 0.7 px; the stuck card says "No way on from
+  here." also while a job that would help is in the tray; Level 10's first Tunnel is easy to waste.
+  The coordinator looked at list D's sheet of the ten wins (every level "Home 10 of 10" on its own picture).
+  THE MENDED PAGE (`out/preview_final2`, 97cccae0…): before the session's server restarted at 23:19 its retest had
+  passed the whole scenario suite at both sizes (1210 of 1210 in 2717 s; 1004 of 1004 in 2111 s), the real-clock set
+  (39 of 39) and the packed check over http (62 ok). The restart cut the ten wins by real touches in mid-run; nobody
+  was there to wake the coordinator until the four-hourly check at 02:31. The helper was resumed at 02:33 for what is
+  left, with list D's mended tests: the wins at both sizes, 30 games of random play, the Safari-engine pass. Then the
+  private page.

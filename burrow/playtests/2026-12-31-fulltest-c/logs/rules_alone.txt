@@ -1,0 +1,23 @@
+# nobody taps: node tests/sim.mjs LEVEL --idle (stops when the pass mark is out of reach, or at 120 s)
+dig-down {"home":0,"lost":0,"out":10,"time":120.033,"over":false,"passed":false}
+stand-guard {"home":0,"lost":3,"out":7,"time":11.433,"over":false,"passed":false}
+soft-landing {"home":0,"lost":4,"out":6,"time":20.1,"over":false,"passed":false}
+turn-back {"home":0,"lost":3,"out":7,"time":16,"over":false,"passed":false}
+level1 {"home":0,"lost":0,"out":10,"time":120.033,"over":false,"passed":false}
+up-and-over {"home":0,"lost":0,"out":10,"time":120.033,"over":false,"passed":false}
+hold-the-line {"home":0,"lost":3,"out":7,"time":9.467,"over":false,"passed":false}
+two-ways-down {"home":0,"lost":0,"out":10,"time":120.033,"over":false,"passed":false}
+long-way-round {"home":0,"lost":3,"out":7,"time":6.367,"over":false,"passed":false}
+home-before-dark {"home":0,"lost":3,"out":7,"time":6.367,"over":false,"passed":false}
+
+# each level's own solution, the rules alone: node passline.mjs
+dig-down          jobs {"guard":0,"dig":3,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0} | guards given 0 | first job at 7.3 s | pass mark at 67.42 | only guards left at - | home 10
+stand-guard       jobs {"guard":2,"dig":0,"tunnel":2,"slant":0,"climb":0,"glide":0,"build":0} | guards given 1 | first job at 6.3 s | pass mark at 66.12 | only guards left at - | home 10
+soft-landing      jobs {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":10,"build":0} | guards given 0 | first job at 8.3 s | pass mark at 48.25 | only guards left at - | home 10
+turn-back         jobs {"guard":2,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0} | guards given 1 | first job at 7.7 s | pass mark at 39.26 | only guards left at - | home 10
+level1            jobs {"guard":2,"dig":2,"tunnel":1,"slant":1,"climb":0,"glide":10,"build":2} | guards given 0 | first job at 6.0 s | pass mark at 87.27 | only guards left at - | home 10
+up-and-over       jobs {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":3} | guards given 0 | first job at 5.0 s | pass mark at 29.28 | only guards left at - | home 10
+hold-the-line     jobs {"guard":2,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":2} | guards given 1 | first job at 5.5 s | pass mark at 29.34 | only guards left at - | home 10
+two-ways-down     jobs {"guard":0,"dig":4,"tunnel":2,"slant":0,"climb":0,"glide":2,"build":0} | guards given 0 | first job at 8.3 s | pass mark at 79.55 | only guards left at - | home 10
+long-way-round    jobs {"guard":2,"dig":0,"tunnel":2,"slant":2,"climb":0,"glide":0,"build":2} | guards given 1 | first job at 2.6 s | pass mark at 58.47 | only guards left at - | home 10
+home-before-dark  jobs {"guard":2,"dig":4,"tunnel":2,"slant":0,"climb":0,"glide":0,"build":1} | guards given 1 | first job at 2.6 s | pass mark at 79.23 | only guards left at - | home 10

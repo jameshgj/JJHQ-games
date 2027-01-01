@@ -1,0 +1,16 @@
+10/20 games, 0 distinct failures, 124 s
+20/20 games, 0 distinct failures, 212 s
+
+360x640  /home/claude/work/out/messy/full26/pack  seeds from 47001  --with26
+dig-down     2 games, 2 clean, 179 actions; ended: stuck card 2
+stand-guard  2 games, 2 clean, 173 actions; ended: stuck card 1, lost 1
+soft-landing 2 games, 2 clean, 165 actions; ended: won 1, lost 1
+turn-back    2 games, 2 clean, 168 actions; ended: stuck card 1, won all 1
+level1       2 games, 2 clean, 159 actions; ended: stuck card 2
+up-and-over  2 games, 2 clean, 168 actions; ended: lost 1, stuck card 1
+hold-the-line2 games, 2 clean, 146 actions; ended: won 1, lost 1
+two-ways-down2 games, 2 clean, 174 actions; ended: stuck card 2
+long-way-round2 games, 2 clean, 85 actions; ended: stuck card 1, lost 1
+home-before-dark2 games, 2 clean, 187 actions; ended: lost 1, stuck card 1
+0 distinct failure(s); the demo started by the hook 13 time(s)
+took 212 s

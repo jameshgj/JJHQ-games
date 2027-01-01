@@ -177,6 +177,9 @@ async function game(seed, {replay = false} = {}) {
     }
     for (const c of A.coats ?? []) {
       if (typeof c.little !== 'boolean') { await fail('C3', 'G.drawn.coats does not say whether a lemming is little', JSON.stringify(c)); continue; }
+      // C1: until a coat's sheet has arrived its wearer is drawn in the first coat, and C3: a little one stays little all its life.
+      // So an entry in the first coat may be a stand-in for any coat, and teaches nothing about the first coat.
+      if (c.coat === 1) continue;
       if (littleCoats.has(c.coat) && littleCoats.get(c.coat) !== c.little) await fail('C3', 'a coat is little in one place and not in another', 'coat ' + c.coat);
       littleCoats.set(c.coat, c.little);
     }

@@ -157,3 +157,25 @@ Hand back: a table commit by commit (what, functions, checks added and how many 
 its numbers; the Opus check's verdicts; what is still open. The solver's reports go to `burrow/rulesN1/reports/`, not
 over `burrow/game/tests/reports/`. Budget: past about 300,000 tokens stop starting new things and hand back what
 exists; the long runs cost time, not tokens, so start them early and look in rarely.
+
+## Step N1b (queue job N1b, "Rules: the independent check of the next base")
+
+Job N1 joined the two lines of rules work and proved the result, and stopped at its budget before its last step: the
+check by someone who built none of it. That check is this job, and YOU, the lead of this chat, do it yourself (you are
+on Opus and you built nothing of it): no helper judges for you; a Sonnet helper may only run long commands you give it.
+- `git fetch origin work/critter-escape-rules-next` and cut your branch `work/critter-escape-rules-next-check` from it
+  (so the joined `rules.js`, its checks and the folder `burrow/rulesN1/` are in your tree). Your note:
+  `handoff/critter-escape-rules-next-check.md`.
+- Setup: `bash toolkit/setup.sh --no-blender --no-assets`, then copy YOUR branch's `burrow/game/` over
+  `/home/claude/work/critter/` (the setup copies `studio`'s game, which has the older rules): `node tests/rules_fair.mjs`
+  must then say 788 passed.
+- Read `handoff/critter-escape-rules-next.md` (what was done and every proof's numbers) and then do what
+  `burrow/rulesN1/BRIEF-O-check.md` asks of the helper it was written for, with Step N1's item 7 in this file as the
+  measure: each conflict's resolution line by line; A and B still hold; each of line (b)'s four changes still does what
+  its note says; at least twenty probes of your own invention around stairs near ice and water on Levels 7, 9 and 10.
+  Count numbers again yourself where a claim rests on them; do not take a number from the note on trust.
+- If you find a fault: do NOT mend `rules.js` or a test. Describe it with a replay (level, taps, times) and say which
+  sentence of `TAPS.md` it breaks.
+Hand back: for each claim of the N1 note a verdict (PASS, PASS with advice, MISS), your probes with their numbers, and
+one line at the top: READY (the branch `work/critter-escape-rules-next` can be the base of 2.8 as it stands) or NOT
+READY (why). Budget: past about 200,000 tokens stop and hand back what exists.

@@ -1,0 +1,36 @@
+--- phone_qa_old.mjs	2026-12-31 23:21:04.622716529 -0800
++++ phone_qa_rec.mjs	2026-12-31 23:21:04.639083162 -0800
+@@ -14,6 +14,7 @@
+ // Every level's own demo.js is used only to decide when to tap and whom.
+ import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib'; import http from 'node:http';
+ import {spawn, execFileSync} from 'node:child_process'; import {pathToFileURL, fileURLToPath} from 'node:url';
++import {RECORDER} from '/home/claude/work/out/messy/full26/D/check/lib.mjs';
+ const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
+ const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(HERE, '..');
+ const argv = process.argv.slice(2), flag = (n) => { const i = argv.indexOf('--' + n); if (i >= 0) argv.splice(i, 1); return i >= 0; }, WITH26 = flag('with26'), HTTP = flag('http'), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
+@@ -53,6 +54,7 @@
+   p.on('pageerror', (e) => log.push('pageerror: ' + e.message));
+   if (intercept) { await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):|^http:\/\/localhost:8788/.test(r.url()) || (SERVED && r.url().startsWith(new URL('.', URL0).href)) ? r.continue() : r.abort())); }
+   if (before) await p.evaluateOnNewDocument(before);
++  await p.evaluateOnNewDocument(RECORDER);
+   p.log = log; p.cdp = await p.createCDPSession();
+   await p.goto(url, {waitUntil: 'load', timeout: 180000});
+   await ready(p);
+@@ -644,7 +646,7 @@
+             const d = eval(DUE)(used); if (d) return d;
+             for (const n of shots) if (!taken.includes(n) && new Function('G', 'return ' + MOMENTS[n])(G)) return {shot: n};
+             return false; }, {polling: 'raf', timeout: 590000}, used, shots, taken, MOMENTS, DUE).then((x) => x.jsonValue());
+-          if (due.stop) break;
++          if (due.stop) break; due.seen = await p.evaluate(() => [performance.now(), window.__demo.time]);
+           if (due.shot) { taken.push(due.shot); await shot(p, 'fix_' + tag + '_' + due.shot); continue; }
+           if (due.done) { used.push(due.done); continue; }
+           if (due.release) {
+@@ -673,6 +675,8 @@
+           const elsewhere = !ok && s.counts[due.job] < left && due.job === 'glide';       // a neighbour took the glider: this one is still due
+           const seen = taps.find((t) => t.key === due.key);
+           if (!seen) taps.push({key: due.key, job: due.job, id: due.id, t: +s.time.toFixed(1), x: Math.round(at.x), y: Math.round(at.y), covered, where: at.at, on: at.on, taken: ok}); else seen.takenLater = ok;
++          if (due.key === 'tunnel') { const r = await p.evaluate(() => window.__rec.findLast((x) => x.job === 'tunnel')); const near = r.lems.filter((l) => l.d < 30).sort((a, z) => a.d - z.d);
++            console.log('REC ' + tag + ' wanted #' + due.id + ', handled ' + ((r.at - due.seen[0]) / 1000).toFixed(3) + ' s (game ' + (r.time - due.seen[1]).toFixed(3) + ') after the test saw it was due; k ' + r.k.toFixed(3) + '; ' + near.map((l) => '#' + l.id + ' ' + l.state + (l.dir < 0 ? ' left ' : ' right ') + l.x.toFixed(1) + ' ' + l.d.toFixed(1) + 'px').join(' | ') + '; answers ' + JSON.stringify(r.answers.map((z) => z.kind + ':' + z.id)) + ' tunnels ' + r.counts.tunnel + '->' + r.countsAfter.tunnel + '; test read ' + JSON.stringify({sel: s.sel, t: +s.time.toFixed(2)})); break; }
+           if (elsewhere) continue;
+           if (ok || s.counts[due.job] < left) used.push(due.key); else { if (++fails > 60) break; await wait(120); }
+         }

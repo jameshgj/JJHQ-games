@@ -1,0 +1,18 @@
+HELD: t 8.2, sheets downloaded and decoded by the browser 8, still held back 8
+   #0 walk coat 1 little, drawn from lem at 0.8
+   #1 walk coat 1 little, drawn from lem at 0.8
+   #2 walk coat 1, drawn from lem at 1
+   #3 walk coat 1, drawn from lem at 1
+   #4 walk coat 1 little, drawn from lem at 0.8
+   #5 walk coat 1, drawn from NOTHING at null
+ARRIVED, the same instant: t 8.2, sheets downloaded and decoded by the browser 8, still held back 0
+   #0 walk coat 5 little, drawn from lem_5 at 0.8
+   #1 walk coat 8 little, drawn from lem_8 at 0.8
+   #2 walk coat 1, drawn from lem at 1
+   #3 walk coat 4, drawn from lem_4 at 1
+   #4 walk coat 9 little, drawn from lem_9 at 0.8
+   #5 walk coat 2, drawn from NOTHING at null
+door while held: {"leaving":[0],"stage":{"0":"wave"},"coats":[{"id":6,"coat":1,"little":false},{"id":9,"coat":1,"little":false},{"id":1,"coat":1,"little":true},{"id":4,"coat":1,"little":true},{"id":2,"coat":1,"little":false},{"id":8,"coat":1,"little":false},{"id":0,"coat":1,"little":true}]}
+end card, held: {"over":true,"home":10,"endRow":[0,1,2,3,4,5,6,7,8,9],"held":8,"cells":[{"sheet":"lem","w":166.6},{"sheet":"lem","w":166.6},{"sheet":"lem","w":208.3},{"sheet":"lem","w":208.3},{"sheet":"lem","w":166.6},{"sheet":"lem","w":208.3},{"sheet":"lem","w":208.3},{"sheet":"lem","w":208.3},{"sheet":"lem","w":208.3},{"sheet":"lem","w":208.3}]}
+end card, arrived: {"over":true,"home":10,"endRow":[0,1,2,3,4,5,6,7,8,9],"held":0,"cells":[{"sheet":"lem_5","w":166.6},{"sheet":"lem_8","w":166.6},{"sheet":"lem","w":208.3},{"sheet":"lem_4","w":208.3},{"sheet":"lem_9","w":166.6},{"sheet":"lem_2","w":208.3},{"sheet":"lem_3","w":208.3},{"sheet":"lem_7","w":208.3},{"sheet":"lem_6","w":208.3},{"sheet":"lem","w":208.3}]}
+log [[],[]]

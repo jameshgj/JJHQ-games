@@ -1,0 +1,36 @@
+baseline exit 0 233 s; 0 distinct failure(s); the demo started by the hook 5 time(s)
+b1_guard_first_tap exit 1 226 s; 2 distinct failure(s); the demo started by the hook 5 time(s)
+b2_refused_dig_spent exit 1 241 s; 3 distinct failure(s); the demo started by the hook 5 time(s)
+b3_never_stuck exit 1 256 s; 1 distinct failure(s); the demo started by the hook 7 time(s)
+b4_ends_when_hopeless exit 1 218 s; 2 distinct failure(s); the demo started by the hook 4 time(s)
+b5_arrows_do_not_ask exit 1 248 s; 1 distinct failure(s); the demo started by the hook 5 time(s)
+b6_end_card_early exit 0 260 s; 0 distinct failure(s); the demo started by the hook 5 time(s)
+b7_start_again_dead exit 0 246 s; 0 distinct failure(s); the demo started by the hook 5 time(s)
+b8_guard_holds_nobody exit 0 281 s; 0 distinct failure(s); the demo started by the hook 3 time(s)
+c1 done
+D exit 0
+b9_six_at_once exit 0 278 s; 0 distinct failure(s); the demo started by the hook 4 time(s)
+o2 on b7_start_again_dead done
+o2 on b8_guard_holds_nobody done
+o2 on b9_six_at_once done
+c2 done
+b10_no_dig_ever exit 0 263 s; 0 distinct failure(s); the demo started by the hook 7 time(s)
+c3 done
+b6 on win seed 410063 exit 0; game 410063, turn-back, 390x844: won all, 0 distinct failure(s)
+b6 on win seed 410073 exit 0; game 410073, turn-back, 390x844: won all, 0 distinct failure(s)
+b6 on win seed 410103 exit 0; game 410103, turn-back, 390x844: won all, 0 distinct failure(s)
+b6 on win seed 410203 exit 0; game 410203, turn-back, 390x844: won, 0 distinct failure(s)
+b6 on win seed 410010 exit 0; game 410010, dig-down, 390x844: won all, 0 distinct failure(s)
+b6 on win seed 410025 exit 0; game 410025, up-and-over, 390x844: won all, 0 distinct failure(s)
+b6 on win seed 410016 exit 0; game 410016, hold-the-line, 390x844: lost, 0 distinct failure(s)
+c4 done
+scenarios on b7_start_again_dead (--only REPLAY-b) exit 1 30 s; 1 FAIL, 11 PASS
+scenarios on b6_end_card_early (--only E1) exit 1 112 s; 1 FAIL, 9 PASS
+scenarios on b9_six_at_once (--only S2,S4,A6b,L3,LD3a,LD3b,SN2a,S1) exit 1 185 s; 30 FAIL, 86 PASS
+scenarios on b10_no_dig_ever (--only WIN --level dig-down) exit 1 9 s; 1 FAIL, 0 PASS
+scenarios on b8_guard_holds_nobody (--only WIN) exit 1 360 s; 3 FAIL, 2 PASS
+c5 done
+c6 done
+c7 done
+scenarios on b9 (--only LD1,LD2,LD3,LD5) exit 1 75 s
+c8 done
