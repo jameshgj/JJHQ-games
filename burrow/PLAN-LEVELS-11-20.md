@@ -1,6 +1,57 @@
 # Critter Escape: levels 11 to 20 (the second half of Season 1, Snow)
 
-Plan of 31 Dec 2026, 20:25 Pacific, written by the coordinator while the full test of the ten-level build runs.
+## THE FAST PATH (1 Jan 2027, 10:45 Pacific): the plan in force
+
+Everything under "Plan of 31 Dec" below is kept for the record and is superseded wherever the two differ.
+
+What James said on 1 Jan (the ten-level build had been on his private page since 03:25, with three questions):
+- 10:34: "I haven't tested anything, but that all sounds good. If we continue to finish this build and I'm aligned with
+  everything you're suggesting, when could we release this?" The coordinator answered "about a week" for all twenty
+  levels with Climb, Thump and the weasel.
+- 10:37: "A week? That's insane. Why does it take so long? [...] I thought that we had got to a point where, you know,
+  we have a framework and then you basically use that framework going forwards for, you know, building the new levels.
+  [...] building new levels and challenging levels and stuff at this point should just be like, you know, frameworky."
+- 10:38, on the weasel: "that sounds like it's going to be complicated, although I like the idea, but it's not in
+  keeping with the traditional lemmings, so maybe we want to not do it."
+
+What the coordinator decided and told him (he was right about the levels: the week was the three new things):
+1. Levels 11 to 20 are built on the six jobs the game has: Guard, Dig, Tunnel, Slant, Glide, Build. Told to him: about
+   two days, on his private page by Sunday 3 Jan, likely Saturday night.
+2. Climb and Thump are the next update, after the twenty. His "all sounds good" is taken as Climb A, Thump A and job
+   bar B of mock-ups 54 to 56.
+3. The weasel chase is left out of this release (a second creature with its own rules and testing; it turns a puzzle
+   played at your own pace into a race the fairness tools cannot check). A den, a fixed trap like water, stays on the
+   list for a later update and needs a proper picture before anything is built.
+4. The job bar shows only the jobs a level gives (bar B), so the greyed Climb button goes. `game/TAPS.md`, T1 to T4.
+5. The joined rules (job N1: 788 checks, independently checked) are the base of the twenty levels. In `burrow/game`
+   since 1 Jan, 11:00: on the ten levels every solution brings ten home at the same times, and the pack passes 62 of 62.
+   The build on his page, and what would go on the live site for levels 1 to 10, is the tested pack of 2.7, untouched.
+
+The ten levels (the ideas, trays and folders are the table in `PLAN-LEVELS-11-20-briefs.md`, "Step L"):
+11 Break the Fall, 12 Blue Ice, 13 Step by Step, 14 The Scout (a ten-year-old solves these in a few tries);
+15 The Waiting Pit, 16 Over the Ice, 17 Under the Pond, 18 Both Sides, 19 The Long Winter, 20 Last Light ("An adult
+has to think": the first idea fails in a plain and fair way; the real one can be found by looking).
+
+Who does what (the table his sheet asks for):
+
+| step | what | who builds | who checks, and what they look at |
+|---|---|---|---|
+| L11 to L20 | one level each: shape, solution, sweep of every start, points a to e, solver, fuzz (brief "Step L") | one worker chat each (Opus), all ten started together; while the queue is off, a Sonnet helper in the lead's chat, one level at a time | an Opus helper that built none of it (own scripts; plays it from the sketch as a first-time player); then the lead: the sketch, every lost or stuck row, the numbers |
+| X11 to X20 | each level's path-traced picture (brief "Step X") | one worker chat each, as soon as the lead has passed that ground | a helper that did not render it; then the lead looks at every picture at phone size and at full size |
+| G | the page for twenty levels: bar B, one list of levels, the level remembered, tests for any number of levels (brief "Step G") | a Sonnet helper in the lead's chat | the lead: six before-and-after shots of the bar; the tests' numbers |
+| P20 | all twenty packed on their pictures | the lead | `check_packed`; the real viewer |
+| F | the full test on that exact pack (`game/tests/FULL_RUN.md`) | four worker chats, started together | each list has its own independent checker; the lead judges, mends and retests |
+| D | his private page updated; one message to James | the lead | `list_files` and the page's hash |
+
+Waiting on James (asked on 1 Jan at 10:37 and 10:38, and again at the 10:45 check):
+1. Levels 1 to 10 on the live site: yes or no.
+2. The hourly task "Critter Escape: queue" switched back on, its level chats started together: yes or no.
+Until his word on 2, `QUEUE.md` stays CLOSED with the twenty rows waiting in it, and the lead's chat builds the page
+and one level at a time with its own helpers (a row it takes is marked `taken (the lead's helper)`).
+
+## Plan of 31 Dec (superseded where it differs)
+
+Written on 31 Dec 2026, 20:25 Pacific, by the coordinator while the full test of the ten-level build runs.
 Nothing here touches that build. Briefs are in `PLAN-LEVELS-11-20-briefs.md`; the dated log goes at the foot of this file.
 
 ## What James has already decided (his words are in `BRIEF.md`)
@@ -117,3 +168,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   Nothing of this is in `burrow/game`: the delivered build stays as tested until James has played it.
   The queue is CLOSED and has no row waiting or taken. Waiting on James: the live site; his picks from mock-ups 54 to
   56; the weasel.
+- 1 Jan, 10:34 to 11:05: James asked when it could be released; the coordinator's "about a week" drew "A week? That's
+  insane", rightly: the week was Climb, Thump and the weasel, not levels. The plan changed to THE FAST PATH (top of this
+  file). Done in this hour: the joined rules put into the working game and `burrow/game` (788 checks; ten solutions at
+  the same times; pack 62 of 62); the ten level ideas tested against the rules' own numbers and two of them replaced or
+  reshaped (a released guard walks after its band, so "one guard too many" cannot strand anybody: Level 16 is "Over the
+  Ice" instead); briefs "Step L", "Step X" and "Step G" written; twenty rows added to `QUEUE.md`, which stays CLOSED;
+  `TAPS.md` now carries the rules of 2.8 and T1 to T4 for the page. The machine restarted once more at about 10:39
+  (nothing was running).

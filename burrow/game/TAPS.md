@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.7, 2026-12-31)
+# Critter Escape: how taps and prompts work (version 2.8 in the making, 2027-01-01; the build on James's private page is 2.7)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -530,3 +530,78 @@ Open after 2.7: known, small, none of them loses a level to a fair player; for t
   gives a job after the pass mark any more (one line in S2); none taps a guard at its own place a second after the
   stuck card comes; random play's C3 check takes a little one still drawn in the first coat (its own sheet not yet
   arrived, which the loading rule allows) for a wearer of the first coat.
+
+## Rules that change with 2.8 (in `engine/rules.js`; joined into the game on 1 Jan 2027)
+
+The two rules lines of 31 Dec joined (queue job N1, branch `work/critter-escape-rules-next`), checked by a chat that built
+none of it (N1b: "can be the base of 2.8 as it stands"). `node tests/rules_fair.mjs`: 788 checks. On the ten levels of
+2.7 nothing plays differently but the words of a refused Tunnel: every solution brings ten home at the same time as before.
+The sentences of 2.7 stay as they are: ice or stone under a stair stays ice or stone (R1), the stair or thin floor as a
+floor (R3), the stair's foot (R2), the longer stay at the door (E1).
+
+- R3 (2.8). On a stair a Tunnel is for the wall the stair leads to. Wherever on the stair it is given, or on the way to it, the
+  lemming walks on as any walker would to the place where the wall stands in its way, and starts there, at that height; the stair stays
+  whole. Given within 8 units of that wall it starts at once.
+  A stair that ends against a wall mostly stops a little short of it, because the builder had no room for another piece. A crack no
+  wider than a stair piece is long (14 units) is not a drop to a tunneller: from the end of the stair it lays one more twig across it
+  and goes into the wall, and those behind can follow. (`1872a0a`)
+- R3, R1 (2.8). When a Tunnel given on a stair is refused, and so kept, it says why: ice or stone at the wall, "Ice and stone cannot be
+  dug."; a wall with the level's side close behind it (24 units or less), "That is the edge of the level."; no wall within a
+  tunnel's reach of the stair's end (24 units), or none with a floor to go on to at that height, "No wall ahead to tunnel."
+  "There is nothing there to dig." is never the line of a Tunnel refused on a stair. (`1872a0a`, `49011fe`, `2d0bb6d`)
+- R1, R2, R3, R4 (2.8). A job that ends having taken nothing is given back. A Dig, Tunnel or Slant whose ground another lemming
+  had first: "It never reached the spot, so the dig is given back." (a Tunnel: "the wall"); where ice, stone or the edge stopped it
+  before it had cut anything, that line instead, and it is given back too. A Build that cannot lay even its first piece after all:
+  "It never reached the spot, so the build is given back." (`23e7994`)
+- To add to R2 (2.7), true of the delivered build too: "Where there is no room to stand on the piece at the edge, the Build is refused
+  and kept." (`8fba87d`)
+- For tests: the random-play check counts a cell as diggable only if it is not ice or stone, under a stair or not (`066c9ec`).
+
+What 2.8 does to the list "Open after 2.7" above:
+
+| line | now |
+|---|---|
+| Two workers on one ground (a job spent with nothing cut; a Tunnel on a thin floor another digs; a Build whose ground a neighbour cuts) | CLOSED by `23e7994`: 22,000 random games on the joined rules, 0 failed; the checker's own game of a Build spent with nothing laid (`level1` 21100059) passes too |
+| A Dig on a stair near ice is taken, walks a few units aside and is handed back | STAYS OPEN, unchanged: Level 9, 28 of 28 taken are handed back, Level 10, 60 of 60, Level 7, 14 of 104 (`gb.mjs`). Nothing is spent. The cure the checker offered: `clearSpot()` offers a spot only where `bite()` says 'cut' |
+| A Tunnel refused on a stair sometimes says "There is nothing there to dig." | CLOSED by `2d0bb6d` |
+| The Tunnel at the wall a stair leads to: a sliver, or refused within reach | CLOSED by `1872a0a` and `49011fe`: 201 of 201 tries are full tunnels; no sliver on First Snow, Level 9 or Level 10 |
+| Two tunnels side by side can leave a wall one cell thick, where ice lies at the far foot | STAYS OPEN: nobody worked on it |
+| A Dig at a wall's foot where a sliver of snow lies on ice is taken and spent (two corners of Level 10) | STAYS OPEN: nobody worked on it |
+| The page: ice-blue chips on First Snow; the door's light on Level 7 | STAYS OPEN: the page is not part of this job |
+
+Added to the open list by that job (old faults it met on the way; none touched; new levels keep clear of them, see
+"Step L" in `burrow/PLAN-LEVELS-11-20-briefs.md`):
+- Where an icy floor rises by one row just ahead, a Tunnel is refused with "Ice and stone cannot be dug." though the wall ahead is snow;
+  on Level 10's second floor about one tap in six. A cure is offered: `burrow/rules8b/offered/ice-floor.patch` on
+  `work/critter-escape-rules-8b`. It applies cleanly to the joined files (checked with `git apply --check` only, not run).
+- A Slant at the end of a stair can cut stair pieces for nothing. Random game `level1` 13100110 shows it, on the joined rules as on those of today. (The made-up case `c317.mjs` is handed back now.)
+- A Dig near the end of a stair can take stair pieces for more than a second before it reaches ground: random game `level1` 21100581, the
+  same on every version of 31 Dec. Not traced.
+- A wall with a thin skin of snow before ice is taken, and the Tunnel spent on the skin.
+- A Dig on a stair's end that touches ground can cut it, the new twig too.
+- A lemming in a pocket at the picture's edge may read "No wall ahead to tunnel." where the edge's line is meant; seen only on levels
+  given jobs they do not have.
+
+## Twenty levels (2.8; the page)
+
+Decided by the coordinator on 1 Jan 2027, after James's words of that morning: levels 11 to 20 on the six jobs the game
+has, and the job bar of mock-up 56, picture B ("Only this level's jobs"). Climb and Thump are not in 2.8.
+
+- T1. The job bar holds only the jobs the level gives: one button for each job whose number in the level's `jobs` is
+  above zero when the level starts, in the fixed order Guard, Dig, Tunnel, Slant, Glide, Build. There is no greyed
+  button for a job the level never had, so 2.8 has no Climb button anywhere. A job that is used up keeps its button and
+  its place, greyed, with 0, and J4 holds. The buttons are equal in width and share the tray's width with today's
+  gaps; none is wider than 96 px, and a bar that does not fill the width is centred. Height, name and number are as
+  today; where a button is wider than today's, its picture may be larger, as in the mock-up. Restarting a level or
+  changing level builds the bar again. Every rule of "Jobs" and "Guards" stands as it is.
+- T2. The levels are listed once, in one file that the page, the pack tool and the tests read: the ten of 2.7 and then
+  `break-the-fall`, `blue-ice`, `step-by-step`, `the-scout`, `waiting-pit`, `over-the-ice`, `under-the-pond`,
+  `both-sides`, `long-winter`, `last-light`. The arrows beside the title step through all of them; an end card's next
+  button goes to the next in the list, and the last level's end card has none, as Level 10's has none today.
+- T3. Nothing on the page or in the tests counts on there being ten levels, or seven buttons. The pack tool stops with
+  a plain message when a level it is to pack has no folder, no `start.jpg`, or a `start.jpg` that is still the flat
+  stand-in (the same bytes as `start_flat.jpg`), unless it is run with `--allow-flat`. Where the page's own text names
+  the number of levels (the search line in its head), the pack tool writes that number from what it packed.
+- T4. The page remembers the level last opened, in the browser's storage where that is allowed (as the sound setting
+  is kept), and a new visit opens on it; where storage is not allowed, on the first level. A `level=` in the address
+  comes first. Nothing else is stored: no scores and no names.

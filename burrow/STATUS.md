@@ -2,9 +2,19 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2027-01-01, 03:25 (Pacific)
+Last updated: 2027-01-01, 11:05 (Pacific)
 
-## Now (1 Jan, 03:25 Pacific)
+## Now (1 Jan, 11:05 Pacific)
+
+- THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md`: levels 11 to 20 on the six jobs the game
+  has, told to James for Sunday 3 Jan on his private page. Climb and Thump are the next update; the weasel chase is out.
+- Waiting on James (asked 1 Jan): the ten levels on the live site; the hourly queue task back on, its level chats
+  started together. `QUEUE.md` is CLOSED with twenty rows waiting (L11 to L20, X11 to X20).
+- In the lead's chat meanwhile: the page for twenty levels (brief "Step G"; `game/TAPS.md` T1 to T4) and Level 11.
+- `game/` on this branch now carries the joined rules (788 checks) and `TAPS.md` 2.8 in the making. The build on his
+  page is the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
+
+## The ten-level build (1 Jan, 03:25 Pacific)
 
 - ON JAMES'S PRIVATE PAGE: the ten-level build (artifact version 1798802707-9e95; `index.html` sha256 starts 97cccae05a9e6b61;
   44 files; the machine's pack is `out/preview_final2`). Spec `game/TAPS.md` 2.7. The game source in `game/` on this branch

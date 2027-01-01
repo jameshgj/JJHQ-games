@@ -179,3 +179,164 @@ on Opus and you built nothing of it): no helper judges for you; a Sonnet helper 
 Hand back: for each claim of the N1 note a verdict (PASS, PASS with advice, MISS), your probes with their numbers, and
 one line at the top: READY (the branch `work/critter-escape-rules-next` can be the base of 2.8 as it stands) or NOT
 READY (why). Budget: past about 200,000 tokens stop and hand back what exists.
+
+## Step L (queue jobs L11 to L20, "Level NN"): one new level, designed, built and proved fair
+
+You design and build ONE new level of Critter Escape, from a short idea to a ground that is proved fair. Your row names
+it. THE ORDER MATTERS (an earlier job spent its whole budget on side work before its main work began): the ground and
+its proof are the heart. You make no picture: another chat renders it once the lead has passed your ground.
+
+The game, so that your level fits it: a phone game, held upright, for a family. A band of ten small lemmings comes out
+of a burrow hole and walks. The player taps a job, then a lemming: Guard (it stands and turns the others back; a double
+tap sends it walking again), Dig (straight down), Tunnel (level), Slant (down at a slope), Glide (kept for good: it
+floats down any drop), Build (a stair of twelve steps). Snow and soil can be dug; ice (pale blue) and stone cannot: a
+job that would cut them is refused and kept. Water loses a lemming, and so does a fall of 175 units or more. Eight of
+ten home passes; a level ends when the last one is home or lost. A level is 480 units wide and up to 1040 tall. The
+rules are `burrow/game/engine/rules.js` and, in words, `burrow/game/TAPS.md`. They are FINAL for this job (since 1 Jan
+the joined rules: `node tests/rules_fair.mjs` says 788 passed).
+
+Setup: `bash toolkit/setup.sh --no-blender --no-assets`. Branch `work/critter-escape-level-NN`, note
+`handoff/critter-escape-level-NN.md`, your scripts in `burrow/levels11-tools/NN/` (NN is your level's number).
+
+Read first:
+1. In `burrow/PLAN-LEVELS-6-10-briefs.md`: in the section "## Step 2" the paragraph that begins "The judge is" (what
+   FAIR means and the ways to make a level fair), and in "## Step 2b" the points a to e (what FAIR means where there is
+   a deadly drop or water). They are the standard for your level. James, who owns the game, does not like levels where
+   not all the animals can be rescued, and a job given at a sensible place must work.
+2. Two finished levels as worked examples: `burrow/game/levels/long-way-round/` and `home-before-dark/` (their
+   `blueprint.json`, `demo.js`, `mask.png`, `sketch.png`), and how the second was proved: `handoff/critter-escape-level-10.md`
+   and `burrow/levels6-tools/` (`L10/` holds that chat's scripts for points a to e; `gen.py`, `sweep.sh`, `falls.py`
+   and `try.mjs` are general).
+3. The table of all twenty levels below, so that yours repeats none of them.
+
+What a good level is here:
+- ONE IDEA that the player has to find. Who has it wins at the first or second try; who has not cannot win by tapping
+  about: `node tests/solve.mjs` must find no win with eight or more home that skips the idea.
+- The tray is the table's: the jobs it names, in the numbers it gives ("spare 1" is one more of that job than the
+  solution needs). Change a number, or add or drop a job, only where the idea cannot be made fair without it, and say
+  so at the top of your note.
+- NUMBERS TO DESIGN WITH (from `engine/rules.js`): a lemming is about 32 tall, walks 24 units a second, falls 150 a
+  second, glides 44 a second; it steps up or down 9 and turns at anything higher; a fall of 175 or more kills. A stair is
+  twelve pieces, 120 across and 36 up, laid in about ten seconds; it is a floor from above and from its low end, and no
+  wall to anyone from beneath or from its high end (`TAPS.md`, R2). A builder at work turns walkers back, as a guard
+  does. A guard sent walking goes after the band it was holding (G2). A dig, tunnel or slant stops at ice or stone and
+  its lemming walks on; a job that ends having cut nothing is given back (2.8). Lemmings come out one at a time, every
+  0.9 to 1.5 seconds (`spawn.every`: yours to set).
+- The solution brings all ten home; eight pass.
+- Nobody can be lost in the first 3.5 seconds with no taps, and no level needs its first tap sooner than 8 seconds
+  after the first lemming is out.
+- Every danger is plain in the picture to come: open water, an open drop with its lip in view. Where a dig must not
+  go, there is ice or stone, which refuse it and keep the job.
+- Each level is a step harder than the one before it. Levels 11 to 14: a ten-year-old who has played Levels 1 to 10
+  solves it in a few tries. Levels 15 to 20: James's words are "An adult has to think": the first idea that comes to
+  mind must fail in a plain and fair way (the band stuck or turned back, not killed by surprise), and the real idea
+  must be findable by looking at the picture and the tray.
+- The way in is a burrow hole on the ground (`"burrow"` in the blueprint at the spawn, as on `dig-down`), the way home
+  the red door. All ten must be able to reach it.
+- Keep clear of the rules' known soft spots (`TAPS.md`, "Open after 2.7", and `handoff/critter-escape-rules-next-check.md`,
+  findings 1, 4, 5 and 8): no Tunnel that has to be given on a stair whose foot lies on ice; no thin skin of snow before
+  an ice wall at a stair's end; no stair begun within 30 units of the picture's side; no place where two lemmings would
+  be set to the same job on the same ground. Where your shape could reach one, put ice or stone there or move it.
+
+THE STEPS, in this order (push your branch after each):
+1. THE SHAPE: `levels/<folder>/blueprint.json` (start from a finished level's) built with `python3 tools/blueprint.py`
+   as the others are; look at `mask.png` and `sketch.png`. `level.json` needs its `"text"` and the other fields the
+   page reads: fill them as a finished level's are filled; the name is in the table.
+2. THE SOLUTION: `demo.js` wins with ten home: `node tests/sim.mjs <folder>`.
+3. THE SWEEP: `node tests/sweep.mjs --level <folder> --all --spare --json <file>`, and reshape until every row is FAIR.
+4. POINTS a TO e, measured with short scripts of your own, wherever the level has water or a deadly drop.
+5. `node tests/solve.mjs` for the level (say how many games it tried), and the fuzz: `node tests/fuzz_rules.mjs --level
+   <folder> --games 1000 --seed 13`, and the same with 59, 17 and 71: 0 failed.
+6. ONE OPUS HELPER that built none of it checks it with scripts of its own: the idea cannot be skipped; points a to e;
+   ten taps of its own invention a few units off the sensible places; and it plays the level from `sketch.png` as a
+   first-time player would: what would they try first, and what happens then? Mend what it finds and run 2 to 5 again.
+You may write only your level's folder (`/home/claude/work/critter/levels/<folder>/`, and the same under
+`burrow/game/levels/<folder>/` on your branch): `blueprint.json`, `demo.js`, and what the tool builds (`level.json`,
+`mask.bin`, `mask.png`, `sketch.png`, `start_flat.jpg`, and `start.jpg` as a copy of the flat picture). Not the rules,
+the page, the tests, the tools, the list of levels or any other level: the lead puts your level into the game. If a
+tool or a test needs a change, do not change it: say what and why in your note.
+
+If the idea cannot be made fair, change the smallest thing that makes it fair and say so. If it cannot work at all
+under the rules, design another idea of the same difficulty that none of the twenty uses, say so at the top of your
+note, and carry on: do not stop and do not hand back an unfair level.
+
+Hand back: the level's folder; and in the note: the idea as built, in three sentences a player could be told AFTER
+winning; the solution's taps in words, and its time; the tray; the sweep's rows by outcome, and every row still lost or
+stuck with your reason; the numbers for a to e; the solver's count and whether any win skips the idea; the fuzz; the
+Opus helper's verdicts; what a first-time player will most likely try first and what happens then. Budget: past about
+300,000 tokens stop starting new things and hand back what exists, ground and solution first.
+
+THE TWENTY LEVELS (1 to 10 exist; 11 to 20 are the rows of this step)
+| no | folder | name | the tray | the idea |
+|---|---|---|---|---|
+| 1 | `dig-down` | Dig Down | Dig 3 | dig down to the door |
+| 2 | `stand-guard` | Stand Guard | Guard 2, Tunnel 2 | guards hold the band while a wall is tunnelled |
+| 3 | `soft-landing` | Soft Landing | Glide 10 | everyone glides down a long drop |
+| 4 | `turn-back` | Turn Back | Guard 2, Slant 2 | turn the band and cut a slope down |
+| 5 | `level1` | First Snow | Guard 2, Dig 2, Tunnel 1, Slant 1, Glide 10, Build 2 | the first big level: a stair, a shaft, a pool |
+| 6 | `up-and-over` | Up and Over | Build 3 | stairs over a wall |
+| 7 | `hold-the-line` | Hold the Line | Guard 2, Build 2 | hold the band back from a drop and bridge the water |
+| 8 | `two-ways-down` | Two Ways Down | Dig 4, Tunnel 2, Glide 2 | two gliders one way, diggers the other |
+| 9 | `long-way-round` | Long Way Round | Guard 2, Tunnel 2, Slant 2, Build 2 | a deadly shaft behind, a low roof, a pool ahead |
+| 10 | `home-before-dark` | Home Before Dark | Guard 2, Dig 4, Tunnel 2, Build 1 | a deadly shaft, staggered floors, one stair |
+| 11 | `break-the-fall` | Break the Fall | Guard 1, Slant 2 (spare 1) | The door lies at the foot of a cliff too high to fall from, and the cliff's face is ice. Half-way down, a cave opens in the face, under the cliff top. A Slant begun above it cuts a slope down into the cave, and from the cave's mouth the rest of the drop is short: one deadly fall becomes two safe ones. Begun too soon or too late the slope ends on ice (one spare). The Guard is there to hold the band back from the lip while the slope is cut. |
+| 12 | `blue-ice` | Blue Ice | Dig 2, Tunnel 2, Slant 1 | Read the ice. The straight ways (down under the burrow, level towards the door) meet ice and are refused; one chain of digs through the soft veins leads home. Nothing here kills: a wrong job is refused and kept, or leaves a way back. |
+| 13 | `step-by-step` | Step by Step | Build 3 (spare 1), Guard 1 | The door is on a ledge about 60 units up, and one stair climbs only 36. The second stair has to be begun on the top steps of the first, before its builder walks off the end. A stair that ends in the air drops walkers a short, safe way and they come round again. (Second choice, only if that cannot be made to work: the same climb in a chimney too narrow for a whole stair, the stairs going up in a zig-zag, each begun as the builder turns at the wall.) |
+| 14 | `the-scout` | The Scout | Glide 1, Guard 1, Tunnel 1, Build 1 | The band waits behind a Guard on a high shelf above a deadly drop (about 200). One lemming glides down alone and builds a stair whose high end comes under the lip, so that the band's fall ends on the stair and is short enough (about 165); then it tunnels through to the door room. Then the Guard is sent walking with a double tap, and all ten go home. |
+| 15 | `waiting-pit` | The Waiting Pit | Dig 1, Tunnel 1, Build 2 | There is no Guard in the tray. The first lemming bridges the water (two stairs, the second begun on the first). A builder turns walkers back as a guard does, and behind the band lies a deadly drop, so the band has to be held another way: one lemming digs where stone lies a little under the snow, and its pit, stopped by the stone, pens the rest (too shallow to hurt, too deep to step out of). When the bridge stands, a Tunnel out of the pit sets them free. |
+| 16 | `over-the-ice` | Over the Ice | Guard 1, Build 2 (spare 1), Tunnel 2 (spare 1) | The way home is through a wall whose foot is ice: a Tunnel given on the ground is refused and kept. Higher up, the same wall is snow. A stair built up to the wall lifts the tunnel over the ice: a Tunnel given on a stair starts where the stair meets the wall, at that height (`TAPS.md`, "Rules that change with 2.8", R3). The room's other wall, which looks nearer to the door, is ice to the top. The stair's foot stands on snow or soil, never on ice. |
+| 17 | `under-the-pond` | Under the Pond | Guard 1, Slant 1, Tunnel 2 (spare 1), Build 1 | The door is across a pond under a low roof of ice, which leaves no room for a stair. The way is under the pond: down at a slope to the right depth, along through the soil between the pond's stone bed and a second pool below (too high is refused by the stone; too low is plainly the lower pool), and at the far end up to the door's ledge by a stair (a stair climbs 36). |
+| 18 | `both-sides` | Both Sides | Guard 2, Glide 2, Tunnel 1, Build 1 | Two things must be made ready far below before the band can come down, and no one lemming can reach both places: the stair that breaks the band's fall on one side, and the tunnel that opens the door room from the other. Two gliders go down, one by each drop, while two Guards hold the band on top. The first idea (one scout does it all, as in The Scout) fails in a plain and fair way: the scout ends on one side with a job it cannot use there. |
+| 19 | `long-winter` | The Long Winter | Guard 1, Dig 2, Tunnel 1, Slant 1, Glide 1, Build 2 | Three rooms, top to bottom, each asking for an idea from Levels 11 to 15: break a fall, a stair on a stair, hold the band. The order of the jobs is the puzzle: there is one Guard and two places that want it, so one of them has to be held another way (a pit dug on to stone, as in The Waiting Pit). |
+| 20 | `last-light` | Last Light | Guard 2, Dig 1, Tunnel 2, Slant 1, Glide 1, Build 2 | The season's last level: all six jobs and no spare. The habit of nineteen levels, a Guard first, is the trap: set first, the Guard holds the band but leaves the worker on the wrong side of it with a job it cannot use there (plain and fair: nobody is lost, and the level is begun again). The real order: the scout goes first and far (down by glider, opening the way from below, with a tunnel over ice from a stair); the band is held by a pit on stone until the last stair stands; the two Guards are for the two drops on the way home, and each walks home last. |
+
+## Step X (queue jobs X11 to X20, "Picture NN"): the path-traced picture of a new level
+
+Your row names the level. Its ground is final: the lead has passed it (your row waited for that). Do what the section
+"## Step 3w" of `burrow/PLAN-LEVELS-6-10-briefs.md` says for a level, with these differences:
+- Branch `work/critter-escape-picture-NN`, note `handoff/critter-escape-picture-NN.md`, sheets in
+  `burrow/playtests/2027-01-levels-11-20/` on your branch.
+- THE TOOL on `studio` (`burrow/game/tools/render_level.py`) already has every option the pictures of Levels 6 to 9
+  needed: use it as it is and invent no cure of your own. THE LOOK: `--shade 32 --lining 2` always; `--deep` where
+  there is a deadly drop; `--murk 0.7` and `--water` where water lies in ice (numbers and reasons: the first section of
+  `handoff/critter-escape-pictures-8-9.md`, and `handoff/critter-escape-picture-7.md`); `--fine` for caves in earth;
+  `--door-wall 34` where a low roof would cut the door's top. Only if your level has a pit open to the sky whose back
+  wall shows a false bank of sunlit snow: Level 10's option `--pit` is not in the tool yet; its patch is
+  `handoff/critter-escape-picture-10-render.diff` (made against an older tool: merge it by hand into your copy, and
+  hand your merged tool back as `handoff/critter-escape-picture-NN-render.diff`).
+- There is no mock-up of your level: the ground is the truth, `sketch.png` the guide. Judge your picture beside the
+  pictures of Levels 7, 9 and 10 on `studio`: water, drops, caves and ice must read as the same world. Put one of them
+  beside yours on your sheet.
+- `start.jpg`: 1075 by 2329, progressive, at most 400 KB; misalignment under 3 level units; `node tests/sim.mjs <folder>`
+  still ten home; the packed page plays your level on its picture (`check_packed`).
+
+
+## Step G (a helper in the lead's chat; Sonnet, high): the page for twenty levels. Folder `/home/claude/work/out/page20/`
+
+Work in the lead's working copy, `/home/claude/work/critter/` (the page is `index.html` and `engine/view.js`, the pack
+tool `tools/pack.mjs`, the tests `tests/`). NOT yours: `engine/rules.js`, any `levels/` folder, the render tools.
+Another helper is building a new level in `levels/break-the-fall/` at the same time: leave that folder alone, and run
+heavy tests one at a time. The written rules of the page are `TAPS.md`; the two sections you implement are "Twenty
+levels (2.8)", T1 to T4. Read them first, and the sections "Jobs", "Loading" and "For tests".
+
+What to do, in this order:
+1. T2 and T3 first (one list of levels; the pack tool and the tests read it): small, and everything else stands on it.
+2. T1, the job bar: only the jobs a level gives. Its look is James's pick: `/home/claude/studio/burrow/mocks/56_job_bar_eight.jpg`,
+   picture B (read the image). Keep every rule of "Jobs" (J1 to J5, L1 to L8) as it is: only which buttons are there and
+   how wide they are changes. The demo's finger, the first-time tips and the tests find buttons by job, not by place:
+   check that they still do.
+3. Tests. Bring `tests/` up to the new bar and to a list of any length: nothing may count on ten levels or on seven
+   buttons. Add checks for T1 (which buttons show on each level; widths; a used-up job stays, greyed; taps land) at
+   390x844 and 360x640. Then run, one at a time: `node tests/rules_fair.mjs` (788, untouched); the scenario suites the
+   way `tests/FULL_RUN.md` says, at both sizes, all ten levels; `check_packed` on a fresh pack; `webkit_pass.py`.
+4. Twenty levels, proved with stand-ins: in a SCRATCH copy of the working copy under your folder (never in
+   `/home/claude/work/critter/levels/`), copy ten existing levels under the ten new folder names of the table in
+   "Step L", pack all twenty, and show that the page lists, loads, plays and ends all twenty (the arrows, the loading
+   card, the end card's "next level", the last level's end card), and that a folder named in the list but missing from
+   the pack stops the PACK TOOL with a plain message, not the page.
+5. Six shots for the lead to look at, in your folder: the bar on Level 1 (one job), Level 2 (two), Level 5 (six), at
+   390x844 and at 360x640, each beside the same place on the build of today (`/home/claude/work/out/preview_final2`).
+Where T1 to T4 leave a number open, choose it, and write the exact sentence into `TAPS.md` in place of mine. Do not
+invent new screens or controls: if twenty levels want one (a level picker, say), write it under "Ideas, not built" in
+your report. Keep PROGRESS.md in your folder. Report in under 300 words: what changed (files), every test with its
+numbers, what you chose, what you did not do. Budget: past about 250,000 tokens hand back what stands, steps 1 and 2 first.
