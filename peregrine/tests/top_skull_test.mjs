@@ -321,14 +321,16 @@ async M(){ const T='M',SEEDS=(process.env.SEEDS||'1,2,3,4,5,6').split(',').map(N
   for(const who of WHO){ res[who]=[];for(const seed of SEEDS){
     const r=await p.evaluate((who,seed)=>{ const G=__game;__flyTop(0,'still',seed);const canyon=__thumb(who,seed),fight=__kThumb(who,seed);let cut=null;
       for(let i=0;i<220*60&&G.mode==='play';i++){ const k=G.sk;if(k&&k.on){if(!cut)cut={at:k.at,hits:G.nHits,hull:G.hull,shield:G.shield,pow:G.pow,rapid:G.rapid};fight(1/60);}else canyon(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){__simSkip(2.5);break;} }
-      const q=__tally();return {cut,downed:q.downed,total:q.total,hits:q.hits,alive:q.alive,mode:q.mode,t:q.t,why:q.why,skull:q.skull};},who,seed);
+      const q=__tally();return {cut,downed:q.downed,total:q.total,hits:q.hits,alive:q.alive,mode:q.mode,t:q.t,why:q.why,skull:q.skull,card:__kCard()};},who,seed);
     res[who].push(r);const c=r.cut;
     console.log(`     ${who.padEnd(8)} ${String(seed).padStart(4)}  ${String(r.downed).padStart(3)}/${r.total}  ${c?String(c.hits).padStart(6)+'+'+String(r.hits-c.hits).padEnd(6):String(r.hits).padStart(6)+'       '}  ${c?c.at.toFixed(1).padStart(6):'     -'}  ${c?String(c.hull).padStart(4)+String(c.shield).padStart(7)+String(c.pow).padStart(6)+(c.rapid?'R':' '):'                  '}  ${
       !c?'lost in the canyon at '+(r.t-1.8).toFixed(1)+' s':r.skull.broken?'skull broken after '+r.skull.t.toFixed(1)+' s of fight':r.alive?'still fighting after '+r.skull.t.toFixed(1)+' s':'lost after '+r.skull.t.toFixed(1)+' s of fight ('+Math.round(100*r.skull.hp/r.skull.max)+'% of the skull left)'}`); } }
   const n=(who,f)=>res[who].filter(f).length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,pc=v=>Math.round(v*100)+'%';
   for(const who of WHO){ const R=res[who],d=R.map(r=>r.downed/r.total),hc=R.map(r=>r.cut?r.cut.hits:r.hits);
     console.log(`     SUMMARY ${who}: downed ${pc(avg(d))} (${pc(Math.min(...d))} to ${pc(Math.max(...d))}), hit ${avg(hc).toFixed(1)} times before the skull (${Math.min(...hc)} to ${Math.max(...hc)}), reached the skull in ${n(who,r=>r.cut)} of ${R.length}, broke it in ${n(who,r=>r.skull.broken)} of ${R.length}`); }
-  if(SEEDS.length!==6){console.log('     (not six seeds: a trial, nothing is judged)');return;}
+  const met=Object.values(res).flat().filter(r=>r.cut),cards=met.every(r=>r.mode==='end'&&r.card.on&&(r.skull.broken?r.card.title==='CLEARED'&&r.card.rows.includes('GLASS SKULL=BROKEN'):r.card.title==='SHIP LOST'&&!r.card.rows.some(x=>/SKULL/.test(x))));
+  say(`${T} every whole flight of the level that met the skull, from its first second, ended on the right card: CLEARED with GLASS SKULL BROKEN, or SHIP LOST`,met.length>0&&cards,{flights:met.length,broken:met.filter(r=>r.skull.broken).length,lost:met.filter(r=>!r.skull.broken).length});
+  if(SEEDS.length!==6){console.log('     (not six seeds: a trial, the three targets are not judged)');return;}
   if(res.casual){ const reach=n('casual',r=>r.cut),broke=n('casual',r=>r.skull.broken);
     say(`${T} a casual thumb reaches the skull in at least 5 flights of 6`,reach>=5,{reached:reach,of:6});
     say(`${T} a casual thumb breaks the skull in 3 to 5 flights of 6 (strength ${hp})`,broke>=3&&broke<=5,{broken:broke,of:6,fightSeconds:res.casual.filter(r=>r.cut).map(r=>f2(r.skull.t))}); }
@@ -350,7 +352,7 @@ async S(){ if(!OUT)return;fs.mkdirSync(OUT,{recursive:true});await view(390,844,
   await p.evaluate(()=>{const G=__game;G.boss.hp=2;for(let i=0;i<600&&!__skull.info().broken;i++)__simSkip(1/60-1e-9);});await step(.45);await shot('08-break');
   await p.evaluate(()=>{const G=__game;for(let i=0;i<600&&G.mode==='play';i++)__simSkip(1/60-1e-9);});await wait(300);await shot('09-end-card');
   // the same flight again, lost in the fight
-  const c2=await toCall(seed);await p.evaluate(()=>{const G=__game;__kTo('p0');__skull.drag(0,0);G.hull=1;G.shield=0;for(let i=0;i<3600&&G.mode==='play';i++)__simSkip(1/60-1e-9);});await wait(300);await shot('10-lost-panel');
+  const c2=await toCall(seed);await p.evaluate(()=>{const G=__game;__kTo('p0');__skull.drag(0,0);G.hull=1;G.shield=0;for(let i=0;i<3600&&G.mode==='play';i++)__simSkip(1/60-1e-9);document.getElementById('hurt').style.opacity=0;});await wait(300);await shot('10-lost-panel');      // (the red at the edges fades in under half a second of real frames, which a held game does not run: the panel comes 1.8 s after the hit)
   // the sheet: 6 by 4, no wider than 2400 px, each frame with its time from the cut
   let cw=300,data;for(;;){ data=await p.evaluate(async(cells,cw)=>{ const imgs=await Promise.all(cells.map(s=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.src='data:image/jpeg;base64,'+s;})));
       const ch=Math.round(cw*imgs[0].height/imgs[0].width),cv=document.createElement('canvas');cv.width=cw*6;cv.height=(ch+22)*4;const x=cv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,cv.width,cv.height);x.font='600 13px sans-serif';x.textAlign='center';
