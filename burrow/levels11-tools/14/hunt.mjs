@@ -39,6 +39,7 @@ for (const v of variants) {
       R.step(s, F);
       if (s.stuck) { const g = s.lems.filter((b) => b.alive && b.state === 'guard'); if (moves.some((m) => !m.done && m.t > s.time)) continue; if (!g.length || freed > 2) break; freed++; for (const b of g) if (R.release(s, b)) { used.push({job: 'release', id: b.id, t: +s.time.toFixed(2)}); guards.delete(b.id); } }
     }
+    if (n % 2000 === 1999) console.error(v, n + 1, "best", best, "wins", wins);
     homes[s.home]++;
     if (s.home > best) { best = s.home; bestEx = used; }
     if (s.home >= 8) { wins++; const k = used.map((u) => u.job).sort().join('+'); const g = sets[k] ??= {n: 0, best: 0, ex: used}; g.n++; if (s.home > g.best) { g.best = s.home; g.ex = used; } }
