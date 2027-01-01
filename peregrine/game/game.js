@@ -1873,6 +1873,9 @@ function skullCut(){ const k=G.sk,h=G.hero,X=G.tp.u*W,Y=G.tp.v*H,was=G.t,parts=O
   for(const n in parts){G.parts[n]=parts[n];G.partT[n]=partT[n]+G.t-was;}
   Music.muffle(G.hull<=1);G.red=0;$('hurt').style.opacity=0;
   k.on=true;k.ph='fight';k.at=was;k.f=0;k.size=[W,H];skullWhite();
+  // the old game's camera, set whole: aimCam, with no view asked for, sets it only after a view was on, so on a second flight it stayed where the tip left it, over the middle of the canyon
+  // of that second (58 m aside at 55 s), and the fight was flown off its own picture
+  CAM.x=CAM.yaw=CAM.roll=0;CAM.y=-SKULL.view.back;CAM.h=A+SKULL.view.up;CAM.fov=SKULL.view.fov;E.ground.azHalf=25;E.ground.dNear=4;
   draw();                                                                                  // the engine takes the old view's camera, by which the thumb and the ship are placed
   sxT=X;syT=Y;toTarget();h.x=h.tx;h.y=h.ty; }
 // The old game's ground for the fight.  Making a whole strip again takes 2 to 3 s (buildTrack; 1.8 s where this was built), a long hold at white, and as long again at the next start.
