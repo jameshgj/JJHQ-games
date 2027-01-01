@@ -14,9 +14,10 @@ Started by the hourly queue task. Job taken 2026-12-31 18:01 UTC.
 - Sizes test on NEW and on OLD.
 - Messy suite on NEW.
 - Messy suite on OLD.
+- Fuzz on NEW.
 
 ## Not done
-- The fuzz on NEW and on OLD.
+- The fuzz on OLD.
 - Their line-by-line comparison and the probes for any difference.
 
 ## Checked (what, how, by whom, the numbers)
@@ -28,6 +29,7 @@ Run by the Sonnet helper. NEW is `4afddca` (the run's commit `5000b68` adds only
 | old_sizes | OLD | `OUT=/home/claude/work/out/chase-regression/old_sizes_pictures node sizes_test.mjs` | 4 of 4 sizes | 0 | 0 | 201 | 0 |
 | new_messy | NEW | `FULL=1 node messy_test.mjs` | 163 | 3 | 7 | 10089 | 1 |
 | old_messy | OLD | `FULL=1 node messy_test.mjs` | 162 | 3 | 8 | 10132 | 1 |
+| new_fuzz | NEW | `SESSIONS=12 node messy_fuzz.mjs` | 11 of 12 sessions (4800 actions) | 1 | - | 3651 | 1 |
 
 - `sizes_test.mjs` was run as written, with no `PAGE`: on NEW `gpucheck` in the address already selects the chase game (`startKind` in `game.js`), and the probe confirms it.
 - Differences in results: none. The two logs differ only in the game time `t` printed on two lines (430x932: OLD 20.1, NEW 19.9; 844x390: OLD 20.1, NEW 20). These are clock readings, not pass or fail.

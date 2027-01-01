@@ -1,0 +1,9 @@
+name new_fuzz
+dir /home/claude/studio/peregrine/tests
+command SESSIONS=12 node messy_fuzz.mjs
+commit aed98511039d68c348e8ab6611019f509bee93dc
+load before 1.13 1.15 1.15
+start 2026-12-31 23:59:20 UTC
+end 2027-01-01 01:00:11 UTC
+seconds 3651
+exit 1
