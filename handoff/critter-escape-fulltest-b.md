@@ -43,7 +43,8 @@ Two things in the sheets were wrong, both the script's fault, mended in `tests/l
 - `03_pause_bar` never had the frame "And given while paused" (the sheet of the afternoon of 31 Dec lacks it too): the script looked
   for a walker after the pause, when nobody moves. It now picks the walker first; five frames, and the Dig goes from 3 to 2.
 - Labels: `c25_1` showed Level 6's demo already over under "part way through" (now taken 12 s on, the others 25 s); `c24_3` and
-  `c24_5` said "ice" and "a dig" where a Slant stops on stone.
+  `c24_5` said "ice" and "a dig" where a Slant stops on stone. (Made after the check, on its advice: I ran these three sheets
+  again and looked at them; the checker has not seen them.)
 
 Looked wrong and is right (followed on in the page):
 - `c24_4`, frame 2: the guard is half behind the stuck card. That is 0.3 s after the card came; at the very first instant
@@ -67,7 +68,8 @@ Looked wrong and is right (followed on in the page):
   360x640 (critter whole, clear of the bars, clock at 0:00 until the picture rests); a recount of both full runs. Verdict:
   READY. Its ten corrections to this note are in it.
 - Loading, as the suite measured it: Level 1 can be played 5.1 s after a first visit on the slow line with html, js and json
-  gzipped (aim 6), 0.3 s after a second one (aim 1) (LD6r, both runs); 9.7 s on fast 3G when nothing is compressed (LD1, no aim given).
+  gzipped (aim 6), 0.3 s after a second one (aim 1) (LD6r, both runs). LD1's own figure, 9.7 s, is with nothing compressed and is
+  not held to that aim.
 
 ## Not checked
 - "All games" beyond the two a7 sheets (list A); random play (lists C and D); a real phone; sound by ear.
