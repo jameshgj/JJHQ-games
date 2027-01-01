@@ -199,7 +199,8 @@ const steer=async(u,y)=>{const s=await ev(()=>__topSee()),dx=(u-s.ship.u)*s.ppm.
   await g.hand.move(1,nx,ny,1);};
 S.TB11=async()=>{ await start();await ev(()=>{const G=__game;G.ti=1e9;G.scroll=G.s0+2900;});const out=[];
   for(const [k,label] of [['P','POWER UP'],['R','RAPID FIRE'],['S','SHIELD CELLS'],['H','REPAIR']]){
-    await ev(k=>{const G=__game;G.scroll=G.s0+2900;if(k==='H'){G.hull=2;G.parts.L=1;}if(k==='S')G.shield=1;const h=G.hero,q=h.x-__terrain.canyonAt(__terrain.TS()+h.y).c;__send({move:'ambush',form:'astern',n:3,q,role:'drone',cap:k});},k);
+    await ev(k=>{const G=__game;G.scroll=G.s0+2900;G.hurtT=1e9;          // this line is about capsules: a steering finger that rubs a boulder must cost nothing (rock damage off; there is no enemy fire here)
+      if(k==='H'){G.hull=2;G.parts.L=1;}if(k==='S')G.shield=1;const h=G.hero,q=h.x-__terrain.canyonAt(__terrain.TS()+h.y).c;__send({move:'ambush',form:'astern',n:3,q,role:'drone',cap:k});},k);
     const before=await ev(()=>({downed:__game.stat.downed,whole:__game.stat.whole,caps:__game.stat.caps,score:__game.score}));
     const t0=Date.now();let got=null,dropped=null;const trace=[];let was='';
     while(Date.now()-t0<60000){const s=await ev(()=>({foes:__topSee().foes.map(f=>[f.u,f.y]),caps:__game.pk.map(p=>[p.u,p.y,p.k]),stat:__game.stat.caps,n:__game.tf.length,lab:__game.lab&&__game.lab[0],hull:__game.hull,shield:__game.shield,pow:__game.pow,rapid:__game.rapid,L:__game.parts.L}));
@@ -291,13 +292,15 @@ S.Mlost=async()=>{ await start();const rows=[];
     await g.p.waitForFunction('!__game.hero.alive',{timeout:60000,polling:50});const why=await ev(()=>({why:__game.why,head:__game.dmg&&__game.dmg.head}));
     // a careless thumb taps all over at once, before the card is up
     for(const [x,y] of [[30,30],[200,400],[200,600]])await g.hand.tap(x,y);
-    await g.p.waitForFunction(()=>__tm_shown('#again'),{timeout:60000,polling:30});const t0=Date.now();const q=await g.centre('#again');await g.hand.down(1,q[0],q[1],0);await g.hand.up(1,0);await afterStart();
+    await g.p.waitForFunction(()=>__tm_shown('#again'),{timeout:60000,polling:30});
+    // a card button is dead for the card's first 0.4 s (game.js `early`; decided in STATUS.md), so the tap comes just after that; a real chip is quick enough to tap inside it
+    await wait(500);const q=await g.centre('#again');await g.hand.down(1,q[0],q[1],0);await g.hand.up(1,0);await afterStart();
     let started=true;await g.p.waitForFunction('__game.mode==="play"',{timeout:8000,polling:30}).catch(()=>started=false);
     let second=false;if(!started){second=true;await wait(900);await g.tap('#again');await g.p.waitForFunction('__game.mode==="play"',{timeout:30000,polling:30});await afterStart();}
     const now=await leftovers();await g.play(1.05);const first=await ev(()=>__first),st=await g.S();
     rows.push({k,why:why.why,head:why.head,firstTapWorked:!second,now,first,paused:st.paused,t:st.t}); }
   say('TB10','the ship lost to enemy fire (live, three times), and the card says it',[is(rows.every(r=>/fire|gun/i.test(r.why||'')),true)],{why:rows.map(r=>r.why)});
-  say('TF7','FLY AGAIN tapped the moment it shows: the first tap starts the flight (TOUCH.md E1 to E3 allow a beat: see the probe note)',[is(rows.every(r=>r.firstTapWorked),true)],{firstTap:rows.map(r=>r.firstTapWorked)});
+  say('TF7','FLY AGAIN tapped half a second after the card shows (just past its dead first 0.4 s): that one tap starts the flight (TOUCH.md E1)',[is(rows.every(r=>r.firstTapWorked),true)],{firstTap:rows.map(r=>r.firstTapWorked)});
   say('TF7','and the new flight is clean: no craft, bolt, mark or banner, full hull and shield, flying; no enemy bolt in its first second',[is(rows.every(r=>clean(r.now)&&!r.paused),true),le(Math.max(...rows.map(r=>r.first.max+r.first.craft)),0)],{rows:rows.map(r=>({clean:clean(r.now),now:clean(r.now)?undefined:r.now,first:r.first}))}); };
 
 const inbox=s=>{const W=s.pic.w,H=s.pic.h,y=s.y-s.pic.t;return y>=.38*H-1&&y<=H-112*W/390+1&&s.l>=s.pic.l+.04*W-1&&s.r<=s.pic.l+.96*W+1;};

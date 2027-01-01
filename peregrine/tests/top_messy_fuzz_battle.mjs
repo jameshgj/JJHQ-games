@@ -21,7 +21,7 @@ function judge(){
   // what kind each frame outside the box was: over a side, below or above it; whether a new size had come since the ship last flew; the longest run
   const K=J.kinds={side:0,below:0,above:0,afterNewSize:0,longestRun:0,worstSideNoNewSize:99};let sized=false,flew=0,run=0,W0=innerWidth;addEventListener('resize',()=>{sized=true;flew=0;});
   const step=()=>{__tm_raf(step);const M=J.most;M.craft=Math.max(M.craft,G.tf?G.tf.length:0);M.bolts=Math.max(M.bolts,G.tb?G.tb.length:0);M.own=Math.max(M.own,G.sh.length);M.marks=Math.max(M.marks,G.tm?G.tm.length:0);M.caps=Math.max(M.caps,G.pk.length);M.waiting=Math.max(M.waiting,G.tw?G.tw.length:0);
-    const h=G.hero;if(G.mode!=='play'||!G.top){if(G.mode==='play')J.skullFrames=(J.skullFrames||0)+1;prev=null;return;}          // !G.top: the skull fight, not this version's boxJ.frames++;
+    const h=G.hero;if(G.mode!=='play'||!G.top){if(G.mode==='play')J.skullFrames=(J.skullFrames||0)+1;prev=null;return;}J.frames++;          // !G.top: the skull fight, not this version's box
     if(![h.x,h.y,h.z,G.tp.u,G.tp.v,G.scroll,G.t].every(Number.isFinite)){note('nan',{x:String(h.x),y:String(h.y),z:String(h.z),u:String(G.tp.u),v:String(G.tp.v)});prev=null;return;}
     if(!h.alive){prev=null;return;}
     const s=__tm_ship(),r=__tm_rect(),x=s.x-r.l,y=s.y-r.t,W=r.w,H=r.h,side=Math.min(s.l-r.l,r.l+W-s.r)/W*100;

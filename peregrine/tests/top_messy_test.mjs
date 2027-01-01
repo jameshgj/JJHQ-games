@@ -244,8 +244,8 @@ const LOOK=()=>{const G=__game,L=__tm_hud(),s=__tm_ship(),r=__tm_rect(),H=r.h,W=
   return o;};
 const thFlight=async(W,H)=>{ await flight(null);const all={frames:0,others:[],aim:0,nums:0,onShip:0,banner:0,bannerLow:0,texts:new Set(),topCentre:[],dom:new Set()};
   const add=o=>{all.frames++;for(const k of ['aim','nums','onShip','banner','bannerLow'])all[k]+=o[k];for(const k of ['others','topCentre'])for(const v of o[k])if(all[k].length<8)all[k].push(v);o.texts.forEach(t=>all.texts.add(t));o.dom.forEach(t=>all.dom.add(t));};
-  // (the standing rocks are taken as broken: a weaving thumb may be carried into one, TO3, and where it is then depends on the machine's frame rate; walls never take the ship)
-  await g.hand.down(1,W*.5,H*.7);let x=W*.5;await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;for(const k of __terrain.STACKS)if(k[11])k[5]=1;});
+  // (the standing rocks are worn right out, so the game breaks each at its next step: a weaving thumb may be carried nose-first into one, TO3, and whether it is depends on the machine's frame times; walls never take the ship)
+  await g.hand.down(1,W*.5,H*.7);let x=W*.5;await g.p.evaluate(()=>{__game.hullMax=__game.hull=999;for(const k of __terrain.STACKS)if(k[11])k[4]=0;});
   for(let i=0;i<80;i++){await g.hand.move(1,W*(.5+.4*Math.sin(i/4)),H*(.7+.15*Math.sin(i/7)),1);await g.p.evaluate(()=>{__simSkip(.6);});await g.frames(1);add(await g.p.evaluate(LOOK));if((await g.S()).mode!=='play')break;}
   await g.hand.up(1);await flight(1545,true);await g.p.evaluate(()=>{__game.hero.fire=1e9;});await g.hand.down(1,W*.5,H*.7);for(let i=1;i<14;i++){await g.hand.move(1,W*.5-i*45,H*.7,1);add(await g.p.evaluate(LOOK));}await g.hand.up(1);await shot('TH_hit');return all;};
 S.TH1=async(W,H)=>{ const a=await thFlight(W,H),t=[...a.texts];say('TH1','no height bar and no ALT line, over a whole flight',[ge(a.frames,60),is(t.some(s=>/ALT|HEIGHT|^\d+ ?m$/i.test(s)),false)],{frames:a.frames,words:t.filter(s=>!/^[+\d,.×x]+$/.test(s)).slice(0,30)});

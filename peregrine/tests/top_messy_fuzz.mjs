@@ -111,8 +111,12 @@ for(const seed of seeds)for(const mode of MODES){
     const xy=()=>[rnd()<.1?pick([0,1,W-2,W-1]):ri(W),rnd()<.1?pick([0,1,H-2,H-1]):ri(H)];
     const live=s=>Object.keys(s.btn).filter(id=>s.btn[id][2]),tapBtn=async(s,id,twice)=>{const c=s.btn[id];await hand.tap(c[0],c[1],next++);if(twice)await hand.tap(c[0],c[1],next++);};
     // the buttons on the screen, tapped until the game is in play again.  The beat in which the ship breaks up and the card coming up take real time.
-    const back=async()=>{let lifted=false;for(let i=0;i<60;i++){const s=await st();if(s.mode==='play'&&!s.paused&&s.alive)return lifted?'only with every finger lifted':'yes';
-        const id=['resume','again','start'].find(k=>s.btn[k]&&s.btn[k][2]);if(id){await tapBtn(s,id);await wait(150);if(i>=4&&!lifted&&hand.F.size){await hand.all();lifted=true;}}else await wait(300);}
+    // A card's buttons are dead for its first 0.4 s (game.js `early`; STATUS.md), so a button is given half a second after it is first seen, and only taps count towards
+    // lifting the fingers: three taps that did nothing with fingers held, and the fingers are lifted (which is then a finding)
+    const back=async()=>{let lifted=false,taps=0,seen=null;for(let i=0;i<60;i++){const s=await st();if(s.mode==='play'&&!s.paused&&s.alive)return lifted?'only with every finger lifted':'yes';
+        const id=['resume','again','start'].find(k=>s.btn[k]&&s.btn[k][2]);if(!id){seen=null;await wait(300);continue;}
+        if(id!==seen){seen=id;await wait(500);continue;}
+        if(taps>=3&&!lifted&&hand.F.size){await hand.all();lifted=true;}await tapBtn(s,id);taps++;await wait(300);}
       return 'no';};
     for(n=0;n<ACTIONS;n++){
       if(n===TRACE)await p.evaluate(()=>__tm_record(o=>{const q=__top(),rr=__tm_rect();o.row=[+__game.t.toFixed(2),Math.round(__terrain.TS()),o.paused?1:0,+q.x.toFixed(1),+(o.x-rr.l).toFixed(1),+q.y.toFixed(1),+(o.y-rr.t).toFixed(1),+q.box.y1.toFixed(1),+(rr.h-112*rr.w/390).toFixed(1),+__game.tp.v.toFixed(4),o.hits];}));
