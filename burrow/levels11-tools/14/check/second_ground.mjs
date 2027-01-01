@@ -1,0 +1,6 @@
+// second look, 1: the ground at the burrow end, straight from mask.bin
+import {cells, W} from './mine.mjs'; const sol = (x, y) => cells[y * W + x] & 1, hard = (x, y) => cells[y * W + x] & 2;
+for (let y = 330; y <= 404; y += 3) { let r = ''; for (let x = 70; x <= 126; x++) r += sol(x, y) ? (hard(x, y) ? '#' : '+') : '.'; console.log(y, r); }
+const stand = []; for (let x = 20; x < 126; x++) for (let y = 300; y < 425; y++) if (sol(x, y) && !sol(x, y - 1)) { let room = 0; while (room < 60 && !sol(x, y - 1 - room)) room++; if (room >= 17) stand.push([x, y, room]); }
+const out = []; for (const [x, y, r] of stand) { const l = out[out.length - 1]; if (l && l[1] === x - 1 && l[2] === y) { l[1] = x; l[3] = Math.min(l[3], r); l[4] = Math.max(l[4], r); } else out.push([x, x, y, r, r]); } console.log('places to stand, x from-to y headroom:', out.map((o) => `${o[0]}-${o[1]} y${o[2]} ${o[3]}..${o[4]}`).join(' | '));
+let face = []; for (let y = 356; y < 392; y++) face.push(sol(85, y) ? (hard(85, y) ? 'H' : 's') : '.'); console.log('column 85 from y 356:', face.join('')); let soft = 0; for (let y = 368; y < 389; y++) for (let x = 70; x <= 85; x++) if (sol(x, y) && !hard(x, y)) soft++; console.log('soft cells in the bank, x 70-85, y 368-388:', soft);

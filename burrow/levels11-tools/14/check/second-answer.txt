@@ -1,0 +1,2 @@
+step 0.033 first guard at x: home, worst..best over 5 delays and 2 orders: 86-94.25: 0..0 | 94.5-98: 0..10 | 99.5-125: 10..10
+step 0.037 first guard at x: home, worst..best over 5 delays and 2 orders: 86-94.25: 0..0 | 94.5-98: 0..10 | 99.5-125: 10..10

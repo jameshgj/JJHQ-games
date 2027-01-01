@@ -1,0 +1,3 @@
+guard at 86 simply sent walking, then glider to the front one and guard to the next: sent at 1.5 s: 9, sent at 3 s: 10, sent at 6 s: 10, sent at 10 s: 10, sent at 15 s: 10
+guard at 90 simply sent walking, then glider to the front one and guard to the next: sent at 1.5 s: 10, sent at 3 s: 10, sent at 6 s: 10, sent at 10 s: 10, sent at 15 s: 10
+guard at 93 simply sent walking, then glider to the front one and guard to the next: sent at 1.5 s: 10, sent at 3 s: 10, sent at 6 s: 10, sent at 10 s: 10, sent at 15 s: 10

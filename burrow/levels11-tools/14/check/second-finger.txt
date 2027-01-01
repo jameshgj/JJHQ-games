@@ -1,0 +1,12 @@
+bank first guard at 90 second on any one behind it: {"lost":24}
+bank first guard at 97 second on any one behind it: {"lost":11,"pass":7,"ten":6}
+bank first guard at 102 second on any one behind it: {"pass":5,"lost":13,"ten":6}
+bank first guard at 108 second on any one behind it: {"lost":11,"pass":8,"ten":5}
+bank first guard at 120 second on any one behind it: {"pass":15,"lost":6,"ten":3}
+bank first guard at 160 second on any one behind it: {"lost":13,"pass":7,"ten":4}
+open burrow (rebuilt, near enough) first guard at 90 second on any one behind it: {"lost":20,"pass":2,"ten":2}
+open burrow (rebuilt, near enough) first guard at 97 second on any one behind it: {"lost":18,"ten":5,"pass":1}
+open burrow (rebuilt, near enough) first guard at 102 second on any one behind it: {"lost":16,"pass":4,"ten":4}
+open burrow (rebuilt, near enough) first guard at 108 second on any one behind it: {"ten":5,"lost":14,"pass":5}
+open burrow (rebuilt, near enough) first guard at 120 second on any one behind it: {"lost":9,"pass":11,"ten":4}
+open burrow (rebuilt, near enough) first guard at 160 second on any one behind it: {"ten":5,"pass":9,"lost":10}
