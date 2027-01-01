@@ -640,3 +640,10 @@ worker owns.
   then (a merge and one more round of proofs); otherwise they wait for the next version.
   Also running: Step 5d (Sonnet), the scenarios at 360x640, ahead of the full test; and the picture chats for Levels
   7, 8 and 9, and 10 (started 16:35).
+- 17:27, THE SMALL PHONE SIZE IS CLEAN (Step 5d, Sonnet, 162,442 tokens; `out/t360/report.md`, copied to
+  `burrow/playtests/2026-12-31-small-size/`): the whole scenario suite at 360x640 without "All games": 1004 checks,
+  1002 pass; the two reds are the wave at the door (E1, E2), which the rules pass is mending. No test needed a mend
+  and no page fault was found. The 14 contact sheets at that size: nothing cut off, unreadable or one button on
+  another; the pause bar with its sound button stays on one line. The coordinator looked at the pause bar's sheet:
+  right. One small thing seen and left: on First Snow the chips of a dig stopped on stone are drawn ice-blue (the page
+  takes stone's colour only where the level marks earth, and that level marks none; TAPS names no colour).
