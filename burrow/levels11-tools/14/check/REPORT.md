@@ -1,4 +1,4 @@
-# Independent check: Level 14, "The Scout"
+# Independent check: Level 14
 
 **First look** (not clean: the 34-line limit showed me the idea first)
 1. Glider on #1, no plan, guard only after a death: **8 home, won.**
@@ -31,7 +31,7 @@
 | Guard at the burrow, second behind the hole too soon | **level lost** |
 
 **Mend, in order**
-1. The burrow Build. Moving the hole past the step (x 110, y 400) closed it in a trial in memory: taken 0 of 2,973 times. A first guard within 7 units of the hole can still go wrong.
+1. The burrow Build. Moving the hole past the step (x 110, y 400) closed it in a trial in memory: taken 0 of 2,973 times. A first guard within 7 units of it can still go wrong.
 2. Build is refused in the last 11 units before the crack, where a child taps: "No room to build here." in an open shaft. Kept, but confusing.
 3. The run is 20 high, a lemming 32: heads are drawn over the ice roof (builder's page shots).
 
@@ -39,3 +39,5 @@
 Fair, forgiving, a little easy for its place; blind tapping won 10 of 600 games.
 It can be won without understanding the idea, as my first try shows.
 The stair's help is hard to see: at the crack it shortens the drop only from 194 to 170, and over 175 kills.
+
+Scripts: `/home/claude/studio/burrow/levels11-tools/14/check/`. Beside the save command I ran `git status` and `git log`, reading only.
