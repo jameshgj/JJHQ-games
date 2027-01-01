@@ -46,7 +46,7 @@ Nothing here touches that build. Briefs are in `PLAN-LEVELS-11-20-briefs.md`; th
 |---|---|---|---|---|---|
 | M1 | research, then light mock-ups: Climb, Thump, the bar with eight jobs (`mocks/54`, `55`, `56`) | worker chat (Sonnet renders) | its Opus helper; the coordinator judges before James sees them | anything | nothing |
 | J1 | James picks, in ONE message with the weasel question | | | | M1, and the ten-level build delivered |
-| N1 | next rules base: the rules chat's last four changes (proved on `work/critter-escape-rules-8b`) joined with the two of the delivered build; ten levels proved again | worker chat from the queue (Sonnet, high) | its Opus helper, independent; the coordinator reads | M1 | nothing (queued 31 Dec, 21:40) |
+| N1 | next rules base: the rules chat's last four changes (proved on `work/critter-escape-rules-8b`) joined with the two of the delivered build; ten levels proved again | worker chat from the queue (Sonnet, high) | its Opus helper, independent; the coordinator reads | M1 | nothing (queued 31 Dec, 21:34) |
 | S1 | `TAPS.md` 2.8: Climb and Thump, every edge case in a table | coordinator decides; a Sonnet helper drafts the table | Opus reads spec against rules | N1 | J1 |
 | R1 | rules: Climb and Thump; `rules_fair`, fuzz, solver and sweep know them | rules chat (Sonnet, high) | Opus, independent | A1 | S1 |
 | A1 | new cells in nine coats (three chats, three coats each, as job K3) and the job pictures | worker chats | each chat's checker; the coordinator's eye | R1 | J1 |
