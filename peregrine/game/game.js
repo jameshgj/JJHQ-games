@@ -1332,7 +1332,9 @@ function topLean(vx,up,dt){ const h=G.hero,k=1-Math.exp(-dt/.05);G.svx+=(vx-G.sv
 function topCoast(dt){ topCam(dt);const h=G.hero;if(h.alive){const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.yaw=G.tc.yaw;h.roll=h.pitch=0;} }
 // A picture of a new size: the ship is put in the new picture's box at once, by the rule RESUME used to use (the nearest free place), so that the paused picture shows it where it will be
 function topPlace(){ const h=G.hero,O=topHull();topCam(0);G.placed=1;let [x,y]=topHold(O);const at=camPt(x,y,topZ(y)),by=topBoxY(),Y=clamp(at.Y,by[0],by[1]),bx=topBoxX(O,at.X,Y),X=clamp(at.X,bx[0],bx[1]);
-  if(X!==at.X||Y!==at.Y){ const q=topRay(X,Y);if(topFree(O,q[0],q[1])){[x,y]=q;G.tp.u=X/W;G.tp.v=Y/H;} }
+  // (where rock stands at that spot the nearest free one that is still in the box is taken: up first, since the new box's foot is what the ship is usually below)
+  if(X!==at.X||Y!==at.Y){ found:for(let r=0;r<=240;r+=3)for(const [dx,dy] of [[0,-1],[1,0],[-1,0],[.7,-.7],[-.7,-.7],[0,1]]){ const Yn=clamp(Y+dy*r,by[0],by[1]),b=topBoxX(O,X+dx*r,Yn),Xn=clamp(X+dx*r,b[0],b[1]),q=topRay(Xn,Yn);
+      if(topFree(O,q[0],q[1])){[x,y]=q;G.tp.u=Xn/W;G.tp.v=Yn/H;break found;} } }
   h.x=x;h.y=y;h.z=topZ(y);shipPose(); }
 // the guns fire by themselves: a pair of bolts from the wing guns, straight down the canyon
 function topGuns(dt){ const h=G.hero;h.fire-=dt;if(h.fire>0)return;h.fire=Math.max(0,h.fire+(G.rapid?.075:TOP.shot));const a=G.tc.yaw*.0174533,ux=Math.sin(a),uy=Math.cos(a);
