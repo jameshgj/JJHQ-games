@@ -591,8 +591,8 @@ function wallAhead(state, b) {
 function startTunnel(b, job) { b.state = job; b.t = 0; b.bit = false; b.baked = false; b.aim = null; }
 
 // R3. Every Tunnel starts here. On a stair that stops short of its wall, one more twig goes across the crack first, for
-// the tunneller and whoever follows. It overlaps the piece before by 4 and ends at the last empty column: laid on ground,
-// it would make that wood, and wood is cut where ice and stone are not.
+// the tunneller and whoever follows. It overlaps the piece before by 4 and ends at the last empty column, so that it lays
+// no wood on the wall itself.
 function boreFrom(state, b) {
   const crack = isStair(state, b.x, b.y + 0.5) ? crackAhead(state, b.x, b.y, b.dir) : null;
   if (crack?.first !== undefined) {
