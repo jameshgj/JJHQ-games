@@ -66,11 +66,11 @@ const CLIPS = {
     await press('#fast'); await shot('Tap: back to 1x');
   }],
   '03_pause_bar': ['The pause bar: jobs are taken and given while paused', async () => {
-    await open('dig-down'); await P.when(p, 'L.length >= 4'); await shot('Running: no bar');
+    // the walker to be tapped is waited for before the pause: nobody walks anywhere in a paused game
+    await open('dig-down'); await P.when(p, 'L.length >= 4'); const id = await P.onSnow(p); await shot('Running: no bar');
     await press('#pause'); await shot('Tap Pause: the bar');
-    const id = await P.onSnow(p).catch(() => null);
     await press(C.jobSel('dig')); await shot('A job taken while paused');
-    if (id !== null) { await tapId(id); await shot('And given while paused'); }
+    await tapId(id); await shot('And given while paused. Dig left ' + (await G()).counts.dig);
     await press('#resume'); await shot('Resume: the bar goes');
   }],
   '05_dig_on_ice': ['A Dig on ice is refused, not spent', async () => {
