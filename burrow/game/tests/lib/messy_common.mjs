@@ -6,20 +6,48 @@ import path from 'node:path';
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import * as RULES from '../../engine/rules.js';
+import {levelsIn, LISTED, numberOf, barOf} from './levels.mjs';
+export {LISTED, numberOf, barOf};
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 
 export const GAME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const REFUSAL = RULES.REFUSAL, JOB_KEYS = RULES.JOB_KEYS, TIP = RULES.TIP;
-export const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1',
-  'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];      // the order A6 asks for (ten in 2.5)
+const DEFAULT_BUILD = '/home/claude/work/out/preview_ten';
+// --build DIR, or the first plain argument: the same reading as options() below
+function argBuild(argv, fallback = DEFAULT_BUILD) {
+  let build = fallback;
+  for (let i = 0; i < argv.length; i++) {
+    const m = /^--([\w-]+)$/.exec(argv[i]);
+    if (!m) { if (!argv[i].startsWith('--')) build = argv[i]; continue; }
+    const next = argv[i + 1];
+    if (next !== undefined && !next.startsWith('--')) { if (m[1] === 'build') build = next; i++; }
+  }
+  return path.resolve(build);
+}
+// T2, T3: the levels of the build under test, in the page's order (however many there are)
+export const LEVELS = levelsIn(argBuild(process.argv.slice(2)));
 export const LEVEL = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8'))]));
 export const tipFor = (name, job) => LEVEL[name]?.tips?.[job] ?? TIP[job];
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const SIZES = {'360x640': [360, 640], '390x844': [390, 844], '430x932': [430, 932]};
 export const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
+// A part of a split run. --levels a,b,c (or --level a) names the levels it goes over; --whole-list adds the checks about the list as a
+// whole (the arrows' order, the level list, "Next level" to the last end card, the remembered level). Neither: everything.
+// --whole-list alone: only those. Parts whose level lists share nothing and cover the build, one of them with --whole-list, add up to
+// the whole run.
+export function part(opt) {
+  const given = typeof opt.levels === 'string' ? opt.levels.split(',').filter(Boolean) : typeof opt.level === 'string' ? [opt.level] : null;
+  const wrong = (given ?? []).filter((n) => !LEVELS.includes(n));
+  if (wrong.length) { console.error('Not a level of this build: ' + wrong.join(', ') + '. It holds: ' + LEVELS.join(', ')); process.exit(2); }
+  const flag = !!opt['whole-list'];
+  const has = (n) => (given ? given.includes(n) : !flag);
+  return {has, levels: LEVELS.filter(has), whole: !given || flag,
+    says: given || flag ? 'part: ' + (given ? 'levels ' + LEVELS.filter(has).join(',') : 'no levels') + (flag ? ', and the whole-list checks' : '') : 'the whole run'};
+}
+
 export function options(extra = {}) {
-  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_ten', size: '390x844', seed: 1, ...extra};
+  const argv = process.argv.slice(2), opt = {build: DEFAULT_BUILD, size: '390x844', seed: 1, ...extra};
   for (let i = 0; i < argv.length; i++) {
     const m = /^--([\w-]+)$/.exec(argv[i]);
     if (!m) { if (!argv[i].startsWith('--')) opt.build = argv[i]; continue; }
@@ -186,10 +214,10 @@ export const snap = (p) => p.evaluate(() => {
   const V = q('view').getBoundingClientRect(), v = G.view;
   const lit = (b) => b.classList.contains('sel') || b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true';
   const tray = {};
-  const keys = ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'];
-  keys.forEach((k, i) => { const b = document.querySelector('[data-job="' + k + '"]') ?? document.querySelector('#tray button:nth-child(' + (i + 1) + ')'); if (!b) return;
+  // T1: the bar holds only the level's jobs, so a button is found by its job alone
+  document.querySelectorAll('#tray [data-job]').forEach((b) => { const k = b.getAttribute('data-job');
     const badge = b.querySelector('i') ?? b; const m = /\d+/.exec(badge.textContent);
-    tray[k] = {n: m ? +m[0] : null, lit: lit(b), idOk: b.getAttribute('data-job') === k, shown: vis(b)}; });
+    tray[k] = {n: m ? +m[0] : null, lit: lit(b), idOk: true, shown: vis(b)}; });
   const card = q('card'), end = q('end');
   const lineShown = !!G.say && (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); const want = String(G.say).replace(/\s+/g, ' ').trim(); for (let e; (e = w.nextNode());) if (e.children.length < 4 && !e.closest('#card') && !e.querySelector('#card') && e.textContent.replace(/\s+/g, ' ').trim().includes(want) && vis(e)) return true; return false; })();
   return {
@@ -226,7 +254,7 @@ export const hit = (p, x, y) => p.evaluate((x, y) => {
   const e = document.elementFromPoint(x, y); if (!e) return {what: 'off'};
   if (e.id === 'view' || e.id === 'ripple' || e.id === 'finger') return {what: 'level'};
   const b = e.closest('button,a,[role=button]');
-  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || (b.parentElement?.id === 'tray' ? ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'][[...b.parentElement.children].indexOf(b)] : b.textContent.trim().slice(0, 30))), disabled: !!b.disabled || b.getAttribute('aria-disabled') === 'true'};
+  if (b) return {what: 'button', id: b.getAttribute('data-job') ?? (b.id || b.textContent.trim().slice(0, 30)), disabled: !!b.disabled || b.getAttribute('aria-disabled') === 'true'};
   return {what: 'other', id: e.closest('[id]')?.id ?? e.tagName};
 }, x, y);
 
@@ -275,7 +303,6 @@ export async function rawTap(p, x, y) { await Promise.all([touch(p, 'touchStart'
 export async function tapAt(p, x, y) { await rawTap(p, x, y); await settle(p); }
 export async function centre(p, sel) {
   return p.evaluate((s) => { let e = document.querySelector(s);
-    const m = /^\[data-job="(\w+)"\]$/.exec(s); if (!e && m) e = document.querySelector('#tray button:nth-child(' + (['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'].indexOf(m[1]) + 1) + ')');
     if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.display === 'none' || c.visibility === 'hidden') return null; return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
 }
 export async function tapSel(p, sel) {
@@ -284,6 +311,15 @@ export async function tapSel(p, sel) {
   await tapAt(p, ...c); await step(p, 0);
 }
 export const jobSel = (j) => '[data-job="' + j + '"]';
+// T1: the jobs that have a button on the level now on screen, in the bar's order
+export const barJobs = (p) => p.evaluate(() => [...document.querySelectorAll('#tray [data-job]')].map((b) => b.getAttribute('data-job')));
+// J4 needs a button with none left, and a level's bar has none until a job is used up. To get there without playing it out, the count of
+// `job` is set to 0 while `fn` runs, then put back: the page reads G.counts at the tap
+export async function withNone(p, job, fn) {
+  const had = await p.evaluate((j) => { const G = window.__demo, n = G.counts[j]; G.counts[j] = 0; return n; }, job);
+  const put = () => p.evaluate((j, n) => { window.__demo.counts[j] = n; }, job, had);
+  try { return await fn(); } finally { await put(); if (p.qa) await step(p, 0); }
+}
 export async function drag(p, from, to, n = 6) {
   await touch(p, 'touchStart', [from]);
   for (let k = 1; k <= n; k++) await touch(p, 'touchMove', [[from[0] + (to[0] - from[0]) * k / n, from[1] + (to[1] - from[1]) * k / n]]);

@@ -150,7 +150,7 @@ function HOOK(TRY) {
 }
 
 export function register(T) {
-  const {scenario26, check, note, open, track, S, opt, env, sameList} = T;
+  const {PART, scenario26, check, note, open, track, S, opt, env, sameList} = T;
   const r2 = (x) => (typeof x === 'number' ? +x.toFixed(2) : x);
   const J = (x) => JSON.stringify(x, (k, v) => r2(v));
   // one FAIL and stop, when what a scenario needs is not on the page
@@ -253,27 +253,33 @@ export function register(T) {
 
   // ------------------------------------------------------------------ C3: little ones
   scenario26('C3', 'dig-down', async () => {
-    const sets = [], shape = [], split = [], counts = [], short = [];
-    for (const name of C.LEVELS) {
+    const known = {};
+    const look = async (name) => {
+      if (known[name] !== undefined) return known[name];
       const p = await hooked(name);
-      if (!(await needLittle(p))) return;
-      const all = Object.values(await everyone(p)), title = C.LEVEL[name].text.name;
-      if (all.length < 10) short.push(title + ' ' + all.length);
-      if (!all.every((e) => typeof e.little === 'boolean')) shape.push(title);
+      if (!(await needLittle(p))) return null;
+      const all = Object.values(await everyone(p));
+      await p.shut();
       const by = {};
       for (const e of all) (by[e.coat] ??= new Set()).add(e.little);
-      if (Object.values(by).some((s) => s.size > 1)) split.push(title);
-      sets.push({title, little: Object.keys(by).filter((c) => by[c].has(true)).join(',')});
-      counts.push({title, n: all.filter((e) => e.little).length});
-      await p.shut();
+      return known[name] = {all, by, little: Object.keys(by).filter((c) => by[c].has(true)).sort().join(',')};
+    };
+    const first = C.LEVELS[0];
+    for (const name of PART.levels) {
+      const got = await look(name);
+      if (!got) return;
+      const {all, by, little} = got, title = C.LEVEL[name].text.name, n = all.filter((e) => e.little).length;
+      check('C3', title + ': G.drawn.coats gives little (true or false) for each of the ten lemmings', all.length >= 10 && all.every((e) => typeof e.little === 'boolean'), all.length + ' seen: ' + J(all.slice(0, 3)));
+      check('C3', title + ': the little ones are exactly the lemmings of their coats: two of one coat are both little or both not', !Object.values(by).some((s) => s.size > 1), little);
+      check('C3', title + ': they are the lemmings in three of the nine coats', little.split(',').filter(Boolean).length === 3, little);
+      if (name !== first) {
+        const one = await look(first);
+        if (!one) return;
+        check('C3', title + ': the same three coats as in the first level', little !== '' && little === one.little, little + ' here, ' + one.little + ' in ' + first);
+      }
+      check('C3', title + ': so 3 or 4 of the ten are little', n === 3 || n === 4, n);
+      note('C3: the little coats are ' + little);
     }
-    const said = sets.map((s) => s.title + ': ' + s.little).join('; ');
-    check('C3', 'all ten levels: G.drawn.coats gives little (true or false) for each of the ten lemmings', !shape.length && !short.length, 'not given in: ' + shape.join(', ') + '; fewer than ten seen: ' + short.join(', '));
-    check('C3', 'the little ones are exactly the lemmings of their coats: two of one coat are both little or both not', !split.length, split.join(', '));
-    check('C3', 'in every level they are the lemmings in three of the nine coats', sets.every((s) => s.little.split(',').filter(Boolean).length === 3), said);
-    check('C3', 'the same three coats in every level', new Set(sets.map((s) => s.little)).size === 1 && sets[0].little !== '', said);
-    check('C3', 'so 3 or 4 of the ten are little in each level', counts.every((c) => c.n === 3 || c.n === 4), J(counts));
-    note('C3: the little coats are ' + [...new Set(sets.map((s) => s.little))].join(' | '));
   });
 
   const WORK = ['dig', 'build', 'slant', 'tunnel', 'guard'];

@@ -11,8 +11,26 @@ This is not iOS Safari: nothing here speaks for the phone's memory, silent switc
 """
 import argparse, functools, http.server, json, os, re, shutil, sys, tempfile, threading, time, traceback
 
-os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/home/claude/work/out/webkit/browsers')
+# the WebKit that toolkit/setup.sh --webkit installs; a machine may name another folder for its browsers that has no WebKit in it
+WEBKIT = '/home/claude/work/out/webkit/browsers'
+_named = os.environ.get('PLAYWRIGHT_BROWSERS_PATH', '')
+if os.path.isdir(WEBKIT) and not (os.path.isdir(_named) and any(n.startswith('webkit') for n in os.listdir(_named))):
+    os.environ['PLAYWRIGHT_BROWSERS_PATH'] = WEBKIT
+os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', WEBKIT)
 from playwright.sync_api import sync_playwright
+
+GAME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def level_of(folder):
+    with open(os.path.join(GAME, 'levels', folder, 'level.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def listed_levels():      # T2: engine/levels.js
+    with open(os.path.join(GAME, 'engine', 'levels.js'), encoding='utf-8') as f:
+        return re.findall(r"'([\w-]+)'", f.read().split('export const LEVELS', 1)[1])
+
 
 A6 = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line',
       'Two Ways Down', 'The Long Way Round', 'Home Before Dark']
@@ -163,16 +181,19 @@ def a_load_and_levels(env, names):
         p.wait_for_function('window.__demo.level.text.name !== %s && window.__demo.loading.level === "here" && %s' % (json.dumps(was), IDLE))
         s = state(p)
         check(s['card'] == 'start' and s['time'] == 0 and s['lems'] == 0 and s['parts'] == 0 and not s['over'] and not s['auto'], 'starts clean: ' + s['name'])
-    check(got == A6, 'ten levels in the order of A6: ' + ', '.join(got))
+    want = [level_of(n)['text']['name'] for n in names]
+    check(got == want and want[:10] == A6[:len(want)] and names == [n for n in listed_levels() if n in names],
+          '%d levels, in the list\'s order, the first ten those of A6: %s' % (len(names), ', '.join(got)))
     bad = [n for n, ok in ahead if not ok]
     check(len(ahead) == len(names) - 1 and not bad, "the next level's pictures are fetched behind the game (%d of %d)%s" % (len(ahead) - len(bad), len(ahead), ' not: ' + ', '.join(bad) if bad else ''))
-    no_errors(p, 'after ten levels')
+    no_errors(p, 'after all the levels')
     p.done()
 
 
 def a_switching(env, names):
     p = env.page()
     i = 0
+    called = [level_of(n)['text']['name'] for n in names]
 
     def press(sel):
         p.click(sel)
@@ -184,24 +205,25 @@ def a_switching(env, names):
         busy()
         press('#' + d)
         i = (i + (1 if d == 'next' else -1)) % len(names)
-        at_level(p, A6[i])
+        at_level(p, called[i])
     while i:
         busy()
         press('#next')
         i = (i + 1) % len(names)
-        at_level(p, A6[i])
+        at_level(p, called[i])
     s = state(p)
-    check(s['name'] == A6[0] and s['lems'] == 0 and s['parts'] == 0 and s['time'] == 0, 'five switches and the way round end clean on the first level')
+    check(s['name'] == called[0] and s['lems'] == 0 and s['parts'] == 0 and s['time'] == 0, 'five switches and the way round end clean on the first level')
     report(play_demo(p), 'after five switches, ')
     taps = len(names) + 2
     p.evaluate('n => { for (let k = 0; k < n; k++) document.getElementById("next").click(); }', taps)
-    at_level(p, A6[taps % len(names)])
+    at_level(p, called[taps % len(names)])
     p.wait_for_timeout(1500)
-    check(state(p)['name'] == A6[taps % len(names)], '%d quick taps land on %s' % (taps, A6[taps % len(names)]))
+    check(state(p)['name'] == called[taps % len(names)], '%d quick taps land on %s' % (taps, called[taps % len(names)]))
     press('#cardA')
+    bar = [k for k in ('guard', 'dig', 'tunnel', 'slant', 'glide', 'build') if level_of(names[taps % len(names)])['jobs'].get(k, 0) > 0]
     t = p.evaluate('''() => { const b = document.getElementById('pause'); b.click(); const a = window.__demo.paused; b.click();
-        return [a, window.__demo.paused, document.querySelectorAll('#tray .job').length]; }''')
-    check(t == [True, False, 7], 'one press does one thing: pause toggles once, seven job buttons %s' % t)
+        return [a, window.__demo.paused, [...document.querySelectorAll('#tray .job')].map((j) => j.dataset.job)]; }''')
+    check(t == [True, False, bar], "one press does one thing: pause toggles once; the level's jobs have the buttons %s" % t)
     no_errors(p, 'after switching')
     p.done()
 

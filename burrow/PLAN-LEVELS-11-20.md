@@ -262,3 +262,17 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   strands it except at a decoy's own opening. The first round's files are kept and are the fallback if the round
   misses. For its picture (X12), from the check: the ice floors must be blue up to their top; a pale strip on them
   reads as snow to dig.
+- 1 Jan, 15:05: THE PAGE FOR TWENTY LEVELS IS IN (Step G; a Sonnet helper, cut once by the 14:19 restart and resumed).
+  `burrow/game` now has: the job bar that shows only a level's jobs (T1; buttons equal, none wider than 96 px, the
+  pictures 50 px, 46 with six), one list of levels in `engine/levels.js` for the page, the pack tool and the tests
+  (T2), a pack tool that stops on a level with no folder or with its flat picture unless `--allow-flat` (T3), the level
+  last opened remembered between visits (T4). Tests on the ten levels with the new page: rules 788; scenarios 1431 of
+  1431 at 390x844 with home and 1225 of 1225 at 360x640 (and the two halves add up: 996 + 229); real clock 39 of 39;
+  packed 62 from disk and over http; Safari engine 82; wins by real touches 21 of 21 at both sizes; random play 30
+  clean; twenty levels proved with stand-ins (listed, loaded, won, ended). New: `tests/retest.sh` (everything a mended
+  page needs, one script), `--levels` and `--whole-list` in the suites, `tests/FULL_RUN.md` rewritten as lists F1 to
+  F8 for any number of levels. The lead looked at the before-and-after shots of the bar (one job, six jobs; both
+  sizes): right. `burrow/playtests/2027-01-01-page20/`. A pack of the thirteen levels that exist (three on flat
+  pictures) plays whole: `check_packed` 77 ok, 0 failed. `toolkit/setup.sh` now packs the levels that exist, flat
+  pictures allowed, so that a new worker machine still reports READY. Nine full-test rows (F1 to F9) wait for P20.
+  STEP H (the stuck card) started with a fresh Sonnet helper. Idea noted, not built: a level picker.

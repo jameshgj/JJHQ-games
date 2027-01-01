@@ -38,7 +38,8 @@ To compare with the old page, serve /home/claude/work/burrow on another port (87
 
 ## A packed page (no modules, no fetch of code)
     cd /home/claude/work && npm install --no-save esbuild     # once
-    node critter/tools/pack.mjs out/<folder>                  # all ten levels, in the page's order
+    node critter/tools/pack.mjs out/<folder>                  # every level in engine/levels.js; it stops if one is not ready
+    node critter/tools/pack.mjs out/<folder> dig-down stand-guard   # or only those named
     node critter/tests/check_packed.mjs out/<folder>          # from disk: every level wins its own solution, and switching is clean
 With more than one level, small arrows beside the title step through them, and `level=<name>` in the address picks one.
 
@@ -60,7 +61,7 @@ A level uses its own tiles when `doorPicture.src` names them; without it, assets
 
 ## The page: pack it, check it, win it by taps
 
-The full run of a finished build, split over four machines, is written out in `tests/FULL_RUN.md`.
+The full run of a finished build, split into eight lists for eight machines, is written out in `tests/FULL_RUN.md`.
 
 - Pack: `node critter/tools/pack.mjs out/<folder>` from `/home/claude/work` (no names: all ten, in the order of TAPS A6: Dig Down to Home Before Dark).
 - `node critter/tests/check_packed.mjs out/<folder>`: every level's own solution to all ten home (the test starts the demo with `window.__showMe()`; nothing a player can tap does, TAPS A2), also with the speed at 4x; film mode; level order; switching; no console errors.

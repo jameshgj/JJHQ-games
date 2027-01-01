@@ -323,7 +323,7 @@ export function register(T) {
   // LD5
   scenario26('LD5a', 'dig-down', async () => {
     if (!(await hasLoading('LD5'))) return;
-    for (const level of ['dig-down', 'level1', 'home-before-dark']) {
+    for (const level of ['dig-down', 'level1', C.LEVELS.at(-1)]) {
       const i = C.LEVELS.indexOf(level), next = C.LEVELS[i + 1] ?? null, where = 'Level ' + (i + 1), web = await site();
       try {
         web.st.hold = (u) => picturesOf(u, level);

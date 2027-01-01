@@ -41,14 +41,16 @@ export async function giveJob(p, job, id) {
   return S.counts[job] < had;
 }
 
-// Nothing in hand. Since 2.2 a job is not put away by tapping it (J2): a button with none left does it (J4).
+// Nothing in hand. Since 2.2 a job is not put away by tapping it (J2): a button with none left does it (J4). A used-up button if the bar
+// has one; else one is used up for the length of the tap (T1: a level's bar may hold one button only)
 export async function emptyHand(p) {
   let S = await C.snap(p);
   if (!S.job) return;
   if (S.chosen) { const at = await C.emptyPoint(p); if (at) { await C.tapAt(p, ...at); await C.step(p, 0); } }
-  const k = C.JOB_KEYS.find((j) => S.counts[j] === 0);
-  if (!k) throw new Gone('no empty job button to clear the hand with');
-  await C.tapSel(p, C.jobSel(k));
+  const bar = await C.barJobs(p);
+  const k = bar.find((j) => S.counts[j] === 0);
+  if (k) await C.tapSel(p, C.jobSel(k));
+  else await C.withNone(p, S.job, () => C.tapSel(p, C.jobSel(S.job)));
 }
 
 // tap a guard twice (once if it is chosen already)

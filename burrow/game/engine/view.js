@@ -4,6 +4,7 @@ import * as rules from './rules.js';
 import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS, tip} from './rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
 import {Sound} from './sound.js';
+import {LEVELS} from './levels.js';
 
 const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // one sprite frame in level units and in sheet pixels
 // C2: a sheet of five rows has three more cells. A coat whose sheet is still the four-row one shows these in their place
@@ -16,7 +17,11 @@ HERO.steady = [{over: 0, from: 1, area: [208, 406, 222, 112]}, {over: 2, from: 3
 HERO.soft = 18; HERO.cut = 684;
 // the sheet: 0 to 7 walk; single poses; four frames each of digging down, tunnelling ahead and laying a step; then leaving by the door, seen from behind
 const FRAME = {guard: 8, fall: 9, fall2: 10, float: 11, climb: 12, front: 13, land: 14, wave: 15, dig: 16, tunnel: 20, build: 24, exitA: 28, exitB: 29, exitC: 30, joy: 31, wave1: 32, blink: 33};
-// each job: its name, and for the three that dig a small arrow showing which way (how many there are comes from the level)
+// T1: the order of the buttons in the job bar. A level's bar holds those it gives (how many there are comes from the level); Climb has none
+const BAR = ['guard', 'dig', 'tunnel', 'slant', 'glide', 'build'];
+// T4: where the browser keeps the level last opened
+const LEVEL_KEY = 'critter-level';
+// each job: its name, and for the three that dig a small arrow showing which way
 const JOB_LOOK = {
   guard: ['Guard', ''], dig: ['Dig', 'M12 5v13M6.5 12.5L12 18l5.5-5.5'], tunnel: ['Tunnel', 'M5 12h13M12.5 6.5L18 12l-5.5 5.5'],
   slant: ['Slant', 'M7 7l10 10M17 9.5V17H9.5'], climb: ['Climb', 'M12 19V6M6.5 11.5L12 6l5.5 5.5'], glide: ['Glide', ''], build: ['Build', '']
@@ -57,10 +62,10 @@ const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';     
 const FOOT_FADE = 18;       // level units over which the row carried on below the level's foot sinks into the tray's dark
 // C3: the three coats whose wearers are little, the same in every level: golden, summer and brown. Drawn at LITTLE of full size about the feet
 const LITTLE_COATS = [5, 8, 9], LITTLE = 0.8;
-// C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
+// C1: the nine coats. A row for each level, by its place in the list (levels.js); in it the coat (1 to 9) of each lemming, by its id, the order of
 // coming out. Every row holds all nine, one of them twice and not side by side. A fixed table: the same lemming of the same level wears
 // the same coat every time. Coat 1 is assets/lem.webp; coat n is assets/lem_n.webp.
-// The first of each row is the one shown close up when the level opens: over the ten rows every coat comes first at least once.
+// The first of each row is the one shown close up when the level opens: over each ten rows every coat comes first at least once.
 const COATS = [
     [5, 8, 1, 4, 9, 2, 3, 7, 6, 1],
     [4, 8, 2, 9, 5, 1, 6, 3, 2, 7],
@@ -72,6 +77,17 @@ const COATS = [
     [2, 8, 1, 3, 9, 5, 6, 7, 8, 4],
     [6, 3, 8, 1, 9, 7, 5, 4, 9, 2],
     [8, 6, 4, 2, 1, 3, 9, 5, 1, 7],
+    // levels 11 to 20: no row repeats another
+    [1, 8, 5, 7, 9, 3, 6, 9, 4, 2],
+    [2, 5, 7, 3, 1, 4, 8, 9, 5, 6],
+    [3, 2, 9, 7, 4, 6, 1, 7, 8, 5],
+    [4, 1, 8, 7, 3, 9, 6, 2, 1, 5],
+    [5, 2, 9, 4, 7, 8, 5, 6, 3, 1],
+    [6, 8, 7, 9, 5, 2, 9, 4, 1, 3],
+    [7, 1, 9, 8, 4, 3, 2, 4, 6, 5],
+    [8, 2, 9, 8, 3, 1, 4, 5, 6, 7],
+    [9, 3, 2, 6, 7, 4, 5, 9, 8, 1],
+    [1, 4, 6, 2, 3, 9, 5, 7, 8, 2],
 ];
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
 const GUARD_PX = 12;          // G2: a chosen guard still counts as the one tapped with someone this much nearer standing on it
@@ -177,6 +193,7 @@ async function fetchOk(src) {
 //   opts.levels  the names of every level on the page, in order; with more than one, arrows beside the title step through them
 //   opts.data    for each name {level, cells, script}: level.json parsed, mask.bin as bytes and demo.js's list. No picture is inside the
 //                page: each level's are fetched from the files beside it when the level is opened, and the next level's once it can be played.
+// With no name (the address asks for none) the level last opened is taken, else the first (T4).
 export function startGame(levelName, opts = {}) {
   const canvas = document.getElementById('view'), ctx = canvas.getContext('2d'), stage = document.getElementById('stage');
   const $ = (id) => document.getElementById(id);
@@ -304,12 +321,14 @@ export function startGame(levelName, opts = {}) {
   }
   function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
+  // T4: the level last opened, if the browser allows storage and the page still holds it
+  function remembered() { try { const n = localStorage.getItem(LEVEL_KEY); return names.includes(n) ? n : null; } catch { return null; } }
   let coatsAsked = false;
   // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is 'none' until one is asked
   // for, and on the last level, LD6)
   const loading = {level: 'coming', next: 'none'};
   let current = null;              // the pictures the level on screen needs, and the burrow's measures
-  let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
+  let wanted = levelName || remembered() || names[0], loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---------------------------------------------------------------- the play area: what the menus leave free
@@ -515,14 +534,17 @@ export function startGame(levelName, opts = {}) {
 
   const overview = () => ({x: level.camera?.overview?.x ?? LW / 2, y: level.camera?.overview?.y ?? LH / 2, z: 1});
 
+  // T1: one button for each job the level gives; built again for every game. A job used up later keeps its button
   function makeTray() {
-    JOB_KEYS.forEach((key, k) => {
-      const [name, arrow] = JOB_LOOK[key], b = document.createElement('button');
+    UI.tray.textContent = ''; UI.jobs = {}; UI.n = {};
+    for (const key of BAR.filter((k) => level.jobs[k] > 0)) {
+      const [name, arrow] = JOB_LOOK[key], b = document.createElement('button'), cell = JOB_KEYS.indexOf(key);       // its place in jobs.webp
       b.className = 'job'; b.setAttribute('aria-label', name); b.dataset.job = key;
-      b.innerHTML = '<span class="pic" style="background-position:' + (-42 * k) + 'px 0">' + (arrow ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + arrow + '"/></svg>' : '') + '</span><b>' + name + '</b><i></i>';
+      b.innerHTML = '<span class="pic" style="background-position:calc(var(--pic) * ' + -cell + ') 0">' + (arrow ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + arrow + '"/></svg>' : '') + '</span><b>' + name + '</b><i></i>';
       b.addEventListener('click', () => pickJob(key));
       UI.tray.appendChild(b); UI.jobs[key] = b; UI.n[key] = b.querySelector('i');
-    });
+    }
+    UI.tray.dataset.n = UI.tray.childElementCount;
   }
 
   // A fresh game of the level. how: 'start' waits on the start card, 'play' begins at once, 'auto' plays the demo
@@ -545,6 +567,7 @@ export function startGame(levelName, opts = {}) {
     Object.assign(G, {intro: null, introT: 0, introShort: false, introHold: opening && how === 'start', zoomed: opening});
     if (opening && how === 'play') { G.introShort = looked.has(wanted); looked.add(wanted); G.intro = G.introShort ? 'out' : 'close'; }
     flashes.delete($('zoom')); $('zoom').classList.remove('teach');
+    makeTray();
     UI.end.style.display = 'none'; UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); UI.ripple.style.display = 'none';
     $('zoom').classList.toggle('on', G.auto || opening); unnag();
     hud();
@@ -715,7 +738,7 @@ export function startGame(levelName, opts = {}) {
     UI.out.textContent = 'Out ' + G.lems.filter((b) => b.alive).length;
     const s = Math.floor(G.time);
     UI.time.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    for (const k of JOB_KEYS) { UI.n[k].textContent = G.counts[k]; UI.jobs[k].classList.toggle('sel', G.job === k); UI.jobs[k].classList.toggle('none', G.counts[k] <= 0); }
+    for (const k of Object.keys(UI.jobs)) { UI.n[k].textContent = G.counts[k]; UI.jobs[k].classList.toggle('sel', G.job === k); UI.jobs[k].classList.toggle('none', G.counts[k] <= 0); }
     G.say = lineNow();
     if (UI.hint.textContent !== G.say) UI.hint.textContent = G.say;
     sync();
@@ -1099,7 +1122,7 @@ export function startGame(levelName, opts = {}) {
     ctx.lineTo(D.x1, D.sill); ctx.closePath(); ctx.clip();
   }
 
-  function coatOf(b) { const row = COATS[Math.max(0, names.indexOf(wanted)) % COATS.length]; return row[b.id % row.length]; }
+  function coatOf(b) { const row = COATS[Math.max(0, LEVELS.indexOf(wanted)) % COATS.length]; return row[b.id % row.length]; }
 
   const sheetOf = (coat) => (coat === 1 ? IMG.lem : sheets[coat]);
   // a lemming's coat as it can be drawn now: its own, or the first until that one's sheet is here
@@ -1664,6 +1687,7 @@ export function startGame(levelName, opts = {}) {
       for (const k of Object.keys(G)) delete G[k];
       // film mode records the demo, so it starts there
       reset(FILM ? 'auto' : 'start');
+      try { if (names.includes(name)) localStorage.setItem(LEVEL_KEY, name); } catch { /* T4: not allowed, so the next visit starts at the first */ }
     } catch (err) {
       if (mine !== loads) return;
       const f = $('fail');
@@ -1702,7 +1726,6 @@ export function startGame(levelName, opts = {}) {
     });
   }
 
-  makeTray();
   listenForSound();
   listen();
   makeSwitcher();

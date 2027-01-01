@@ -1,5 +1,9 @@
 // One scripted real-tap scenario for every rule in TAPS.md, and the owner's own game on First Snow replayed.
 //   node tests/scenarios.mjs [--build DIR] [--size 390x844|360x640|430x932] [--only J,L1,REPLAY] [--level name] [--home]
+//        [--levels a,b,c] [--whole-list]
+// A split run: --levels names the levels of this part (a scenario tied to one level runs in the part that has it; those that go over
+// every level go over these), --whole-list adds A6, A6b, T4, LD5a and the "first level of a visit" checks of A1, which are about the
+// list as a whole and must run in exactly one part. See messy_common part().
 // --home opens the pages with home=1 (A7, live site) and adds the A7/T6 checks.
 // --with26 is for a page that has TAPS 2.6: the start card and the pause bar are then expected to have the sound button
 // (A1, P4, SN4), and the scenarios registered with scenario26() (tag v26, all of them: --only v26) are run.
@@ -12,7 +16,7 @@ import * as P from './lib/messy_play.mjs';
 import {register as registerLoadingSound} from './lib/v26_loading_sound.mjs';   // 2.6: LD3 to LD6, SN1 to SN7
 import {register as registerCuter} from './lib/v26_cuter.mjs';                        // 2.6: C2, C3, Z2, E2, H1
 
-const opt = C.options();
+const opt = C.options(), PART = C.part(opt);
 const only = typeof opt.only === 'string' ? opt.only.split(',') : null;
 const env = await C.launch(opt.build, {home: opt.home});
 const results = [], notes = new Set();
@@ -97,11 +101,14 @@ scenario('J1', 'dig-down', async () => {
   await C.step(p, 4.6);
   r = await P.pressJob(p, 'dig');
   check('J1', 'taken again after the words have gone: nothing is said, the line is empty and hidden', hidden(r.after) && !r.after.dom.lineShown && r.after.job === 'dig', 'G.say "' + r.after.say + '", drawn ' + JSON.stringify(r.after.drawn?.line));
-  r = await P.pressJob(p, 'climb');
+  r = await C.withNone(p, 'dig', () => P.pressJob(p, 'dig'));      // T1: the bar has no button the level never had
   check('J4', 'a job with none left takes nothing in hand and says so', r.after.job === null && !lit(r.after).length && r.after.say === C.REFUSAL.none, 'job ' + r.after.job + ', line ' + line(r.after));
   check('J4', 'kind noneLeft', hasKind(r, 'noneLeft'), r.kind);
-  await P.pressJob(p, 'dig');
-  r = await P.pressJob(p, 'glide');
+});
+scenario('J4b', 'stand-guard', async () => {
+  const p = await open('stand-guard');
+  await P.pressJob(p, 'tunnel');
+  const r = await C.withNone(p, 'guard', () => P.pressJob(p, 'guard'));
   check('J4', 'with another job in hand, an empty button leaves nothing in hand', r.after.job === null && !lit(r.after).length && r.after.say === C.REFUSAL.none, 'job ' + r.after.job + ', lit ' + lit(r.after) + ', line ' + line(r.after));
 });
 scenario('J3', 'level1', async () => {
@@ -203,7 +210,7 @@ scenario('J6d', 'level1', async () => {
   await runs(p, 1, 'another job taken in hand (J3)');
   await P.tapEmpty(p);
   await runs(p, 1, 'a tap on empty ground with a job in hand');
-  await P.pressJob(p, 'climb');
+  await C.withNone(p, 'tunnel', () => P.pressJob(p, 'tunnel'));
   await runs(p, 1, 'a button with none left');
   await P.emptyHand(p);
   const id = (await S(p)).lems.find((b) => b.state === 'walk' && !b.glide).id;
@@ -228,6 +235,89 @@ scenario('J6c', 'dig-down', async () => {
   check('J6', 'real time: the clock runs as fast just after a job button tap as just before it', Math.abs(r - 1) < 0.2 && (await S(p)).job === 'dig', 'after/before ' + r.toFixed(2) + '; before ' + before.map((x) => x.toFixed(2)) + ', after ' + after.map((x) => x.toFixed(2)));
 });
 
+// ------------------------------------------------------------------ T1: the job bar holds only the level's jobs (2.8)
+const NAMES = {guard: 'Guard', dig: 'Dig', tunnel: 'Tunnel', slant: 'Slant', glide: 'Glide', build: 'Build'};
+const readBar = (p) => p.evaluate(() => { const t = document.getElementById('tray').getBoundingClientRect();
+  return {tray: {x: t.left, w: t.width, y: t.top, h: t.height}, buttons: [...document.querySelectorAll('#tray button')].map((b) => { const r = b.getBoundingClientRect(), pic = b.querySelector('.pic').getBoundingClientRect(), name = b.querySelector('b');
+    return {job: b.dataset.job, name: name.textContent, n: +b.querySelector('i').textContent, x: r.left, w: r.width, y: r.top, h: r.height, pic: pic.width, grey: +getComputedStyle(b).opacity, cut: name.scrollWidth > name.clientWidth + 1 || pic.top < r.top - 0.5 || name.getBoundingClientRect().bottom > r.bottom + 0.5,
+      on: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === b}; })}; });
+scenario('T1', 'dig-down', async () => {
+  for (const size of ['390x844', '360x640']) for (const name of PART.levels) {
+    const p = await C.openPage(env, size, {level: name, dpr: 1}); pages.push(p); current = p;
+    const L = C.LEVEL[name], want = C.barOf(L), {tray, buttons: b} = await readBar(p), where = size + ' ' + L.text.name;
+    check('T1', where + ': a button for each job the level gives and no other, in the bar\'s order, with its name and number', sameList(b.map((x) => x.job), want) && b.every((x) => x.name === NAMES[x.job] && x.n === L.jobs[x.job]), 'want ' + want + ', saw ' + b.map((x) => x.job + ':' + x.name + ' ' + x.n));
+    const gaps = b.slice(1).map((x, i) => x.x - (b[i].x + b[i].w)), share = Math.min(96, (tray.w - 12 - 5 * (b.length - 1)) / b.length);       // 6 px at each side, 5 between
+    const left = b[0].x - tray.x, right = tray.x + tray.w - (b.at(-1).x + b.at(-1).w);
+    check('T1', where + ': equal widths sharing the tray, none over 96 px, gaps of 5, centred, 68 px high', b.every((x) => Math.abs(x.w - share) < 0.6 && Math.abs(x.h - 68) < 0.6) && gaps.every((g) => Math.abs(g - 5) < 0.6) && Math.abs(left - right) < 1, 'want ' + share.toFixed(1) + ', widths ' + b.map((x) => x.w.toFixed(1)) + ', gaps ' + gaps.map((g) => g.toFixed(1)) + ', sides ' + left.toFixed(1) + ' / ' + right.toFixed(1));
+    const pic = b.length === 6 ? 46 : 50;
+    check('T1', where + ': the pictures are ' + pic + ' px, names and pictures inside their buttons, each button on top at its middle', b.every((x) => Math.abs(x.pic - pic) < 0.6 && !x.cut && x.on), b.map((x) => x.job + ' pic ' + x.pic + (x.cut ? ' cut' : '') + (x.on ? '' : ' covered')).join(', '));
+    // taps land: the middle and near both side edges of every button take that job in hand
+    const missed = [];
+    for (const x of b) for (const fx of [0.5, 0.12, 0.88]) {
+      await P.emptyHand(p);
+      await C.tapAt(p, x.x + x.w * fx, x.y + x.h / 2); await C.step(p, 0);
+      const s = await S(p);
+      if (s.job !== x.job || !sameList(lit(s), [x.job])) missed.push(x.job + ' at ' + fx + ': in hand ' + s.job + ', lit ' + lit(s));
+    }
+    check('T1', where + ': a tap in the middle or near either side of each button takes that job', !missed.length, missed.join('; '));
+    // a used-up job: the count set by the test itself, except on Home Before Dark below, where it is used up by play
+    await P.emptyHand(p);
+    await p.evaluate((j) => { window.__demo.counts[j] = 0; }, want[0]);
+    await C.step(p, 0.5); await C.wait(300);       // the last tap's flash (P1) shrinks a button while it lasts
+    const u = (await readBar(p)).buttons;
+    check('T1', where + ': used up, ' + want[0] + ' keeps its button, place and width, greyed, with 0', sameList(u.map((x) => [x.job, Math.round(x.x), Math.round(x.w)]), b.map((x) => [x.job, Math.round(x.x), Math.round(x.w)])) && u[0].n === 0 && u[0].grey < 0.6, JSON.stringify(u[0]));
+    const r = await P.pressJob(p, want[0]);
+    check('J4', where + ': a tap on it takes nothing in hand and says so', r.after.job === null && r.after.say === C.REFUSAL.none && hasKind(r, 'noneLeft'), r.kind + ', job ' + r.after.job + ', line ' + line(r.after));
+    await C.tapSel(p, '#again'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA'); await C.step(p, 0);
+    const again = (await readBar(p)).buttons;
+    check('T1', where + ': Start again builds the bar again', sameList(again.map((x) => [x.job, x.n]), want.map((j) => [j, L.jobs[j]])), again.map((x) => x.job + ' ' + x.n).join(', '));
+    await p.shut();
+  }
+});
+scenario('T1b', 'home-before-dark', async () => {
+  const p = await open('home-before-dark');
+  const before = (await readBar(p)).buttons;
+  await P.solve(p, 'home-before-dark', {stop: 'G.counts.build === 0'});
+  await C.step(p, 0.5); await C.wait(300);
+  const s = await S(p), after = (await readBar(p)).buttons;
+  check('T1', 'the one Build given by real taps: its button stays in its place, greyed, with 0, and Build is not in hand (J5)', s.counts.build === 0 && s.job !== 'build' && sameList(after.map((x) => [x.job, Math.round(x.x)]), before.map((x) => [x.job, Math.round(x.x)])) && after.at(-1).job === 'build' && after.at(-1).n === 0 && after.at(-1).grey < 0.6, counts(s) + ', job ' + s.job + ', ' + JSON.stringify(after));
+  await C.tapSel(p, '#prev'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA');
+  const next = C.LEVELS[C.LEVELS.indexOf('home-before-dark') - 1];
+  await p.waitForFunction((n) => window.__demo.level.text.name === n && window.__demo.view, {timeout: 60000, polling: 50}, C.LEVEL[next].text.name);
+  await C.ready(p); await C.step(p, 0.5);
+  const other = (await readBar(p)).buttons;
+  check('T1', 'changing level builds the bar again', sameList(other.map((x) => [x.job, x.n]), C.barOf(C.LEVEL[next]).map((j) => [j, C.LEVEL[next].jobs[j]])), other.map((x) => x.job + ' ' + x.n).join(', '));
+});
+
+// ------------------------------------------------------------------ T4: the level last opened
+scenario('T4', 'dig-down', async () => {
+  const p = await open('dig-down', {noLevel: true, play: false});
+  const keys = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+  const name = async () => (await S(p)).name, first = C.LEVEL[C.LEVELS[0]].text.name, at = C.LEVELS.length - 1;
+  check('T4', 'a first visit opens on the first level', (await name()) === first, await name());
+  await C.tapSel(p, '#prev');       // round to the last level of the build
+  await p.waitForFunction((n) => window.__demo.level.text.name === n && window.__demo.view, {timeout: 60000, polling: 50}, C.LEVEL[C.LEVELS[at]].text.name);
+  await C.ready(p);
+  const url = (query) => p.url0.split('?')[0] + '?qa=1' + (opt.home ? '&home=1' : '') + query;
+  await C.load(p, url(''));
+  check('T4', 'a new visit with no level= opens on the level last opened', (await name()) === C.LEVEL[C.LEVELS[at]].text.name, await name());
+  await C.load(p, url('&level=' + C.LEVELS[1]));
+  check('T4', 'a level= in the address comes first', (await name()) === C.LEVEL[C.LEVELS[1]].text.name, await name());
+  await C.load(p, url(''));
+  check('T4', 'and that level is then the one remembered', (await name()) === C.LEVEL[C.LEVELS[1]].text.name, await name());
+  const kept = await keys();
+  check('T4', 'only the level is stored (and the sound setting, if it was touched): no scores, no names', Object.keys(kept).every((k) => k === 'critter-level' || k === 'critter-sound') && kept['critter-level'] === C.LEVELS[1], JSON.stringify(kept));
+  await p.evaluate(() => localStorage.setItem('critter-level', 'no-such-level'));
+  await C.load(p, url(''));
+  check('T4', 'a remembered level the page no longer holds: the first level', (await name()) === first, await name());
+  // storage not allowed: every use of it throws
+  await p.evaluateOnNewDocument(() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('denied', 'SecurityError'); }}); });
+  await C.load(p, url('&level=' + C.LEVELS[1]));
+  check('T4', 'storage not allowed: the level asked for still opens', (await name()) === C.LEVEL[C.LEVELS[1]].text.name, await name());
+  await C.load(p, url(''));
+  check('T4', 'storage not allowed: a visit with no level= opens on the first', (await name()) === first, await name());
+});
+
 // ------------------------------------------------------------------ speed, pause and buttons
 const pressedSince = (p) => p.evaluate(() => window.__pressed.splice(0));
 scenario('P1', 'dig-down', async () => {
@@ -250,7 +340,9 @@ scenario('P1', 'dig-down', async () => {
   check('P1', 'set up: a fresh level at time zero', s.time === 0, 'time ' + s.time);
   await one('#again', 'Start again on a level at time zero');
   if ((await S(p)).card === 'start') await one('#cardA', 'Play on the start card');
-  for (const k of C.JOB_KEYS) await one(C.jobSel(k), 'job ' + k + ((await S(p)).counts[k] ? '' : ' (none left)'));
+  const bar = await C.barJobs(p);
+  for (const k of bar) await one(C.jobSel(k), 'job ' + k);
+  await C.withNone(p, bar[0], () => one(C.jobSel(bar[0]), 'job ' + bar[0] + ' (none left)'));
   await one('#pause', 'Pause');
   if (W26) await one('#sound', 'the sound button on the pause bar');
   await one('#resume', 'Resume');
@@ -276,7 +368,7 @@ scenario('P1', 'dig-down', async () => {
   await P.stuckPassed(q);
   const two = async (sel, what) => { const c = await C.centre(q, sel); if (!c) { missing.push(what + ' (not on screen)'); return; } await pressedSince(q); await C.tapAt(q, ...c); n++; if (!(await pressedSince(q)).includes(sel.slice(1))) missing.push(what); await C.step(q, 0.3); };
   await two('#finish', '"Finish here" on the stuck card'); await P.endUp(q); await two('#endAgain', 'Play again on the end card');
-  check('P1', n + ' button taps: each shows the pressed flash', !missing.length && n >= 27, n + ' taps; no flash: ' + missing.join('; '));
+  check('P1', n + ' button taps: each shows the pressed flash', !missing.length && n >= 22 + bar.length, n + ' taps; no flash: ' + missing.join('; '));
   check('P1', 'and the flash is brief', !lingering.length, 'still "pressed" 0.5 s later: ' + lingering.join('; '));
 });
 
@@ -490,9 +582,10 @@ async function barOnly(p, where) {
 }
 
 scenario('P5', 'dig-down', async () => {
-  const small = [];
-  let n = 0;
-  for (const size of Object.keys(C.SIZES)) for (const name of C.LEVELS) {
+  for (const name of PART.levels) {
+    const small = [];
+    let n = 0;
+    for (const size of Object.keys(C.SIZES)) {
     const p = await C.openPage(env, size, {level: name, dpr: 1, play: false}); pages.push(p);
     for (const id of ['prev', 'next']) {
       const r = await p.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(); const hit = [[2, b.height / 2], [b.width - 2, b.height / 2], [b.width / 2, 2], [b.width / 2, b.height - 2], [b.width / 2, b.height / 2]].every(([dx, dy]) => document.elementFromPoint(b.left + dx, b.top + dy)?.closest('button')?.id === i); return [b.width, b.height, b.left >= 0 && b.right <= innerWidth, hit]; }, id);
@@ -501,7 +594,8 @@ scenario('P5', 'dig-down', async () => {
     }
     await p.shut();
   }
-  check('P5', 'both level arrows are at least 44 x 44 on every level at three sizes (' + n + ' looked at)', !small.length, small.slice(0, 6).join('; '));
+    check('P5', name + ': both level arrows are at least 44 x 44 at three sizes (' + n + ' looked at)', !small.length, small.slice(0, 6).join('; '));
+  }
 });
 
 // ------------------------------------------------------------------ R1: ice is refused, not spent
@@ -1025,15 +1119,14 @@ scenario('S5b', 'stand-guard', async () => {
 
 // ------------------------------------------------------------------ starting, watching, leaving
 scenario('A1', 'dig-down', async () => {
-  for (const [n, name] of C.LEVELS.entries()) {
-    if (opt.level && opt.level !== name) continue;
+  for (const name of PART.levels) {
     const p = await open(name, {play: false});
     await C.step(p, 0);
     const s = await S(p), L = C.LEVEL[name], c = s.dom.card;
-    const need = c && /\b(8|eight)\b/i.test(c.text.replace('Level ' + (n + 1), ''));
-    check('A1', name + ': opens on a start card with number, name and pass mark', c?.kind === 'start' && c.text.includes('Level ' + (n + 1)) && c.text.includes(L.text.name) && need, c ? c.kind + ': ' + c.text : 'no card');
+    const no = C.numberOf(L), need = c && /\b(8|eight)\b/i.test(c.text.replace('Level ' + no, ''));
+    check('A1', name + ': opens on a start card with number, name and pass mark', c?.kind === 'start' && c.text.includes('Level ' + no) && c.text.includes(L.text.name) && need, c ? c.kind + ': ' + c.text : 'no card');
     await cardOnly(p, 'A1', name + ': the start card', startButtons());
-    const rest = (c?.text ?? '').replace('Level ' + (n + 1), ' ').replace(L.text.name, ' ').replace(/Play|All games/g, ' ').trim().split(/\s+/).filter((w) => /\w/.test(w));
+    const rest = (c?.text ?? '').replace('Level ' + no, ' ').replace(L.text.name, ' ').replace(/Play|All games/g, ' ').trim().split(/\s+/).filter((w) => /\w/.test(w));
     const buttons = await p.evaluate(() => [...document.querySelectorAll('#card button, #card a')].filter((e) => e.getBoundingClientRect().width > 1).length);
     check('A1', name + ': nothing else on it (the pass mark in a few words, and its buttons)', !!c && rest.length <= 9 && buttons === startButtons().length, 'other words (' + rest.length + '): "' + rest.join(' ') + '", buttons ' + buttons);
     check('W2', name + ': no opening words or hint on the start card', !(await levelWords(p, name)).length, (await levelWords(p, name)).join(' | '));
@@ -1047,6 +1140,7 @@ scenario('A1', 'dig-down', async () => {
     check('W2', name + ': 6 s into play no opening words or hint', !(await levelWords(p, name)).length, (await levelWords(p, name)).join(' | '));
     await p.shut();
   }
+  if (!PART.whole) return;
   const q = await open('level1', {noLevel: true, qa: false, play: false});
   await C.wait(3000);
   const s = await S(q);
@@ -1141,7 +1235,9 @@ scenario('A5', 'dig-down', async () => {
 scenario('A6', 'dig-down', async () => {
   const p = await open('dig-down', {noLevel: true, play: false});
   const names = [], numbers = [], lesson = [];
-  const want = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
+  const want = C.LEVELS.map((n) => C.LEVEL[n].text.name);        // T2: the build's levels, however many
+  const ten = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
+  check('A6', 'the list (T2) starts with the ten of A6 and the build keeps its order', sameList(want.slice(0, 10), ten.slice(0, want.length)) && sameList(C.LEVELS, C.LISTED.filter((n) => C.LEVELS.includes(n))), C.LEVELS.join(', '));
   const look = async (where) => { const t = await allWords(p); const m = /.{0,30}lesson.{0,30}/i.exec(t); if (m) lesson.push(where + ': "' + m[0] + '"'); };
   for (let k = 0; k < want.length; k++) {
     await C.step(p, 0);
@@ -1156,12 +1252,13 @@ scenario('A6', 'dig-down', async () => {
     await C.ready(p);
   }
   check('A6', 'the levels come in order: ' + want.join(', '), sameList(names, want), names.join(', '));
-  check('A6', 'called Level 1 to Level 10', numbers.join() === '1,2,3,4,5,6,7,8,9,10', numbers.join());
-  // A6 does not say whether the arrows stop or go round at the ends (accepted 30 Dec: they go round): either is taken, nothing beyond Level 10 is not
+  const nos = C.LEVELS.map((n) => C.LISTED.indexOf(n) + 1);
+  check('A6', 'each is called Level N by its place in the list (' + nos[0] + ' to ' + nos.at(-1) + ')', numbers.join() === nos.join(), numbers.join());
+  // A6 does not say whether the arrows stop or go round at the ends (accepted 30 Dec: they go round): either is taken, nothing beyond the last level is not
   await C.tapSel(p, '#next'); await C.wait(1500); await C.ready(p); await C.step(p, 0);
   const after = (await S(p)).name;
-  check('A6', 'after Level 10 the right arrow stops, or goes round to Level 1', after === want[9] || after === want[0], after);
-  note('A6: the right arrow on Level 10 led to ' + after);
+  check('A6', 'after the last level the right arrow stops, or goes round to Level 1', after === want.at(-1) || after === want[0], after);
+  note('A6: the right arrow on the last level led to ' + after);
   await C.tapSel(p, '#prev'); await C.wait(500); await C.ready(p); await C.step(p, 0);
   await showMe(p); await C.step(p, 3); await look('watching');
   const q = await open('dig-down'); await P.solve(q, 'dig-down'); await P.runOut(q); await P.endUp(q);
@@ -1169,29 +1266,28 @@ scenario('A6', 'dig-down', async () => {
   check('A6', 'the word "Lesson" is nowhere (words, title, labels)', !lesson.length, lesson.slice(0, 5).join('; '));
 });
 
-// the end card's "Next level" all the way from Level 1 to Level 10. Each win is set by the test itself (all ten put home), not played:
+// the end card's "Next level" all the way from the first level to the last. Each win is set by the test itself (all ten put home), not played:
 // the real wins are WIN below
 scenario('A6b', 'dig-down', async () => {
   const p = await open('dig-down');
   for (let n = 0; n < C.LEVELS.length; n++) {
-    const name = C.LEVEL[C.LEVELS[n]].text.name;
+    const name = C.LEVEL[C.LEVELS[n]].text.name, no = C.numberOf(C.LEVEL[C.LEVELS[n]]);
     await p.evaluate(() => { const G = window.__demo; G.spawned = G.level.total; G.home = G.level.total; for (const b of G.lems) b.alive = false; window.__qaStep(0.1); });
     await C.step(p, 2); await P.endUp(p);
     const s = await S(p), last = n === C.LEVELS.length - 1;
-    check('A6', 'Level ' + (n + 1) + ' won: ' + (last ? 'no "Next level"' : '"Next level" is offered'), s.name === name && !!s.dom.end && (last ? !s.dom.end.next : s.dom.end.next === 'Next level'), s.name + ', ' + JSON.stringify(s.dom.end));
+    check('A6', 'Level ' + no + ' won: ' + (last ? 'no "Next level"' : '"Next level" is offered'), s.name === name && !!s.dom.end && (last ? !s.dom.end.next : s.dom.end.next === 'Next level'), s.name + ', ' + JSON.stringify(s.dom.end));
     if (last || !s.dom.end?.next) break;
     await C.tapSel(p, '#endNext');
     await p.waitForFunction((n) => window.__demo.level.text.name !== n && window.__demo.view, {timeout: 60000, polling: 50}, name);
     await C.ready(p); await C.step(p, 0);
-    const t = await S(p), want = C.LEVEL[C.LEVELS[n + 1]].text.name;
-    check('A6', '"Next level" from Level ' + (n + 1) + ' leads to Level ' + (n + 2) + ', ' + want + ', on its start card', t.name === want && t.dom.card?.kind === 'start' && t.dom.card.text.includes('Level ' + (n + 2)), t.name + ', ' + t.dom.card?.text);
+    const t = await S(p), want = C.LEVEL[C.LEVELS[n + 1]].text.name, then = C.numberOf(C.LEVEL[C.LEVELS[n + 1]]);
+    check('A6', '"Next level" from Level ' + no + ' leads to Level ' + then + ', ' + want + ', on its start card', t.name === want && t.dom.card?.kind === 'start' && t.dom.card.text.includes('Level ' + then), t.name + ', ' + t.dom.card?.text);
     await C.tapSel(p, '#cardA'); await C.step(p, 0.1);
   }
 });
-// 2.5: a name too long for the top bar wraps on to two smaller lines and is never cut off. Ten names, two phone sizes.
+// 2.5: a name too long for the top bar wraps on to two smaller lines and is never cut off. Every name, two phone sizes.
 scenario('A6c', 'dig-down', async () => {
-  for (const size of ['390x844', '360x640']) for (const name of C.LEVELS) {
-    if (opt.level && opt.level !== name) continue;
+  for (const size of ['390x844', '360x640']) for (const name of PART.levels) {
     const p = await C.openPage(env, size, {level: name, dpr: 1, play: false}); pages.push(p); current = p;
     await C.step(p, 0);
     const want = C.LEVEL[name].text.name;
@@ -1217,8 +1313,7 @@ scenario('A6c', 'dig-down', async () => {
 
 // every level won by real touches, the job button and then the lemming, with its own demo.js saying when and whom
 scenario('WIN', 'dig-down', async () => {
-  for (const name of C.LEVELS) {
-    if (opt.level && opt.level !== name) continue;
+  for (const name of PART.levels) {
     const p = await open(name);
     try {
       await P.solve(p, name, {inc: 1 / 30, limit: 400});
@@ -1273,8 +1368,7 @@ scenario('LD2', 'dig-down', async () => {
 
 // ------------------------------------------------------------------ the demo's finger
 scenario('D1', 'dig-down', async () => {
-  for (const name of C.LEVELS) {
-    if (opt.level && opt.level !== name) continue;
+  for (const name of PART.levels) {
     const p = await open(name, {play: false});
     await showMe(p);
     const r = await p.evaluate(() => {
@@ -1582,8 +1676,7 @@ scenario('R3m', 'level1', async () => {
 
 // ------------------------------------------------------------------ 2.4: B1, the burrow
 scenario('B1', 'dig-down', async () => {
-  for (const name of C.LEVELS) {
-    if (opt.level && opt.level !== name) continue;
+  for (const name of PART.levels) {
     const p = await open(name);
     let s = await S(p);
     const B = C.LEVEL[name].burrow;
@@ -1699,8 +1792,10 @@ const barLook = (p) => p.evaluate(() => {
   return {h: bar.height, x: bar.left, r: bar.right, y: bar.top, b: bar.bottom, w: innerWidth, bs, gaps: gaps.slice(0, 40), text: document.getElementById('pauseBar').innerText.replace(/\s+/g, ' ').trim()};
 });
 scenario('P4b', 'dig-down', async () => {
-  const bad = [], through = [];
-  for (const size of Object.keys(C.SIZES)) for (const home of [false, true]) for (const name of C.LEVELS) {
+  const through = [];
+  for (const name of PART.levels) {
+    const bad = [];
+    for (const size of Object.keys(C.SIZES)) for (const home of [false, true]) {
     const p = await C.openPage(env, size, {level: name, dpr: 1, home}); pages.push(p);
     await P.press(p, '#pause');
     const r = await barLook(p), where = size + ' ' + name + (home ? ' home=1' : '');
@@ -1723,9 +1818,10 @@ scenario('P4b', 'dig-down', async () => {
       if (!tried) through.push(size + ': no point of the bar between its buttons lets a finger through (' + r.gaps.length + ' gaps looked at)');
     }
     await p.shut();
+    }
+    check('P4', name + ': the pause bar is one line at three sizes, with and without "All games": its buttons only, no other words', !bad.length, bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' (+' + (bad.length - 5) + ')' : ''));
   }
-  check('P4', 'the pause bar is one line at three sizes, every level, with and without "All games": its buttons only, no other words', !bad.length, bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' (+' + (bad.length - 5) + ')' : ''));
-  check('P4', 'a tap on the bar between its buttons goes through to the level', !through.length, through.join('; '));
+  if (PART.has('dig-down')) check('P4', 'a tap on the bar between its buttons goes through to the level', !through.length, through.join('; '));
 });
 // real time: a lemming under the bar is brought out within a second
 scenario('P4c', 'turn-back', async () => {
@@ -1850,7 +1946,7 @@ const fitsAll = async (p, box, what) => {
   check('A7', what + ' fits at 360x640 without scrolling', r.top >= -0.5 && r.bottom <= r.h + 0.5 && !r.out.length && !r.scrolls && r.n >= 2, JSON.stringify(r));
 };
 scenario('A7d', 'dig-down', async () => {
-  for (const name of C.LEVELS) {
+  for (const name of PART.levels) {
     const p = await atSize('360x640', name, {play: false}); await C.step(p, 0);
     await only1(p, 'homeCard', name + ' start card at 360'); await placed(p, 'homeCard', ['cardA'], name + ' start card at 360');
     await fitsAll(p, 'card', name + ': the start card');
@@ -1886,7 +1982,7 @@ scenario('A7m', 'dig-down', async () => {
 });
 // the taller pause bar: what it covers, and giving a job under it, high on the screen
 scenario('A7n', 'dig-down', async () => {
-  for (const size of ['360x640', '390x844', '430x932']) for (const name of C.LEVELS) {
+  for (const size of ['360x640', '390x844', '430x932']) for (const name of PART.levels) {
     const p = await atSize(size, name);
     await P.when(p, 'L.length >= 3', 30);
     await P.press(p, '#pause'); await C.step(p, 1);
@@ -2277,9 +2373,9 @@ const order = (g) => Array.from({length: g.total}, (_, i) => g.coats[i]);
 const orderSaw = (g) => order(g).map((x) => x ?? '-').join(' ');
 const sameCoats = (a, b) => sameList(order(a), order(b)) && !b.changed.length;
 scenario('C1', 'dig-down', async () => {
-  const orders = [];
-  for (const [n, name] of C.LEVELS.entries()) {
-    if (opt.level && opt.level !== name) { orders.push(null); continue; }
+  const orders = {};
+  for (const name of PART.levels) {
+    const n = C.LEVELS.indexOf(name);
     const title = C.LEVEL[name].text.name;
     let p = await open(name); await sheetsIn(p);
     const a = await gather(p);
@@ -2288,7 +2384,7 @@ scenario('C1', 'dig-down', async () => {
     check('C1', title + ': in the ten, all nine coats appear, one of them twice', Object.keys(a.coats).length === 10 && uses === '1,1,1,1,1,1,1,1,2' && !a.changed.length, 'coats by id ' + orderSaw(a) + (a.changed.length ? '; changed during play: ' + a.changed : ''));
     if (n === 0) note('C1: G.drawn.coats reads like ' + a.raw);
     note('C1: ' + title + ' order ' + orderSaw(a));
-    orders.push(order(a).join());
+    orders[name] = order(a).join();
     await C.tapSel(p, '#again'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA'); if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
     const b = await gather(p);
     check('C1', title + ': a second play has the same lemming in the same coat', sameCoats(a, b), orderSaw(a) + ' | then ' + orderSaw(b));
@@ -2302,10 +2398,14 @@ scenario('C1', 'dig-down', async () => {
     check('C1', title + ': and film mode', sameCoats(a, f), orderSaw(a) + ' | film ' + orderSaw(f));
     await p.shut();
   }
-  const next = orders.map((o, i) => (i && o && o === orders[i - 1] ? 'levels ' + i + ' and ' + (i + 1) : null)).filter(Boolean);
-  check('C1', 'two levels next to each other never have the same order of coats', !next.length && orders.filter(Boolean).length > 0, next.join('; '));
-  const twins = [];
-  orders.forEach((o, i) => orders.forEach((q, j) => { if (o && j > i && o === q) twins.push((i + 1) + '=' + (j + 1)); }));
+  for (const name of PART.levels) {
+    const n = C.LEVELS.indexOf(name);
+    if (!n) continue;
+    const before = C.LEVELS[n - 1], was = orders[before] ?? order((await ordinaryCoats(before)).g).join();
+    check('C1', C.LEVEL[name].text.name + ': its order of coats is not that of the level before it', orders[name] !== was, before + ' and ' + name + ': ' + was);
+  }
+  const twins = [], seen = PART.levels.map((name) => [C.LEVELS.indexOf(name) + 1, orders[name]]);
+  seen.forEach(([i, o]) => seen.forEach(([j, q]) => { if (j > i && o === q) twins.push(i + '=' + j); }));
   if (twins.length) note('C1: levels with the same order of coats: ' + twins.join(', '));
 });
 // the pixels of the game's canvas in a box given in CSS pixels
@@ -2553,18 +2653,21 @@ scenario('R1e', 'level1', async () => {
 
 // ------------------------------------------------------------------ 2.6 (part 2): its scenarios live in two files of their own
 // Each registers its scenarios with scenario26(): tag v26, skipped unless --with26. What they are handed:
-const T = {scenario26, check, note, open, track: (p) => { pages.push(p); current = p; return p; }, S, opt, env, W26,
+const T = {PART, scenario26, check, note, open, track: (p) => { pages.push(p); current = p; return p; }, S, opt, env, W26,
   sameList, hasKind, allWords, cardOnly, barOnly, showMe, moved, about, fitsAll, lit, line, hidden, screenXY};
 registerLoadingSound(T);
 registerCuter(T);
 
 // ------------------------------------------------------------------ run
 const started = Date.now();
+const EACH = ['T1', 'P5', 'A1', 'A6c', 'WIN', 'D1', 'B1', 'P4b', 'A7d', 'A7n', 'C1', 'C3'];     // they go over the levels of the part
+const LIST = ['A6', 'A6b', 'T4', 'LD5a'];                                                        // about the list as a whole
+const inPart = (sc) => (LIST.includes(sc.tag) ? PART.whole : EACH.includes(sc.tag) ? PART.levels.length > 0 || (sc.tag === 'A1' && PART.whole) : PART.has(sc.level));
 const first = (sc) => (opt.home && sc.tag.startsWith('A7') ? 2 : 0) + (sc.level === 'level1' ? 1 : 0);
 for (const sc of [...SCENARIOS].sort((a, b) => first(b) - first(a))) {      // the 2.3 checks first, then First Snow
   if (sc.v26 && !W26) continue;
   if (only && !only.some((o) => (o === 'v26' && sc.v26) || sc.tag === o || sc.tag.startsWith(o + '-') || sc.tag.replace(/[a-z]$/, '') === o)) continue;
-  if (opt.level && sc.level !== opt.level && !['A1', 'D1'].includes(sc.tag)) continue;
+  if (!inPart(sc)) continue;
   if (sc.tag.startsWith('A7') && !opt.home && !only) continue;                  // the 2.3 checks run with --home (they set home=1 per page)
   pages = [];
   try { await sc.fn(); }
@@ -2581,7 +2684,7 @@ for (const sc of [...SCENARIOS].sort((a, b) => first(b) - first(a))) {      // t
 await env.close();
 const failed = results.filter((r) => !r.ok);
 const rules = [...new Set(results.map((r) => r.rule))];
-console.log('\n' + opt.size + '  ' + opt.build + (opt.home ? '  with home=1' : '  without home=1'));
+console.log('\n' + opt.size + '  ' + opt.build + (opt.home ? '  with home=1' : '  without home=1') + '  (' + PART.says + ')');
 console.log(results.length + ' checks, ' + (results.length - failed.length) + ' pass, ' + failed.length + ' fail; rules touched: ' + rules.sort().join(' '));
 console.log('failing rules: ' + ([...new Set(failed.map((r) => r.rule))].join(' ') || 'none') + '; took ' + Math.round((Date.now() - started) / 1000) + ' s');
 if (typeof opt.json === 'string') fs.writeFileSync(opt.json, JSON.stringify({build: opt.build, size: opt.size, results, notes: [...notes]}, null, 1));

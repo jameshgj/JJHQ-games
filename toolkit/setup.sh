@@ -245,7 +245,11 @@ last=$(tail -1 "$LOG/rules_fair.log")
 if [ $rc = 0 ] && grep -qE '(^| )0 failed' <<< "$last"; then pass "rules_fair: $last"; else fail "rules_fair: $last (log $LOG/rules_fair.log)" "rules test"; fi
 
 rm -rf "$LOG/pack"
-if (cd "$WORK/critter" && node tools/pack.mjs "$LOG/pack") > "$LOG/pack.log" 2>&1; then
+# Since 1 Jan 2027 the list in engine/levels.js names levels that are still being made, and the pack tool stops on a level with no
+# folder or with its flat stand-in picture. The self-test packs the levels that exist on this branch, flat pictures allowed.
+NAMES=$(cd "$WORK/critter" && node --input-type=module -e "import {LEVELS} from './engine/levels.js'; import fs from 'node:fs'; console.log(LEVELS.filter((n) => fs.existsSync('levels/' + n + '/level.json')).join(' '))" 2>/dev/null)
+if [ -n "$NAMES" ]; then PACKARGS="$NAMES --allow-flat"; else PACKARGS=""; fi
+if (cd "$WORK/critter" && node tools/pack.mjs "$LOG/pack" $PACKARGS) > "$LOG/pack.log" 2>&1; then
   pass "pack of the game"
   echo "      check_packed plays every level twice in headless Chrome; this takes a minute or more"
   (cd "$WORK/critter" && timeout 1800 node tests/check_packed.mjs "$LOG/pack") > "$LOG/check_packed.log" 2>&1; rc=$?

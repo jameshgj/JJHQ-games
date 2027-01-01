@@ -1,8 +1,8 @@
 // A messy player, by real taps, seeded. After every action the whole of TAPS.md that can be judged at a glance is checked.
 //   node tests/messy_taps.mjs [--build DIR] [--size 390x844|360x640|430x932] [--games N per level] [--seed S] [--level name]
-//                             [--actions 55] [--out DIR] [--home] [--with26] [--log FILE]
+//                             [--actions 55] [--out DIR] [--home] [--with26] [--log FILE] [--levels a,b,c]
 //   node tests/messy_taps.mjs --replay SEED [--build DIR] [--size WxH] [--home] [--with26]   plays that one game again, saving pictures
-// Game number SEED plays level SEED % 10 (the ten levels in the order of A6); one game in three starts from the level's own solution.
+// With N levels in the build (T2), game number SEED plays level SEED % N, in the page's order; one game in three starts from the level's own solution.
 // --with26: the page has TAPS 2.6 (sound button, loading by level, little ones, the ones who got home). Without it the page
 // of 2.5 is expected, and a sound button on it is a failure (so that a forgotten switch is seen at once).
 // Nothing a player can tap starts the demo (A2), so now and then the tester starts it itself with window.__showMe(); that
@@ -600,7 +600,8 @@ async function game(seed, {replay = false} = {}) {
     if (!at) return wait(between(0.3, 1.5));
     await tap(at[0], at[1], 'tap lemming ' + b.id + ' (' + b.state + ')');
   };
-  const jobButton = () => { const some = C.JOB_KEYS.filter((k) => S.counts[k] > 0), r = rand(); return S.job && r < 0.2 ? S.job : some.length && r < 0.82 ? pick(some) : pick(C.JOB_KEYS); };
+  const bar = () => Object.keys(S.dom.tray);       // T1: the level's jobs, each with its button
+  const jobButton = () => { const some = bar().filter((k) => S.counts[k] > 0), r = rand(); return S.job && r < 0.2 ? S.job : some.length && r < 0.82 ? pick(some) : pick(bar()); };
   const pressJob = (k = jobButton()) => press(C.jobSel(k), 'tap job:' + k);
   const tapMark = async () => {
     const m = pick((S.drawn?.guardMarks ?? []).filter((z) => z.x > 0 && z.y > 0));
@@ -757,7 +758,7 @@ async function game(seed, {replay = false} = {}) {
         if (!due) break;
         say('wait until the solution\'s "' + due.key + '" is due');
         if (due.release) {
-          if (S.job === 'glide') await pressJob('climb');      // G2 works with a job in hand; only a glider would go to the guard instead
+          if (S.job === 'glide' && bar().length > 1) await pressJob(bar().find((k) => k !== 'glide'));      // G2 works with a job in hand; only a glider would go to the guard instead
           if (S.chosen?.id !== due.id) await tapSomeone(S.lems.find((b) => b.id === due.id), 0);
           await tapSomeone(S.lems.find((b) => b.id === due.id), 0);
         } else { if (S.job !== due.job || rand() < 0.5) await pressJob(due.job); const b = S.lems.find((z) => z.id === due.id); if (b) await tapSomeone(b, 0); }
@@ -815,7 +816,7 @@ async function game(seed, {replay = false} = {}) {
       if (S.dom.card?.kind !== wantCard) await fail(S.hopeless ? 'S5' : 'S1', 'left alone: G.stuck without the ' + wantCard + ' card', 'card ' + S.dom.card?.kind);
       const g = S.lems.find((b) => b.state === 'guard');
       if (g && rand() < 0.7) {           // a mistake can be recovered from
-        if (S.job === 'glide') await pressJob('climb');      // G2 works with a job in hand; only a glider would go to the guard instead
+        if (S.job === 'glide' && bar().length > 1) await pressJob(bar().find((k) => k !== 'glide'));      // G2 works with a job in hand; only a glider would go to the guard instead
         const mine = () => S.lems.find((b) => b.id === g.id);
         for (let k = 0; k < 5 && mine()?.state === 'guard'; k++) {           // a passer-by may take a tap: tap again a moment later
           if (S.chosen?.id !== g.id) await tapSomeone(mine(), -1); else await wait(0.1);
@@ -849,7 +850,7 @@ if (opt.replay !== undefined) {
   const r = await game(+opt.replay, {replay: true});
   console.log('game ' + opt.replay + ', ' + r.level + ', ' + opt.size + ': ' + r.result + ', ' + r.failures + ' distinct failure(s)');
 } else {
-  const names = opt.level ? [opt.level] : C.LEVELS;
+  const names = C.part(opt).levels;             // --levels a,b or --level a: those only; seeds stay those of the whole run
   const seeds = [];
   for (let k = 0; k < +opt.games; k++) for (const n of names) seeds.push((+opt.seed + k) * C.LEVELS.length + C.LEVELS.indexOf(n));
   const per = {};
@@ -872,6 +873,8 @@ function report(per, print) {
   const list = [...found.values()].sort((a, z) => z.games.size - a.games.size);
   const lines = [opt.size + '  ' + opt.build + '  seeds from ' + opt.seed + (opt.home ? '  --home' : '') + (V26 ? '  --with26' : '')];
   for (const [n, s] of Object.entries(per)) lines.push(n.padEnd(13) + s.games + ' games, ' + s.clean + ' clean, ' + s.actions + ' actions; ended: ' + Object.entries(s.results).map(([k, v]) => k + ' ' + v).join(', '));
+  const all = Object.values(per), sum = (k) => all.reduce((n, s) => n + s[k], 0);
+  lines.push('total: ' + sum('games') + ' games, ' + sum('clean') + ' clean, ' + sum('actions') + ' actions');
   lines.push(list.length + ' distinct failure(s); the demo started by the hook ' + (totals.demos ?? 0) + ' time(s)' + (totals.notes ? '; notes: ' + [...totals.notes].join('; ') : ''));
   for (const f of list) lines.push('\n[' + f.rule + '] ' + f.text + '\n   in ' + f.games.size + ' game(s); replay: node tests/messy_taps.mjs --replay ' + f.seed + ' --size ' + opt.size + ' --build ' + opt.build + (opt.home ? ' --home' : '') + (V26 ? ' --with26' : '') + '   (' + f.level + ', step ' + f.step + ')' + '\n   actions:\n     ' + f.actions.map((a, i) => (i + 1) + '. ' + a).join('\n     '));
   if (print) console.log('\n' + lines.join('\n'));

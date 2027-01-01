@@ -1,0 +1,12 @@
+14:30:30 skip  rules_fair (passed before on this pack)
+14:30:30 skip  packed_disk (passed before on this pack)
+14:30:30 skip  packed_http (passed before on this pack)
+14:30:30 skip  sc390_home (passed before on this pack)
+14:30:30 skip  sc360 (passed before on this pack)
+14:30:30 skip  real_clock (passed before on this pack)
+14:30:30 skip  wins390 (passed before on this pack)
+14:30:30 skip  wins360 (passed before on this pack)
+14:30:30 skip  random (passed before on this pack)
+14:30:30 run   safari
+14:38:09 pass  safari
+14:38:09 DONE 1 passed, 9 skipped as passed before, failed: none

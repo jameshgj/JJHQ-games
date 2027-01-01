@@ -134,7 +134,7 @@ must do and a test must check. If the page and this file disagree, this file is 
   arrow in the top bar. The "Start again" button on the stuck card and the buttons on the end card do not ask again.
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
 - A5. The speed button does not change the demo. The demo plays at its own pace.
-- A6 (2.4, ten levels in 2.5). The levels are called Level 1 to Level 10, in this order: Dig Down, Stand Guard, Soft Landing,
+- A6 (2.4, ten levels in 2.5; twenty in 2.8, T2). The first ten levels are called Level 1 to Level 10, in this order: Dig Down, Stand Guard, Soft Landing,
   Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark. The word "Lesson" is
   not used anywhere (James: "why is it called lessons?"). (2.5) A name too long for the top bar wraps on to two smaller lines;
   it is never cut off.
@@ -592,16 +592,23 @@ has, and the job bar of mock-up 56, picture B ("Only this level's jobs"). Climb 
   button for a job the level never had, so 2.8 has no Climb button anywhere. A job that is used up keeps its button and
   its place, greyed, with 0, and J4 holds. The buttons are equal in width and share the tray's width with today's
   gaps; none is wider than 96 px, and a bar that does not fill the width is centred. Height, name and number are as
-  today; where a button is wider than today's, its picture may be larger, as in the mock-up. Restarting a level or
-  changing level builds the bar again. Every rule of "Jobs" and "Guards" stands as it is.
+  today. The picture is 50 px (it was 42) with five buttons or fewer and 46 px with six, as in the mock-up. Restarting a level or
+  changing level builds the bar again. Every rule of "Jobs" and "Guards" stands as it is (a bar has no button with none
+  left until a job is used up, so J4 is met only then).
 - T2. The levels are listed once, in one file that the page, the pack tool and the tests read: the ten of 2.7 and then
   `break-the-fall`, `blue-ice`, `step-by-step`, `the-scout`, `waiting-pit`, `over-the-ice`, `under-the-pond`,
-  `both-sides`, `long-winter`, `last-light`. The arrows beside the title step through all of them; an end card's next
-  button goes to the next in the list, and the last level's end card has none, as Level 10's has none today.
+  `both-sides`, `long-winter`, `last-light`. The file is `engine/levels.js`. The arrows beside the title step through all of them; an end card's next
+  button goes to the next in the list, and the last level's end card has none, as Level 10's has none today. A pack may
+  hold only some of the listed levels (the pack tool is given their names): the page then steps through those it holds, in the
+  list's order, and the last of those is the last. The page served from the source shows the listed levels that have a
+  folder. Coats (C1): levels 11 to 20 have ten rows of their own, and a level's row goes by its place in the list.
 - T3. Nothing on the page or in the tests counts on there being ten levels, or seven buttons. The pack tool stops with
-  a plain message when a level it is to pack has no folder, no `start.jpg`, or a `start.jpg` that is still the flat
-  stand-in (the same bytes as `start_flat.jpg`), unless it is run with `--allow-flat`. Where the page's own text names
-  the number of levels (the search line in its head), the pack tool writes that number from what it packed.
-- T4. The page remembers the level last opened, in the browser's storage where that is allowed (as the sound setting
-  is kept), and a new visit opens on it; where storage is not allowed, on the first level. A `level=` in the address
-  comes first. Nothing else is stored: no scores and no names.
+  a plain message, naming every such level, when a level it is to pack (with no names given: every listed level) has no
+  folder, no `level.json`, `mask.bin` or `demo.js`, no `start.jpg`, or a `start.jpg` that is still the flat stand-in (the
+  same bytes as `start_flat.jpg`). `--allow-flat` lets the last two through, packing the flat picture. Where the page's
+  own text names the number of levels (the search line in its head), the pack tool writes that number from what it packed,
+  in words up to Twenty.
+- T4. The page remembers the level last opened (the one whose start card was last put up), in the browser's storage
+  (`critter-level`) where that is allowed (as the sound setting is kept), and a new visit opens on it; where storage is
+  not allowed, where nothing is kept, or where the page no longer holds the level kept, on the first level. A `level=` in
+  the address comes first, if the page holds that level. Nothing else is stored: no scores and no names.

@@ -5,6 +5,7 @@
 //        fix (menus clear of the action; --order job|lemming|every: 'every' taps the job button before every lemming),
 //        v22 (job in hand, nothing slows the clock, pressed flash, speed button, pause bar, arrows; "v22 360"),
 //        same (each level by taps at 1x, 2x and 4x on a stopped clock: the same result). "play 360" runs one size only.
+// --levels a,b,c: the level-by-level parts (play, wrong, landscape, speed, lasting, fix, same) go over these only.
 // --with26: the page has TAPS 2.6 (the start card's button reads "Loading…" for a moment; a sound button on the pause bar).
 // --http: serve the build from inside the test and open that address (without it the build is opened from disk).
 // Nothing a player can tap starts the demo (TAPS A2). Where a check is about watching, it is made on a second page opened
@@ -14,11 +15,13 @@
 // Every level's own demo.js is used only to decide when to tap and whom.
 import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib'; import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process'; import {pathToFileURL, fileURLToPath} from 'node:url';
+import {levelsIn} from './lib/levels.mjs';
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(HERE, '..');
 const argv = process.argv.slice(2), flag = (n) => { const i = argv.indexOf('--' + n); if (i >= 0) argv.splice(i, 1); return i >= 0; }, WITH26 = flag('with26'), HTTP = flag('http'), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
 const BUILD = path.resolve(opt('build', '/home/claude/work/out/preview_next5')), OUT = path.resolve(opt('out', '/home/claude/work/out/qa'));
 const ORDER = opt('order', 'job');       // fix part: 'job' taps the job button first, 'lemming' the lemming first, 'every' the job again before every lemming
+const PICKED = opt('levels', null);       // taken out here, so that it is not read as one of the words below
 const PART = argv[0] || 'play', ONLY = argv[1], ONLY2 = argv[2];
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
 // --http: the build served from inside this test instead of opened from disk (with TAPS 2.6 a level's pictures are fetched
@@ -33,11 +36,15 @@ async function serve(dir) {
 }
 const SERVED = HTTP ? await serve(BUILD) : null, URL0 = SERVED ? SERVED.url : pathToFileURL(path.join(BUILD, 'index.html')).href;
 const SIZES = [[360, 640], [390, 844], [430, 932]];
-const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1', 'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
+const IDS = levelsIn(BUILD);       // T2: the levels the build holds, in the page's order
+// --levels a,b,c: the parts that go level by level go over these only (a split run); a single level can still be the third word
+const PICK = PICKED?.split(',').filter(Boolean) ?? null;
+if (PICK?.some((n) => !IDS.includes(n))) { console.error('Not a level of this build: ' + PICK.filter((n) => !IDS.includes(n)).join(', ') + '. It holds: ' + IDS.join(', ')); process.exit(2); }
+const RUN = PICK ? IDS.filter((n) => PICK.includes(n)) : IDS;
 const NAME = Object.fromEntries(IDS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8')).text.name]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [], extra = {};
-const save = () => fs.writeFileSync(path.join(OUT, 'results_' + PART + (ONLY ? '_' + ONLY : '') + (ONLY2 ? '_' + ONLY2 : '') + (ORDER === 'job' ? '' : '_' + ORDER + 'first') + '.json'), JSON.stringify({results, extra, load: os.loadavg(), when: new Date().toISOString()}, null, 1));
+const save = () => fs.writeFileSync(path.join(OUT, 'results_' + PART + (ONLY ? '_' + ONLY : '') + (ONLY2 ? '_' + ONLY2 : '') + (ORDER === 'job' ? '' : '_' + ORDER + 'first') + (PICK ? '_' + RUN[0] + '+' + (RUN.length - 1) : '') + '.json'), JSON.stringify({results, extra, load: os.loadavg(), when: new Date().toISOString()}, null, 1));
 const check = (name, ok, detail = '') => { results.push({name, status: ok === null ? 'not testable' : ok ? 'pass' : 'fail', detail}); console.log((ok === null ? 'n/t   ' : ok ? 'ok    ' : 'FAIL  ') + name + (detail ? '  :: ' + detail : '')); save(); };
 const note = (key, val) => { extra[key] = val; console.log('note  ' + key + ' ' + JSON.stringify(val)); save(); };
 
@@ -95,8 +102,13 @@ const touch = (p, type, pts) => p.cdp.send('Input.dispatchTouchEvent', {type, to
 async function tapAt(p, x, y) { await touch(p, 'touchStart', [[x, y]]); await wait(25); await touch(p, 'touchEnd', []); }
 const centre = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
 async function tap(p, sel) { await tapAt(p, ...(await centre(p, sel))); await wait(60); }
-const JOBS = ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'];
-const jobSel = (j) => '#tray button:nth-child(' + (JOBS.indexOf(j) + 1) + ')';
+const jobSel = (j) => '#tray [data-job="' + j + '"]';       // T1: the bar holds only the level's jobs
+// J4: a tap that finds none left. A level's bar has no such button until one is used up, so the count is 0 for the length of the tap
+async function tapNone(p, job) {
+  const had = await p.evaluate((j) => { const G = window.__demo, n = G.counts[j]; G.counts[j] = 0; return n; }, job);
+  await tap(p, jobSel(job));
+  await p.evaluate((j, n) => { window.__demo.counts[j] = n; }, job, had);
+}
 const state = (p) => p.evaluate(() => { const G = window.__demo, q = (id) => document.getElementById(id);
   return {name: G.level.text.name, card: G.card?.kind ?? null, chosen: G.chosen?.id ?? null, endTitle: q('endTitle').textContent, clock: G.clock, time: G.time, home: G.home, lost: G.lost, out: G.lems.filter((b) => b.alive).length, over: G.over, auto: G.auto, paused: G.paused, speed: G.speed, job: G.job, sel: G.sel,
     counts: {...G.counts}, cam: {...G.cam}, say: G.say, need: G.level.need, total: G.level.total, wide: G.wide, zoomed: G.zoomed,
@@ -232,7 +244,7 @@ if (PART === 'play') {
   for (const [w, h] of SIZES) {
     if (ONLY && +ONLY !== w) continue;
     const p = await phone(w, h), tag = w + 'x' + h;
-    for (const id of IDS) {
+    for (const id of RUN) {
       if (ONLY2 && ONLY2 !== id) continue;
       try {
         await gotoLevel(p, id);
@@ -244,7 +256,7 @@ if (PART === 'play') {
         check('win by tapping ' + tag + ' ' + id, r.won, JSON.stringify(r));
       } catch (e) { check('win by tapping ' + tag + ' ' + id, false, 'harness: ' + e.message); await shot(p, tag + '_' + id + '_err'); }
     }
-    check('no console errors or warnings, ten levels one after another ' + tag, !p.log.length, p.log.join(' | '));
+    check('no console errors or warnings, every level one after another ' + tag, !p.log.length, p.log.join(' | '));
     await p.close();
   }
 }
@@ -275,7 +287,7 @@ if (PART === 'wrong') {
     'stand-guard': ['guard', 'b.state === "walk" && b.id === 0 && b.x > 232 && b.x < 260'], 'soft-landing': null, 'turn-back': ['slant', 'b.state === "walk" && b.y < 370 && b.dir > 0 && b.x > 225 && b.x < 250']};
   for (const [w, h] of [[390, 844]]) {
     const p = await phone(w, h);
-    for (const id of IDS) {
+    for (const id of RUN) {
       if (ONLY && ONLY !== id) continue;
       try {
         await gotoLevel(p, id); await restart(p); await solution(p, id);
@@ -347,7 +359,7 @@ if (PART === 'chosen') {
   check('the choice clears when the lemming is lost', a.chosen === falling.id && b.chosen === -1, 'chosen ' + a.chosen + ' -> ' + b.chosen + ' after ' + (Date.now() - tl) + ' ms');
   await gotoLevel(p, 'dig-down'); await restart(p); await solution(p, 'dig-down');
   for (const key of ['dig1', 'dig2']) { const h = await p.waitForFunction((key) => { const s = window.__sol.find((s) => s.key === key), b = window.__demo.lems.find((x) => x.alive && s.when(x, window.__demo)); return b ? {id: b.id, job: s.job} : false; }, {polling: 'raf', timeout: 90000}, key).then((x) => x.jsonValue()); await giveByTouch(p, h.job, h.id); }
-  if ((await state(p)).job) await tap(p, jobSel('climb'));       // nothing in hand: only a job with none left does that (J2, J4)
+  if ((await state(p)).job) await tapNone(p, (await state(p)).job);       // nothing in hand: only a job with none left does that (J2, J4)
   const near = await p.waitForFunction(() => { const G = window.__demo, D = G.level.door, b = G.lems.find((x) => x.alive && x.state === 'walk' && Math.abs(x.y - D.y) < 8 && (D.x - x.x) * x.dir > 14 && (D.x - x.x) * x.dir < 40); return b ? {id: b.id} : false; }, {polling: 'raf', timeout: 90000}).then((h) => h.jsonValue());
   await tap(p, '#pause'); await tapLem(near.id); a = await info(); await tap(p, '#pause');
   await p.waitForFunction((id) => { const b = window.__demo.lems.find((x) => x.id === id); return !b.alive || b.state === 'exit'; }, {polling: 'raf', timeout: 30000}, near.id); await wait(100); b = await info();
@@ -397,9 +409,9 @@ if (PART === 'controls') {
   a = await state(p); await drag(250, 450, 100, 300); b = await state(p); check('drag at whole-level view scrolls up and down, not sideways', b.cam.x === a.cam.x && b.cam.y > a.cam.y + 10, 'camera y ' + a.cam.y.toFixed(0) + ' -> ' + b.cam.y.toFixed(0));
   s = await state(p); check('page itself never scrolled or zoomed through pinches and drags', await p.evaluate(() => scrollX === 0 && scrollY === 0 && visualViewport.scale === 1));
   // zero-count job
-  await restart(p); await tap(p, jobSel('climb')); s = await state(p);
+  await restart(p); await tapNone(p, 'dig'); s = await state(p);
   check('tapping a job with none left says so and takes nothing in hand', s.job === null && s.say === 'None of those left.', '"' + s.say + '"');
-  await tap(p, jobSel('glide')); await tap(p, jobSel('climb')); s = await state(p);
+  await tap(p, jobSel('glide')); await tapNone(p, 'dig'); s = await state(p);
   check('tapping a job with none left while another is in hand: nothing in hand', s.job === null && s.say === 'None of those left.', 'in hand ' + s.job + ', line "' + s.say + '"');
   // empty ground with a job armed
   await restart(p); await wait(4000); await tap(p, jobSel('glide')); a = await state(p); const spot = await p.evaluate(() => { const G = window.__demo, v = G.view; for (let y = innerHeight - 110; y > 120; y -= 8) { const x = innerWidth / 2; if (document.elementFromPoint(x, y)?.id !== 'view') continue; const lx = v.x0 + x * v.dpr / v.z, ly = v.y0 + y * v.dpr / v.z; if (G.lems.every((b) => !b.alive || Math.hypot(b.x - lx, b.y - 14 - ly) > 70)) return [x, y]; } return null; });
@@ -501,7 +513,7 @@ if (PART === 'landscape') {
   await gotoLevel(p, 'level1'); await restart(p); await wait(1500); await shot(p, 'land_level1');
   note('landscape layout', await measure(p)); const s = await sights(p); note('landscape sights', s);
   const shown = [];
-  for (const id of IDS) { await gotoLevel(p, id); await restart(p); await wait(800); const v = await sights(p); shown.push({id, ...v}); await shot(p, 'land_' + id); }
+  for (const id of RUN) { await gotoLevel(p, id); await restart(p); await wait(800); const v = await sights(p); shown.push({id, ...v}); await shot(p, 'land_' + id); }
   note('landscape per level', shown);
   check('landscape: start and door visible at the opening view', shown.every((v) => v.start.seen === 'clear' && v.door.seen === 'clear'), shown.map((v) => v.id + ' start ' + v.start.seen + ', door ' + v.door.seen).join('; '));
   // can the player reach the rest? drag, then zoom out
@@ -515,7 +527,7 @@ if (PART === 'landscape') {
   await p.close();
   // portrait with the browser bars showing (a 390x844 iPhone leaves about 390x664 to the page), and turning while playing
   const q = await phone(390, 664); const t = [];
-  for (const id of IDS) { await gotoLevel(q, id); await restart(q); await wait(800); t.push({id, ...(await sights(q))}); await shot(q, 'bars_' + id); }
+  for (const id of RUN) { await gotoLevel(q, id); await restart(q); await wait(800); t.push({id, ...(await sights(q))}); await shot(q, 'bars_' + id); }
   note('390x664 (browser bars showing) per level', t);
   check('390x664: start and door visible at the opening view', t.every((v) => v.start.seen === 'clear' && v.door.seen === 'clear'), t.map((v) => v.id + ' start ' + v.start.seen + ', door ' + v.door.seen).join('; '));
   await q.setViewport({width: 844, height: 390, deviceScaleFactor: 3, hasTouch: true, isMobile: true}); await wait(800); await q.setViewport({width: 390, height: 844, deviceScaleFactor: 3, hasTouch: true, isMobile: true}); await wait(800);
@@ -532,7 +544,7 @@ if (PART === 'speed') {
   for (const [w, h] of SIZES) {
     if (ONLY && +ONLY !== w) continue;
     const p = await phone(w, h);
-    for (const id of IDS) {
+    for (const id of RUN) {
       if (ONLY2 && ONLY2 !== id) continue;
       await gotoLevel(p, id); await restart(p); await solution(p, id);
       await p.cdp.send('Emulation.setCPUThrottlingRate', {rate: 4});
@@ -594,16 +606,16 @@ if (PART === 'lasting') {
   note('heap MB at 0,5,10,15,20 switches', heaps); note('canvases alive', cv);
   check('20 level switches: JS heap does not climb without limit', heaps[4] - heaps[2] < 5 && heaps[4] < 80, heaps.join(', ') + ' MB');
   }
-  // ten levels one after another, each won by touch at normal frame rate, without reloading
+  // every level one after another, each won by touch at normal frame rate, without reloading
   const after = [];
-  for (const id of IDS) {       // each from its start card
+  for (const id of RUN) {       // each from its start card
     await gotoLevel(p, id); await restart(p); await solution(p, id);
     const t0 = Date.now(), r = await playSolution(p), ended = !!(await state(p)).over;
     const x = await state(p); if (!r.won) await shot(p, 'lasting_not_won_' + id);
-    after.push({id, ended, won: r.won, home: x.home, need: x.need, gameTime: +x.time.toFixed(0), realSeconds: Math.round((Date.now() - t0) / 1000), heap: await heap(), canvases: await canvases()}); note('ten levels in a row', after);
+    after.push({id, ended, won: r.won, home: x.home, need: x.need, gameTime: +x.time.toFixed(0), realSeconds: Math.round((Date.now() - t0) / 1000), heap: await heap(), canvases: await canvases()}); note('all levels in a row', after);
   }
-  note('ten levels in a row', after);
-  check('ten levels in a row without reloading: each is won, heap stays level', after.every((x) => x.won) && Math.max(...after.map((x) => x.heap)) < 80, after.map((x) => x.id + ' ' + x.home + '/' + x.need + ' ' + x.heap + 'MB').join(', '));
+  note('all levels in a row', after);
+  check('all levels in a row without reloading: each is won, heap stays level', after.every((x) => x.won) && Math.max(...after.map((x) => x.heap)) < 80, after.map((x) => x.id + ' ' + x.home + '/' + x.need + ' ' + x.heap + 'MB').join(', '));
   check('no console errors or warnings in the lasting run', !p.log.length, p.log.join(' | '));
   await p.close();
 }
@@ -619,7 +631,7 @@ if (PART === 'fix') {
   for (const [w, h] of SIZES) {
     if (ONLY && +ONLY !== w) continue;
     const p = await phone(w, h), tag = w + 'x' + h;
-    for (const id of IDS) {
+    for (const id of RUN) {
       if (ONLY2 && ONLY2 !== id) continue;
       try {
         await gotoLevel(p, id); await restart(p); await solution(p, id);
@@ -770,7 +782,7 @@ if (PART === 'v22') {
   // P5, at every size and level
   for (const [w, h] of SIZES) {
     const q = await phone(w, h); const bad = [];
-    for (const id of IDS) {
+    for (const id of RUN) {
       await gotoLevel(q, id); const m = await measure(q);
       const s = await q.evaluate(() => ['prev', 'next'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [+r.width.toFixed(1), +r.height.toFixed(1)]; }));
       if (s.some(([x, y]) => x < 43.9 || y < 43.9) || m.arrowGap < 0 || m.clipped.length || m.overlap.some((o) => !/level/i.test(o)) || m.edge.length || m.page.sw > w) bad.push({id, s, gap: m.arrowGap, clipped: m.clipped, overlap: m.overlap, edge: m.edge});
@@ -793,7 +805,7 @@ if (PART === 'v22') {
 if (PART === 'same') {
   const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], p = await phone(W, H, {url: URL0 + '?qa=1'});
   await p.setViewport({width: W, height: H, deviceScaleFactor: 1, hasTouch: true, isMobile: true});       // a small canvas: thousands of frames are drawn
-  for (const id of IDS) {
+  for (const id of RUN) {
     if (ONLY2 && ONLY2 !== id) continue;
     const out = [];
     try {
@@ -845,5 +857,7 @@ sheet.save(out,quality=82);print(sheet.size)
   console.log(execFileSync('python3', ['-I', '-c', py, SHOTS, path.join(OUT, 'screens.jpg')]).toString());
 }
 save();
+if (results.some((r) => r.status === 'fail')) process.exitCode = 1;
+console.log(results.length + ' checks, ' + results.filter((r) => r.status === 'pass').length + ' pass, ' + results.filter((r) => r.status === 'fail').length + ' fail, ' + results.filter((r) => r.status === 'not testable').length + ' not testable' + (PICK ? '  (levels ' + RUN.join(',') + ')' : ''));
 await browser.close();
 SERVED?.server.close();

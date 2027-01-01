@@ -78,10 +78,12 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #hint span{display:block;min-height:28px;box-sizing:border-box;padding:5px 12px;border-radius:14px;background:rgba(20,16,12,.80);font-size:12px;font-weight:600;line-height:18px;text-align:center;text-wrap:balance;transition:opacity .25s}
 #hint span:empty{display:none}
 #hint span.under{opacity:.14}
-#tray{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:92px;padding:8px 6px 16px;background:var(--tray);border-top:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.job{position:relative;height:68px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:transform .12s,background .2s,border-color .2s}
+#tray{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:92px;padding:8px 6px 16px;background:var(--tray);border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:center;gap:5px;--pic:50px}
+/* T1: a button for each job the level gives: equal widths, none over 96px, a short bar centred. The pictures are smaller when there are six */
+#tray[data-n="6"]{--pic:46px}
+.job{position:relative;flex:1 1 0;min-width:0;max-width:96px;height:68px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:transform .12s,background .2s,border-color .2s}
 .job b{font-size:10.5px;font-weight:700;line-height:12px}
-.job .pic{position:relative;width:42px;height:42px;margin-top:-2px;background:url(assets/jobs.webp) 0 0/294px 42px no-repeat}
+.job .pic{position:relative;width:var(--pic);height:var(--pic);margin-top:-2px;background:url(assets/jobs.webp) 0 0/calc(var(--pic) * 7) var(--pic) no-repeat}
 .job .pic svg{position:absolute;right:-5px;bottom:-1px;width:17px;height:17px;padding:2px;box-sizing:border-box;border-radius:9px;background:rgba(16,13,10,.86);color:var(--accent)}
 .job.sel .pic svg{background:var(--accent);color:#17120c}
 .job i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:#f3ede4;color:#17120c;font-size:11px;font-weight:700;font-style:normal;line-height:18px;text-align:center}
@@ -152,11 +154,14 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 
 <script type="module">
 import {startGame} from './engine/view.js';
-// which level: level=name (letters, digits, _ and - only) anywhere in the address, so that a script may add ?film=1 after it; default the first
-const levels = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1',
-  'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
+import {LEVELS} from './engine/levels.js';
+// this is the served source: of the levels listed, it shows those that have a folder (a packed page shows those it holds)
+const here = await Promise.all(LEVELS.map((n) => fetch('levels/' + n + '/level.json', {method: 'HEAD'}).then((r) => r.ok, () => false)));
+const levels = LEVELS.filter((n, i) => here[i]);
+// which level: level=name (letters, digits, _ and - only) anywhere in the address, so that a script may add ?film=1 after it; else the
+// one last opened, else the first
 const asked = /[?&#]level=([\w-]+)(?=$|[?&#])/.exec(location.href);
-startGame(asked ? asked[1] : levels[0], {levels});
+startGame(asked ? asked[1] : null, {levels});
 </script>
 </body>
 </html>

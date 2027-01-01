@@ -1,16 +1,18 @@
 // Checks a packed page opened straight from disk: from its start card every level plays its own solution ("Show me") to all ten home,
 // also with the speed button at 4x (which does not change the demo's pace), rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
-// errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
+// errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up: the build's own list
+// (T2), which must keep the order of engine/levels.js and start with the ten of A6.
 // Usage: node tests/check_packed.mjs <packed folder> [--http]
 // --http serves the folder from inside the test and opens that address; without it the page is opened from disk (with
 // TAPS 2.6 a level's pictures are fetched from files beside the page, LD3, which a page from disk may not be allowed to do).
 import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL, fileURLToPath} from 'node:url'; import fs from 'node:fs'; import http from 'node:http';
+import {LISTED, numberOf, barOf} from './lib/levels.mjs';
 // the level list is the build's own (the pack writes it into index.html); the order is judged against A6 below
 const listed = /\bnames = (\[[^\]]*\]);/.exec(fs.readFileSync(path.resolve(process.argv[2], 'index.html'), 'utf8'));
 if (!listed) { console.error('no level list found in the build\'s index.html'); process.exit(2); }
 const LEVELS = JSON.parse(listed[1]);
 const A6 = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
-const TEXT = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../levels', n, 'level.json'), 'utf8')).text]));
+const LEVEL = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../levels', n, 'level.json'), 'utf8'))]));
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 // --http: the build served from inside this test instead of opened from disk (with TAPS 2.6 a level's pictures are fetched
 // from files beside the page, LD3, which a page opened from disk may not be allowed to do)
@@ -47,9 +49,9 @@ const play = async (faster) => {
 // 2.4: the start card gives number, name and pass mark and no opening words; "Lesson" nowhere; no Finish in play
 const words = () => p.evaluate(() => ({all: document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[title],[alt]')].map((e) => ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) ?? '').join(' ')).join(' '), card: document.getElementById('card').innerText, finish: [...document.querySelectorAll('#finish')].filter((e) => e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== 'hidden').length, line: window.__demo.drawn?.line, say: window.__demo.say}));
 const card24 = async (name) => {
-  const w = await words(), n = Object.values(TEXT).findIndex((t) => t.name === name), t = Object.values(TEXT)[n];
+  const w = await words(), level = Object.values(LEVEL).find((l) => l.text.name === name), t = level.text, no = numberOf(level);
   const bad = [t.start, t.lostHint].flatMap((x) => String(x).split(/(?<=\.)\s+/)).map((x) => x.trim()).filter((x) => x.length > 12 && w.all.includes(x));
-  check(w.card.includes('Level ' + (n + 1)) && w.card.includes(name) && /\b(8|eight)\b/i.test(w.card.replace('Level ' + (n + 1), '')) && !bad.length, 'start card: "Level ' + (n + 1) + '", name, pass mark, no opening words (' + JSON.stringify(w.card.replace(/\s+/g, ' ')) + ')');
+  check(w.card.includes('Level ' + no) && w.card.includes(name) && /\b(8|eight)\b/i.test(w.card.replace('Level ' + no, '')) && !bad.length, 'start card: "Level ' + no + '", name, pass mark, no opening words (' + JSON.stringify(w.card.replace(/\s+/g, ' ')) + ')');
   check(!/lesson/i.test(w.all) && !w.finish, name + ': the word "Lesson" nowhere, no Finish button');
 };
 const report = (r, what) => check(r.over && r.home === r.total && r.card === 'watched' && /That is one way\./.test(r.words), what + r.name + ': home ' + r.home + ' of ' + r.total + ', lost ' + r.lost);
@@ -73,7 +75,9 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
   if (s.name === names[0]) break;
   names.push(s.name);
 }
-check(names.join() === A6.join(), 'ten levels in the order of A6: ' + names.join(', '));
+const want = LEVELS.map((n) => LEVEL[n].text.name);
+check(names.join() === want.join() && LEVELS.join() === LISTED.filter((n) => LEVELS.includes(n)).join() && want.slice(0, 10).join() === A6.slice(0, want.length).join(),
+  LEVELS.length + ' levels, all reached by the arrows, in the list\'s order, the first ten those of A6: ' + names.join(', '));
 // the demo keeps its own pace whatever the speed button says
 const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await p.evaluate(() => window.__showMe()); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
 const paces = [await pace(0), await pace(1), await pace(2)];
@@ -95,8 +99,8 @@ await at(names[taps % names.length]); await new Promise((ok) => setTimeout(ok, 1
 check((await state()).name === names[taps % names.length], taps + ' quick taps land on ' + names[taps % names.length]);
 // one button press does one thing: listeners have not piled up
 await press('#cardA');
-const toggles = await p.evaluate(() => { const b = document.getElementById('pause'); b.click(); const a = window.__demo.paused; b.click(); return [a, window.__demo.paused, document.querySelectorAll('#tray .job').length]; });
-check(toggles[0] === true && toggles[1] === false && toggles[2] === 7, 'pause toggles once per press, seven job buttons');
+const toggles = await p.evaluate(() => { const b = document.getElementById('pause'); b.click(); const a = window.__demo.paused; b.click(); return [a, window.__demo.paused, [...document.querySelectorAll('#tray .job')].map((j) => j.dataset.job).join()]; });
+check(toggles[0] === true && toggles[1] === false && toggles[2] === barOf(LEVEL[LEVELS[taps % names.length]]).join(), 'pause toggles once per press; the job bar holds the jobs of the level in hand, ' + names[taps % names.length] + ': ' + toggles[2]);
 // the address can name the level
 await p.goto(url + '&level=stand-guard', {waitUntil: 'load'}); await ready();
 check((await state()).name === 'Stand Guard', 'level= in the address');
