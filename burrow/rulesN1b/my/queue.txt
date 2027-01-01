@@ -1,0 +1,141 @@
+demos|cd /home/claude/work/out/rulesN1b/my && node demos.mjs
+bycommit|bash /home/claude/work/out/rulesN1b/my/bycommit.sh
+ice_corners_home-before-dark_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node corners.mjs home-before-dark 6 14 1/30 61 /home/claude/work/out/rulesN1b/out/ice_home-before-dark_1.jsonl
+ice_two_home-before-dark_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node two.mjs home-before-dark 7 9 1/30 71 joined 3
+ice_oracle_home-before-dark_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node oracle.mjs home-before-dark 7 10 1/30 81 joined 2
+ice_corners_home-before-dark_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node corners.mjs home-before-dark 6 14 1/60 62 /home/claude/work/out/rulesN1b/out/ice_home-before-dark_2.jsonl
+ice_two_home-before-dark_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node two.mjs home-before-dark 7 9 1/60 72 joined 3
+ice_oracle_home-before-dark_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node oracle.mjs home-before-dark 7 10 1/60 82 joined 2
+ice_corners_home-before-dark_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node corners.mjs home-before-dark 6 14 .05 63 /home/claude/work/out/rulesN1b/out/ice_home-before-dark_3.jsonl
+ice_two_home-before-dark_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node two.mjs home-before-dark 7 9 .05 73 joined 3
+ice_oracle_home-before-dark_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node oracle.mjs home-before-dark 7 10 .05 83 joined 2
+ice_corners_long-way-round_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node corners.mjs long-way-round 6 14 1/30 61 /home/claude/work/out/rulesN1b/out/ice_long-way-round_1.jsonl
+ice_two_long-way-round_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node two.mjs long-way-round 7 9 1/30 71 joined 3
+ice_oracle_long-way-round_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node oracle.mjs long-way-round 7 10 1/30 81 joined 2
+ice_corners_long-way-round_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node corners.mjs long-way-round 6 14 1/60 62 /home/claude/work/out/rulesN1b/out/ice_long-way-round_2.jsonl
+ice_two_long-way-round_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node two.mjs long-way-round 7 9 1/60 72 joined 3
+ice_oracle_long-way-round_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node oracle.mjs long-way-round 7 10 1/60 82 joined 2
+ice_corners_long-way-round_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node corners.mjs long-way-round 6 14 .05 63 /home/claude/work/out/rulesN1b/out/ice_long-way-round_3.jsonl
+ice_two_long-way-round_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node two.mjs long-way-round 7 9 .05 73 joined 3
+ice_oracle_long-way-round_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node oracle.mjs long-way-round 7 10 .05 83 joined 2
+ice_corners_hold-the-line_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node corners.mjs hold-the-line 6 14 1/30 61 /home/claude/work/out/rulesN1b/out/ice_hold-the-line_1.jsonl
+ice_two_hold-the-line_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node two.mjs hold-the-line 7 9 1/30 71 joined 3
+ice_oracle_hold-the-line_1|cd /home/claude/work/out/rulesN1b/my && ICE=1 node oracle.mjs hold-the-line 7 10 1/30 81 joined 2
+ice_corners_hold-the-line_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node corners.mjs hold-the-line 6 14 1/60 62 /home/claude/work/out/rulesN1b/out/ice_hold-the-line_2.jsonl
+ice_two_hold-the-line_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node two.mjs hold-the-line 7 9 1/60 72 joined 3
+ice_oracle_hold-the-line_2|cd /home/claude/work/out/rulesN1b/my && ICE=2 node oracle.mjs hold-the-line 7 10 1/60 82 joined 2
+ice_corners_hold-the-line_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node corners.mjs hold-the-line 6 14 .05 63 /home/claude/work/out/rulesN1b/out/ice_hold-the-line_3.jsonl
+ice_two_hold-the-line_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node two.mjs hold-the-line 7 9 .05 73 joined 3
+ice_oracle_hold-the-line_3|cd /home/claude/work/out/rulesN1b/my && ICE=3 node oracle.mjs hold-the-line 7 10 .05 83 joined 2
+rules_fair_a|node /home/claude/work/out/rulesN1b/v/a/tests/rules_fair.mjs
+rules_fair_b|node /home/claude/work/out/rulesN1b/v/b/tests/rules_fair.mjs
+tunstair|bash proofs/run.sh after b/tunstair2.mjs
+skip9|bash proofs/run.sh after b/skip9.mjs
+survey_l10|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree home-before-dark
+survey_l9|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree long-way-round
+survey_l1|bash proofs/run.sh after b/survey.mjs /home/claude/work/out/rulesN1/proofs/v/tree_r0 /home/claude/work/out/rulesN1/after_tree level1
+fine_l7t|bash proofs/run.sh after b/f/fine.mjs hold-the-line 282 357.9 0.1
+fine_l9t|bash proofs/run.sh after b/f/fine.mjs long-way-round 146.8 240.9 0.1
+fine_l7h|bash proofs/run.sh after b/f/fine.mjs hold-the-line 354.9 357.99 0.01
+fine_l9h|bash proofs/run.sh after b/f/fine.mjs long-way-round 237.9 240.99 0.01
+px|bash proofs/run.sh after c5/px.sh && python3 -I proofs/pxsum.py /home/claude/work/out/rulesN1b/logs/px.log
+sl9|bash proofs/run.sh after c5/sl9.mjs
+gb|bash proofs/run.sh after c5/gb.mjs
+p5|bash proofs/run.sh after c5/p5.mjs 0 500
+p3r_l7|bash proofs/run.sh after c5/p3r.mjs hold-the-line
+p3n_l7|bash proofs/run.sh after c5/p3n.mjs hold-the-line
+p3r_l9|bash proofs/run.sh after c5/p3r.mjs long-way-round
+p3n_l9|bash proofs/run.sh after c5/p3n.mjs long-way-round
+p3r_l10|bash proofs/run.sh after c5/p3r.mjs home-before-dark
+p3r_l1|bash proofs/run.sh after c5/p3r.mjs level1
+p3r_l6|bash proofs/run.sh after c5/p3r.mjs up-and-over
+p3n_l10|bash proofs/run.sh after c5/p3n.mjs home-before-dark
+p1|bash proofs/run.sh after c5/p1.mjs
+p4b|bash proofs/run.sh after c5/p4b.mjs
+p4|bash proofs/run.sh after c5/p4.mjs
+p2o|bash proofs/run.sh after c5/p2o.mjs 0 2000
+j_adv_c|bash proofs/run.sh after c5/j.mjs level1 21100059
+p3s_l7|bash proofs/run.sh after c5/p3s.mjs hold-the-line 357.8 358.2 .1
+p3s_l9|bash proofs/run.sh after c5/p3s.mjs long-way-round 240.8 241.2 .1
+c317|bash proofs/run.sh after c5/c317.mjs
+stairjobs_home-before-dark|bash proofs/run.sh after a/stairjobs.mjs home-before-dark 208 236 4 4
+stairjobs_long-way-round|bash proofs/run.sh after a/stairjobs.mjs long-way-round 172 240 4 4
+stairjobs_hold-the-line|bash proofs/run.sh after a/stairjobs.mjs hold-the-line 330 350 2 4
+sim_dig-down_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs dig-down
+sim_dig-down_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs dig-down
+sim_stand-guard_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs stand-guard
+sim_stand-guard_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs stand-guard
+sim_soft-landing_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs soft-landing
+sim_soft-landing_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs soft-landing
+sim_turn-back_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs turn-back
+sim_turn-back_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs turn-back
+sim_level1_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs level1
+sim_level1_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs level1
+sim_up-and-over_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs up-and-over
+sim_up-and-over_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs up-and-over
+sim_hold-the-line_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs hold-the-line
+sim_hold-the-line_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs hold-the-line
+sim_two-ways-down_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs two-ways-down
+sim_two-ways-down_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs two-ways-down
+sim_long-way-round_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs long-way-round
+sim_long-way-round_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs long-way-round
+sim_home-before-dark_a|node /home/claude/work/out/rulesN1b/v/a/tests/sim.mjs home-before-dark
+sim_home-before-dark_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sim.mjs home-before-dark
+page|cd /home/claude/work && node critter/tools/pack.mjs out/rulesN1b/pack && node critter/tests/check_packed.mjs out/rulesN1b/pack && cd critter && node tests/scenarios.mjs --build /home/claude/work/out/rulesN1b/pack --size 390x844 --home --with26 --only E1,E2,R1,R2,R3
+fuzz_home-before-dark_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level home-before-dark --games 1000 --seed 509
+fuzz_long-way-round_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level long-way-round --games 1000 --seed 509
+fuzz_hold-the-line_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level hold-the-line --games 1000 --seed 509
+fuzz_level1_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level level1 --games 1000 --seed 509
+fuzz_up-and-over_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level up-and-over --games 1000 --seed 509
+fuzz_two-ways-down_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level two-ways-down --games 1000 --seed 509
+fuzz_turn-back_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level turn-back --games 1000 --seed 509
+fuzz_soft-landing_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level soft-landing --games 1000 --seed 509
+fuzz_stand-guard_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level stand-guard --games 1000 --seed 509
+fuzz_dig-down_509|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level dig-down --games 1000 --seed 509
+fuzz_dig-down_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level dig-down --games 1000 --seed 23
+fuzz_stand-guard_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level stand-guard --games 1000 --seed 23
+fuzz_soft-landing_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level soft-landing --games 1000 --seed 23
+fuzz_turn-back_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level turn-back --games 1000 --seed 23
+fuzz_level1_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level level1 --games 1000 --seed 23
+fuzz_up-and-over_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level up-and-over --games 1000 --seed 23
+fuzz_hold-the-line_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level hold-the-line --games 1000 --seed 23
+fuzz_two-ways-down_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level two-ways-down --games 1000 --seed 23
+fuzz_long-way-round_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level long-way-round --games 1000 --seed 23
+fuzz_home-before-dark_23|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level home-before-dark --games 1000 --seed 23
+fuzz_dig-down_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level dig-down --games 1000 --seed 67
+fuzz_stand-guard_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level stand-guard --games 1000 --seed 67
+fuzz_soft-landing_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level soft-landing --games 1000 --seed 67
+fuzz_turn-back_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level turn-back --games 1000 --seed 67
+fuzz_level1_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level level1 --games 1000 --seed 67
+fuzz_up-and-over_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level up-and-over --games 1000 --seed 67
+fuzz_hold-the-line_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level hold-the-line --games 1000 --seed 67
+fuzz_two-ways-down_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level two-ways-down --games 1000 --seed 67
+fuzz_long-way-round_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level long-way-round --games 1000 --seed 67
+fuzz_home-before-dark_67|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level home-before-dark --games 1000 --seed 67
+fuzz_level1_311|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level level1 --games 1000 --seed 311
+fuzz_level1_733|node /home/claude/work/out/rulesN1b/v/joined/tests/fuzz_rules.mjs --level level1 --games 1000 --seed 733
+p2|bash proofs/run.sh after c5/p2.mjs r0 rB 0 3100
+p3|bash proofs/run.sh after c5/p3.mjs 1000 1200
+mut|OUT=/home/claude/work/out/rulesN1/proofs/results/after bash proofs/run.sh after c5/mut.mjs long-way-round 307 150
+mut2|OUT=/home/claude/work/out/rulesN1/proofs/results/after/m2 bash proofs/run.sh after c5/mut2run.mjs home-before-dark 307 100
+noguard|CAP=300000 bash proofs/run.sh after b/noguard.mjs long-way-round 900 1 now
+sweep_long-way-round_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level long-way-round --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_long-way-round_a.json
+sweep_long-way-round_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level long-way-round --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_long-way-round_joined.json
+sweep_home-before-dark_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level home-before-dark --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_home-before-dark_a.json
+sweep_home-before-dark_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level home-before-dark --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_home-before-dark_joined.json
+sweep_hold-the-line_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level hold-the-line --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_hold-the-line_a.json
+sweep_hold-the-line_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level hold-the-line --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_hold-the-line_joined.json
+sweep_level1_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level level1 --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_level1_a.json
+sweep_level1_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level level1 --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_level1_joined.json
+sweep_up-and-over_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level up-and-over --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_up-and-over_a.json
+sweep_up-and-over_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level up-and-over --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_up-and-over_joined.json
+sweep_two-ways-down_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level two-ways-down --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_two-ways-down_a.json
+sweep_two-ways-down_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level two-ways-down --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_two-ways-down_joined.json
+sweep_turn-back_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level turn-back --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_turn-back_a.json
+sweep_turn-back_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level turn-back --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_turn-back_joined.json
+sweep_soft-landing_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level soft-landing --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_soft-landing_a.json
+sweep_soft-landing_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level soft-landing --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_soft-landing_joined.json
+sweep_stand-guard_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level stand-guard --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_stand-guard_a.json
+sweep_stand-guard_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level stand-guard --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_stand-guard_joined.json
+sweep_dig-down_a|node /home/claude/work/out/rulesN1b/v/a/tests/sweep.mjs --level dig-down --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_dig-down_a.json
+sweep_dig-down_joined|node /home/claude/work/out/rulesN1b/v/joined/tests/sweep.mjs --level dig-down --all --spare --json /home/claude/work/out/rulesN1b/logs/sweep_dig-down_joined.json

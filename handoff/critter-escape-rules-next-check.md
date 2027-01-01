@@ -26,9 +26,9 @@ Checked by the lead of this chat alone (on Opus, nothing of it built by me; no h
 | A job that took nothing is given back | PASS with advice | finding 3. Take-out: 26 red |
 | On a stair a Tunnel is for the wall the stair leads to | PASS with advice | findings 1, 2, 4, 5. Take-out: 112 red |
 | No Tunnel from a stair into a wall with the side close behind | PASS with advice | finding 4. Take-out: 14 red |
-| The word of a Tunnel refused on a stair | PASS | 8,265 refusals on stairs, none says "There is nothing there to dig." Take-out: 29 red |
+| The word of a Tunnel refused on a stair | PASS | 8,265 refusals on stairs (real ground and random ice), none says "There is nothing there to dig." Take-out: 29 red |
 | Ten sims, stair cells of the demos | PASS | the ten times to the thousandth. More: each demo at four frame times under studio, line b and joined: every lemming's path and all the ground the same |
-| Sweeps: 57 rows changed, only in the words of a refusal | RUNNING | the twenty sweeps are running again; the counts follow |
+| Sweeps: 7,956 rows before, 7,955 after; 57 changed, only in the words of a refused Tunnel; none newly lost, stuck or timed out | PASS, but the count is 62 | all twenty run again and compared by a script of mine: Level 9, 26 reworded; Level 10, 35 reworded and one gone; the other eight levels not one row. N1's script keeps only one of rows printed twice: counted so, I get its 23, 33 and 1 |
 | The stair proofs and the checker's probes | PASS | 36 runs: the same text, or the same totals, as N1 saved |
 | "Nobody was lost" among the 48 lost followers of `survey.mjs` (36 traced) | PASS | all 48 traced: each went home through the door |
 | Fuzz, 22,000 games, 0 failed | PASS | the same games again, and 10,000 on a seed of mine (509): 32,000, 0 failed |
@@ -43,7 +43,7 @@ Checked by the lead of this chat alone (on Opus, nothing of it built by me; no h
 | Four corners (`corners.mjs`): one tap from the same moment of play under base, studio, line b and joined, 16 s each, at 1/30, 1/60 and .05 | 31,093 taps (11,554 Tunnels, 8,522 of them on a stair) | no ice cut (line b alone: 776 taps cut some); no job spent for nothing or returned after taking ground; no Tunnel on a stair loses anybody. The two lines meet 14 times (10 answers, 4 only in the words): finding 1 |
 | The same with random patches about the stair turned to ice or snow | 17,671 taps | no ice cut (line b alone: 474); the lines meet twice, the same way |
 | Two to four lemmings put to work on one ground (`two.mjs`), with my own count of who cut what | 16,161 games, 42,557 jobs, a third of them on random ice | none spent for nothing, none returned after taking ground (studio, in 3,093 of the games: 286 spent for nothing) |
-| Where should a Tunnel go? (`oracle.mjs`): the same lemming walks on alone, and its own way says what the answer must be | 32,605 Tunnels, 15,558 of them on a stair | on a stair all as the sentences say, but findings 4 and 5 and some refusals that say "ice" where "no wall" would do as well. On studio's rules the same test finds hundreds |
+| Where should a Tunnel go? (`oracle.mjs`): the same lemming walks on alone, and its own way says what the answer must be | 32,605 Tunnels, 15,558 of them on a stair | on a stair all as the sentences say, but findings 4 and 5 and some refusals that say "ice" where "no wall" would do as well. 29 more "ice" answers on random ice I had not expected are right: the ice lay 2 to 7 columns ahead, inside the tunnel's first bite (R1). On studio's rules the same test finds hundreds of faults |
 | 33 made cases (`crafted.mjs`) at 1/30, 1/60, .05 and the page's 4x | 132 runs | all as the sentence says; list with what studio and line b do: `results/crafted_all.txt` |
 
 The 33 cases cover the brief's list: foot, middle or end of the stair on ice; the twig over water, over ice and beside it; ice at the
@@ -76,7 +76,7 @@ cracks of 0 to 17; the side 22 to 27 behind; a guard or a builder in the way; wh
    24 units (out, 73 Tunnels of 4,480 start short of the wall instead of 7); the wall's distance off the stair's end; the twig's overlap of 4.
 8. **Old, in every version, the delivered one too, and on no list yet.** (a) A lemming that has just turned back from a wall, with a crumb of
    it overhanging its own column: a Tunnel tapped then is spent on that crumb, facing away (Level 9, 2 cells; once in 11,554). (b) A Build tapped
-   on a stair exactly in step with its pieces climbs the same stair again, lays nothing new and is spent (100 of 3,808).
+   on a stair exactly in step with its pieces climbs the same stair again, lays nothing new and is spent (100 of 3,808 Builds, 95 of them on the stair, 5 beside it).
 
 **Replays.** `node my/look.mjs "<where>" <time> <lemming> <job> <step> <joined, a or bA>` plays and draws them. Six lemmings are set down
 30 units before the Build and come every .9 s; the first one builds at the x in the name.
@@ -102,12 +102,11 @@ cracks of 0 to 17; the side 22 to 27 behind; a guard or a builder in the way; wh
   - R3: "Given within 8 units of that wall, with no crack between, it starts at once."
   - R1 to R4: "A job that ends having taken no ground is given back (stair pieces it cut on the way stay cut)."
 - **For the open list:** findings 4, 5, 7 and 8. In N1's draft, the line on the offered cure should say that it fails the checks (finding 6).
-- The sweeps' count is 62 changed rows, not 57: N1's script keeps one of rows that are printed twice. All of them are only words, as it says.
 - **A slip of mine, the same as N1's:** my commit that took this row on `studio` (`e08552b`) carries a link to this chat. The task's prompt has
   the row taken before `WORKERS.md` is read. I did not rewrite `studio`. None of this branch's own commits has one. One line at the top of
   `QUEUE.md` would spare the next chat the slip.
 - You closed the queue at 03:25, after I had taken this row; I read that as "no new jobs" and finished this one.
-- This chat cannot read its own token use. My estimate is that it went somewhat past the brief's 200,000; the last thing started was the sweeps.
+- This chat cannot read its own token use. My estimate is that it went past the brief's 200,000 while the last runs (the sweeps) were going.
 
 ## For James (only what truly needs his decision; the lead asks him once)
 Nothing.

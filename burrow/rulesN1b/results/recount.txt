@@ -1,0 +1,15 @@
+same text as N1 saved: fine_l7h fine_l7t fine_l9h fine_l9t gb j_adv_c mut mut2 noguard p1 p2 p2o p3 p3n_l10 p3n_l7 p3n_l9 p3r_l1 p3r_l10 p3r_l6 p3r_l7 p3r_l9 p3s_l7 p3s_l9 p4 p4b p5 skip9 sl9 stairjobs_hold-the-line stairjobs_home-before-dark stairjobs_long-way-round survey_l1 survey_l10 survey_l9 tunstair
+no saved twin: bycommit c317 demos ice_corners_hold-the-line_1 ice_corners_hold-the-line_2 ice_corners_hold-the-line_3 ice_corners_home-before-dark_1 ice_corners_home-before-dark_2 ice_corners_home-before-dark_3 ice_corners_long-way-round_1 ice_corners_long-way-round_2 ice_corners_long-way-round_3 ice_oracle_hold-the-line_1 ice_oracle_hold-the-line_2 ice_oracle_hold-the-line_3 ice_oracle_home-before-dark_1 ice_oracle_home-before-dark_2 ice_oracle_home-before-dark_3 ice_oracle_long-way-round_1 ice_oracle_long-way-round_2 ice_oracle_long-way-round_3 ice_two_hold-the-line_1 ice_two_hold-the-line_2 ice_two_hold-the-line_3 ice_two_home-before-dark_1 ice_two_home-before-dark_2 ice_two_home-before-dark_3 ice_two_long-way-round_1 ice_two_long-way-round_2 ice_two_long-way-round_3 rules_fair_a rules_fair_b
+px: 219 lines mine, 4 theirs; only mine 215, only theirs 0; mine e.g. '   [7.2,2,317.09,441,1,"dig","stair","1/1"]'; theirs e.g. ''
+dig-down 10 home at 78.809 (studio the same)
+hold-the-line 10 home at 44.753 (studio the same)
+home-before-dark 10 home at 103.204 (studio the same)
+level1 10 home at 87.947 (studio the same)
+long-way-round 10 home at 79.829 (studio the same)
+soft-landing 10 home at 50.292 (studio the same)
+stand-guard 10 home at 70.366 (studio the same)
+turn-back 10 home at 58.182 (studio the same)
+two-ways-down 10 home at 83.909 (studio the same)
+up-and-over 10 home at 34.609 (studio the same)
+dig-down_23 0; dig-down_509 0; dig-down_67 0; hold-the-line_23 0; hold-the-line_509 0; hold-the-line_67 0; home-before-dark_23 0; home-before-dark_509 0; home-before-dark_67 0; level1_23 0; level1_311 0; level1_509 0; level1_67 0; level1_733 0; long-way-round_23 0; long-way-round_509 0; long-way-round_67 0; soft-landing_23 0; soft-landing_509 0; soft-landing_67 0; stand-guard_23 0; stand-guard_509 0; stand-guard_67 0; turn-back_23 0; turn-back_509 0; turn-back_67 0; two-ways-down_23 0; two-ways-down_509 0; two-ways-down_67 0; up-and-over_23 0; up-and-over_509 0; up-and-over_67 0; 
+fuzz so far: 32000 games, 0 failed

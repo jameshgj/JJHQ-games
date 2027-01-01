@@ -1,0 +1,18 @@
+dig-down: 384 -> 384 rows, 0 changed  {'refused': 257, 'all': 64, 'stuck': 63}
+hold-the-line: 174 -> 174 rows, 0 changed  {'lost': 123, 'all': 47, 'pass': 4}
+home-before-dark: 1302 -> 1301 rows, 36 changed  {'all': 179, 'lost': 85, 'refused': 695, 'not reached': 129, 'stuck': 213}
+level1: 2531 -> 2531 rows, 0 changed  {'refused': 1518, 'all': 289, 'demo could not go on': 287, 'stuck': 130, 'lost': 307}
+long-way-round: 453 -> 453 rows, 26 changed  {'all': 79, 'lost': 79, 'refused': 257, 'not reached': 2, 'stuck': 36}
+soft-landing: 1651 -> 1651 rows, 0 changed  {'refused': 1136, 'all': 132, 'pass': 383}
+stand-guard: 128 -> 128 rows, 0 changed  {'all': 69, 'not reached': 13, 'refused': 46}
+turn-back: 206 -> 206 rows, 0 changed  {'stuck': 69, 'all': 92, 'pass': 1, 'refused': 27, 'not reached': 17}
+two-ways-down: 1076 -> 1076 rows, 0 changed  {'refused': 420, 'stuck': 421, 'all': 211, 'lost': 24}
+up-and-over: 51 -> 51 rows, 0 changed  {'refused': 5, 'stuck': 25, 'all': 21}
+rows {'studio': 7956, 'joined': 7955} levels 10
+only the words of a refusal: 61
+   35 ('home-before-dark', 'tunnel', 'There is nothing there to dig.', 'No wall ahead to tunnel.')
+   26 ('long-way-round', 'tunnel', 'There is nothing there to dig.', 'No wall ahead to tunnel.')
+rows gone: [('home-before-dark', ('tunnel', 'tunnel', 'early', 1, 299, 267, 0), 'refused', 'No wall ahead to tunnel.')]
+rows new: []
+anything else: 0 []
+newly lost, stuck or timed out: 0 []
