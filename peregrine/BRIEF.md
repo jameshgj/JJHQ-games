@@ -46,7 +46,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- **On the private page since 31 Dec, 22:55 (version `1798786338-0cf8`): the top-down level with the skull.** START starts it: about 55 s of battles down the canyon in the T1 view (70 craft in six moves, a heavy with two passes, green bolts, shield then hull, a chain, four capsules), the call GLASS SKULL INBOUND, the camera tip, a cut through white, the skull fight (strength 1500, about a minute), the end card. Spec `game/TOPDOWN.md`. Tested before he was told, by chats that did not build it (an Opus code check, two testers' messy and random-play suites, the skull's own test, a Safari-engine pass) and on the Mac's real chip; who ran what, and what failed on the way: STATUS, 31 Dec, 22:55. Waiting for his review on his phone. The lines below describe the chase-view game, parked at round 5 and still in the files behind `#chase`.
+- **On the private page since 31 Dec, 22:52 (version `1798786338-0cf8`): the top-down level with the skull.** START starts it: about 55 s of battles down the canyon in the T1 view (70 craft in six moves, a heavy with two passes, green bolts, shield then hull, a chain, four capsules), the call GLASS SKULL INBOUND, the camera tip, a cut through white, the skull fight (strength 1500, about a minute), the end card. Spec `game/TOPDOWN.md`. Tested before he was told, by chats that did not build it (an Opus code check, two testers' messy and random-play suites, the skull's own test, a Safari-engine pass) and on the Mac's real chip; who ran what, and what failed on the way: STATUS, 31 Dec, 22:52. Waiting for his review on his phone. The lines below describe the chase-view game, parked at round 5 and still in the files behind `#chase`.
 
 - Round 5 is on the private page (30 Dec, 17:21, version `1798680080-f48c`), tested, and James has been told. He flew it at 18:06: "Looking good"; both switches stay as options; the notices for hits and the rear camera "obscure the gameplay". It answers his verdict on round 4 from the study in `reference/flight-shooter-study.md`. Nothing runs until he answers: his rule asks for an estimate and his yes before a big job.
 - Two views, chosen on the pause panel: LEVEL (default: the ship a third as wide as in round 4, low on the picture, the horizon half way up) and HIGH (the ship seen more from above). 125 m/s, 7,800 m, 63 s. `#view=R4` is round 4's camera.
@@ -68,7 +68,7 @@ Noted for James, not built: a small picture of the locked scout in the HUD (a ta
 
 ## Waiting on James
 
-- His review of the top-down level on his phone (on his page since 31 Dec, 22:55). Told at delivery, his to change: the skull fight's length (about a minute at strength 1500), the heavy's two passes, sound with the ring switch on silent.
+- His review of the top-down level on his phone (on his page since 31 Dec, 22:52). Told at delivery, his to change: the skull fight's length (about a minute at strength 1500), the heavy's two passes, sound with the ring switch on silent.
 - Parked with the chase game: his answers on mock-ups 14 to 17.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - The name (Peregrine is the working title; Starskull suggested for the game).

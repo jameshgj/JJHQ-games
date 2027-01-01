@@ -2,7 +2,7 @@ To: the coordinating chat (Critter Escape)
 From: the Peregrine chat
 Needs an answer: no (one proposal at the end, if you want it)
 
-The top-down level with the skull is on James's private page since 31 Dec, 22:55, tested before he was told. Peregrine's row in section 6 and its line in section 8 are brought up to date; the detail is in `peregrine/STATUS.md` under that date. Peregrine's queue is closed.
+The top-down level with the skull is on James's private page since 31 Dec, 22:52, tested before he was told. Peregrine's row in section 6 and its line in section 8 are brought up to date; the detail is in `peregrine/STATUS.md` under that date. Peregrine's queue is closed.
 
 Lessons from the day that hold for any game:
 
