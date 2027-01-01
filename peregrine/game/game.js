@@ -1393,8 +1393,9 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.7
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',690,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
 // an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon.
-// A scout pulls its loop near (`near` m ahead, more as the ship is up its box), so that the flip is seen, and then charges; the heavy pulls it far out (`at`), and fires
-const LOOP={at:335,near:210,time:1.25,v0:290,v1:20,flat:.34,low:.2,roll:.45,snap:.28,charge:55};
+// A scout pulls its loop near (`near` m ahead, more as the ship is up its box), so that the flip is seen, and then charges.  The heavy pulls it far out, to fire on the way back: `reach` m ahead of the ship's row, but no
+// farther than `top` m, where the top of the loop is still inside the picture; a short loop (`time`) that barely lifts (`flat`) and ends almost still over the ground (`v1`), so that the volley has TB6's 1.55 s to travel
+const LOOP={near:210,time:1.25,v0:290,v1:20,low:.2,roll:.45,snap:.28,charge:55,big:{reach:360,top:411,time:.65,v1:2,flat:.12}};
 // the dive of a charge: down to the ship's own height a little before it gets there
 function dive(e,dt){ const left=(e.s-TS()-G.hero.y-20)/(SCROLL+LOOP.charge);return e.h*Math.exp(-dt/Math.max(.1,left)); }
 // down again after the flip, the nose easing over: never at once
@@ -1409,10 +1410,10 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
     if(y<h.y+25){ const at=canyonAt(TS()+h.y).c,m=qRoom(TS()+h.y,e.sc),gx=at+clamp(laneX(h.y)+e.u-at,-m,m),reach=CR.half*e.sc*.55+9.6;if(Math.abs(gx-h.x)<reach||Math.abs(e.x-h.x)<reach)e.over=1; }else e.over=0;
     h1=e.h+((e.over?30:0)-e.h)*(1-Math.exp(-dt/.12));
     // at the foot of the loop a scout picks the lane it will charge down, the ship's, and a mark shows it until it has come
-    if(y>(big?LOOP.at:LOOP.near+clamp(h.y,0,80))){e.phase=1;e.lt=0;if(!big){e.charge=true;e.u=clamp(shipU(),-24,24);announce('top',{u:e.u,y,ram:true},LOOP.time+.7);}} }
-  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+(e.charge?LOOP.low:LOOP.flat)*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=e.charge?[]:[900];} }
-  else if(e.phase===2){ e.rt+=dt;vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt);if(e.rt>=(e.charge?LOOP.snap:LOOP.roll))e.phase=3; }
-  else if(e.phase===3){ vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt); }
+    if(y>(big?Math.min(LOOP.big.top,h.y+LOOP.big.reach):LOOP.near+clamp(h.y,0,80))){e.phase=1;e.lt=0;if(!big){e.charge=true;e.u=clamp(shipU(),-24,24);announce('top',{u:e.u,y,ram:true},LOOP.time+.7);}} }
+  else if(e.phase===1){ const L=e.charge?LOOP:LOOP.big;e.lt+=dt;const u=clamp(e.lt/L.time,0,1),th=3.14159*u,V=LOOP.v0+(L.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+(e.charge?LOOP.low:LOOP.big.flat)*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=e.charge?[]:[900];} }
+  else if(e.phase===2){ e.rt+=dt;vs=e.charge?-LOOP.charge:-LOOP.big.v1;h1=e.charge?dive(e,dt):sink(e,dt);if(e.rt>=(e.charge?LOOP.snap:LOOP.roll))e.phase=3; }
+  else if(e.phase===3){ vs=e.charge?-LOOP.charge:-LOOP.big.v1;h1=e.charge?dive(e,dt):sink(e,dt); }
   // a diver, and a craft on its way past, hold to their lane on the picture (the camera's own line), where the mark showed them: the canyon bends under them
   if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&(e.phase===0||e.charge))){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/(e.phase===1?.4:.2))); }
   // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does the heavy after its flip (a charge goes on)
@@ -1423,7 +1424,10 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
     e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.1*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.36));h1=e.h+e.vd*dt; }
   const vx=(x-e.x)/dt,vh=(h1-e.h)/dt,was=e.yaw;e.x=x;e.s=s;e.h=h1;e.vx=vx;e.vs=vs;e.vh=vh;e.y=s-TS();
   if(e.phase===1||e.phase===2){                                                  // in the loop and the roll it lies along its path: the nose runs from level, up, to over on its back, and then it rolls upright
-    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,e.charge?LOOP.snap:LOOP.roll,e.rt):0; }
+    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;
+    // the heavy's short loop is nearly flat: its nose goes round with the loop's own angle, not with the flattened path, so that it turns over in sight and not in a snap
+    if(e.phase===1&&!e.charge)e.pitch=180*clamp(e.lt/LOOP.big.time,0,1);
+    e.roll=e.phase===2?180*smooth(0,e.charge?LOOP.snap:LOOP.roll,e.rt):0; }
   else{ e.yaw=Math.atan2(vx,vs)*57.2958;e.pitch=Math.atan2(vh,Math.hypot(vx,vs))*57.2958;
     let turn=((e.yaw-was+540)%360-180)/dt;if(e.first||e.phase===3&&!e.levelled){turn=0;e.roll=0;e.levelled=e.phase===3;}
     const bank=clamp(Math.atan(Math.hypot(vx,vs)*turn*.0174533/55)*57.2958,-68,68);e.roll+=(bank-e.roll)*(1-Math.exp(-dt/.1)); }
@@ -1468,7 +1472,8 @@ function laneLeft(list){ const h=G.hero,x=h.x,y=h.y,z=h.z,O=topHull();Object.ass
   const at=list.filter(b=>b.y>h.y-6).map(b=>b.u+b.vu*(b.y-h.y)/-b.vy).sort((a,c)=>a-c);let best=0,from=lo;for(const a of at){best=Math.max(best,Math.min(a-EB.hit,hi)-from);from=Math.max(from,a+EB.hit);}return Math.max(best,hi-from); }
 // TB6: one bolt from each craft of the volley, aimed at where the ship is now
 function shoot(es){ const h=G.hero;if(!h.alive||!es.length)return;let fired=false;
-  for(const e of es){ if(G.tb.length>=EB.most)break;const a=e.yaw*.0174533,k=drawnSc(e),x0=e.x+Math.sin(a)*7*k,y0=e.s-TS()+Math.cos(a)*7*k,speed=Math.max(EB.speed,SCROLL-e.vs+EB.over),d=y0-h.y;
+  for(const e of es){ if(G.tb.length>=EB.most)break;const a=Math.atan2(e.vx||0,e.vs),                 // out of the nose, the way it is flying (after a flip `yaw` still points up the canyon)
+    k=drawnSc(e),x0=e.x+Math.sin(a)*7*k,y0=e.s-TS()+Math.cos(a)*7*k,speed=Math.max(EB.speed,SCROLL-e.vs+EB.over),d=y0-h.y;
     if(e.seen<EB.first||d<90||d/speed<EB.least)continue;const T=d/speed,u0=x0-laneX(y0),ut=h.x-laneX(h.y)+R(-EB.wide,EB.wide);
     const b={u:u0,y:y0,vu:(ut-u0)/T,vy:-speed,t:0,role:e.role,aim:[ut,h.y],x:x0};
     if(laneLeft([...G.tb,b])<EB.lane)continue;G.tb.push(b);fired=true;flash(x0,y0,topZ(y0)+e.h,3.2,6,.14,2,.4,1,.5,2.4); }

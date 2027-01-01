@@ -320,6 +320,19 @@ async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({con
       o.behind=seen.size;o.alive=G.hero.alive;o.why=G.why;o.t=Math.round(G.t);out.push(o); }
     return out;});
   say('FB no craft that has not flipped strikes the ship',r.every(o=>o.strikes===0&&o.alive&&o.t>=60)&&r.some(o=>o.behind>0),{flights:r.length,strikes:r.reduce((a,o)=>a+o.strikes,0),behind:r.reduce((a,o)=>a+o.behind,0),framesOver:r.reduce((a,o)=>a+o.over,0),bad:r.filter(o=>o.strikes||!o.alive||o.t<60).slice(0,4)}); },
+// fix round 2, 3 (TB6, TB9): the heavy's volley after its flip is fired wherever the ship sits that TB6 allows, from its nose, and its loop stays in the picture
+async HV(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,F=422/Math.tan(24*Math.PI/180),c=Math.cos(35*Math.PI/180),s=Math.sin(35*Math.PI/180),out=[];
+    for(const v of [.38,.4,.5,.65,.77,.86]){ __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.tp.v=v;G.hullMax=G.hull=999;__simSkip(1.5);__send({move:'heavy'});const o={v,row:0,room:null,fired:0,soonest:null,offNose:null,topPx:1e9};const seen=new Set();let was=0;
+      for(let i=0;i<60*22;i++){ G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;__simSkip(1/60-1e-9);const e=G.tf.find(e=>e.role==='heavy');if(!e){if(was)break;continue;}
+        if(e.away||e.pass!==2||e.phase<1)continue;was=1;const h=G.hero,a=Math.atan2(e.vx,e.vs),nx=e.x+Math.sin(a)*6.2*2.6,ny=e.y+Math.cos(a)*6.2*2.6;
+        if(e.phase===1){ const vv=(e.y+121)*s-(138-e.h)*c,d=(e.y+121)*c+(138-e.h)*s;o.topPx=Math.min(o.topPx,Math.round(422-F*vv/d-6.2*2.6*F/d)); }
+        if(e.phase===2&&o.room===null){o.room=Math.round(ny-h.y);o.row=Math.round(h.y);}
+        for(const b of G.tb){ if(b.role!=='heavy'||seen.has(b))continue;seen.add(b);const ox=b.x-b.vu*b.t,oy=b.y-b.vy*b.t,T=(oy-h.y)/-b.vy;o.fired++;o.soonest=+Math.min(o.soonest??99,T).toFixed(2);o.offNose=+Math.max(o.offNose??0,Math.hypot(ox-nx,oy-ny)).toFixed(1); } }
+      out.push(o); }
+    return out;});
+  say('HV the heavy fires back wherever TB6 allows (150 m/s for 1.55 s: 233 m from its nose to the ship), from its nose, no bolt at the ship in under 1.5 s, the loop in the picture',
+    r.every(o=>o.room!==null&&(o.room>=234?o.fired>0:true)&&(!o.fired||o.soonest>=1.5&&o.offNose<=3)&&o.topPx>=10),r); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');
