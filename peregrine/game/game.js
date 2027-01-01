@@ -1420,8 +1420,8 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&!e.charge&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
   if(!e.brk&&e.phase===undefined){ const m=qRoom(e.s,e.sc);if(Math.abs(q)>m)q+=(Math.sign(q)*m-q)*Math.min(1,dt*3); }      // the canyon narrows: in it comes
   const s=e.s+vs*dt,x=canyonAt(s).c+q;
-  if(e.brk&&e.h<80){ const at=topZ(s-TS()),ahead=e.side*(e.v+40),low=Math.max(...[0,.12,.25,.5,.8].map(t=>floorH(x+ahead*t,s+vs*t)))+6-at;                  // over the rock, not through it: seen coming most of a second off, and climbed to without a snatch
-    e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.1*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.36));h1=e.h+e.vd*dt; }
+  if(e.brk&&e.h<80){ const at=topZ(s-TS()),ahead=e.side*(e.v+40),low=Math.max(...[0,.06,.12,.18,.25,.33,.42,.5,.6,.7,.8,.95,1.1].map(t=>floorH(x+ahead*t,s+vs*t)))+6-at;                  // over the rock, not through it: seen coming most of a second off, and climbed to without a snatch
+    e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.6*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.24));h1=e.h+e.vd*dt; }
   const vx=(x-e.x)/dt,vh=(h1-e.h)/dt,was=e.yaw;e.x=x;e.s=s;e.h=h1;e.vx=vx;e.vs=vs;e.vh=vh;e.y=s-TS();
   if(e.phase===1||e.phase===2){                                                  // in the loop and the roll it lies along its path: the nose runs from level, up, to over on its back, and then it rolls upright
     const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;
@@ -1518,9 +1518,9 @@ const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who
 const pincer=(t,sd,cap)=>C_(t,{move:'pass',form:'astern',n:2,q:sd*40,to:sd*6,lead:'leader',fire:[440,330],who:[0],cap});
 const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
-  drones(4.0,'V',5,0,'P'),drones(6.4,'V',4,-7,'S'),drones(8.7,'V',5,5,'R'),
+  drones(4.0,'V',5,6,'P'),drones(6.4,'V',4,-7,'S'),drones(8.7,'V',5,5,'R'),
   // 12 to 24 s, the build: passes that fire, a snake, the first diver
-  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-2,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
+  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,-8,'H'),passes(18.6,'V',3,-2,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
   // 24 to 34 s: the heavy (announced a second before it is there)
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave

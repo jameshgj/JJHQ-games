@@ -345,6 +345,18 @@ async FV(){ await view(390,844);await load(SMALL,true);
       out.push({v,bolts:n/2}); }
     return out;});
   const n=Array.isArray(r)?r.map(o=>o.bolts):[];say('FV the bolts fired in a flight at 86, 77, 65, 50 and 40% down differ by no more than a fifth',n.length===5&&Math.min(...n)>=.8*Math.max(...n),r); },
+// fix round 2, 5: no craft's middle is ever inside a standing rock or a wall.  Three flights of the whole level, guns held so that nothing dies, the ship kept whole
+async CR5(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({content:fs.readFileSync(new URL('./top_thumbs.js',import.meta.url),'utf8')});
+  const seeds=(process.env.CRSEEDS||'1,2,3').split(',').map(Number);
+  const r=await p.evaluate(seeds=>{const G=__game,T=__terrain,out={frames:0,inside:0,where:[]};
+    for(const seed of seeds){ __flyTop(0,'still',seed);const step=__thumb('casual',seed);G.hullMax=G.hull=999;const done=new Set();
+      // the standing rocks are taken away as far as the ship is concerned; they stay in the height map the craft are held against
+      T.ROCKS.stand.clear();
+      for(let i=0;i<60*70&&G.mode==='play'&&G.hero.alive;i++){ step(1/60);G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;__simSkip(1/60-1e-9);
+        for(const e of G.tf){ if(e.away||!e.seen)continue;out.frames++;const d=T.floorH(e.x,e.s)-(T.baseAt(e.s)+25+e.h);if(d>0){out.inside++;const k=e.fl;if(!done.has(k)){done.add(k);out.where.push({seed,t:+G.t.toFixed(1),move:e.move,role:e.role,s:Math.round(e.s),y:Math.round(e.y),brk:!!e.brk,deep:+d.toFixed(1),i:e.fl.all.indexOf(e)});}} } }
+      if(!G.hero.alive||G.t<60){out.lost={seed,t:G.t,why:G.why};break;} }
+    return out;},seeds);
+  say('CR5 no craft flies through standing rock or a wall',r.inside===0&&!r.lost&&r.frames>1000*seeds.length,{frames:r.frames,inside:r.inside,lost:r.lost,where:r.where.slice(0,14)}); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');
