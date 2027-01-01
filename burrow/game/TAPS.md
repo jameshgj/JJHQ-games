@@ -483,3 +483,33 @@ no test may fail a page over it.
 - Sound levels (2.7). The board's trims for the Musical style were set again from measurements taken a second into the
   audio context: in play every sound has the loudness the board meant (the button's click had been 8 dB over).
 
+
+## Rules that changed on 31 Dec (2.7, in `engine/rules.js`)
+
+- R3 (2.7). A stair, or a thin floor, is a floor to a tunneller. A Tunnel begun on a stair, or on a floor thinner than a
+  step, goes on as it would on thick ground, and stops or falls only where there is truly nothing under it. (Before, it
+  ended after one step: a sliver, and the job was spent.) A Slant is as it was (R4).
+- R2 (2.7). A stair's foot joins the ground its builder stands on. A Build given in the last units before water, a drop
+  or a gap lays its first piece reaching back to the builder's place, so that whoever follows steps on to it and no hole
+  is left at its foot. (Before, a Build begun within two units of the water left a gap, and the followers fell through it.)
+- R1 (2.7). Ice or stone under a stair stays ice or stone. A stair piece laid over hard ground does not make it diggable,
+  and no cut removes it. Wood laid on open air is still cut away by a job that is rightly taken (R2). (Before, a Dig
+  tapped on a stair's foot over ice was taken, cut the stair, and the band walked into the water.)
+- E1 (2.7). The longer stay at the door goes to the lemming that makes the pass mark: see the section above.
+- For tests: the rules' random-play check (`tests/fuzz_rules.mjs`) charges a cut to the lemming whose cut it was.
+
+Open after 2.7: known, small, none of them loses a level to a fair player; for the next rules pass.
+- Two workers on one ground. When another lemming has just cut the ground a worker was sent to, its Dig, Tunnel or Slant
+  can be spent with nothing cut (about one random game in eighty); so can a Tunnel on a thin floor that another is digging
+  through, and a Build whose ground a neighbour's tunnel cuts away before its first piece. The cure that is meant: a job
+  that ends having taken nothing is given back.
+- A Dig on a stair near ice is taken, walks a few units aside and is handed back ("It never reached the spot") where R1
+  wants it refused at the tap. Nothing is spent.
+- A Tunnel refused on a stair sometimes says "There is nothing there to dig." where R3's words are meant.
+- The Tunnel at the wall a stair leads to (found on 30 Dec): it can be spent on a sliver, or refused where a wall is
+  within reach.
+- Two tunnels side by side can leave a wall one cell thick with both Tunnels spent, where ice lies at the far foot. No
+  level of this build has that shape.
+- A Dig at a wall's foot where a sliver of snow lies on ice is taken and spent (two corners of Level 10).
+- The page: on First Snow the chips of a dig stopped on stone are drawn ice-blue; the open door's warm light spills a
+  little over the ice beside it on Level 7.

@@ -965,8 +965,9 @@ export function startGame(levelName, opts = {}) {
     if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
     if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
     const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], leaveStage: {}, closeUp: null, coats: [], fallback: [], endRow: [], chips: G.bursts.length, line: null};
-    ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
+    ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH);
     drawDoor();
+    ctx.drawImage(layer, 0, 0, LW, LH);       // the steps lie over the door's picture: an open door never hides a step laid in front of it
     drawGlow();
     // E1: one going in through the door is behind the others; one saying goodbye on the threshold is in front of them
     const depth = (b) => (b.state !== 'exit' ? b.lane : b.t < IN_AT + b.wave ? 2 + b.t : -b.t);

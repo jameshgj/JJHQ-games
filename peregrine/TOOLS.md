@@ -11,7 +11,8 @@ Versions as found on the lead chat's cloud machine on 31 Dec 2026.
 | Tool | Version | What it is for | How to get it back |
 |---|---|---|---|
 | Node.js | v22.24.0 | runs every test and every tool script (`peregrine/tests/*.mjs`, `toolkit/*.mjs`) | comes with the cloud machine; else from nodejs.org, version 22 |
-| puppeteer-core | 26.3.0 | drives Chrome for the tests, stills and clip sheets | `cd toolkit && npm ci` (pinned in `toolkit/package-lock.json`) |
+| puppeteer-core | 26.3.0 | drives Chrome for the tests, stills and clip sheets | `cd toolkit && npm install --no-save --no-package-lock puppeteer-core@26.3.0` (what `peregrine/setup.sh` and `toolkit/setup.sh` do) |
+| WebKit, Playwright build 2359 (calls itself 26.6), with the Python package `playwright` (on the cloud image) | in `/home/claude/work/out/webkit/browsers` | the Safari engine (Linux port) for `peregrine/tests/webkit_pass.py`: the level run in the engine iPhones use; it gives WebGL2 without a graphics chip | `bash toolkit/setup.sh --no-blender --no-assets --webkit`, or by hand: `PLAYWRIGHT_BROWSERS_PATH=/home/claude/work/out/webkit/browsers python3 -m playwright install webkit` (installed on the lead's machine on 31 Dec, 17:55) |
 | Google Chrome for Testing | 159.0.8154.112, at `/usr/bin/google-chrome` | the browser the tests run the game in; here it draws in software | comes with the cloud machine; else `npx @puppeteer/browsers install chrome@stable` and set `CHROME=<path>` |
 | Python | 3.13.18 | boards, sheets and small tools (`*.py`) | comes with the cloud machine |
 | Pillow | 13.0.0 | boards, clip sheets, titles on pictures | `pip install --break-system-packages pillow` |

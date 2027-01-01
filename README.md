@@ -165,6 +165,7 @@ node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # c
 - 2026-12-30, Peregrine: `pkill` without `-9` does not stop a puppeteer test on the Mac either. A stray random-play run loaded the chip and doubled the frame cost I then measured. The Mac is also used by other chats, so measure a frame's cost only beside the build before, in the same minute, and compare.
 - 2026-12-30, Peregrine: every turn of a chat ends in a line that reaches James's phone, and an empty last line is refused. A chat that must stay silent keeps one turn open, with waits of a few minutes between looks at its helpers' files, until there is something for him to do.
 - 2026-12-31 (Peregrine): a whole session can be suspended for hours without notice (22:33 to 08:05 here). Committed work survives; helpers stop where they are; a wake-up set with send_later did not fire during it. So commit before every long run, keep each helper's notes file current, and expect the morning to start where the evening stopped.
+- 2026-12-31 (Peregrine): on James's Mac, stop your own runs by their process id, never by a pattern. `pkill -f puppeteer_dev_chrome_profile` would also stop a browser that another chat's test started there. (It was used once here; nothing of another chat's was running, by the process list taken straight after.) A test stopped with `kill` can leave its browser behind as an orphan: look for it and stop that too.
 
 ## Lessons from Peregrine (2026-12-28)
 

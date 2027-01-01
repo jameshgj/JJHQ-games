@@ -1,0 +1,3 @@
+// replay given seeds under both rule sets with the judge: node j.mjs level seed...
+import {execFileSync} from 'node:child_process';const [l,...ss]=process.argv.slice(2);
+for(const s of ss)for(const f of ['fuzz_j','fuzz_j0']){let o='';try{o=execFileSync('node',['snap/tests/'+f+'.mjs','--level',l,'--replay',s]).toString();}catch(e){o=e.stdout.toString();}console.log(f==='fuzz_j'?'new':'old',l,s,o.split('actions [step')[0].replace(/\s+/g,' ').slice(0,420));}

@@ -640,3 +640,71 @@ worker owns.
   then (a merge and one more round of proofs); otherwise they wait for the next version.
   Also running: Step 5d (Sonnet), the scenarios at 360x640, ahead of the full test; and the picture chats for Levels
   7, 8 and 9, and 10 (started 16:35).
+- 17:22, THE SMALL PHONE SIZE IS CLEAN (Step 5d, Sonnet, 162,442 tokens; `out/t360/report.md`, copied to
+  `burrow/playtests/2026-12-31-small-size/`): the whole scenario suite at 360x640 without "All games": 1004 checks,
+  1002 pass; the two reds are the wave at the door (E1, E2), which the rules pass is mending. No test needed a mend
+  and no page fault was found. The 14 contact sheets at that size: nothing cut off, unreadable or one button on
+  another; the pause bar with its sound button stays on one line. The coordinator looked at the pause bar's sheet:
+  right. One small thing seen and left: on First Snow the chips of a dig stopped on stone are drawn ice-blue (the page
+  takes stone's colour only where the level marks earth, and that level marks none; TAPS names no colour).
+- 17:25, THE RULES PASS IS AHEAD OF ITS PROOFS, AND ITS CHECK HAS STARTED BESIDE THEM. Step 2f had both changes made
+  by 17:09 (the wave: one word, `need - 1` to `need`, 3 new checks; ice under a stair: the three places that asked
+  "is it wood?" now ask "is it wood laid on open air?", 22 checks that failed before; `rules_fair` 589 passed; the ten
+  solutions ten home; the stair cells compared) and is now running its searches on the stairs of Levels 7, 9 and 10,
+  then every sweep before and after. So as not to wait, Step 6c (Opus, medium) started at 17:25 on the rules as they
+  stand: an independent check of all five changes of today (the rules chat's three, and these two) with probes of its
+  own and fuzz on fresh seeds. If the builder still has to change something, the checker is told to look again at that.
+- 18:29, THE INDEPENDENT CHECK OF TODAY'S FIVE RULES CHANGES: NO MISS (Step 6c, Opus, 299,275 tokens; the server restarted
+  under it once; `burrow/check5/REPORT.md` with every reproduction as a command). The ten levels' own solutions, at four
+  frame timings: events, ground and end times as under the old rules; only which lemming waves differs.
+  1 the fuzz check's bookkeeping: PASS (it catches more than the old one when the rules are broken on purpose).
+  2 a stair or thin floor is a floor to a tunneller: PASS with advice (1105 of 1108 made-up cases match a thick floor,
+    the other three rightly refused; a Slant untouched in 8447; wasted jobs on Levels 8 and 10 fell from 143 to 110 in
+    4000 random games; new side effect: a Tunnel on a thin floor that another lemming is digging through is spent with
+    nothing cut; and a Tunnel refused on a stair says "There is nothing there to dig." where TAPS wants R3's words).
+  3 a stair begun at the brink joins the ground: PASS with advice (a Build at every frame of the last 5 units before
+    the water: games with somebody lost went from 144, 148 and 148 on Levels 7, 9 and 10 to 0; holes at a stair's foot
+    655 to 0 at 4974 places; one game in 20,000: a neighbour's tunnel cuts the ground from under a builder before its
+    first piece, and the Build is spent with nothing laid).
+  4 the wave at the door: PASS (4000 random arrivals, ties and early finishes among them: always the eighth, nobody
+    when only seven come home, every level ends).
+  5 ice under a stair stays ice: PASS with advice (no ice cut in 6435 offers, nor at any half unit of 21 real stairs;
+    one extra Dig, Tunnel or Slant to every walker near the stair every 0.4 s: nobody lost on Levels 9 and 10, where 1
+    and 20 taps lost somebody before; the advice: such a Dig is often taken, walks a few units aside and is handed
+    back, "It never reached the spot", where R1 wants it refused at the tap: nothing is spent, nobody is lost).
+  Fuzz on fresh seeds (101, 211; 20,000 games): 243 failed, 241 of them "a spent Dig, Tunnel or Slant removed no
+  ground" with another lemming cutting close by; 213 of the 243 fail on the old rules too. That is what the mended
+  bookkeeping was meant to show, and the rules chat's fifth change (still in its own proofs) is its cure.
+  DECIDED: none of the advice is a trap that loses a level to a fair player; all of it is a job spent or handed back
+  when two workers meet. It goes with the rules chat's last two changes: into this build if that chat says READY
+  before the pack (one merge, one more round of proofs), else into the next version, written in TAPS as open.
+  The builder of A and B has been told that both cores are free and to run its remaining proofs two at a time, the
+  sweeps of the five levels that give Build first.
+- 18:52, THE PICTURE OF LEVEL 7 JOINED (row P7 done; chat on Opus, 11:25 to 18:27, five full renders, each of the last
+  three curing something a checker or a fresh viewer had named). In `levels/hold-the-line/`: `start.jpg` 396 KB,
+  `door.webp`, three fields in `level.json`; the ground untouched; misalignment 2.12 units at worst (limit 3);
+  `sim` ten home in 44.753 s as before; `check_packed` 62; won by real taps in its own page test. It is the standard
+  look plus two things the standard drew badly on this level: the deadly shaft fades to black toward its foot
+  (`--deep`), and water walled in ice is a blue-green that reads as water (`--murk 0.7`; the same water the chat for
+  Levels 8 and 9 arrived at: the picture chats read each other's notes). The coordinator looked at
+  `levels-6-to-9-side-by-side.jpg` and the page shots: one world; D taken (its plain-standard twin S stays on the
+  branch). The shafts of 7, 8 and 9 differ a little in how dark they get; their chat's last render draws them as
+  Level 7's.
+  FROM ITS NOTE, A FAULT IN THE PAGE, MENDED: the steps were drawn before the door, so an open door's picture hid
+  any step laid in front of it (on Level 7 the bridge's last step, in every win). One line of `engine/view.js` moved:
+  the steps are drawn after the door. Its small points left: the open door's warm light spills a little over the ice
+  wall; the low roof trims the top of the door's stone arch.
+  THE RENDER TOOL: three chats have now added to it (`--shade`, `--lining` joined; Level 7's `--deep`, `--murk`,
+  `--tile-from`; the 8 and 9 chat's `--fine`, `--door-wall`; Level 10's `--pit`). Their patches are kept in
+  `handoff/`; making ONE tool of them is a job for after this build (before levels 11 to 20 need it).
+- 19:17, THE RULES ARE FINAL FOR THIS BUILD. Step 2f's twenty sweeps (every level, before and after its two changes,
+  on top of the rules chat's first three): no new lost or stuck row anywhere; nine levels without one changed row;
+  Level 9: six Slant rows changed, five of them from stuck to refused ("Ice and stone cannot be dug."). Its table is
+  `burrow/rules2f/report.md`. Its fuzz and the solver's reports are still running, then E1, E2 and R1 to R3 in the
+  browser. The rules chat (on Opus since 13:02) was still in its own proofs at the time set for the decision, 19:15:
+  its last two changes (the Tunnel at the wall a stair leads to; a job that ends having taken nothing is given back)
+  and the checker's three small cures go to the next version. TAPS has them, plain, in a new list "Open after 2.7",
+  after a new section "Rules that changed on 31 Dec (2.7)"; the full-run sheet's "Known before you start" is rewritten
+  for the four test chats (the wave mended; what is known and open; a flat picture is not a fault).
+  The pack waits only for 2f's last steps; the pictures of Levels 8, 9 and 10 are in their last checks and are joined
+  as they come, before the pack if they are there, after it if not.

@@ -1,0 +1,220 @@
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -3,6 +3,7 @@
+ 
+     python3 tools/render_level.py <level name or folder> [--width 1075] [--spp 22] [--out file.png]
+             [--door closed|ajar|open] [--view x,y,w,h] [--mesh 1.0] [--camy Y] [--no-check] [--check-only] [--shade D] [--lining T]
++            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M]
+ 
+ The look (materials, sky, sun, fill, colour settings, depth of the cut, stones, roots, grass, door) is copied from
+ work/blend/terrain2.py, which stays as it is. What differs: the geometry comes from the blueprint's material grid
+@@ -11,6 +12,9 @@
+ Writes <out>.png, and unless --no-check: <out>_overlay.png (the collision map's solid edge in red on the render),
+ <out>_face.png (which pixels are the cut face, from a second quick pass) and prints the misalignment in level units.
+ ASSETS=<dir> points at the textures and sky.
++--shade D keeps the sun's own light off cave walls (32 is the useful value); --deep makes a drop that no lemming survives
++darken as it goes down, keeps the loose stones and crumbs off its floor, the straw and roots from hanging across it and, with --shade, the sun off it.
++--water sets the colour and density of the pools. --tile-from X keeps the door's tiles off the picture left of level x = X.
+ """
+ import argparse, json, math, os, sys, time
+ sys.dont_write_bytecode = True
+@@ -35,6 +39,10 @@
+ ap.add_argument("--tiles-only", action="store_true", help="make the door tiles again against the picture already at --out, without rendering it again")
+ ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts open to the sky count as caves), let the sun's own light fall only on floors and no further than this many level units behind the cut face (32 keeps it off the back wall, which stands 36 to 44 back); 0 leaves the light as it falls")
+ ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
++ap.add_argument("--deep", action="store_true", help="a drop longer than a lemming survives gets darker the further down it goes (cool in snow, warm in earth), with no loose stones on its floor, no straw or roots hanging into it and, with --shade, no sun there")
++ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption, for water walled in ice, which the setting for pools in snow turns nearly black")
++ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
++ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark ice back wall and reads as a black box. 0 leaves the water clear")
+ A = ap.parse_args()
+ FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
+ NAME = os.path.basename(os.path.abspath(FOLDER))
+@@ -46,6 +54,8 @@
+ 
+ bpj = json.load(open(os.path.join(FOLDER, "blueprint.json")))
+ LW, LH = bpj.get("size", [480, 1040])
++# how --deep darkens: linear multipliers of the colour at the bottom of a fatal drop
++DEEP_EARTH, DEEP_SNOW = (0.20, 0.17, 0.16), (0.055, 0.062, 0.080)
+ VIEW = [float(v) for v in A.view.split(",")] if A.view else [0.0, 0.0, float(LW), float(LH)]
+ UNIT_MM = 4.0
+ rng = np.random.default_rng(11)
+@@ -147,6 +157,30 @@
+ # how far into a big cavern a point is, 0 at its walls and in ordinary tunnels: the back wall is darkened by it
+ HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
+ _gy, _gx = np.gradient(gaussian_filter(S2, 2.0)); FLR2 = smooth(0.35, 0.8, -_gy / np.maximum(np.hypot(_gx, _gy), 1e-6)).astype(np.float32)   # 1 on floors
++# --deep: how far into a fatal drop a point is, 0 to 1. A column of open cave longer than 200 units (a lemming survives 175,
++# engine/rules.js) darkens from 30 units below its top to 41 short of the drop's whole length, which is the median over the
++# columns of each joined shaft; that is then spread a little into the walls and the floor
++if A.deep:
++    _cave = air2 & ~water & ~sky
++    DEEP = np.zeros((GH, GW), np.float32); _q = np.zeros((GH, GW), bool); _runs = []
++    for i in range(GW):
++        _step = np.diff(np.concatenate([[0], _cave[:, i].astype(np.int8), [0]]))
++        for j0, j1 in zip(np.where(_step == 1)[0], np.where(_step == -1)[0]):
++            if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
++    _shaft, _n = label(_q); _whole = {}
++    for k_ in range(1, _n + 1):
++        _in = (_shaft == k_).sum(0); _whole[k_] = float(np.median(_in[_in > 0])) * 0.5
++        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], _whole[k_] - 41.0))
++    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
++    if _q.any():                                        # sideways: the wobbly edges, walls and floor take the value of the nearest cell of the drop
++        _far = distance_transform_edt(~_q) * 0.5
++        DEEP = (nearest_fill(DEEP, _q) * (1 - smooth(8.0, 14.0, _far))).astype(np.float32)
++        DEEP = np.clip(gaussian_filter(DEEP, 6.0), 0, 1).astype(np.float32)        # 3 units, so that no column streaks show
++    _cols = np.where(_q.any(0))[0]
++    if len(_cols):
++        _len = _q.sum(0)[_cols] * 0.5
++        print("deep: columns x %.1f to %.1f, runs of %.1f to %.1f units" % (_cols[0] * 0.5, (_cols[-1] + 1) * 0.5, _len.min(), _len.max()))
++    else: print("deep: no column qualifies")
+ 
+ def samp(a, x, y): return map_coordinates(a, [np.clip(np.asarray(y) * 2 - 0.5, 0, GH - 1), np.clip(np.asarray(x) * 2 - 0.5, 0, GW - 1)], order=1, mode='nearest')
+ 
+@@ -229,7 +263,8 @@
+     return np.where(rocky > 0.02, np.maximum(f["gd"], 100.0), f["gd"])
+ def vattrs(V):
+     f = fields(V[:, 0], V[:, 1])
+-    return dict(hollow=samp(HOLLOW, V[:, 0], V[:, 1]) * smooth(4.0, 16.0, V[:, 2] - f["front"]), gd=f["gd"], gs=rock_attrs(f), rkm=f["rkm"], bedm=f["bedm"], icem=f["icem"] * (1 - samp(SNOWED, V[:, 0], V[:, 1]) * smooth(0.8, 4.0, V[:, 2] - f["front"])), lee=lee(V[:, 0], V[:, 1]), cav=smooth(0.8, 4.0, V[:, 2] - f["front"]), strata=f["hard"], crust=f["crust"], blk=f["blk"], jnt=f["jnt"], iced=f["iced"])
++    extra = dict(deep=samp(DEEP, V[:, 0], V[:, 1]) * smooth(2.0, 12.0, V[:, 2] - f["front"])) if A.deep else {}      # the cut face keeps its colour
++    return dict(**extra, hollow=samp(HOLLOW, V[:, 0], V[:, 1]) * smooth(4.0, 16.0, V[:, 2] - f["front"]), gd=f["gd"], gs=rock_attrs(f), rkm=f["rkm"], bedm=f["bedm"], icem=f["icem"] * (1 - samp(SNOWED, V[:, 0], V[:, 1]) * smooth(0.8, 4.0, V[:, 2] - f["front"])), lee=lee(V[:, 0], V[:, 1]), cav=smooth(0.8, 4.0, V[:, 2] - f["front"]), strata=f["hard"], crust=f["crust"], blk=f["blk"], jnt=f["jnt"], iced=f["iced"])
+ 
+ # The cut face stands a few units in front of or behind the z = 0 plane, and the camera has perspective, so
+ # everything is scaled toward the camera's axis by the face's own depth. The face then lands exactly on the map,
+@@ -352,6 +387,7 @@
+ c_k = T.mix(T.math('MULTIPLY', jn, 0.8), T.tint(hs.outputs["Color"], (0.90, 0.92, 0.96)), (0.03, 0.025, 0.02)); col = T.mix(bedm, col, c_k); dis = T.lerp(bedm, dis, d_k)
+ rocky = T.math('MAXIMUM', rkm, bedm)
+ hollow = T.attr("hollow"); col = T.mix(hollow, col, T.tint(col, (0.36, 0.31, 0.28)))
++if A.deep: deep = T.attr("deep"); col = T.mix(deep, col, T.tint(col, DEEP_EARTH))
+ gb = T.bsdf(); T.put(gb, ["Base Color"], col); T.l.new(T.lerp(rocky, 0.9, 0.7), gb.inputs["Roughness"])
+ # snow: layers from separate falls, thin crusts, coarse sugar snow at the bottom, a little staining from the litter under it
+ grain = T.noise(2.2, 4.0); lumps = T.noise(0.22, 3.0); hoar = T.sstep(-42.0, -6.0, gd)
+@@ -367,6 +403,7 @@
+ sc_ = T.mix(T.math('MULTIPLY', cav, 0.75), sc_, T.tint(sc_, (0.80, 0.89, 1.0)))
+ scoop = T.voronoi(0.085, 'SMOOTH_F1', T.warped(0.06, 10.0)).outputs["Distance"]; ds = T.math('ADD', ds, T.math('MULTIPLY', T.math('MULTIPLY', T.math('SUBTRACT', scoop, 0.45), 2.6), cav))
+ sc_ = T.mix(hollow, sc_, T.tint(sc_, (0.55, 0.63, 0.78)))
++if A.deep: sc_ = T.mix(deep, sc_, T.tint(sc_, DEEP_SNOW))
+ sc_ = T.mix(T.attr("lee"), sc_, T.tint(sc_, (0.56, 0.68, 0.88)))
+ sb = T.bsdf(); T.put(sb, ["Base Color"], sc_); T.put(sb, ["Roughness"], 0.78); T.put(sb, ["Specular IOR Level"], 0.3); T.put(sb, ["Subsurface Weight", "Subsurface"], 1.0)
+ T.put(sb, ["Subsurface Radius"], (0.7, 1.0, 1.5)); T.put(sb, ["Subsurface Scale"], 1.0); sb.subsurface_method = 'BURLEY'
+@@ -447,6 +484,7 @@
+             if u_[0] > 0.2 or not in_view(x, yf): continue
+             z = 2 + 28 * u_[1]; p = f1(x, yf - 3)
+             if f1(x, yf + 3)["gd"] < 20: continue
++            if A.deep and float(samp(DEEP, [x], [yf - 1.0])[0]) > 0.3: continue        # it would shine out of the dark (left out only now, so every other stone is as before)
+             parts.append(lump_mesh((x, yf - p["tap"] * taper(z) - r * (0.2 + 0.5 * u_[2]), z), r, (1, 0.5 + 0.3 * u_[3], 1), seed=int(u_[4] * 1e9))); tints.append(0.6 + 0.5 * u_[5])
+ if parts:
+     Vs, Fs = merged(parts); tv = np.repeat(np.array(tints), len(ICO_V))
+@@ -460,6 +498,7 @@
+     for yf in col_edges(x)[0]:
+         u_ = rng.random(5); r = float(np.clip(np.exp(-0.1 + 0.5 * rng.normal()), 0.35, 2.4))
+         if u_[0] > 0.22 or not in_view(x, yf) or f1(x, yf + 3)["gd"] < 6: continue
++        if A.deep and float(samp(DEEP, [x], [yf - 1.0])[0]) > 0.3: continue            # as for the stones
+         z = 1.5 + 30.5 * u_[1]; p = f1(x, yf - 3)
+         parts.append(lump_mesh((x, yf - p["tap"] * taper(z) - r * 0.12, z), r, (1.3, 0.45 + 0.3 * u_[2], 1.2), 0.42, seed=int(u_[3] * 1e9))); at.append(120.0)
+ if parts:
+@@ -476,16 +515,38 @@
+     wx0, wy0 = x0 - 6.0, y0 - 3.0; X, Y = np.meshgrid(np.arange(wx0, x1 + 6.0, 1.0), np.arange(wy0, y1 + 8.0, 1.0), indexing='ij'); f2 = fields(X, Y)
+     near = samp(Wsd, X, Y)
+     vol = np.empty(X.shape + (len(ZS),), np.float32)
+-    for k, z in enumerate(ZS): vol[:, :, k] = np.maximum(np.maximum(np.maximum(-cavity(X, Y, z, f2) - 0.6, y0 - Y), 1.2 - z), -near - 1.0)
++    in_ice = float(np.median(back[wlab == n] == BP.ICE)) > 0.5; murky = A.murk > 0 and in_ice
++    top_ = (lambda x, z: y0 + 1.5 * vn(x + 31.0 * n, 1.7 * z, 9.0, 4) + 0.9 * vn(x, 2.3 * z + 17.0 * n, 4.6, 5)) if murky else (lambda x, z: y0)      # --murk: a surface with ripples on it
++    for k, z in enumerate(ZS): vol[:, :, k] = np.maximum(np.maximum(np.maximum(-cavity(X, Y, z, f2) - 0.6, top_(X, z) - Y), 1.2 - z), -near - 1.0)
+     Vw, Fw = mc(vol, wx0, wy0, 1.0)
+     in_snow = float(np.median(ground[wlab == n] == BP.SNOW)) > 0.5
+     wat = Mat("water%d" % n); wat.color((0.80, 0.93, 0.90)); wat.set(["Roughness"], 0.02); wat.set(["Transmission Weight", "Transmission"], 1.0); wat.set(["IOR"], 1.33)
+     wat.bump([(wat.noise(0.35, 2.0, wat.mapped((1.0, 0.6, 1.0))), 0.05, 1.0)])
++    seen = wat.b.outputs[0]
++    if murky:                                         # seen through clear water, a square hollow in ice looks like an empty box: so the water is cloudy where it is cut, light near its surface and dark at the bottom
++        geo_ = wat.n.new("ShaderNodeNewGeometry"); nrm_ = wat.n.new("ShaderNodeSeparateXYZ"); wat.l.new(geo_.outputs["True Normal"], nrm_.inputs[0])
++        pos_ = wat.n.new("ShaderNodeSeparateXYZ"); wat.l.new(wat.tc.outputs["Object"], pos_.inputs[0])
++        cut_ = wat.sstep(0.55, 0.85, wat.math('ABSOLUTE', nrm_.outputs["Y"]))        # 1 where the water is cut through, 0 on its surface
++        sunk_ = wat.math('SUBTRACT', wat.math('MULTIPLY', pos_.outputs["Z"], -1.0), y0)                                                                 # level units below the surface
++        down_ = wat.math('ADD', wat.math('DIVIDE', sunk_, y1 - y0), wat.math('MULTIPLY', wat.math('SUBTRACT', wat.noise(0.05, 3.0), 0.5), 0.45))          # 0 at the surface, 1 at the bottom, unevenly
++        ray_ = wat.n.new("ShaderNodeCombineXYZ"); wat.l.new(wat.math('SUBTRACT', pos_.outputs["X"], wat.math('MULTIPLY', sunk_, 0.443)), ray_.inputs[0]); ray_.inputs[1].default_value = 5.0 * n      # light slanting down through the water, the way the sun stands
++        beam_ = wat.math('MULTIPLY', wat.sstep(0.50, 0.72, wat.noise(0.16, 2.0, ray_.outputs[0])), wat.sstep(1.0, 0.0, down_))
++        silt = wat.n.new("ShaderNodeBsdfDiffuse"); deep_ = wat.ramp(down_, [(0.0, (0.120, 0.360, 0.360)), (0.30, (0.040, 0.190, 0.215)), (1.0, (0.006, 0.050, 0.075))])
++        wat.l.new(wat.mix(wat.math('MULTIPLY', beam_, 0.40), deep_, (0.300, 0.600, 0.580)), silt.inputs["Color"])
++        seen = wat.mixshader(wat.math('MULTIPLY', cut_, A.murk), seen, silt.outputs[0])
++        pale = Mat("waterline%d" % n); pale.color((0.55, 0.80, 0.80)); pale.set(["Roughness"], 0.25)          # the bright edge where the surface meets the cut
++        xl_ = np.linspace(x0 + 0.4, x1 - 0.4, max(12, int(x1 - x0))); rl_ = 0.30 + 0.30 * vn(xl_, np.full(xl_.shape, 7.0 * n), 7.0, 4)
++        Vl, Fl = tube(np.stack([xl_, top_(xl_, np.full(xl_.shape, 1.2)) + 0.1, np.full(xl_.shape, 1.0)], 1), rl_)
++        mesh_np("waterline%d" % n, BL(aim(Vl)), Fl, [pale.m])
+     lp = wat.n.new("ShaderNodeLightPath"); tr = wat.n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (0.75, 0.9, 0.85, 1)
+-    wat.l.new(wat.mixshader(lp.outputs["Is Shadow Ray"], wat.b.outputs[0], tr.outputs[0]), wat.out.inputs["Surface"])
++    wat.l.new(wat.mixshader(lp.outputs["Is Shadow Ray"], seen, tr.outputs[0]), wat.out.inputs["Surface"])
+     va = wat.n.new("ShaderNodeVolumeAbsorption"); va.inputs["Color"].default_value = (0.42, 0.74, 0.70, 1); va.inputs["Density"].default_value = 0.022; wat.l.new(va.outputs[0], wat.out.inputs["Volume"])
+     if in_snow:                                       # against white snow, clear water reads as ice: make it deeper, the same murky green
+         va.inputs["Color"].default_value = (0.40, 0.45, 0.30, 1); va.inputs["Density"].default_value = 0.072
++    if murky: va.inputs["Color"].default_value = (0.22, 0.50, 0.52, 1); va.inputs["Density"].default_value = 0.060      # meltwater in ice: a cold blue-green
++    if A.water:                                       # chosen by hand for this level
++        r_, g_, b_, d_ = [float(v) for v in A.water.split(",")]
++        va.inputs["Color"].default_value = (r_, g_, b_, 1); va.inputs["Density"].default_value = d_
+     mesh_np("water%d" % n, BL(aim(Vw)), Fw, [wat.m], flat=False)
+ 
+ # ---- the way home: a small weathered red door in the back wall
+@@ -549,6 +610,10 @@
+     """True where snow lies on soil: the only place the dead grass and surface roots belong"""
+     return in_ground(x, y - 6) != BP.SOIL and in_ground(x, y + 6) == BP.SOIL
+ def in_ground(x, y): return int(ground[int(np.clip(y * 2, 0, GH - 1)), int(np.clip(x * 2, 0, GW - 1))])
++def in_drop(pts):
++    """--deep: whether a strand hangs into a fatal drop, where it would lie pale across the dark"""
++    if not A.deep: return False
++    q = np.array(pts); return bool(((samp(DEEP, q[:, 0], q[:, 1]) > 0.3) & (samp(S2, q[:, 0], q[:, 1]) > 0)).any())
+ straw = Mat("straw"); straw.color(straw.ramp(straw.attr("rnd"), [(0.0, (0.20, 0.15, 0.08)), (0.45, (0.50, 0.40, 0.20)), (1.0, (0.74, 0.64, 0.40))])); straw.set(["Roughness"], 0.55)
+ gp, gr = [], []
+ for x in np.arange(8, LW - 8, 0.5):                                                        # tufts on floors that lie at the ground line
+@@ -563,7 +628,8 @@
+         if not in_view(x, y) or not litter_at(x, g): continue
+         p = f1(x, y)
+         if p["S"] > -1.0 or p["R"] < 1.0: continue
+-        sgn = -1 if u_[2] < 0.5 else 1; gp.append(strand((x, y, p["front"] - 0.1), (sgn, -0.5 + 0.75 * u_[3], -0.35), 6 + 16 * u_[4], (0, 0.05, 0.03), 0.12, seed=int(u_[5] * 1e9))); gr.append(taper_r(0.16 + 0.16 * u_[6]))
++        sgn = -1 if u_[2] < 0.5 else 1; st_ = strand((x, y, p["front"] - 0.1), (sgn, -0.5 + 0.75 * u_[3], -0.35), 6 + 16 * u_[4], (0, 0.05, 0.03), 0.12, seed=int(u_[5] * 1e9))
++        if not in_drop(st_): gp.append(st_); gr.append(taper_r(0.16 + 0.16 * u_[6]))
+ for _ in range(90):                                                                        # sedge standing through the snow up top
+     x = rng.uniform(-200, LW + 200); z = rng.uniform(1.5, 420); y0_ = float(surf(np.array([np.clip(x, 0.3, LW - 0.3)]), np.array([z]))[0]); az = rng.uniform(0, 6.283); lean = rng.uniform(0.05, 0.5)
+     gp.append(strand((x, y0_ + 1.0, z), (math.cos(az) * lean + 0.15, -1.0, math.sin(az) * lean), rng.uniform(8, 30), (0.05, 0.07, 0))); gr.append(taper_r(rng.uniform(0.3, 0.55), 0.25))
+@@ -576,14 +642,16 @@
+         g = float(np.interp(x, GX, GL))
+         if yc < g + 6 or u_[0] > 0.5 or not in_view(x, yc) or in_ground(x, yc - 4) != BP.SOIL: continue
+         z = 2 + 34 * u_[1]; p = f1(x, yc + 3); L = (4 + 22 * u_[2]) * (1.6 - min(1.0, (yc - g) / 300.0))
+-        rp.append(strand((x, yc + p["tap"] * taper(z) - 0.8, z), (0.6 * (u_[3] - 0.5), 1.0, 0.4 * (u_[4] - 0.5)), L, (0, 0.25, 0), 0.26, seed=int(u_[5] * 1e9))); rr_.append(taper_r(0.12 + 0.3 * u_[6], 0.15))
++        st_ = strand((x, yc + p["tap"] * taper(z) - 0.8, z), (0.6 * (u_[3] - 0.5), 1.0, 0.4 * (u_[4] - 0.5)), L, (0, 0.25, 0), 0.26, seed=int(u_[5] * 1e9))
++        if not in_drop(st_): rp.append(st_); rr_.append(taper_r(0.12 + 0.3 * u_[6], 0.15))
+ if HAS_SOIL:
+     for _ in range(int(460 * LW / 480)):                                                   # roots showing in the cut face, thinning with depth
+         u_ = rng.random(7); x = 4 + (LW - 8) * u_[0]; g = float(np.interp(x, GX, GL)); y = g + 4 - 70.0 * math.log(max(u_[1], 1e-6))
+         if y > LH - 110 or not in_view(x, y): continue
+         p = f1(x, y)
+         if p["S"] > -2.5 or p["R"] < 1.5 or in_ground(x, y) != BP.SOIL: continue
+-        d = np.array([2.4 * (u_[2] - 0.5), 0.1 + 1.1 * u_[3], -0.25]); rp.append(strand((x, y, p["front"] + 0.2), d, 8 + 38 * u_[4], (0, 0.10, 0.02), 0.34, seed=int(u_[5] * 1e9))); rr_.append(taper_r(0.10 + 0.30 * u_[6] ** 2, 0.2))
++        d = np.array([2.4 * (u_[2] - 0.5), 0.1 + 1.1 * u_[3], -0.25]); st_ = strand((x, y, p["front"] + 0.2), d, 8 + 38 * u_[4], (0, 0.10, 0.02), 0.34, seed=int(u_[5] * 1e9))
++        if not in_drop(st_): rp.append(st_); rr_.append(taper_r(0.10 + 0.30 * u_[6] ** 2, 0.2))
+ if rp: curves_obj("roots", np.array(rp), np.array(rr_), rootm.m)
+ print("scene built %.0f s" % (time.time() - T0)); sys.stdout.flush()
+ 
+@@ -621,6 +689,17 @@
+         landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
+         flying &= ~hit
+     del rj, ri, gj, gi
++    if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
++    patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there
++    for k_ in range(1, n_ + 1):
++        here_ = patch_ == k_; rows_ = np.where(here_.any(1))[0]; cols_ = np.where(here_.any(0))[0]
++        step_ = np.diff(np.pad(here_[rows_].astype(np.int8), ((0, 0), (1, 1))), axis=1)
++        wide_ = int((np.where(step_ == -1)[1] - np.where(step_ == 1)[1]).max())          # the longest unbroken run in any of its rows
++        if wide_ >= 18: continue
++        landed &= ~here_
++        if here_.sum() * 0.25 < 1.0: specks_ += 1; continue
++        print("sun shade: no sun on a patch at x %.1f to %.1f, y %.1f to %.1f, widest row %.1f, %.1f square units" % (cols_[0] * 0.5, (cols_[-1] + 1) * 0.5, rows_[0] * 0.5, (rows_[-1] + 1) * 0.5, wide_ * 0.5, here_.sum() * 0.25))
++    if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
+     core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
+     shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky            # 3 units into the ground all round, so that no sun slips past its edge
+     Vp, Fp = [], []
+@@ -683,6 +762,7 @@
+     dist = np.hypot(np.maximum(np.abs(X - DOOR["cx"]) - 17.0, 0), np.maximum(np.maximum(DOOR["sill"] - 36.0 - Y, Y - DOOR["sill"] - 6.0), 0))
+     alpha = 1 - smooth(0.0, 14.0, dist)
+     far = alpha == 0
++    if A.tile_from is not None: alpha = alpha * smooth(A.tile_from, A.tile_from + 1.4, X)      # after `far`, so the tiles are lined up as without it
+     sheet = np.zeros((TH, 2 * TW, 4), np.uint8)
+     for n, state in enumerate(("ajar", "open")):
+         for o in DOOR_OBJS: bpy.data.objects.remove(o, do_unlink=True)
