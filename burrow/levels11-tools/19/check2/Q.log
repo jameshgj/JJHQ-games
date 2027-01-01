@@ -1,0 +1,4 @@
+mode Q, 2500 games, seed 4: {"home 0":2500}
+taken {"run/dig":2577,"chute/glide":96,"pit/tunnel":3190,"pit/guard":1503,"pit/release":1416,"slope/build":3073,"shelf/slant":1024,"room/build":1806,"room/guard":198,"hollow/build":1937,"room/release":183,"run/guard":1460,"pit/glide":52,"pit/dig":1784,"pit/slant":2725,"run/release":1425,"shelf/build":2460,"shelf/dig":1377,"cave/guard":608,"run/glide":2061,"shelf/guard":492,"cave/build":2478,"shelf/release":463,"cave/release":586,"slope/guard":280,"slope/release":258,"pit/build":1550,"cave/dig":294,"under/build":925,"under/guard":110,"under/release":103,"cave/slant":31,"cave/tunnel":21,"cave/glide":291,"ledge/guard":68,"ledge/release":65,"chute/guard":28,"chute/release":28,"hollow/dig":157,"under/tunnel":23,"room/slant":80,"slope/dig":27,"under/dig":7,"ledge/build":7,"run/slant":1,"under/slant":1,"room/dig":4}
+best home 0 
+ODD 0

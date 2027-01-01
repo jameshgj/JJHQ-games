@@ -1,0 +1,3 @@
+// h: the shipped solution (demo.js) in my own loop at several frame rates
+import {level, mask, createGame, step, give, release} from './lib.mjs'; import demo from '/home/claude/work/critter/levels/long-winter/demo.js';
+console.log([15, 20, 24, 30, 45, 60, 90, 120].map((fps) => { const s = createGame(level, mask), used = new Set(); while (!s.over && s.time < 300) { for (const e of demo) if (!used.has(e)) { const b = s.lems.find((q) => q.alive && e.when(q, s)); if (b && (e.release ? release(s, b) : give(s, b, e.job))) used.add(e); } step(s, 1 / fps); } return `${fps}: ${s.home} home ${s.time.toFixed(0)}s`; }).join(' | '));

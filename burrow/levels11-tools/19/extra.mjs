@@ -16,5 +16,5 @@ for (let g = 0; g < +games; g++) {
   (out[k] ??= {})[v] = (out[k][v] ?? 0) + 1;
   if (r.home < 10) bad.push({home: r.home, lost: r.lost, ...at, stuck: r.info.stuckAt, left: r.s.lems.filter((b) => b.alive).map((b) => b.id + ':' + b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; ').slice(0, 120)});
 }
-console.log('one extra ' + job + ':'); for (const k of Object.keys(out).sort()) console.log('   ' + k.padEnd(34) + JSON.stringify(out[k]));
+console.log('one extra ' + job + ':'); for (const k of Object.keys(out).sort()) console.log("   " + k.padEnd(34) + JSON.stringify(out[k]));
 for (const b of bad.slice(0, 14)) console.log('      ', JSON.stringify(b));

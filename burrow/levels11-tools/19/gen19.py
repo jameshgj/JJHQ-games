@@ -128,7 +128,7 @@ shapes = [
     rect("air", XM, YC - 1, XM + mw, YF),
     rect("stone", dx0 - 12, YF, HX, YF + 14),
     rect("stone", dx0 - 12, YF - 34, dx0, YF),
-    rect("stone", dx1, YF - gap - 12, XM, YF - gap),
+    rect("stone", dx1, YF - gap - slab, XM, YF - gap),         # no thicker than `slab`: thicker, it would raise the low way's floor and the last drop
     rect("air", dx0, YF - 32, dx1, YF),
     rect("air", dx1 - 1, YF - gap, XM + mw, YF),
     rough("stone", dx1, XM, YF - gap),
@@ -151,13 +151,13 @@ bp = {
     "door": {"x": door, "y": YF},
     "teaches": "One guard and two places that want it: the other is held by a pit dug down on to stone.",
     "solution": [
-        {"text": "Give the first one a glider. It goes down alone.", "at": [L - 30, S2 - 34]},
-        {"text": "The next one digs in the snow on the stone. The rest fall in, and wait.", "at": [(PL + PR) // 2, S1 - 36]},
+        {"text": "Give the first one a glider. It goes down alone.", "at": [150, S1 - 36]},
+        {"text": "The next one digs in the snow on the stone. The rest fall in, and wait.", "at": [PR - 12, S1 - 36]},
         {"text": "As the scout comes back down the slope, build over the notch.", "at": [E + 62, C - h1 - slope * 50 - 28]},
         {"text": "Slant down through the snow in the gallery's floor.", "at": [(Z0 + Z1) // 2, F0 - 40]},
-        {"text": "The scout stands guard before the hollow.", "at": [XM + 70, YF - 36]},
+        {"text": "The scout stands guard before the hollow.", "at": [XM + 70, YF - 12]},
         {"text": "Tunnel out of the pit. Everyone lands on the steps.", "at": [XS - 24, S1 + 50]},
-        {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 60, YF - 36]}],
+        {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 70, YF - 12]}],
     "labels": {"stone": [440, YH + 40], "snow": [110, 440], "ice": [196, F0 - 66], "soil": [150, YF + 220]},
     "shapes": shapes,
 }

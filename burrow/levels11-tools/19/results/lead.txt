@@ -1,0 +1,7 @@
+smallest lead of the scout over the next one, up to the lip: 2.8 units (20 fps, glider at x 80, next one at 314.8,379)
+scout, 30 fps: 5 home, 12 frames, guard at x 216.2 to 216.2
+scout, 30 fps: 10 home, 12 frames, guard at x 216.9 to 225.1
+scout, 60 fps: 4 home, 24 frames, guard at x 216.2 to 216.2
+first of the band, 30 fps: 9 home, 24 frames, guard at x 216.6 to 231.4
+first of the band, 60 fps: 4 home, 11 frames, guard at x 216.2 to 216.2
+first of the band, 60 fps: 9 home, 13 frames, guard at x 216.6 to 221.7

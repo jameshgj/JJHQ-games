@@ -1,0 +1,4 @@
+fps 60: 13541 games {"cave: good":250,"run: good":2880,"chute: good":3190,"ledge: BAD":58,"ledge: good":3250,"glider given too late: the scout himself is dead":1112} refused {"cave/fall":5,"run/fall":20,"chute/fall":174,"ledge/fall":580,"slope/fall":2030}
+BAD 58
+   50 x guard f751 12.52s x 315.22,408 ahead true lost 6 top 3 scout slope
+   8 x guard f751 12.52s x 315.22,408 ahead true lost 7 top 3 scout DEAD

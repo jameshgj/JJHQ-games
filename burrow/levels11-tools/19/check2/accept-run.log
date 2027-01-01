@@ -1,0 +1,10 @@
+guard > 13..23 (y 278..279) no: That is the edge of the level. | 24..84 (y 279) TAKEN | 85..261 (y 290) TAKEN
+guard < 13..23 (y 278..279) no: That is the edge of the level. | 24..84 (y 279) TAKEN | 85..261 (y 290) TAKEN
+dig > 13..84 (y 278..279) no: Ice and stone cannot be dug. | 85..179 (y 290) no: Ice and stone cannot be dug. | 180..185 (y 290) walks to 187 | 186..222 (y 290) TAKEN | 223..229 (y 290) walks to 223 | 230..261 (y 290) no: Ice and stone cannot be dug.
+dig < 13..84 (y 278..279) no: Ice and stone cannot be dug. | 85..179 (y 290) no: Ice and stone cannot be dug. | 180..185 (y 290) walks to 187 | 186..222 (y 290) TAKEN | 223..229 (y 290) walks to 223 | 230..261 (y 290) no: Ice and stone cannot be dug.
+tunnel > 13..68 (y 278..279) no: No wall ahead to tunnel. | 69..84 (y 279) no: Ice and stone cannot be dug. | 85..261 (y 290) no: Ice and stone cannot be dug.
+tunnel < 13..84 (y 278..279) no: Ice and stone cannot be dug. | 85..261 (y 290) no: Ice and stone cannot be dug.
+slant > 13..84 (y 278..279) no: Ice and stone cannot be dug. | 85..261 (y 290) no: Ice and stone cannot be dug.
+slant < 13..84 (y 278..279) no: Ice and stone cannot be dug. | 85..261 (y 290) no: Ice and stone cannot be dug.
+build > 13..67 (y 278..279) TAKEN | 68..84 (y 279) no: No room to build here. | 85..261 (y 290) no: No room to build here.
+build < 13..28 (y 278..279) no: No room to build here. | 29..84 (y 279) TAKEN | 85..261 (y 290) no: No room to build here.

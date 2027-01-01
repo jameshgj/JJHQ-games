@@ -1,0 +1,27 @@
+glide      76 rows: all 63, stuck 13
+dig        79 rows: refused 64, stuck 11, all 4
+build     137 rows: refused 117, all 19, stuck 1
+slant     266 rows: refused 225, all 24, stuck 10, lost 7
+guard     235 rows: stuck 211, all 24
+tunnel    236 rows: refused 175, not reached 46, lost 6, stuck 5, all 4
+all      1029 rows: refused 581, stuck 251, all 138, not reached 46, lost 13
+   glide  turn  stuck somebody lost pit                 13 rows, x 182 to 196, 1 fall
+   dig    early stuck nobody lost   upper run            5 rows, x 181 to 200, -
+   dig    turn  stuck nobody lost   upper run            6 rows, x 201 to 225, -
+   build  turn  stuck nobody lost   pit                  1 rows, x 182 to 182, -
+   slant  early stuck nobody lost   pit                  4 rows, x 190 to 196, -
+   slant  turn  stuck nobody lost   pit                  6 rows, x 184 to 196, -
+   slant  early lost  somebody lost pit                  7 rows, x 182 to 196, 3 fall; 4 fall; 5 fall
+   guard  turn  stuck nobody lost   low way             36 rows, x 100 to 215, -
+   guard  early stuck nobody lost   gallery, low        10 rows, x 160 to 204, -
+   guard  turn  stuck nobody lost   pit                  8 rows, x 184 to 196, -
+   guard  early stuck nobody lost   pit                 12 rows, x 182 to 196, -
+   guard  early stuck nobody lost   slope, high gallery  33 rows, x 210 to 425, -
+   guard  early stuck nobody lost   stair                8 rows, x 264 to 434, -
+   guard  turn  stuck nobody lost   hollow              32 rows, x 340 to 420, -
+   guard  early stuck nobody lost   upper run           42 rows, x 69 to 271, -
+   guard  turn  stuck nobody lost   last passage         1 rows, x 216 to 216, -
+   guard  early stuck nobody lost   chute, ledge        21 rows, x 272 to 341, -
+   guard  early stuck nobody lost   slope                8 rows, x 343 to 366, -
+   tunnel early stuck nobody lost   pit                  5 rows, x 182 to 196, -
+   tunnel early lost  somebody lost pit                  6 rows, x 182 to 196, 3 fall; 4 fall

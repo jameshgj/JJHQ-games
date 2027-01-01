@@ -1,0 +1,4 @@
+mode P, 2500 games, seed 3: {"home 0":2500}
+taken {"run/glide":2228,"slope/build":5194,"shelf/build":2343,"shelf/slant":1363,"room/build":2930,"room/slant":197,"hollow/build":3754,"chute/guard":419,"shelf/dig":1662,"chute/release":419,"chute/glide":136,"run/guard":1383,"run/release":1383,"slope/dig":167,"hollow/dig":902,"room/dig":19,"chute/build":47,"ledge/guard":196,"ledge/build":77,"under/build":473,"ledge/tunnel":7,"under/slant":47,"ledge/release":196,"under/tunnel":99,"under/dig":46,"cave/glide":136,"pit/build":10,"cave/build":65,"cave/dig":11,"cave/tunnel":1,"slope/slant":1,"last/dig":1,"room/tunnel":2}
+best home 0 
+ODD 0

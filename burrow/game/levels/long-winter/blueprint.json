@@ -35,14 +35,14 @@
   {
    "text": "Give the first one a glider. It goes down alone.",
    "at": [
-    312,
-    374
+    150,
+    254
    ]
   },
   {
    "text": "The next one digs in the snow on the stone. The rest fall in, and wait.",
    "at": [
-    205,
+    218,
     254
    ]
   },
@@ -64,7 +64,7 @@
    "text": "The scout stands guard before the hollow.",
    "at": [
     286,
-    608
+    632
    ]
   },
   {
@@ -77,8 +77,8 @@
   {
    "text": "They turn back to the door. Send the guard home last.",
    "at": [
-    156,
-    608
+    146,
+    632
    ]
   }
  ],
@@ -1374,7 +1374,7 @@
    "mat": "stone",
    "rect": [
     84,
-    612,
+    616,
     216,
     624
    ],

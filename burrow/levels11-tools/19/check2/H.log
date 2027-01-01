@@ -1,0 +1,4 @@
+mode H, 200 games, seed 5: {"home 0":200}
+taken {"run/glide":171,"run/dig":200,"slope/build":158,"pit/tunnel":158,"shelf/dig":78,"hollow/build":468,"shelf/slant":78,"cave/glide":15,"chute/glide":8,"pit/glide":6}
+best home 0 
+ODD 0
