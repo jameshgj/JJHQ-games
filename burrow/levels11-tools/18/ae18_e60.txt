@@ -1,0 +1,3 @@
+=== FPS 60
+demo: 10 home at 71.03 s
+--- e. one moved Build, Tunnel or Glide on every walker, every 3rd frame of the demo; rest of the demo carried on

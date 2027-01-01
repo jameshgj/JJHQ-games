@@ -23,13 +23,13 @@ for (const j of ['guard', 'glide', 'tunnel', 'build']) for (let k = 0; k < lv.jo
 for (let k = 0; k < lv.jobs.guard; k++) SLOTS.push('rel');
 // trays d2, d3, d4: a wrong opening is fixed and the search has what is left.
 // d2: both guards up and no second Glide. d3: the Guard given to the first scout itself. d4: the Guard given to the left scout.
-const o1 = {job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, o2 = {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: -1},
+const o1 = {job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, o2 = {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: 1},
   o3 = {job: 'glide', fl: T, x: 239, dir: -1, t0: 0, id: -1};
 const OPEN = {d2: [o1, o2, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: -1}], d3: [o1, {...o2, id: 0}],
   d4: [o1, o2, o3, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: 2}]}[tray] || [];
 for (const e of OPEN) SLOTS.splice(SLOTS.indexOf(e.job), 1);
 // the demo as a plan, for restarts near it (the job that is short is dropped or replaced)
-const DEMO = [{job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: -1},
+const DEMO = [{job: 'glide', fl: T, x: 250, dir: 1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 300, dir: 1, t0: 0, id: 1},
   {job: 'glide', fl: T, x: 239, dir: -1, t0: 0, id: -1}, {job: 'guard', fl: T, x: 214, dir: -1, t0: 0, id: 3},
   {job: 'tunnel', fl: B, x: 371, dir: -1, t0: 0, id: -1}, {job: 'build', fl: F, x: 44, dir: 1, t0: 0, id: -1},
   {job: 'rel', g: 1, c: 'stands', t0: 12}, {job: 'rel', g: 0, c: 'rest', t0: 20}];

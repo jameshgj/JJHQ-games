@@ -1,0 +1,2 @@
+both-sides: 1000 games, won 161, lost 578, stuck at 400 s 261 (passed 161, finish() 13); 37789 actions (3797 jobs taken, 1249 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: noWall 1653, gone 1493, none 17403, hard 1855, glider 350, climb 527, guard 316, over 750, nobody 330, building 279, falling 173, nothing 69, job 133, leaving 9, noRoom 6, edge 16, headingTunnel 8, digging 1

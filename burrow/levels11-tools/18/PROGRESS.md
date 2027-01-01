@@ -10,6 +10,9 @@ So: the stair can only be built by whoever went down on the left, the plug only 
 
 ## Done
 - L18 taken (11:49 Pacific), machine set up (READY), brief and standards read.
+- Measuring helper: sweep (sweep.txt, replays rp.txt), points a to e (ae18_*.txt, misc.txt, shelfb.txt, first_w.txt),
+  solver (solve.txt), own search (skip_*.txt: 60,000 a tray, no win with a job less, no win round the idea), fuzz 4 x 1000,
+  0 failed. NOT FAIR found: a Build given on the shelf loses lemmings (shelfb.txt; a roof 20 above the shelf cures it).
 ## In hand
 - The shape: gen18.py, blueprint, mask, sketch; a first demo.
 ## Next
