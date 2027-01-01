@@ -935,7 +935,14 @@ function build(state, b) {
   if (b.t < STEP_TIME) return;
   b.t = 0;
   const {x0, top, why, back} = nextPiece(state, b);
-  if (why) { b.state = 'walk'; if (why === 'edge') say(state, REFUSAL.edge); return; }
+  if (why) {
+    b.state = 'walk';
+    // R1: the ground can change after a build is taken (a neighbour digs the floor from in front of it, and the first
+    // piece must then reach back). One that lays nothing at all is not spent.
+    if (b.q === 0) state.counts.build++;
+    if (b.q === 0 || why === 'edge') say(state, why === 'edge' ? REFUSAL.edge : REFUSAL.noRoom);
+    return;
+  }
   // R2: reaching back it is still one piece, its far end where it always was
   const near = x0 - b.dir * back, len = back ? x0 + b.dir * STAIR.len - near : b.dir * STAIR.len;
   addStep(state, near, top, len, STAIR.th, b.baked, b.q);

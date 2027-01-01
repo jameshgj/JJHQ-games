@@ -840,6 +840,22 @@ for (const dir of [1, -1]) {
   }
 }
 
+// R1: a Build whose first piece cannot be laid after all, because the ground changed in the moment since it was taken
+for (const dir of [1, -1]) {
+  for (const what of ['a wall put in front of it', 'the floor dug from in front of it, under a lump']) {
+    const s = empty(), b = put(s, dir > 0 ? 100.5 : 219.5, dir), n = s.counts.build, col = Math.floor(b.x);
+    const span = (d0, d1, y0, y1, v) => box(s, dir > 0 ? col + d0 : col - d1 + 1, y0, dir > 0 ? col + d1 : col - d0 + 1, y1, v);
+    const wall = what[0] === 'a';
+    if (!wall) span(1, 2, 79, 80, 1);                 // over the builder's head: no piece comes near it, on a whole floor
+    const ok = give(s, b, 'build');
+    if (wall) span(5, 30, 60, 100, 1);
+    else span(1, 40, 100, 130, 0);                    // fuzz game 4700559: a tunneller took the floor
+    until(s, () => b.state !== 'build', 5);
+    check(ok && s.counts.build === n && s.say === REFUSAL.noRoom && stairCells(s) === 0 && b.alive,
+      'R1 heading ' + dir + ', ' + what + ' before the first piece: the build comes back (' + s.counts.build + '/' + n + ', ' + s.say + ')');
+  }
+}
+
 // ------------------------------------------------------------------ the starting state
 // Every field the page and the rules read must be set by createGame, each with a usable value. (On 29 Dec 2026 an
 // edit put a comment in the middle of the line and swallowed five of them; 15,000 messy games did not notice.)

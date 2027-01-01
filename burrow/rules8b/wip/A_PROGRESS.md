@@ -1,8 +1,6 @@
 # Builder A progress
 
-- [x] change 1: done, saved in after_change1/. Broken copies (broke/*.txt) give the right words.
-- [x] change 2: done, saved in after_change2/. rules_fair 506/0 (13 new fail before); run/A2 equals run/before;
-      diag1 T40 R161 S0; 5900532 passes (shape/); fuzz2 (seeds 43 47): 99 of 6000 games fail, none "short of its work".
-- Open for the lead: every fuzz failure = two workers on the same ground (cls1/, cls2/, who_*.txt).
-      Candidate cure NOT applied: proposal.diff (proposal/), 99 failing games -> 7 (replay99.txt).
-- [x] reported after change 2; waiting for change 3.
+- [x] change 1, change 2: accepted and committed by the lead.
+- [x] brief A2: done and saved in after_change3/ (report sent). rules_fair 586/0 (32 new, 24 fail before);
+      run/A3 equal to run/before; 179 replays clean; fuzz10 (10 levels, seeds 43 47) 0 failed
+      (level1 47 rerun as level1.47.mended.txt after the build() give-back).
