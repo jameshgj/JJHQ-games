@@ -266,6 +266,16 @@ stuck with your reason; the numbers for a to e; the solver's count and whether a
 Opus helper's verdicts; what a first-time player will most likely try first and what happens then. Budget: past about
 300,000 tokens stop starting new things and hand back what exists, ground and solution first.
 
+IF YOUR LEVEL IS 18, 19 OR 20 (added 1 Jan, 11:26: all the level chats run at the same time). Your level reuses ideas
+that other chats are proving right now: a stair begun on a stair (Level 13), the scout and the stair that breaks a fall
+(14), the pit dug on to stone that pens the band (15), the tunnel over ice from a stair (16). Their branches are
+`work/critter-escape-level-13` to `work/critter-escape-level-16`, each with a handoff note kept current from the start
+(`handoff/critter-escape-level-NN.md`) and the level's folder. Before you settle your shape, and again before your
+sweep, `git fetch origin <branch>` and read what is there: take the numbers they have proven (how deep the pit, how
+far the stair's foot from the wall) instead of finding them again. If a note says one of those ideas cannot be made to
+work under the rules, do not build on it: say so at the top of your note and use the fallback above. If a branch does
+not exist yet, carry on and look again later. Never wait for another chat.
+
 THE TWENTY LEVELS (1 to 10 exist; 11 to 20 are the rows of this step)
 | no | folder | name | the tray | the idea |
 |---|---|---|---|---|
