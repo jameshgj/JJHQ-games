@@ -1,0 +1,3 @@
+dt 0.0167: Build 1 taken from x 374 on at 24 frames, x 374.3 to 382.9
+  Build 1 at x 381.77 y 402 (walk, t 8.82): 0 of 9609 second Builds pass
+  Build 1 at x 382.14 y 402 (walk, t 8.83): 174 of 9843 second Builds pass; #3 second chute < x 330.2-342.8 t 21.33-21.83 home 8; #3 cellar floor < x 318.1-329.8 t 21.85-22.32 home 8; #3 tunnel or hollow < x 270.2-317.6 t 22.33-24.22 home 8
