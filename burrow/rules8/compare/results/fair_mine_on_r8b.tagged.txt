@@ -1,0 +1,591 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 gap 6 on the way, heading 1: taken, walking to the stair end, nothing laid or cut yet @@1460
+FAIL: R8 gap 6 on the way, heading -1: taken, walking to the stair end, nothing laid or cut yet @@1460
+FAIL: R8 at the very end of the stair, heading 1: taken with its place where it stands, got null @@1470
+FAIL: R8 at the very end of the stair, heading 1: one step later the piece is across (40 cells) @@1472
+FAIL: R8 at the very end of the stair, heading -1: taken with its place where it stands, got null @@1470
+FAIL: R8 at the very end of the stair, heading -1: one step later the piece is across (40 cells) @@1472
+FAIL: R8 a ledge standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got taken @@1513
+FAIL: R8 a lump at head height standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got taken @@1517
+FAIL: R8 a lump at chest height, low enough to pass standing free in the gap, heading 1: refused as noWall, kept, nothing changed; got taken @@1517
+FAIL: R8 a ledge standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got taken @@1513
+FAIL: R8 a lump at head height standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got taken @@1517
+FAIL: R8 a lump at chest height, low enough to pass standing free in the gap, heading -1: refused as noWall, kept, nothing changed; got taken @@1517
+FAIL: R8 gap 11, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 gap 11, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 gap 11, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 gap 11, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 gap 11, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 gap 11, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1525
+FAIL: R8 a floor 1 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 1 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 5 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 5 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 9 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 9 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 10 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 10 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 1 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 1 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 5 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 5 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 9 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 9 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 10 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 a floor 10 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken @@1570
+FAIL: R8 held, a dig on a piece 3 above the ground: no carve takes pieces without ground (3 of 64 did) @@1740
+FAIL: R8 held, a tunnel with pieces leaning across its way, heading 1: no carve takes pieces without ground (4 of 44 did) @@1740
+FAIL: R8 held, a slant through a piece into ground, heading 1: no carve takes pieces without ground (7 of 71 did) @@1740
+FAIL: R8 held, a dig through two courses of pieces, heading 1: no carve takes pieces without ground (6 of 66 did) @@1740
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading 1: ends as before, [840,0,1,"walk",228.45,100], was [840,28,1,"walk",216.5,100] @@1739
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading 1: no carve takes pieces without ground (0 of 34 did) @@1740
+FAIL: R8 held, a tunnel with pieces leaning across its way, heading -1: no carve takes pieces without ground (4 of 44 did) @@1740
+FAIL: R8 held, a slant through a piece into ground, heading -1: no carve takes pieces without ground (7 of 71 did) @@1740
+FAIL: R8 held, a dig through two courses of pieces, heading -1: no carve takes pieces without ground (6 of 66 did) @@1740
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading -1: ends as before, [840,0,1,"walk",90.7,100], was [840,28,1,"walk",103.5,100] @@1739
+FAIL: R8 held, a tunnel from pieces 3 up into a wall, heading -1: no carve takes pieces without ground (0 of 33 did) @@1740
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading 1: the pieces all stand (6 cells gone) @@1754
+FAIL: R8 held, a tunnel from the far side takes the wall first, heading -1: the pieces all stand (6 cells gone) @@1754
+FAIL: R8 held, a second digger takes the thin floor under the pieces first: the pieces all stand (28 cells gone) @@1765
+FAIL: R8 held, the wall turns to ice, heading 1: the pieces stay, given back (18 cells gone, 4/4) @@1780
+FAIL: R8 held, the level's edge is met, heading 1: the pieces stay, given back (edge, 6 cells gone, 4/4) @@1791
+FAIL: R8 held, the wall turns to ice, heading -1: the pieces stay, given back (18 cells gone, 4/4) @@1780
+FAIL: R8 held, the level's edge is met, heading -1: the pieces stay, given back (edge, 6 cells gone, 4/4) @@1791
+FAIL: R8 held, the pieces are cut by another, heading 1: held, then cut by the other @@1808
+FAIL: R8 held, the pieces are cut by another and laid again, heading 1: held, then cut by the other @@1808
+FAIL: R8 held, the pieces are cut by another, heading -1: held, then cut by the other @@1808
+FAIL: R8 held, the pieces are cut by another and laid again, heading -1: held, then cut by the other @@1808
+FAIL: R8 held, the wall is gone before the job reaches it, heading 1: the pieces stay, given back (18 cells gone, 4/4) @@1821
+FAIL: R8 held, the wall is gone before the job reaches it, heading -1: the pieces stay, given back (18 cells gone, 4/4) @@1821
+FAIL: R8 the wall is carved away on its way to the stair end, heading 1: taken, on its way @@1836
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading 1: taken, on its way @@1836
+FAIL: R8 the wall is turned to ice on its way to the stair end, heading 1: taken, on its way @@1836
+FAIL: R8 the wall is carved away on its way to the stair end, heading -1: taken, on its way @@1836
+FAIL: R8 only a lump is left of the wall on its way to the stair end, heading -1: taken, on its way @@1836
+FAIL: R8 the wall is turned to ice on its way to the stair end, heading -1: taken, on its way @@1836
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1865
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1878
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken @@1884
+FAIL: R8 a real stair from 60 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 63 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 66 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 60 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 63 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 66 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 60 to a wall leaning out 5 in 12, heading 1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 60 to a wall leaning out 2 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 63 to a wall leaning out 2 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 66 to a wall leaning out 2 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 60 to a wall leaning out 3 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 63 to a wall leaning out 3 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 66 to a wall leaning out 3 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 60 to a wall leaning out 5 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a real stair from 63 to a wall leaning out 5 in 12, heading -1: refused as noWall, kept, nothing changed; got taken @@1916
+FAIL: R8 a guard 0.5 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 0.5 short of the stair end, heading 1: no piece laid, nothing cut (133 events, 231 ground) @@1937
+FAIL: R8 a guard 2 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 2 short of the stair end, heading 1: no piece laid, nothing cut (131 events, 189 ground) @@1937
+FAIL: R8 a guard 5 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 5 short of the stair end, heading 1: no piece laid, nothing cut (127 events, 126 ground) @@1937
+FAIL: R8 a guard 10 short of the stair end, heading 1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a guard 40 short of the stair end, heading 1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a builder 0.5 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 0.5 short of the stair end, heading 1: no piece laid, nothing cut (133 events, 231 ground) @@1937
+FAIL: R8 a builder 2 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 2 short of the stair end, heading 1: no piece laid, nothing cut (131 events, 189 ground) @@1937
+FAIL: R8 a builder 5 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 5 short of the stair end, heading 1: no piece laid, nothing cut (127 events, 126 ground) @@1937
+FAIL: R8 a builder 10 short of the stair end, heading 1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a builder 40 short of the stair end, heading 1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a guard 0.5 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 0.5 short of the stair end, heading -1: no piece laid, nothing cut (133 events, 231 ground) @@1937
+FAIL: R8 a guard 2 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 2 short of the stair end, heading -1: no piece laid, nothing cut (131 events, 189 ground) @@1937
+FAIL: R8 a guard 5 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.) @@1934
+FAIL: R8 a guard 5 short of the stair end, heading -1: no piece laid, nothing cut (128 events, 126 ground) @@1937
+FAIL: R8 a guard 10 short of the stair end, heading -1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a guard 40 short of the stair end, heading -1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a builder 0.5 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 0.5 short of the stair end, heading -1: no piece laid, nothing cut (133 events, 231 ground) @@1937
+FAIL: R8 a builder 2 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 2 short of the stair end, heading -1: no piece laid, nothing cut (131 events, 189 ground) @@1937
+FAIL: R8 a builder 5 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.) @@1934
+FAIL: R8 a builder 5 short of the stair end, heading -1: no piece laid, nothing cut (128 events, 126 ground) @@1937
+FAIL: R8 a builder 10 short of the stair end, heading -1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 a builder 40 short of the stair end, heading -1: given back (walk, 4/4, It never reached the wall, so the tunnel is given back.) @@1934
+FAIL: R8 gap 6 and the stair lengthened by 6, heading 1: given back at the old end of the stair, spent 0 (walk at 226.1 of 187.5, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 6, heading 1: nothing laid or cut, it walks on and the wall turns it (297 events, 0 of new stair, 840 ground, walk at 315.6, face 194) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 3, heading 1: given back at the old end of the stair, spent 0 (walk at 226.1 of 187.5, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 3, heading 1: nothing laid or cut, it walks on and the wall turns it (298 events, 15 of new stair, 840 ground, walk at 315.6, face 194) @@1962
+FAIL: R8 gap 9 and the stair lengthened by 5, heading 1: given back at the old end of the stair, spent 0 (walk at 229.1 of 187.5, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 9 and the stair lengthened by 5, heading 1: nothing laid or cut, it walks on and the wall turns it (318 events, 20 of new stair, 840 ground, walk at 315.8, face 197) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 6, heading -1: given back at the old end of the stair, spent 0 (walk at 94.9 of 133.0, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 6, heading -1: nothing laid or cut, it walks on and the wall turns it (293 events, 0 of new stair, 840 ground, walk at 4.1, face 127) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 3, heading -1: given back at the old end of the stair, spent 0 (walk at 94.9 of 133.0, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 6 and the stair lengthened by 3, heading -1: nothing laid or cut, it walks on and the wall turns it (294 events, 15 of new stair, 840 ground, walk at 4.1, face 127) @@1962
+FAIL: R8 gap 9 and the stair lengthened by 5, heading -1: given back at the old end of the stair, spent 0 (walk at 91.9 of 133.0, 3/4, Tunnel: straight ahead through snow or soil.) @@1962
+FAIL: R8 gap 9 and the stair lengthened by 5, heading -1: nothing laid or cut, it walks on and the wall turns it (315 events, 20 of new stair, 840 ground, walk at 4.3, face 124) @@1962
+FAIL: R8 gap 9 and a builder adds to the stair, heading 1: given back at the old end of the stair, spent 0 (walk at 229.1 of 187.5, 3/4, Build: lays twelve twig steps, up and ahead.) @@1968
+FAIL: R8 gap 9 and a builder adds to the stair, heading 1: nothing laid or cut, it walks on and the wall turns it (317 events, 0 of new stair, 840 ground, walk at 315.8, face 197) @@1968
+FAIL: R8 gap 10 and a builder adds to the stair, heading 1: given back at the old end of the stair, spent 0 (walk at 230.5 of 187.5, 3/4, Build: lays twelve twig steps, up and ahead.) @@1968
+FAIL: R8 gap 10 and a builder adds to the stair, heading 1: nothing laid or cut, it walks on and the wall turns it (325 events, 5 of new stair, 840 ground, walk at 315.7, face 198) @@1968
+FAIL: R8 gap 9 and a builder adds to the stair, heading -1: given back at the old end of the stair, spent 0 (walk at 91.9 of 133.0, 3/4, Build: lays twelve twig steps, up and ahead.) @@1968
+FAIL: R8 gap 9 and a builder adds to the stair, heading -1: nothing laid or cut, it walks on and the wall turns it (314 events, 0 of new stair, 840 ground, walk at 4.3, face 124) @@1968
+FAIL: R8 gap 10 and a builder adds to the stair, heading -1: given back at the old end of the stair, spent 0 (walk at 91.0 of 133.0, 3/4, Build: lays twelve twig steps, up and ahead.) @@1968
+FAIL: R8 gap 10 and a builder adds to the stair, heading -1: nothing laid or cut, it walks on and the wall turns it (321 events, 5 of new stair, 840 ground, walk at 4.2, face 123) @@1968
+random rooms: 252 of 400 taken (252 bored through, 0 given back, a piece laid in 224), refused nothing 35, hard 76, noWall 37
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading 1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading 1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading 1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading 1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, on the flat, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, on the flat, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, on the flat, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, on the flat, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, on the flat, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 0, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 0, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 0, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 0, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 0, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 3, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 3, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 3, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 3, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 3, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 9 thick, no floor from its column 0, stair gap 8, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 0, stair gap 8, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 12 thick, no floor from its column 1, stair gap 8, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 0, stair gap 8, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading -1, from 3: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading -1, from 22: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading -1, from 26: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 a wall 40 thick, no floor from its column 1, stair gap 8, heading -1, from 40: refused, kept, nothing changed (0 taken, 0.25 taken, 0.5 taken, 0.75 taken, 1 taken) @@2176
+FAIL: R8 two at gap 3, 1 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 2 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 5 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 8 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 20 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 1 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 2 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 5 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 8 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 20 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 1 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 2 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 5 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 8 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 20 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 1 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 2 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 5 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 8 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 20 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 1 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 2 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 5 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 8 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 20 apart, on the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 1 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 2 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 5 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 8 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 20 apart, before the stair, heading 1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 1 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 2 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 5 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 8 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 20 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 1 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 2 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 5 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 3, 8 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 3, 20 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 1 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 2 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 5 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 8 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 20 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 1 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 2 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 5 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 6, 8 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 6, 20 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 1 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 2 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 5 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 8 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 20 apart, on the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 1 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 2 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 5 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 777 / bores 63, spent 2) @@2216
+FAIL: R8 two at gap 9, 8 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 two at gap 9, 20 apart, before the stair, heading -1: bored through once, no second spent on leftovers (bores 819 / bores 21, spent 2) @@2216
+FAIL: R8 lumps before the wall, heading 1: refused and kept, nothing cut, no piece laid (taken, 880 cells cut, 1 spent) @@2237
+FAIL: R8 lumps before the wall, heading -1: refused and kept, nothing cut, no piece laid (taken, 880 cells cut, 1 spent) @@2237
+1500 checks passed, 587 failed

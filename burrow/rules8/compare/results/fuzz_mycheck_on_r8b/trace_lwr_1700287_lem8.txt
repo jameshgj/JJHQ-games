@@ -1,0 +1,348 @@
+STATE t 7.833 lem 8 undefined -> walk at 160.0,360.0 dir 1 aim null bit undefined counts {"guard":2,"dig":0,"tunnel":2,"slant":2,"climb":0,"glide":0,"build":1}
+GIVE t 19.600 lem 8 build at 82.2,360.0 state walk counts {"guard":1,"dig":0,"tunnel":2,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 19.600 lem 8 tunnel at 82.2,360.0 state walk counts {"guard":1,"dig":0,"tunnel":2,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 19.600 lem 8 climb at 82.2,360.0 state walk counts {"guard":1,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 19.600 lem 8 guard at 82.2,360.0 state walk counts {"guard":1,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 19.600 lem 8 build at 82.2,360.0 state walk counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 19.633 lem 8 walk -> walk at 82.2,360.0 dir -1 aim {"x":19.249887999999032,"y":351,"dir":-1,"baked":false,"job":"tunnel"} bit undefined counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+CARVE t 21.600 by 7 ground 92 stair 0 box i 12..19 j 330..350
+CARVE t 21.600 by 7 ground 21 stair 0 box i 11..18 j 330..350
+CARVE t 21.700 by 7 ground 21 stair 0 box i 10..17 j 330..350
+CARVE t 21.833 by 7 ground 21 stair 0 box i 9..16 j 330..350
+CARVE t 21.933 by 7 ground 21 stair 0 box i 8..15 j 330..350
+CARVE t 22.033 by 7 ground 21 stair 0 box i 7..14 j 330..350
+STATE t 22.100 lem 8 walk -> tunnel at 19.2,351.0 dir -1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+CARVE t 22.167 by 7 ground 21 stair 0 box i 6..13 j 330..350
+CARVE t 22.267 by 7 ground 21 stair 0 box i 5..12 j 330..350
+CARVE t 22.367 by 7 ground 21 stair 0 box i 4..11 j 330..350
+CARVE t 22.500 by 7 ground 21 stair 0 box i 3..10 j 330..350
+CARVE t 22.600 by 7 ground 21 stair 0 box i 2..9 j 330..350
+STATE t 23.267 lem 8 tunnel -> walk at 9.0,351.0 dir -1 aim null bit false counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 35.900 lem 8 walk -> fall at 314.1,324.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 36.167 lem 8 fall -> walk at 314.1,360.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 132.233 lem 8 build at 311.1,360.0 state walk counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 137.633 lem 8 build at 326.4,360.0 state walk counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 142.733 lem 8 build at 334.1,360.0 state walk counts {"guard":0,"dig":0,"tunnel":1,"slant":2,"climb":0,"glide":0,"build":0}
+CARVE t 147.867 by 3 ground 147 stair 0 box i 355..362 j 339..359
+CARVE t 147.900 by 3 ground 21 stair 0 box i 356..363 j 339..359
+CARVE t 148.000 by 3 ground 21 stair 0 box i 357..364 j 339..359
+CARVE t 148.133 by 3 ground 21 stair 0 box i 358..365 j 339..359
+CARVE t 148.233 by 3 ground 21 stair 0 box i 359..366 j 339..359
+CARVE t 148.333 by 3 ground 21 stair 0 box i 360..367 j 339..359
+CARVE t 148.467 by 3 ground 21 stair 0 box i 361..368 j 339..359
+CARVE t 148.567 by 3 ground 21 stair 0 box i 362..369 j 339..359
+CARVE t 148.667 by 3 ground 21 stair 0 box i 363..370 j 339..359
+CARVE t 148.800 by 3 ground 21 stair 0 box i 364..371 j 339..359
+CARVE t 148.900 by 3 ground 21 stair 0 box i 365..372 j 339..359
+CARVE t 149.000 by 3 ground 21 stair 0 box i 366..373 j 339..359
+CARVE t 149.133 by 3 ground 21 stair 0 box i 367..374 j 339..359
+CARVE t 149.233 by 3 ground 21 stair 0 box i 368..375 j 339..359
+CARVE t 149.333 by 3 ground 21 stair 0 box i 369..376 j 339..359
+CARVE t 149.467 by 3 ground 21 stair 0 box i 370..377 j 339..359
+CARVE t 149.567 by 3 ground 21 stair 0 box i 371..378 j 339..359
+CARVE t 149.667 by 3 ground 21 stair 0 box i 372..379 j 339..359
+CARVE t 149.800 by 3 ground 21 stair 0 box i 373..380 j 339..359
+CARVE t 149.900 by 3 ground 21 stair 0 box i 374..381 j 339..359
+CARVE t 150.000 by 3 ground 21 stair 0 box i 375..382 j 339..359
+CARVE t 150.133 by 3 ground 21 stair 0 box i 376..383 j 339..359
+CARVE t 150.233 by 3 ground 21 stair 0 box i 377..384 j 339..359
+CARVE t 150.333 by 3 ground 21 stair 0 box i 378..385 j 339..359
+CARVE t 150.467 by 3 ground 21 stair 0 box i 379..386 j 339..359
+CARVE t 150.567 by 3 ground 21 stair 0 box i 380..387 j 339..359
+CARVE t 150.667 by 3 ground 21 stair 0 box i 381..388 j 339..359
+CARVE t 150.800 by 3 ground 21 stair 0 box i 382..389 j 339..359
+CARVE t 150.900 by 3 ground 21 stair 0 box i 383..390 j 339..359
+CARVE t 151.000 by 3 ground 21 stair 0 box i 384..391 j 339..359
+CARVE t 151.133 by 3 ground 21 stair 0 box i 385..392 j 339..359
+CARVE t 151.233 by 3 ground 21 stair 0 box i 386..393 j 339..359
+GIVE t 155.400 lem 8 tunnel at 376.6,360.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 155.400 lem 8 slant at 376.6,360.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 155.400 lem 8 slant at 376.6,360.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 155.400 lem 8 tunnel at 376.6,360.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+GIVE t 155.400 lem 8 guard at 376.6,360.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 156.500 lem 8 walk -> fall at 404.2,360.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 156.600 lem 8 fall -> walk at 404.2,371.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 156.633 lem 8 walk -> fall at 405.0,371.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+STATE t 157.300 lem 8 fall -> walk at 405.0,469.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":2,"climb":0,"glide":0,"build":0}
+CARVE t 164.233 by 7 ground 4 stair 0 box i 353..360 j 449..470
+CARVE t 164.333 by 7 ground 8 stair 0 box i 353..360 j 450..471
+CARVE t 164.333 by 7 ground 1 stair 0 box i 352..359 j 450..471
+CARVE t 164.433 by 7 ground 8 stair 0 box i 352..359 j 451..472
+CARVE t 164.467 by 7 ground 2 stair 0 box i 351..358 j 451..472
+CARVE t 164.567 by 7 ground 10 stair 0 box i 350..357 j 452..473
+CARVE t 164.667 by 7 ground 8 stair 0 box i 350..357 j 453..474
+CARVE t 164.667 by 7 ground 4 stair 0 box i 349..356 j 453..474
+CARVE t 164.767 by 7 ground 8 stair 0 box i 349..356 j 454..475
+CARVE t 164.800 by 7 ground 5 stair 0 box i 348..355 j 454..475
+CARVE t 164.900 by 7 ground 13 stair 0 box i 347..354 j 455..476
+CARVE t 165.000 by 7 ground 8 stair 0 box i 347..354 j 456..477
+CARVE t 165.000 by 7 ground 7 stair 0 box i 346..353 j 456..477
+CARVE t 165.100 by 7 ground 8 stair 0 box i 346..353 j 457..478
+CARVE t 165.133 by 7 ground 8 stair 0 box i 345..352 j 457..478
+CARVE t 165.233 by 7 ground 16 stair 0 box i 344..351 j 458..479
+CARVE t 165.333 by 7 ground 8 stair 0 box i 344..351 j 459..480
+CARVE t 165.333 by 7 ground 11 stair 0 box i 343..350 j 459..480
+CARVE t 165.433 by 7 ground 8 stair 0 box i 343..350 j 460..481
+CARVE t 165.467 by 7 ground 12 stair 0 box i 342..349 j 460..481
+CARVE t 165.567 by 7 ground 20 stair 0 box i 341..348 j 461..482
+CARVE t 165.667 by 7 ground 8 stair 0 box i 341..348 j 462..483
+CARVE t 165.667 by 7 ground 13 stair 0 box i 340..347 j 462..483
+CARVE t 165.767 by 7 ground 8 stair 0 box i 340..347 j 463..484
+CARVE t 165.800 by 7 ground 14 stair 0 box i 339..346 j 463..484
+CARVE t 165.900 by 7 ground 22 stair 0 box i 338..345 j 464..485
+CARVE t 166.000 by 7 ground 8 stair 0 box i 338..345 j 465..486
+CARVE t 166.000 by 7 ground 16 stair 0 box i 337..344 j 465..486
+CARVE t 166.100 by 7 ground 8 stair 0 box i 337..344 j 466..487
+CARVE t 166.133 by 7 ground 18 stair 0 box i 336..343 j 466..487
+CARVE t 166.233 by 7 ground 26 stair 0 box i 335..342 j 467..488
+CARVE t 166.333 by 7 ground 8 stair 0 box i 335..342 j 468..489
+CARVE t 166.333 by 7 ground 20 stair 0 box i 334..341 j 468..489
+CARVE t 166.433 by 7 ground 8 stair 0 box i 334..341 j 469..490
+CARVE t 166.467 by 7 ground 21 stair 0 box i 333..340 j 469..490
+CARVE t 166.567 by 7 ground 29 stair 0 box i 332..339 j 470..491
+CARVE t 166.667 by 7 ground 8 stair 0 box i 332..339 j 471..492
+CARVE t 166.667 by 7 ground 22 stair 0 box i 331..338 j 471..492
+CARVE t 166.767 by 7 ground 8 stair 0 box i 331..338 j 472..493
+CARVE t 166.800 by 7 ground 22 stair 0 box i 330..337 j 472..493
+STATE t 166.867 lem 8 walk -> fall at 332.4,470.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":1,"climb":0,"glide":0,"build":0}
+CARVE t 166.900 by 7 ground 29 stair 0 box i 329..336 j 473..494
+CARVE t 167.000 by 7 ground 8 stair 0 box i 329..336 j 474..495
+CARVE t 167.000 by 7 ground 22 stair 0 box i 328..335 j 474..495
+STATE t 167.033 lem 8 fall -> walk at 332.4,496.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":1,"climb":0,"glide":0,"build":0}
+CARVE t 167.100 by 7 ground 8 stair 0 box i 328..335 j 475..496
+CARVE t 167.133 by 7 ground 22 stair 0 box i 327..334 j 475..496
+CARVE t 167.233 by 7 ground 29 stair 0 box i 326..333 j 476..497
+CARVE t 167.333 by 7 ground 8 stair 0 box i 326..333 j 477..498
+CARVE t 167.333 by 7 ground 22 stair 0 box i 325..332 j 477..498
+CARVE t 167.433 by 7 ground 8 stair 0 box i 325..332 j 478..499
+CARVE t 167.467 by 7 ground 22 stair 0 box i 324..331 j 478..499
+CARVE t 167.567 by 7 ground 29 stair 0 box i 323..330 j 479..500
+CARVE t 167.667 by 7 ground 8 stair 0 box i 323..330 j 480..501
+CARVE t 167.667 by 7 ground 22 stair 0 box i 322..329 j 480..501
+CARVE t 167.767 by 7 ground 8 stair 0 box i 322..329 j 481..502
+CARVE t 167.800 by 7 ground 22 stair 0 box i 321..328 j 481..502
+CARVE t 167.900 by 7 ground 29 stair 0 box i 320..327 j 482..503
+CARVE t 168.000 by 7 ground 8 stair 0 box i 320..327 j 483..504
+CARVE t 168.000 by 7 ground 22 stair 0 box i 319..326 j 483..504
+CARVE t 168.100 by 7 ground 8 stair 0 box i 319..326 j 484..505
+CARVE t 168.100 by 7 ground 4 stair 0 box i 319..319 j 505..509 keep
+CARVE t 168.100 by 7 ground 4 stair 0 box i 320..320 j 505..509 keep
+CARVE t 168.100 by 7 ground 5 stair 0 box i 321..321 j 505..510 keep
+CARVE t 168.100 by 7 ground 6 stair 0 box i 322..322 j 505..511 keep
+CARVE t 168.100 by 7 ground 6 stair 0 box i 323..323 j 505..511 keep
+CARVE t 168.100 by 7 ground 7 stair 0 box i 324..324 j 505..512 keep
+CARVE t 168.100 by 7 ground 8 stair 0 box i 325..325 j 505..513 keep
+CARVE t 168.100 by 7 ground 9 stair 0 box i 326..326 j 505..514 keep
+GIVE t 168.467 lem 8 slant at 369.3,471.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":1,"climb":0,"glide":0,"build":0}
+STATE t 168.500 lem 8 walk -> slant at 369.3,471.0 dir 1 aim null bit false counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+CARVE t 168.500 by 8 ground 2 stair 0 box i 369..376 j 450..471
+CARVE t 168.567 by 8 ground 1 stair 0 box i 370..377 j 450..471
+CARVE t 168.600 by 8 ground 8 stair 0 box i 370..377 j 451..472
+CARVE t 168.667 by 8 ground 2 stair 0 box i 371..378 j 451..472
+CARVE t 168.700 by 8 ground 8 stair 0 box i 371..378 j 452..473
+CARVE t 168.767 by 8 ground 3 stair 0 box i 372..379 j 452..473
+CARVE t 168.833 by 8 ground 8 stair 0 box i 372..379 j 453..474
+CARVE t 168.900 by 8 ground 4 stair 0 box i 373..380 j 453..474
+CARVE t 168.933 by 8 ground 8 stair 0 box i 373..380 j 454..475
+CARVE t 169.000 by 8 ground 5 stair 0 box i 374..381 j 454..475
+CARVE t 169.033 by 8 ground 8 stair 0 box i 374..381 j 455..476
+CARVE t 169.100 by 8 ground 6 stair 0 box i 375..382 j 455..476
+CARVE t 169.167 by 8 ground 8 stair 0 box i 375..382 j 456..477
+CARVE t 169.233 by 8 ground 7 stair 0 box i 376..383 j 456..477
+CARVE t 169.267 by 8 ground 8 stair 0 box i 376..383 j 457..478
+CARVE t 169.333 by 8 ground 8 stair 0 box i 377..384 j 457..478
+CARVE t 169.367 by 8 ground 8 stair 0 box i 377..384 j 458..479
+CARVE t 169.433 by 8 ground 9 stair 0 box i 378..385 j 458..479
+CARVE t 169.500 by 8 ground 8 stair 0 box i 378..385 j 459..480
+CARVE t 169.567 by 8 ground 10 stair 0 box i 379..386 j 459..480
+CARVE t 169.600 by 8 ground 8 stair 0 box i 379..386 j 460..481
+CARVE t 169.667 by 8 ground 11 stair 0 box i 380..387 j 460..481
+CARVE t 169.700 by 8 ground 8 stair 0 box i 380..387 j 461..482
+CARVE t 169.767 by 8 ground 12 stair 0 box i 381..388 j 461..482
+CARVE t 169.833 by 8 ground 8 stair 0 box i 381..388 j 462..483
+CARVE t 169.900 by 8 ground 12 stair 0 box i 382..389 j 462..483
+CARVE t 169.933 by 8 ground 8 stair 0 box i 382..389 j 463..484
+CARVE t 170.000 by 8 ground 13 stair 0 box i 383..390 j 463..484
+CARVE t 170.033 by 8 ground 8 stair 0 box i 383..390 j 464..485
+CARVE t 170.100 by 8 ground 14 stair 0 box i 384..391 j 464..485
+CARVE t 170.167 by 8 ground 8 stair 0 box i 384..391 j 465..486
+CARVE t 170.233 by 8 ground 15 stair 0 box i 385..392 j 465..486
+CARVE t 170.267 by 8 ground 8 stair 0 box i 385..392 j 466..487
+CARVE t 170.333 by 8 ground 16 stair 0 box i 386..393 j 466..487
+CARVE t 170.367 by 8 ground 8 stair 0 box i 386..393 j 467..488
+CARVE t 170.433 by 8 ground 18 stair 0 box i 387..394 j 467..488
+CARVE t 170.500 by 8 ground 8 stair 0 box i 387..394 j 468..489
+CARVE t 170.567 by 8 ground 19 stair 0 box i 388..395 j 468..489
+CARVE t 170.600 by 8 ground 8 stair 0 box i 388..395 j 469..490
+CARVE t 170.667 by 8 ground 20 stair 0 box i 389..396 j 469..490
+CARVE t 170.700 by 8 ground 8 stair 0 box i 389..396 j 470..491
+CARVE t 170.767 by 8 ground 22 stair 0 box i 390..397 j 470..491
+CARVE t 170.833 by 8 ground 8 stair 0 box i 390..397 j 471..492
+CARVE t 170.900 by 8 ground 22 stair 0 box i 391..398 j 471..492
+CARVE t 170.933 by 8 ground 8 stair 0 box i 391..398 j 472..493
+CARVE t 171.000 by 8 ground 22 stair 0 box i 392..399 j 472..493
+CARVE t 171.033 by 8 ground 8 stair 0 box i 392..399 j 473..494
+CARVE t 171.100 by 8 ground 22 stair 0 box i 393..400 j 473..494
+CARVE t 171.167 by 8 ground 8 stair 0 box i 393..400 j 474..495
+CARVE t 171.233 by 8 ground 22 stair 0 box i 394..401 j 474..495
+CARVE t 171.267 by 8 ground 8 stair 0 box i 394..401 j 475..496
+CARVE t 171.333 by 8 ground 22 stair 0 box i 395..402 j 475..496
+CARVE t 171.367 by 8 ground 8 stair 0 box i 395..402 j 476..497
+CARVE t 171.433 by 8 ground 22 stair 0 box i 396..403 j 476..497
+CARVE t 171.500 by 8 ground 8 stair 0 box i 396..403 j 477..498
+CARVE t 171.567 by 8 ground 22 stair 0 box i 397..404 j 477..498
+CARVE t 171.600 by 8 ground 8 stair 0 box i 397..404 j 478..499
+CARVE t 171.667 by 8 ground 22 stair 0 box i 398..405 j 478..499
+CARVE t 171.700 by 8 ground 8 stair 0 box i 398..405 j 479..500
+CARVE t 171.767 by 8 ground 22 stair 0 box i 399..406 j 479..500
+CARVE t 171.833 by 8 ground 8 stair 0 box i 399..406 j 480..501
+CARVE t 171.900 by 8 ground 22 stair 0 box i 400..407 j 480..501
+CARVE t 171.933 by 8 ground 8 stair 0 box i 400..407 j 481..502
+CARVE t 172.000 by 8 ground 22 stair 0 box i 401..408 j 481..502
+CARVE t 172.033 by 8 ground 8 stair 0 box i 401..408 j 482..503
+CARVE t 172.100 by 8 ground 22 stair 0 box i 402..409 j 482..503
+CARVE t 172.167 by 8 ground 8 stair 0 box i 402..409 j 483..504
+CARVE t 172.233 by 8 ground 22 stair 0 box i 403..410 j 483..504
+CARVE t 172.267 by 8 ground 8 stair 0 box i 403..410 j 484..505
+CARVE t 172.333 by 8 ground 22 stair 0 box i 404..411 j 484..505
+CARVE t 172.367 by 8 ground 8 stair 0 box i 404..411 j 485..506
+CARVE t 172.433 by 8 ground 22 stair 0 box i 405..412 j 485..506
+CARVE t 172.500 by 8 ground 8 stair 0 box i 405..412 j 486..507
+CARVE t 172.567 by 8 ground 22 stair 0 box i 406..413 j 486..507
+CARVE t 172.600 by 8 ground 8 stair 0 box i 406..413 j 487..508
+CARVE t 172.667 by 8 ground 22 stair 0 box i 407..414 j 487..508
+CARVE t 172.700 by 8 ground 8 stair 0 box i 407..414 j 488..509
+CARVE t 172.767 by 8 ground 22 stair 0 box i 408..415 j 488..509
+CARVE t 172.833 by 8 ground 8 stair 0 box i 408..415 j 489..510
+CARVE t 172.900 by 8 ground 22 stair 0 box i 409..416 j 489..510
+CARVE t 172.933 by 8 ground 8 stair 0 box i 409..416 j 490..511
+CARVE t 173.000 by 8 ground 22 stair 0 box i 410..417 j 490..511
+CARVE t 173.033 by 8 ground 8 stair 0 box i 410..417 j 491..512
+CARVE t 173.100 by 8 ground 22 stair 0 box i 411..418 j 491..512
+CARVE t 173.167 by 8 ground 8 stair 0 box i 411..418 j 492..513
+CARVE t 173.233 by 8 ground 22 stair 0 box i 412..419 j 492..513
+CARVE t 173.267 by 8 ground 8 stair 0 box i 412..419 j 493..514
+CARVE t 173.333 by 8 ground 22 stair 0 box i 413..420 j 493..514
+CARVE t 173.367 by 8 ground 8 stair 0 box i 413..420 j 494..515
+CARVE t 173.433 by 8 ground 22 stair 0 box i 414..421 j 494..515
+CARVE t 173.500 by 8 ground 8 stair 0 box i 414..421 j 495..516
+CARVE t 173.567 by 8 ground 22 stair 0 box i 415..422 j 495..516
+CARVE t 173.600 by 8 ground 8 stair 0 box i 415..422 j 496..517
+CARVE t 173.667 by 8 ground 22 stair 0 box i 416..423 j 496..517
+CARVE t 173.700 by 8 ground 8 stair 0 box i 416..423 j 497..518
+CARVE t 173.767 by 8 ground 22 stair 0 box i 417..424 j 497..518
+CARVE t 173.833 by 8 ground 8 stair 0 box i 417..424 j 498..519
+CARVE t 173.900 by 8 ground 22 stair 0 box i 418..425 j 498..519
+CARVE t 173.933 by 8 ground 8 stair 0 box i 418..425 j 499..520
+CARVE t 174.000 by 8 ground 22 stair 0 box i 419..426 j 499..520
+CARVE t 174.033 by 8 ground 8 stair 0 box i 419..426 j 500..521
+CARVE t 174.100 by 8 ground 22 stair 0 box i 420..427 j 500..521
+CARVE t 174.167 by 8 ground 8 stair 0 box i 420..427 j 501..522
+CARVE t 174.233 by 8 ground 22 stair 0 box i 421..428 j 501..522
+CARVE t 174.267 by 8 ground 8 stair 0 box i 421..428 j 502..523
+CARVE t 174.333 by 8 ground 22 stair 0 box i 422..429 j 502..523
+CARVE t 174.367 by 8 ground 8 stair 0 box i 422..429 j 503..524
+CARVE t 174.433 by 8 ground 22 stair 0 box i 423..430 j 503..524
+CARVE t 174.500 by 8 ground 8 stair 0 box i 423..430 j 504..525
+CARVE t 174.567 by 8 ground 22 stair 0 box i 424..431 j 504..525
+CARVE t 174.600 by 8 ground 8 stair 0 box i 424..431 j 505..526
+CARVE t 174.667 by 8 ground 22 stair 0 box i 425..432 j 505..526
+CARVE t 174.700 by 8 ground 8 stair 0 box i 425..432 j 506..527
+CARVE t 174.767 by 8 ground 22 stair 0 box i 426..433 j 506..527
+CARVE t 174.833 by 8 ground 8 stair 0 box i 426..433 j 507..528
+CARVE t 174.900 by 8 ground 22 stair 0 box i 427..434 j 507..528
+CARVE t 174.933 by 8 ground 8 stair 0 box i 427..434 j 508..529
+CARVE t 175.000 by 8 ground 22 stair 0 box i 428..435 j 508..529
+CARVE t 175.033 by 8 ground 8 stair 0 box i 428..435 j 509..530
+CARVE t 175.100 by 8 ground 22 stair 0 box i 429..436 j 509..530
+CARVE t 175.167 by 8 ground 8 stair 0 box i 429..436 j 510..531
+CARVE t 175.233 by 8 ground 22 stair 0 box i 430..437 j 510..531
+CARVE t 175.267 by 8 ground 8 stair 0 box i 430..437 j 511..532
+CARVE t 175.333 by 8 ground 22 stair 0 box i 431..438 j 511..532
+CARVE t 175.367 by 8 ground 8 stair 0 box i 431..438 j 512..533
+CARVE t 175.433 by 8 ground 22 stair 0 box i 432..439 j 512..533
+CARVE t 175.500 by 8 ground 8 stair 0 box i 432..439 j 513..534
+CARVE t 175.567 by 8 ground 22 stair 0 box i 433..440 j 513..534
+CARVE t 175.600 by 8 ground 8 stair 0 box i 433..440 j 514..535
+CARVE t 175.667 by 8 ground 22 stair 0 box i 434..441 j 514..535
+CARVE t 175.700 by 8 ground 8 stair 0 box i 434..441 j 515..536
+CARVE t 175.767 by 8 ground 22 stair 0 box i 435..442 j 515..536
+CARVE t 175.833 by 8 ground 8 stair 0 box i 435..442 j 516..537
+CARVE t 175.900 by 8 ground 22 stair 0 box i 436..443 j 516..537
+CARVE t 175.933 by 8 ground 8 stair 0 box i 436..443 j 517..538
+CARVE t 176.000 by 8 ground 22 stair 0 box i 437..444 j 517..538
+CARVE t 176.033 by 8 ground 8 stair 0 box i 437..444 j 518..539
+CARVE t 176.100 by 8 ground 22 stair 0 box i 438..445 j 518..539
+CARVE t 176.167 by 8 ground 8 stair 0 box i 438..445 j 519..540
+CARVE t 176.233 by 8 ground 22 stair 0 box i 439..446 j 519..540
+CARVE t 176.267 by 8 ground 8 stair 0 box i 439..446 j 520..541
+CARVE t 176.333 by 8 ground 22 stair 0 box i 440..447 j 520..541
+CARVE t 176.367 by 8 ground 8 stair 0 box i 440..447 j 521..542
+CARVE t 176.433 by 8 ground 22 stair 0 box i 441..448 j 521..542
+CARVE t 176.500 by 8 ground 8 stair 0 box i 441..448 j 522..543
+CARVE t 176.567 by 8 ground 22 stair 0 box i 442..449 j 522..543
+CARVE t 176.600 by 8 ground 8 stair 0 box i 442..449 j 523..544
+CARVE t 176.667 by 8 ground 22 stair 0 box i 443..450 j 523..544
+CARVE t 176.700 by 8 ground 8 stair 0 box i 443..450 j 524..545
+CARVE t 176.767 by 8 ground 22 stair 0 box i 444..451 j 524..545
+CARVE t 176.833 by 8 ground 8 stair 0 box i 444..451 j 525..546
+CARVE t 176.900 by 8 ground 22 stair 0 box i 445..452 j 525..546
+CARVE t 176.933 by 8 ground 8 stair 0 box i 445..452 j 526..547
+CARVE t 177.000 by 8 ground 22 stair 0 box i 446..453 j 526..547
+CARVE t 177.033 by 8 ground 8 stair 0 box i 446..453 j 527..548
+CARVE t 177.100 by 8 ground 22 stair 0 box i 447..454 j 527..548
+CARVE t 177.167 by 8 ground 8 stair 0 box i 447..454 j 528..549
+CARVE t 177.233 by 8 ground 22 stair 0 box i 448..455 j 528..549
+CARVE t 177.267 by 8 ground 8 stair 0 box i 448..455 j 529..550
+CARVE t 177.333 by 8 ground 22 stair 0 box i 449..456 j 529..550
+CARVE t 177.367 by 8 ground 8 stair 0 box i 449..456 j 530..551
+CARVE t 177.433 by 8 ground 22 stair 0 box i 450..457 j 530..551
+CARVE t 177.500 by 8 ground 8 stair 0 box i 450..457 j 531..552
+CARVE t 177.567 by 8 ground 22 stair 0 box i 451..458 j 531..552
+CARVE t 177.600 by 8 ground 8 stair 0 box i 451..458 j 532..553
+CARVE t 177.667 by 8 ground 22 stair 0 box i 452..459 j 532..553
+CARVE t 177.700 by 8 ground 8 stair 0 box i 452..459 j 533..554
+CARVE t 177.767 by 8 ground 22 stair 0 box i 453..460 j 533..554
+CARVE t 177.833 by 8 ground 8 stair 0 box i 453..460 j 534..555
+CARVE t 177.900 by 8 ground 22 stair 0 box i 454..461 j 534..555
+CARVE t 177.933 by 8 ground 8 stair 0 box i 454..461 j 535..556
+CARVE t 178.000 by 8 ground 22 stair 0 box i 455..462 j 535..556
+CARVE t 178.033 by 8 ground 8 stair 0 box i 455..462 j 536..557
+CARVE t 178.100 by 8 ground 22 stair 0 box i 456..463 j 536..557
+CARVE t 178.167 by 8 ground 8 stair 0 box i 456..463 j 537..558
+CARVE t 178.233 by 8 ground 22 stair 0 box i 457..464 j 537..558
+CARVE t 178.267 by 8 ground 8 stair 0 box i 457..464 j 538..559
+CARVE t 178.333 by 8 ground 22 stair 0 box i 458..465 j 538..559
+CARVE t 178.367 by 8 ground 8 stair 0 box i 458..465 j 539..560
+CARVE t 178.433 by 8 ground 22 stair 0 box i 459..466 j 539..560
+CARVE t 178.500 by 8 ground 8 stair 0 box i 459..466 j 540..561
+CARVE t 178.567 by 8 ground 22 stair 0 box i 460..467 j 540..561
+CARVE t 178.600 by 8 ground 8 stair 0 box i 460..467 j 541..562
+CARVE t 178.667 by 8 ground 22 stair 0 box i 461..468 j 541..562
+CARVE t 178.700 by 8 ground 8 stair 0 box i 461..468 j 542..563
+CARVE t 178.767 by 8 ground 22 stair 0 box i 462..469 j 542..563
+CARVE t 178.833 by 8 ground 8 stair 0 box i 462..469 j 543..564
+CARVE t 178.900 by 8 ground 22 stair 0 box i 463..470 j 543..564
+CARVE t 178.933 by 8 ground 8 stair 0 box i 463..470 j 544..565
+CARVE t 179.000 by 8 ground 22 stair 0 box i 464..471 j 544..565
+CARVE t 179.033 by 8 ground 8 stair 0 box i 464..471 j 545..566
+CARVE t 179.100 by 8 ground 22 stair 0 box i 465..472 j 545..566
+CARVE t 179.167 by 8 ground 8 stair 0 box i 465..472 j 546..567
+CARVE t 179.233 by 8 ground 22 stair 0 box i 466..473 j 546..567
+CARVE t 179.267 by 8 ground 8 stair 0 box i 466..473 j 547..568
+CARVE t 179.333 by 8 ground 22 stair 0 box i 467..474 j 547..568
+CARVE t 179.367 by 8 ground 8 stair 0 box i 467..474 j 548..569
+CARVE t 179.433 by 8 ground 22 stair 0 box i 468..475 j 548..569
+CARVE t 179.500 by 8 ground 8 stair 0 box i 468..475 j 549..570
+CARVE t 179.567 by 8 ground 22 stair 0 box i 469..476 j 549..570
+CARVE t 179.600 by 8 ground 8 stair 0 box i 469..476 j 550..571
+CARVE t 179.667 by 8 ground 22 stair 0 box i 470..477 j 550..571
+CARVE t 179.700 by 8 ground 8 stair 0 box i 470..477 j 551..572
+STATE t 179.800 lem 8 slant -> walk at 470.9,572.0 dir 1 aim null bit true counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+GIVE t 184.633 lem 8 build at 364.2,470.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+GIVE t 184.800 lem 8 guard at 360.0,473.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+STATE t 186.133 lem 8 walk -> fall at 326.9,505.0 dir -1 aim null bit true counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+STATE t 186.833 lem 8 fall -> walk at 326.9,610.0 dir -1 aim null bit true counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+GIVE t 189.667 lem 8 build at 259.3,608.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+GIVE t 190.633 lem 8 tunnel at 234.7,611.0 state walk counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}
+STATE t 194.233 lem 8 walk -> exit at 143.7,611.0 dir -1 aim null bit true counts {"guard":0,"dig":0,"tunnel":0,"slant":0,"climb":0,"glide":0,"build":0}

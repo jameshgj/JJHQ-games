@@ -1,0 +1,13 @@
+level1 tries 50 games 10
+┌─────────────────────────┬─────┬─────┐
+│ (index)                 │ old │ new │
+├─────────────────────────┼─────┼─────┤
+│ right: refused, no wall │ 33  │ 33  │
+│ right: bored through    │ 14  │ 14  │
+│ refused, unclear place  │ 3   │ 3   │
+└─────────────────────────┴─────┴─────┘
+sills {}
+## refused, unclear place 3 
+    refused, unclear place | seed 1005 t51.58 lem 3 at 127.4,288 dir -1 | {"o":{"why":"fall","x":47.19518399999988,"y":267,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1006 t26.70 lem 1 at 252.7,304 dir 1 | {"o":{"why":"fall","x":347.84808000000373,"y":277,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1008 t40.50 lem 8 at 231.0,275 dir -1 | {"o":{"why":"fall","x":210.2038720000025,"y":272,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":1}

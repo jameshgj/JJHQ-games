@@ -1,0 +1,3 @@
+two-ways-down gives on a stair 1200 with ice in the bite 68 
+ this morning {"refused hard":54,"refused noWall":11,"refused nothing":3} 
+ snap3        {"refused hard":68}

@@ -1,0 +1,43 @@
+now level1 | taken, bored, but my test saw no wall | seed 1016 t15.55 lem 4 at 57.3,296 dir -1 | code null ground 738
+now level1 | taken, bored, but my test saw no wall | seed 1115 t35.75 lem 5 at 18.1,294 dir 1 | code null ground 170
+now level1 | taken, bored, but my test saw no wall | seed 1115 t47.45 lem 9 at 16.7,296 dir 1 | code null ground 230
+now level1 | given back | seed 1028 t15.20 lem 2 at 229.9,295 dir -1 | code null ground 0
+now level1 | PARTIAL | seed 1075 t14.57 lem 8 at 38.1,165 dir 1 | code null ground 239
+now level1 | REFUSED though a wall is in reach | seed 1078 t37.10 lem 0 at 38.1,272 dir -1 | code "noWall" ground 0
+now level1 | REFUSED though a wall is in reach | seed 1101 t49.85 lem 2 at 43.0,272 dir -1 | code "noWall" ground 0
+now level1 | REFUSED though a wall is in reach | seed 1108 t32.40 lem 2 at 230.3,276 dir 1 | code "noWall" ground 0
+now level1 | SLIVER | seed 1133 t35.90 lem 2 at 349.7,286 dir -1 | code null ground 55
+now long-way-round | REFUSED though a wall is in reach | seed 1042 t38.43 lem 7 at 282.2,343 dir 1 | code "hard" ground 0
+now long-way-round | REFUSED though a wall is in reach | seed 1103 t25.10 lem 9 at 313.3,324 dir -1 | code "noWall" ground 0
+now long-way-round | REFUSED though a wall is in reach | seed 1127 t32.00 lem 7 at 348.7,351 dir 1 | code "building" ground 0
+now long-way-round | REFUSED though a wall is in reach | seed 1149 t31.67 lem 9 at 173.4,288 dir -1 | code "noWall" ground 0
+now long-way-round | REFUSED though a wall is in reach | seed 1162 t47.40 lem 9 at 30.6,351 dir -1 | code "noWall" ground 0
+now long-way-round | refused at ice/stone, other words | seed 1064 t34.05 lem 8 at 303.1,360 dir 1 | code "nothing" ground 0
+now long-way-round | refused at ice/stone, other words | seed 1064 t39.85 lem 8 at 307.7,351 dir 1 | code "nothing" ground 0
+now long-way-round | refused at ice/stone, other words | seed 1107 t49.33 lem 6 at 333.5,351 dir 1 | code "nothing" ground 0
+now long-way-round | refused at ice/stone, other words | seed 1153 t21.97 lem 9 at 33.9,348 dir 1 | code "noWall" ground 0
+now long-way-round | refused at ice/stone, other words | seed 1153 t33.40 lem 9 at 310.6,327 dir 1 | code "nothing" ground 0
+now long-way-round | taken though ice/stone | seed 1202 t34.95 lem 5 at 332.2,465 dir -1 | code null ground 9
+now long-way-round | SLIVER | seed 1261 t45.20 lem 6 at 166.0,300 dir -1 | code null ground 158
+now home-before-dark | REFUSED though a wall is in reach | seed 1017 t21.93 lem 7 at 81.6,288 dir -1 | code "nothing" ground 0
+now home-before-dark | REFUSED though a wall is in reach | seed 1017 t26.87 lem 5 at 213.5,297 dir -1 | code "noWall" ground 0
+now home-before-dark | REFUSED though a wall is in reach | seed 1025 t14.65 lem 6 at 23.7,282 dir -1 | code "noWall" ground 0
+now home-before-dark | REFUSED though a wall is in reach | seed 1025 t16.50 lem 5 at 26.9,282 dir -1 | code "noWall" ground 0
+now home-before-dark | REFUSED though a wall is in reach | seed 1042 t43.50 lem 7 at 450.4,229 dir 1 | code "noWall" ground 0
+r8b level1 | taken, bored, but my test saw no wall | seed 1016 t15.55 lem 4 at 57.3,296 dir -1 | code null ground 738
+r8b level1 | taken, bored, but my test saw no wall | seed 1030 t21.97 lem 9 at 153.0,282 dir -1 | code null ground 590
+r8b level1 | taken, bored, but my test saw no wall | seed 1030 t23.70 lem 9 at 111.1,294 dir -1 | code null ground 590
+r8b level1 | taken, bored, but my test saw no wall | seed 1030 t26.40 lem 9 at 45.7,276 dir -1 | code null ground 590
+r8b level1 | taken, bored, but my test saw no wall | seed 1039 t25.30 lem 9 at 231.7,303 dir 1 | code null ground 265
+r8b level1 | given back | seed 1028 t15.20 lem 2 at 229.9,295 dir -1 | code null ground 0
+r8b level1 | given back | seed 1108 t32.40 lem 2 at 230.3,276 dir 1 | code null ground 0
+r8b level1 | PARTIAL | seed 1075 t14.57 lem 8 at 38.1,165 dir 1 | code null ground 239
+r8b level1 | SLIVER | seed 1133 t35.90 lem 2 at 349.7,286 dir -1 | code null ground 55
+r8b long-way-round | REFUSED though a wall is in reach | seed 1042 t38.43 lem 7 at 282.2,343 dir 1 | code "hard" ground 0
+r8b long-way-round | REFUSED though a wall is in reach | seed 1127 t32.00 lem 7 at 348.7,351 dir 1 | code "building" ground 0
+r8b home-before-dark | taken, bored, but my test saw no wall | seed 1028 t63.65 lem 8 at 320.0,440 dir 1 | code null ground 283
+r8b home-before-dark | taken, bored, but my test saw no wall | seed 1028 t66.80 lem 8 at 400.3,416 dir 1 | code null ground 283
+r8b home-before-dark | taken, bored, but my test saw no wall | seed 1151 t21.10 lem 8 at 35.2,264 dir -1 | code null ground 303
+r8b home-before-dark | taken, bored, but my test saw no wall | seed 1208 t28.75 lem 8 at 441.5,228 dir 1 | code null ground 313
+r8b home-before-dark | REFUSED though a wall is in reach | seed 1072 t31.47 lem 7 at 308.3,300 dir 1 | code "hard" ground 0
+r8b home-before-dark | REFUSED though a wall is in reach | seed 1167 t29.02 lem 5 at 438.3,440 dir -1 | code "hard" ground 0

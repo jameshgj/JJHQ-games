@@ -1,0 +1,5 @@
+stand-guard tries 500 seed 9
+this morning {"bored 400+":28,"refused nothing":89,"stopped by edge 190+":49,"refused noWall":307,"stopped by edge <190":4,"refused edge":23}
+snap3        {"bored 400+":29,"refused nothing":105,"stopped by edge 190+":56,"refused noWall":279,"stopped by edge <190":4,"refused edge":27}
+refused by getsIn alone; forced result {"SLIVER":1}
+   stopped by edge <190 4

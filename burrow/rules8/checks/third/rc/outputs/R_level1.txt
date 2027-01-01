@@ -1,0 +1,2 @@
+level1 tries 500 [morning,snap2,now,mend(of snap3),snap3] {"refused noWall":[131,131,131,131,132],"stopped by hard 190+":[79,79,79,79,79],"refused hard":[77,77,77,77,77],"bored 400+":[49,49,49,49,49],"stopped by edge 190+":[67,67,67,67,67],"small, out":[14,14,14,14,14],"stopped by hard <190":[32,32,32,32,32],"bored 190-399":[10,10,10,10,10],"stopped by edge <190":[19,19,19,19,19],"refused edge":[11,11,11,11,11],"refused nothing":[10,10,10,10,10],"THIN WALL OPENED, more beyond":[1,1,1,1,0]}
+  taken this morning, refused now: {}

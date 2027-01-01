@@ -1,0 +1,10 @@
+rooms tries 3000 seed 5
+this morning {"bored 400+":182,"refused nothing":1082,"small, out":456,"refused hard":127,"refused noWall":850,"SLIVER":94,"bored 190-399":130,"stopped by hard <190":27,"refused edge":10,"THIN WALL OPENED, more beyond":14,"SPENT ON NOTHING":1,"stopped by hard 190+":27}
+snap3        {"bored 400+":240,"refused nothing":719,"small, out":907,"refused hard":265,"refused noWall":587,"SLIVER":3,"stopped by hard 190+":42,"stopped by hard <190":40,"bored 190-399":159,"refused edge":10,"THIN WALL OPENED, more beyond":27,"stopped by edge 190+":1}
+refused by getsIn alone; forced result {"small, out":3,"SLIVER":352,"bored 190-399":28,"given back":1,"THIN WALL OPENED, more beyond":4}
+   REFUSED, forced: small, out 3
+   REFUSED, forced: bored 190-399 28
+   REFUSED NOW, this morning bored bored 190-399 12
+   SLIVER 3
+   stopped by hard <190 40
+   REFUSED, forced: THIN WALL OPENED, more beyond 4

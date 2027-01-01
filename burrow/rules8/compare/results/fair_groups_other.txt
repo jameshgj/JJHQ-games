@@ -1,0 +1,26 @@
+===== results/fair_r8b_on_mine.tagged.txt total 126 607 checks passed, 126 failed
+## 12 | R1, R3: a job that took no ground, because another had it first, comes back
+     FAIL: R1 heading 1: tunnel stopped by ice with nothing taken: back, and the reason stays (3/4, It never reached the wall, so the tunnel is given back.)
+     FAIL: R1 heading -1: slant stopped by ice with nothing taken: back, and the reason stays (3/4, It never reached the spot, so the slant is given back.)
+     FAIL: R1 heading -1, the floor dug from in front of it, under a lump before the first piece: the build comes back (3/4, Build: lays twelve twig steps, up and ahead.)
+## 32 | R2: the foot of a stair joins the ground its builder stands on
+     FAIL: R2 heading 1 at a sharp brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused)
+     FAIL: R2 half a unit short heading 1: one piece from column 160 to 176, got 162 to 176, builder at 170.5
+     FAIL: R2 a roof over the brink with just room under it heading -1: taken and joined
+## 8 | 2.6, R3: a stair, or a thin floor, is a floor to a tunneller
+     FAIL: R3 heading 1: through a wall on a floor 1 thick (x 116, y 100, 1260 cells left)
+     FAIL: R3 heading -1: through a wall on a floor 1 thick (x 204, y 100, 1260 cells left)
+     FAIL: R3 heading -1: through a wall on a floor 9 thick (x 204, y 100, 1260 cells left)
+## 74 | 2.6, R3: on a stair a Tunnel is for the wall the stair leads to
+     FAIL: R3 heading 1, a crack of 11 before the wall: through it, the stair whole, three follow: 24 of 24 wrong, -30::noWall | -23::noWall | -16::noWall
+     FAIL: R3 heading -1, a crack of 18: refused and kept: 5 of 24 wrong, 12:nothing not noWall | 33:nothing not noWall | 54:nothing not noWall
+     FAIL: R3 long-way-round 295.5,344 heading -1: a full tunnel from the top of the stair, noWall
+===== results/fair_now_on_mine.tagged.txt total 40 514 checks passed, 40 failed
+## 32 | R2: the foot of a stair joins the ground its builder stands on
+     FAIL: R2 heading 1 at a sharp brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused)
+     FAIL: R2 half a unit short heading 1: one piece from column 160 to 176, got 162 to 176, builder at 170.5
+     FAIL: R2 a roof over the brink with just room under it heading -1: taken and joined
+## 8 | 2.6, R3: a stair, or a thin floor, is a floor to a tunneller
+     FAIL: R3 heading 1: through a wall on a floor 1 thick (x 116, y 100, 1260 cells left)
+     FAIL: R3 heading -1: through a wall on a floor 1 thick (x 204, y 100, 1260 cells left)
+     FAIL: R3 heading -1: through a wall on a floor 9 thick (x 204, y 100, 1260 cells left)

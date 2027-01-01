@@ -1,0 +1,20 @@
+PROBE_P {"who":"guard","short":0.5,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":2,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":5,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":10,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":40,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"builder","short":0.5,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":2,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":5,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":10,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":40,"dir":1,"taken":false,"state":"walk","alive":true,"x":89.6,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"guard","short":0.5,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":2,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":5,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":10,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"guard","short":40,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":"Guard: stands still and turns the others back."}
+PROBE_P {"who":"builder","short":0.5,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":2,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":5,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":10,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}
+PROBE_P {"who":"builder","short":40,"dir":-1,"taken":false,"state":"walk","alive":true,"x":230.4,"y":91,"tunnelsLeft":4,"of":4,"groundCut":0,"stairAdded":0,"say":""}

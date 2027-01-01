@@ -1,0 +1,4 @@
+dig-down tries 500 seed 9
+this morning {"stopped by edge 190+":163,"refused noWall":179,"refused nothing":83,"refused hard":46,"refused edge":15,"bored 400+":9,"SLIVER":5}
+snap3        {"stopped by edge 190+":171,"refused noWall":155,"refused nothing":95,"refused hard":45,"refused edge":20,"bored 400+":14}
+refused by getsIn alone; forced result {}

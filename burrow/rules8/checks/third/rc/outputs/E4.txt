@@ -1,0 +1,71 @@
+O opened/through, - refused, s other. rows: walker this far before the wall; columns: wall 1..12 thick
+pit 8 from 4  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 8 from 15  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 8 from 22  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 8 from 26  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 8 from 60  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 13 from 4  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 13 from 15  morning Osssssssssss  snap2 Osssssssssss  snap3 Osssssssssss  heading left Osssssssssss
+pit 13 from 22  morning OOOsssssssss  snap2 OOOsssssssss  snap3 OOOsssssssss  heading left OOOsssssssss
+pit 13 from 26  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 13 from 60  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 16 from 4  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 16 from 15  morning Osssssssssss  snap2 Osssssssssss  snap3 Osssssssssss  heading left Osssssssssss
+pit 16 from 22  morning OOOsssssssss  snap2 OOOsssssssss  snap3 OOOsssssssss  heading left OOOsssssssss
+pit 16 from 26  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 16 from 60  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 18 from 4  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 18 from 15  morning Osssssssssss  snap2 Osssssssssss  snap3 Osssssssssss  heading left Osssssssssss
+pit 18 from 22  morning OOOsssssssss  snap2 OOOsssssssss  snap3 OOOsssssssss  heading left OOOsssssssss
+pit 18 from 26  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 18 from 60  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 24 from 4  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 24 from 15  morning Osssssssssss  snap2 Osssssssssss  snap3 Osssssssssss  heading left Osssssssssss
+pit 24 from 22  morning OOOsssssssss  snap2 OOOsssssssss  snap3 OOOsssssssss  heading left OOOsssssssss
+pit 24 from 26  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+pit 24 from 60  morning OOOOOOOOOOOO  snap2 OOOOOOOOOOOO  snap3 OOOOOOOOOOOO  heading left OOOOOOOOOOOO
+wall 2: small, out 42 | wall 2: small, out 42 | wall 2: small, out 42
+wall 3: small, out 63 | wall 3: small, out 63 | wall 3: small, out 63
+  76 .............................................xxxxx..............xxxxxxxxxxx
+  77 .............................................xxxxx..............xxxxxxxxxxx
+  78 .............................................xxxxx..............xxxxxxxxxxx
+  79 .............................................xxxxx..............xxxxxxxxxxx
+  80 .............................................xxxxx..............xxxxxxxxxxx
+  81 .............................................xxxxx..............xxxxxxxxxxx
+  82 .............................................xxxxx..............xxxxxxxxxxx
+  83 .............................................xxxxx..............xxxxxxxxxxx
+  84 .............................................xxxxx..............xxxxxxxxxxx
+  85 .............................................xxxxx..............xxxxxxxxxxx
+  86 .............................................xxxxx..............xxxxxxxxxxx
+  87 .............................................xxxxx..............xxxxxxxxxxx
+  88 .............................................xxxxx..............xxxxxxxxxxx
+  89 .............................................xxxxx..............xxxxxxxxxxx
+  90 .............................................xxxxx..............xxxxxxxxxxx
+  91 .............................................xxxxx..............xxxxxxxxxxx
+  92 .............................................xxxxx..............xxxxxxxxxxx
+  93 .............................................xxxxx..............xxxxxxxxxxx
+  94 .............................................xxxxx..............xxxxxxxxxxx
+  95 .............................................xxxxx..............xxxxxxxxxxx
+  96 .............................................xxxxx..............xxxxxxxxxxx
+  97 .............................................xxxxx..............xxxxxxxxxxx
+  98 .............................................xxxxx..............xxxxxxxxxxx
+  99 .....@.......................................xxxxx..............xxxxxxxxxxx
+ 100 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 101 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 102 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 103 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 104 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 105 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 106 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 107 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 108 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 109 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 110 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+ 111 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............xxxxxxxxxxx
+wall 5: small, out 105 | wall 5: small, out 105 | wall 5: small, out 105
+wall 7: small, out 147 | wall 7: small, out 147 | wall 7: small, out 147
+wall 8: small, out 168 | wall 8: small, out 168 | wall 8: small, out 168
+wall 9: small, out 189 | wall 9: small, out 189 | wall 9: small, out 189
+wall 10: bored 190-399 210 | wall 10: bored 190-399 210 | wall 10: bored 190-399 210
+stair, gap 0 OOOOOOssssss | OOOsssssssss | OOOsssssssss
+stair, gap 5 ------------ | OOOOOOOOOOOO | OOOOOOOOOOOO

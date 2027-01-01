@@ -1,0 +1,10 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 nothing but pieces 16 ahead when the wall goes, heading 1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 nothing but pieces 18 ahead when the wall goes, heading 1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 nothing but pieces 20 ahead when the wall goes, heading 1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 nothing but pieces 16 ahead when the wall goes, heading -1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 nothing but pieces 18 ahead when the wall goes, heading -1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 nothing but pieces 20 ahead when the wall goes, heading -1: given back (3/4, Tunnel: straight ahead through snow or soil.)
+random rooms: 136 of 400 taken (136 bored through, 0 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+1687 checks passed, 6 failed

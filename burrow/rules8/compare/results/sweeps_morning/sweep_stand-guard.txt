@@ -1,0 +1,19 @@
+stand-guard: need 8 of 10, jobs guard 2, tunnel 2; the demo: all (10 home)
+
+guard (guard): 35 tries
+  right  x 221-390  y 431..432  all
+  total: all 35
+
+tunnel (tunnel): 93 tries
+  right  x 170-331  y 422..432  refused: No wall ahead to tunnel.
+  right  x 236-240  y 427..428  early refused: No wall ahead to tunnel.
+  right  x 251-256  y 427..428  early refused: No wall ahead to tunnel.
+  right  x 225-225  y 428       early refused: No wall ahead to tunnel.
+  right  x 271-271  y 429       early refused: No wall ahead to tunnel.
+  right  x 291-295  y 432       early refused: No wall ahead to tunnel.
+  right  x 330-341  y 432..431  early refused: No wall ahead to tunnel.
+  right  x 335-391  y 432       not reached
+  right  x 315-315  y 433       early refused: No wall ahead to tunnel.
+  left   x 172-332  y 425..432  all
+  left   x 340-340  y 431       not reached
+  total: all 34, not reached 13, refused 46

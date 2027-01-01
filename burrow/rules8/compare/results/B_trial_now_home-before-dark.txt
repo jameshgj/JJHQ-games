@@ -1,0 +1,18 @@
+home-before-dark tries 50 games 36
+┌───────────────────────────────────┬─────┬─────┐
+│ (index)                           │ old │ new │
+├───────────────────────────────────┼─────┼─────┤
+│ right: refused, no wall           │ 41  │ 41  │
+│ refused, unclear place            │ 1   │ 1   │
+│ REFUSED though a wall is in reach │ 4   │ 4   │
+│ right: bored through              │ 3   │ 4   │
+│ SLIVER                            │ 1   │ 0   │
+└───────────────────────────────────┴─────┴─────┘
+sills {}
+## refused, unclear place 1 
+    refused, unclear place | seed 1016 t20.65 lem 9 at 29.2,282 dir -1 | {"o":{"why":"fall","x":23.147264000001094,"y":282,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+## REFUSED though a wall is in reach 4 
+    REFUSED though a wall is in reach | seed 1017 t21.93 lem 7 at 81.6,288 dir -1 | {"o":{"why":"fall","x":24.190912000001454,"y":273,"dir":-1,"want":"take","gap":9,"stair":true,"T":60,"face":14},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    REFUSED though a wall is in reach | seed 1017 t26.87 lem 5 at 213.5,297 dir -1 | {"o":{"why":"fall","x":24.26560000000147,"y":273,"dir":-1,"want":"take","gap":9,"stair":true,"T":60,"face":14},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    REFUSED though a wall is in reach | seed 1025 t14.65 lem 6 at 23.7,282 dir -1 | {"o":{"why":"fall","x":17.08204799999899,"y":282,"dir":-1,"want":"take","gap":6,"stair":true,"T":60,"face":10},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    REFUSED though a wall is in reach | seed 1025 t16.50 lem 5 at 26.9,282 dir -1 | {"o":{"why":"fall","x":17.131679999999733,"y":282,"dir":-1,"want":"take","gap":6,"stair":true,"T":60,"face":10},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}

@@ -18,6 +18,12 @@ it names (this morning's game, the game as merged) and put their paths into its 
   `rules_since_third_check.diff` (one comment); `rules_fair_new_checks_on_this_mornings_rules.txt` (which of today's
   checks fail on this morning's rules: 930).
 
+## compare/ (added last, 31 Dec 18:05 to 19:20)
+The row was dropped at 12:52 and given to job R8b while this chat worked on. `compare/` holds the side-by-side of four
+rule sets on today's levels (this morning's, `studio` at 724ef67, R8b's tip 0cf4507, this branch), run with the
+checkers' probes: its own `README.md` says what was run and how to run it on any other `rules.js`. The outcome is in
+the handoff note, "Beside R8b": R8b's rules are the better mend; nothing of this branch's game files is for merging.
+
 ## Scripts at the top of this folder
 The lead's:
 - `baseline.sh <label> [game]`: `rules_fair`, the ten sims, the First Snow sweep.
@@ -54,3 +60,6 @@ The builds, for reading the reports: first (floor, last piece, nothing for nothi
 narrow floor test), third (the dry run `getsIn`; ice in the bite on a stair), fourth and fifth (the dry run's judgement
 of a lost floor; `begin()` made simple again), sixth (the wall's face; room for a body). "snap2" to "snap6" in the
 checkers' files are snapshots of the second to sixth build; "pristine" is this morning's game.
+
+Git ignores folders named `out/` in this repository, so the probes' own `out/` folders are kept here as `outputs/`
+(`checks/second/outputs`, `checks/third/outputs`, `checks/third/rc/outputs`, `helpers/build4/recheck2/outputs`).

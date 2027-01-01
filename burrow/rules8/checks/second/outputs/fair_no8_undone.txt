@@ -1,0 +1,22 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+random rooms: 136 of 400 taken (136 bored through, 0 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading 1: taken and spent, got hard
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading 1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading 1: it ends beyond the wall face (x 183.8, face 200)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading 1: taken and spent, got hard
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading 1: it ends beyond the wall face (x 173.8, face 188)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading 1: taken and spent, got hard
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading 1: it ends beyond the wall face (x 171.8, face 188)
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading -1: taken and spent, got hard
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading -1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading -1: it ends beyond the wall face (x 136.2, face 120)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading -1: taken and spent, got hard
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading -1: it ends beyond the wall face (x 147.2, face 133)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading -1: taken and spent, got hard
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, )
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading -1: it ends beyond the wall face (x 149.2, face 133)
+1675 checks passed, 18 failed

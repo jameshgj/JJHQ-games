@@ -1,0 +1,410 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R3 and starts at the wall, x 4.3
+FAIL: R3 cuts through, spent exactly once
+FAIL: R3 and starts at the wall, x 316.0
+FAIL: R3 cuts through, spent exactly once
+FAIL: R3 it goes over the ledge and tunnels at the wall, x 4.3
+FAIL: R3 heading 1, off the high end of a stair: keeps the tunnel and starts at its wall (walk x 280 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading 1, through a stair: keeps the tunnel and starts at its wall (walk x 280 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading 1, a stair met from its high end, walked under: keeps the tunnel and starts at its wall (walk x 280 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading 1: up the stair to the wall itself: it tunnels there, y 70
+FAIL: R3 heading -1, off the high end of a stair: keeps the tunnel and starts at its wall (walk x 40 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading -1, through a stair: keeps the tunnel and starts at its wall (walk x 40 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading -1, a stair met from its high end, walked under: keeps the tunnel and starts at its wall (walk x 40 y 100, It never reached the wall, so the tunnel is given back.)
+FAIL: R3 heading -1: up the stair to the wall itself: it tunnels there, y 70
+FAIL: R8 flush, heading 1, given on a lower piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 flush, heading 1, given on a lower piece: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 flush, heading 1, given on the ground before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 flush, heading 1, given on the ground before the stair: it ends beyond the wall face (x 187.9, face 188)
+FAIL: R8 flush, heading -1, given on a lower piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 flush, heading -1, given on a lower piece: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 flush, heading -1, given on the ground before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 flush, heading -1, given on the ground before the stair: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 gap 1, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 1, heading 1, given on the top piece: it ends beyond the wall face (x 189.0, face 189)
+FAIL: R8 gap 1, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2352 steps fallen or turned
+FAIL: R8 gap 1, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 1, heading 1, given before the stair: it ends beyond the wall face (x 188.5, face 189)
+FAIL: R8 gap 1, heading 1, given before the stair: five more walk up and through, 0 of 5, 2352 steps fallen or turned
+FAIL: R8 gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 gap 3, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2376 steps fallen or turned
+FAIL: R8 gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.9, face 191)
+FAIL: R8 gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 2376 steps fallen or turned
+FAIL: R8 gap 5, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 5, heading 1, given on the top piece: it ends beyond the wall face (x 193.0, face 193)
+FAIL: R8 gap 5, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2378 steps fallen or turned
+FAIL: R8 gap 5, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 5, heading 1, given before the stair: it ends beyond the wall face (x 192.5, face 193)
+FAIL: R8 gap 5, heading 1, given before the stair: five more walk up and through, 0 of 5, 2378 steps fallen or turned
+FAIL: R8 gap 7, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 7, heading 1, given on the top piece: it ends beyond the wall face (x 195.0, face 195)
+FAIL: R8 gap 7, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2358 steps fallen or turned
+FAIL: R8 gap 7, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 7, heading 1, given before the stair: it ends beyond the wall face (x 194.9, face 195)
+FAIL: R8 gap 7, heading 1, given before the stair: five more walk up and through, 0 of 5, 2358 steps fallen or turned
+FAIL: R8 gap 9, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9, heading 1, given on the top piece: it ends beyond the wall face (x 197.0, face 197)
+FAIL: R8 gap 9, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 gap 9, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9, heading 1, given before the stair: it ends beyond the wall face (x 196.5, face 197)
+FAIL: R8 gap 9, heading 1, given before the stair: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 gap 10, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10, heading 1, given on the top piece: it ends beyond the wall face (x 198.0, face 198)
+FAIL: R8 gap 10, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2320 steps fallen or turned
+FAIL: R8 gap 10, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10, heading 1, given before the stair: it ends beyond the wall face (x 197.5, face 198)
+FAIL: R8 gap 10, heading 1, given before the stair: five more walk up and through, 0 of 5, 2320 steps fallen or turned
+FAIL: R8 gap 1, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 1, heading -1, given on the top piece: it ends beyond the wall face (x 132.0, face 132)
+FAIL: R8 gap 1, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2340 steps fallen or turned
+FAIL: R8 gap 1, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 1, heading -1, given before the stair: it ends beyond the wall face (x 132.0, face 132)
+FAIL: R8 gap 1, heading -1, given before the stair: five more walk up and through, 0 of 5, 2340 steps fallen or turned
+FAIL: R8 gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 gap 3, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2364 steps fallen or turned
+FAIL: R8 gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 3, heading -1, given before the stair: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 gap 3, heading -1, given before the stair: five more walk up and through, 0 of 5, 2364 steps fallen or turned
+FAIL: R8 gap 5, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 5, heading -1, given on the top piece: it ends beyond the wall face (x 128.0, face 128)
+FAIL: R8 gap 5, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+FAIL: R8 gap 5, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 5, heading -1, given before the stair: it ends beyond the wall face (x 128.0, face 128)
+FAIL: R8 gap 5, heading -1, given before the stair: five more walk up and through, 0 of 5, 2381 steps fallen or turned
+FAIL: R8 gap 7, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 7, heading -1, given on the top piece: it ends beyond the wall face (x 126.0, face 126)
+FAIL: R8 gap 7, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2370 steps fallen or turned
+FAIL: R8 gap 7, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 7, heading -1, given before the stair: it ends beyond the wall face (x 126.0, face 126)
+FAIL: R8 gap 7, heading -1, given before the stair: five more walk up and through, 0 of 5, 2370 steps fallen or turned
+FAIL: R8 gap 9, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9, heading -1, given on the top piece: it ends beyond the wall face (x 124.0, face 124)
+FAIL: R8 gap 9, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2346 steps fallen or turned
+FAIL: R8 gap 9, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9, heading -1, given before the stair: it ends beyond the wall face (x 124.0, face 124)
+FAIL: R8 gap 9, heading -1, given before the stair: five more walk up and through, 0 of 5, 2346 steps fallen or turned
+FAIL: R8 gap 10, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10, heading -1, given on the top piece: it ends beyond the wall face (x 123.0, face 123)
+FAIL: R8 gap 10, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 gap 10, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10, heading -1, given before the stair: it ends beyond the wall face (x 123.0, face 123)
+FAIL: R8 gap 10, heading -1, given before the stair: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 at the very end of the stair, heading 1: and it tunnels through
+FAIL: R8 at the very end of the stair, heading -1: and it tunnels through
+FAIL: R8 real stairs up to a wall, heading 1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 24 bad 75:gap 7:0 cells, 78:gap 4:0 cells, 81:gap 1:0 cells, 84:gap 8:0 cells
+FAIL: R8 real stairs up to a wall, heading -1: 26 stairs with gaps 0 1 2 3 4 5 6 7 8 9, all bored through; 24 bad 75:gap 8:0 cells, 78:gap 5:0 cells, 81:gap 2:0 cells, 84:gap 9:0 cells
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: it ends beyond the wall face (x 190.0, face 190)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading 1: five more walk up and through, 0 of 5, 2364 steps fallen or turned
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: it ends beyond the wall face (x 194.0, face 194)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading 1: five more walk up and through, 0 of 5, 2370 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: it ends beyond the wall face (x 198.0, face 198)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading 1: five more walk up and through, 0 of 5, 2320 steps fallen or turned
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading 1: five more walk up and through, 0 of 5, 2346 steps fallen or turned
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: it ends beyond the wall face (x 197.0, face 197)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading 1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: it ends beyond the wall face (x 190.0, face 190)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading 1: five more walk up and through, 0 of 5, 2364 steps fallen or turned
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: it ends beyond the wall face (x 194.0, face 194)
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading 1: five more walk up and through, 0 of 5, 2370 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: it ends beyond the wall face (x 198.0, face 198)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading 1: five more walk up and through, 0 of 5, 2320 steps fallen or turned
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: it ends beyond the wall face (x 195.0, face 195)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading 1: five more walk up and through, 0 of 5, 2358 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: it ends beyond the wall face (x 131.0, face 131)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 2, heading -1: five more walk up and through, 0 of 5, 2352 steps fallen or turned
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: it ends beyond the wall face (x 127.0, face 127)
+FAIL: R8 a wall with a foot 2 out and 1 down, a brow 0 out, gap 6, heading -1: five more walk up and through, 0 of 5, 2378 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: it ends beyond the wall face (x 123.0, face 123)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 0 out, gap 10, heading -1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall with a foot 3 out and 5 down, a brow 0 out, gap 8, heading -1: five more walk up and through, 0 of 5, 2358 steps fallen or turned
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: it ends beyond the wall face (x 124.0, face 124)
+FAIL: R8 a wall with a foot 4 out and 2 down, a brow 0 out, gap 9, heading -1: five more walk up and through, 0 of 5, 2346 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: it ends beyond the wall face (x 131.0, face 131)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 2, heading -1: five more walk up and through, 0 of 5, 2352 steps fallen or turned
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: it ends beyond the wall face (x 127.0, face 127)
+FAIL: R8 a wall with a foot 0 out and 1 down, a brow 2 out, gap 6, heading -1: five more walk up and through, 0 of 5, 2378 steps fallen or turned
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: it ends beyond the wall face (x 123.0, face 123)
+FAIL: R8 a wall with a foot 1 out and 1 down, a brow 1 out, gap 10, heading -1: five more walk up and through, 0 of 5, 2332 steps fallen or turned
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: it ends beyond the wall face (x 126.0, face 126)
+FAIL: R8 a wall with a foot 3 out and 4 down, a brow 3 out, gap 7, heading -1: five more walk up and through, 0 of 5, 2370 steps fallen or turned
+FAIL: R8 overhang, heading 1, given 20 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 overhang, heading 1, given 20 before it: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 overhang, heading 1, given 50 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 overhang, heading 1, given 50 before it: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 overhang, heading -1, given 20 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 overhang, heading -1, given 20 before it: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 overhang, heading -1, given 50 before it: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 overhang, heading -1, given 50 before it: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 a floor 11 thick, heading 1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a floor 11 thick, heading 1: it ends beyond the wall face (x 199.9, face 200)
+FAIL: R8 a floor 11 thick, heading -1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a floor 11 thick, heading -1: it ends beyond the wall face (x 120.0, face 120)
+FAIL: R8 a floor 5 thick and a wall 4 thick, heading 1, given 60 before it: taken, spent, and the wall is bored away (0 ground cells, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a floor 5 thick and a wall 4 thick, heading -1, given 60 before it: taken, spent, and the wall is bored away (0 ground cells, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0333: the whole wall is bored through (0 + 0 cells)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0333: none spent for nothing (0 spent, 0 cut ground)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0167: the whole wall is bored through (0 + 0 cells)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0167: none spent for nothing (0 spent, 0 cut ground)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0127: the whole wall is bored through (0 + 0 cells)
+FAIL: R8 5900532 from 312.86 and 320, steps of 0.0127: none spent for nothing (0 spent, 0 cut ground)
+FAIL: R8 the wall is turned to ice on its way to the stair end, heading 1: given back there (walk, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 the wall is turned to ice on its way to the stair end, heading -1: given back there (walk, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading 1, given before the stair: it ends beyond the wall face (x 187.9, face 188)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading 1, given before the stair: five more walk up and through, 0 of 5, 2260 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading 1, given before the stair: it ends beyond the wall face (x 187.9, face 188)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading 1, given before the stair: five more walk up and through, 0 of 5, 2186 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading 1, given before the stair: it ends beyond the wall face (x 187.9, face 188)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading 1, given before the stair: five more walk up and through, 0 of 5, 2036 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 0, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 0, heading 1, given before the stair: it ends beyond the wall face (x 187.9, face 188)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2224 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2148 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given on the top piece: five more walk up and through, 0 of 5, 1998 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given on the top piece: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given at the very end: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given at the very end: five more walk up and through, 0 of 5, 2224 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given at the very end: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given at the very end: five more walk up and through, 0 of 5, 2148 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given at the very end: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given at the very end: five more walk up and through, 0 of 5, 1998 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given at the very end: it ends beyond the wall face (x 191.0, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.9, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 2224 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.9, face 191)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 2148 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.9, face 191)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading 1, given before the stair: five more walk up and through, 0 of 5, 1998 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading 1, given before the stair: it ends beyond the wall face (x 190.9, face 191)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given on the top piece: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2160 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given on the top piece: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given on the top piece: five more walk up and through, 0 of 5, 2086 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given on the top piece: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given on the top piece: five more walk up and through, 0 of 5, 1936 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given on the top piece: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given at the very end: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given at the very end: five more walk up and through, 0 of 5, 2160 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given at the very end: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given at the very end: five more walk up and through, 0 of 5, 2086 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given at the very end: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given at the very end: five more walk up and through, 0 of 5, 1936 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given at the very end: it ends beyond the wall face (x 196.0, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given before the stair: it ends beyond the wall face (x 195.9, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading 1, given before the stair: five more walk up and through, 0 of 5, 2160 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given before the stair: it ends beyond the wall face (x 195.9, face 196)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading 1, given before the stair: five more walk up and through, 0 of 5, 2086 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given before the stair: it ends beyond the wall face (x 195.9, face 196)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading 1, given before the stair: five more walk up and through, 0 of 5, 1936 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading 1, given before the stair: it ends beyond the wall face (x 195.9, face 196)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading -1, given before the stair: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 0, heading -1, given before the stair: five more walk up and through, 0 of 5, 2274 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading -1, given before the stair: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 0, heading -1, given before the stair: five more walk up and through, 0 of 5, 2198 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading -1, given before the stair: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 0, heading -1, given before the stair: five more walk up and through, 0 of 5, 2048 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 0, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 0, heading -1, given before the stair: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2235 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2161 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2011 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given on the top piece: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given at the very end: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given at the very end: five more walk up and through, 0 of 5, 2235 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given at the very end: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given at the very end: five more walk up and through, 0 of 5, 2161 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given at the very end: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given at the very end: five more walk up and through, 0 of 5, 2011 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given at the very end: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given before the stair: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 3, heading -1, given before the stair: five more walk up and through, 0 of 5, 2235 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given before the stair: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 3, heading -1, given before the stair: five more walk up and through, 0 of 5, 2161 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given before the stair: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 3, heading -1, given before the stair: five more walk up and through, 0 of 5, 2011 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 3, heading -1, given before the stair: it ends beyond the wall face (x 130.0, face 130)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given on the top piece: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2174 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given on the top piece: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given on the top piece: five more walk up and through, 0 of 5, 2098 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given on the top piece: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given on the top piece: five more walk up and through, 0 of 5, 1948 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given on the top piece: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given on the top piece: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given at the very end: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given at the very end: five more walk up and through, 0 of 5, 2174 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given at the very end: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given at the very end: five more walk up and through, 0 of 5, 2098 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given at the very end: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given at the very end: five more walk up and through, 0 of 5, 1948 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given at the very end: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given at the very end: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given before the stair: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 3, 11 rows below the feet, gap 8, heading -1, given before the stair: five more walk up and through, 0 of 5, 2174 steps fallen or turned
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given before the stair: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 6, 11 rows below the feet, gap 8, heading -1, given before the stair: five more walk up and through, 0 of 5, 2098 steps fallen or turned
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given before the stair: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a wall cut back 12, 11 rows below the feet, gap 8, heading -1, given before the stair: five more walk up and through, 0 of 5, 1948 steps fallen or turned
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given before the stair: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a face leaning out 1 in 12, gap 8, heading -1, given before the stair: it ends beyond the wall face (x 125.0, face 125)
+FAIL: R8 a brim 1 out and 2 deep, gap 3, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 13 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 13 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 5 deep, gap 3, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 10 deep, gap 3, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 3, heading 1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 3, heading 1: all bored through (0)
+FAIL: R8 a brim 1 out and 2 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 38 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 38 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 5 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 10 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 8, heading 1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 8, heading 1: all bored through (0)
+FAIL: R8 a brim 3 out and 2 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 34 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 34 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 5 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 10 deep, gap 8, heading 1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 11 deep, gap 8, heading 1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 11 deep, gap 8, heading 1: all bored through (0)
+FAIL: R8 a brim 1 out and 2 deep, gap 3, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 13 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 13 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 5 deep, gap 3, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 10 deep, gap 3, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 3, heading -1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 10 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 3, heading -1: all bored through (0)
+FAIL: R8 a brim 1 out and 2 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 38 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 38 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 5 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 10 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 8, heading -1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 35 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 1 out and 11 deep, gap 8, heading -1: all bored through (0)
+FAIL: R8 a brim 3 out and 2 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 34 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 34 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 5 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 10 deep, gap 8, heading -1: refused and kept, or bored through (6 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 11 deep, gap 8, heading -1: refused and kept, or bored through (0 and 0; 0: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back. | 1: taken, 0 cells, 25 of new stair, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 a brim 3 out and 11 deep, gap 8, heading -1: all bored through (0)
+FAIL: R8 a real stair from 60 to a wall leaning out 0 in 12, heading 1: bored (0 cells)
+FAIL: R8 a real stair from 63 to a wall leaning out 0 in 12, heading 1: bored (0 cells)
+FAIL: R8 a real stair from 66 to a wall leaning out 0 in 12, heading 1: bored (0 cells)
+FAIL: R8 a real stair from 60 to a wall leaning out 0 in 12, heading -1: bored (0 cells)
+FAIL: R8 a real stair from 66 to a wall leaning out 0 in 12, heading -1: bored (0 cells)
+FAIL: R8 gap 6 and the stair lengthened by 6, heading 1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 6 and the stair lengthened by 3, heading 1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 6 and the stair lengthened by 3, heading 1: lays only what is still missing (0 cells)
+FAIL: R8 gap 9 and the stair lengthened by 5, heading 1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9 and the stair lengthened by 5, heading 1: lays only what is still missing (0 cells)
+FAIL: R8 gap 6 and the stair lengthened by 6, heading -1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 6 and the stair lengthened by 3, heading -1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 6 and the stair lengthened by 3, heading -1: lays only what is still missing (0 cells)
+FAIL: R8 gap 9 and the stair lengthened by 5, heading -1: walks on and tunnels there, spent once (0 cells, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9 and the stair lengthened by 5, heading -1: lays only what is still missing (0 cells)
+FAIL: R8 gap 9 and a builder adds to the stair, heading 1: walks on up it and tunnels there, spent once (0 cells, rows to -1, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10 and a builder adds to the stair, heading 1: walks on up it and tunnels there, spent once (0 cells, rows to -1, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 9 and a builder adds to the stair, heading -1: walks on up it and tunnels there, spent once (0 cells, rows to -1, 4/4, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 gap 10 and a builder adds to the stair, heading -1: walks on up it and tunnels there, spent once (0 cells, rows to -1, 4/4, It never reached the wall, so the tunnel is given back.)
+random rooms: 136 of 400 taken (3 bored through, 133 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+FAIL: R8 random rooms reach both boring and piece laying: 136 of 400 taken (3 bored through, 133 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+FAIL: R8 random rooms: no piece laid without boring, nothing changed by a refusal, 116 wrong: 5 (upright 0,0, gap 6, 0 cells); 12 (foot 8,4, gap 9, 0 cells); 16 (upright 0,0, gap 8, 0 cells); 22 (foot 6,4, gap 5, 0 cells)
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading 1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading 1: it ends beyond the wall face (x 199.5, face 200)
+FAIL: R8 ice above, 6 up on a stair that comes down to the wall, heading 1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 6 up on a stair that comes down to the wall, heading 1: it ends beyond the wall face (x 199.9, face 200)
+FAIL: R8 ice above, 9 up on a stair that comes down to the wall, heading 1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 9 up on a stair that comes down to the wall, heading 1: it ends beyond the wall face (x 199.5, face 200)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading 1: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading 1: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 an icy foot, snow above, given 19 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 19 before the wall on the stair, heading 1: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 an icy foot, snow above, given 21 before the wall on the stair, heading 1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 21 before the wall on the stair, heading 1: it ends beyond the wall face (x 188.0, face 188)
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading -1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 3 up on a stair that comes down to the wall, heading -1: it ends beyond the wall face (x 120.0, face 120)
+FAIL: R8 ice above, 6 up on a stair that comes down to the wall, heading -1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 6 up on a stair that comes down to the wall, heading -1: it ends beyond the wall face (x 120.0, face 120)
+FAIL: R8 ice above, 9 up on a stair that comes down to the wall, heading -1: a full tunnel at height 100 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 ice above, 9 up on a stair that comes down to the wall, heading -1: it ends beyond the wall face (x 120.0, face 120)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 15 before the wall on the stair, heading -1: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 17 before the wall on the stair, heading -1: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 an icy foot, snow above, given 19 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 19 before the wall on the stair, heading -1: it ends beyond the wall face (x 133.0, face 133)
+FAIL: R8 an icy foot, snow above, given 21 before the wall on the stair, heading -1: a full tunnel at height 64 (0 ground cells, rows 1000000000..-1, It never reached the wall, so the tunnel is given back.)
+FAIL: R8 an icy foot, snow above, given 21 before the wall on the stair, heading -1: it ends beyond the wall face (x 133.0, face 133)
+1287 checks passed, 406 failed

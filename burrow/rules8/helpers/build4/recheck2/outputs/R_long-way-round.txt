@@ -1,0 +1,2 @@
+long-way-round tries 500 [morning,snap2,now,mend(of snap3),snap3] {"refused noWall":[253,237,237,237,237],"refused hard":[103,117,115,115,115],"stopped by hard 190+":[21,21,21,21,21],"refused edge":[9,9,9,9,9],"stopped by hard <190":[7,7,7,7,7],"stopped by edge 190+":[31,31,31,31,31],"bored 400+":[39,39,41,41,41],"bored 190-399":[2,2,2,2,2],"refused nothing":[34,36,36,36,36],"stopped by edge <190":[1,1,1,1,1]}
+  taken this morning, refused now: {}

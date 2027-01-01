@@ -1,0 +1,43 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R2 heading 1 at a sharp brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading 1 at a sharp brink over water: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading 1 at a rounded brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading 1 at a rounded brink over water: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading 1 at a sharp brink over a pit: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading 1 at a sharp brink over a pit: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading 1 at a rounded brink over a pit: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading 1 at a rounded brink over a pit: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading -1 at a sharp brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading -1 at a sharp brink over water: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading -1 at a rounded brink over water: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading -1 at a rounded brink over water: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading -1 at a sharp brink over a pit: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading -1 at a sharp brink over a pit: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 heading -1 at a rounded brink over a pit: no empty column between the bank and the stair, 20 of 60 starts had one (0 refused) @@1142
+FAIL: R2 heading -1 at a rounded brink over a pit: three who follow walk on, lost 20, not over 60 @@1143
+FAIL: R2 half a unit short heading 1: one piece from column 160 to 176, got 162 to 176, builder at 170.5 @@1170
+FAIL: R2 a brink above a shallow pool heading 1: the follower does not walk into the water, lost 1 @@1185
+FAIL: R2 a second stair from the end of a stair heading 1 joins it: 20 of 30 left a hole @@1214
+FAIL: R2 and a walker goes up both heading 1: 20 did not @@1215
+FAIL: R2 a low roof over the brink heading 1: refused and kept, got taken @@1232
+FAIL: R2 a thin ledge at head height over the brink heading 1: refused and kept, got taken @@1233
+FAIL: R2 the same ledge, for a lemming that has used the pictured shaft heading 1: refused and kept, got taken @@1234
+FAIL: R2 a roof over the brink with just room under it heading 1: taken and joined @@1239
+FAIL: R2 half a unit short heading -1: one piece from column 143 to 159, got 143 to 157, builder at 149.5 @@1170
+FAIL: R2 a brink above a shallow pool heading -1: the follower does not walk into the water, lost 1 @@1185
+FAIL: R2 a second stair from the end of a stair heading -1 joins it: 20 of 30 left a hole @@1214
+FAIL: R2 and a walker goes up both heading -1: 20 did not @@1215
+FAIL: R2 a low roof over the brink heading -1: refused and kept, got taken @@1232
+FAIL: R2 a thin ledge at head height over the brink heading -1: refused and kept, got taken @@1233
+FAIL: R2 the same ledge, for a lemming that has used the pictured shaft heading -1: refused and kept, got taken @@1234
+FAIL: R2 a roof over the brink with just room under it heading -1: taken and joined @@1239
+FAIL: R3 heading 1: through a wall on a floor 1 thick (x 116, y 100, 1260 cells left) @@1584
+FAIL: R3 heading 1: through a wall on a floor 3 thick (x 116, y 100, 1260 cells left) @@1584
+FAIL: R3 heading 1: through a wall on a floor 6 thick (x 116, y 100, 1260 cells left) @@1584
+FAIL: R3 heading 1: through a wall on a floor 9 thick (x 116, y 100, 1260 cells left) @@1584
+FAIL: R3 heading -1: through a wall on a floor 1 thick (x 204, y 100, 1260 cells left) @@1584
+FAIL: R3 heading -1: through a wall on a floor 3 thick (x 204, y 100, 1260 cells left) @@1584
+FAIL: R3 heading -1: through a wall on a floor 6 thick (x 204, y 100, 1260 cells left) @@1584
+FAIL: R3 heading -1: through a wall on a floor 9 thick (x 204, y 100, 1260 cells left) @@1584
+514 checks passed, 40 failed

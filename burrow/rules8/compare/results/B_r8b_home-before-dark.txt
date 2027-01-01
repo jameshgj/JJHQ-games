@@ -1,0 +1,39 @@
+home-before-dark tries 700 games 291
+┌───────────────────────────────────────┬─────┬─────┐
+│ (index)                               │ old │ new │
+├───────────────────────────────────────┼─────┼─────┤
+│ right: refused, no wall               │ 549 │ 545 │
+│ refused, unclear place                │ 15  │ 7   │
+│ bored, unclear place                  │ 0   │ 8   │
+│ REFUSED though a wall is in reach     │ 40  │ 2   │
+│ right: bored through                  │ 58  │ 98  │
+│ taken, bored, but my test saw no wall │ 0   │ 4   │
+│ SLIVER                                │ 2   │ 0   │
+│ right: refused, ice/stone             │ 36  │ 36  │
+└───────────────────────────────────────┴─────┴─────┘
+sills {"gap null laid 12":7,"gap 9 laid 8":4,"gap 6 laid 6":6,"gap 7 laid 5":2,"gap 7 laid 7":2,"gap 8 laid 9":2,"gap 4 laid 3":4,"gap 3 laid 2":1,"gap 5 laid 3":1,"gap 2 laid 2":3,"gap 8 laid 7":3,"gap 5 laid 5":2,"gap null laid 13":1,"gap 4 laid 4":1,"gap 10 laid 9":1,"gap null laid 14":1,"gap 1 laid 1":2,"gap null laid 11":1,"gap 8 laid 8":1,"gap 6 laid 5":2,"gap null laid 10":2,"gap 10 laid 8":1}
+## bored, unclear place 8 
+    bored, unclear place | seed 1016 t20.65 lem 9 at 29.2,282 dir -1 | {"o":{"why":"fall","x":23.147264000001094,"y":282,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":260,"st":0,"bored":13,"x":8.695872000001154,"y":282,"sill":{"w":16,"new":60,"i0":11,"i1":26,"j0":282,"at":23.199344000001105,"cols":12},"stop":"edge","busy":0,"end":"walk"}
+    bored, unclear place | seed 1050 t19.47 lem 9 (ground) at 123.7,300 dir -1 | {"o":{"why":"fall","x":26.047296000001445,"y":276,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":280,"st":0,"bored":13,"x":9.087520000000653,"y":276,"sill":{"w":16,"new":60,"i0":14,"i1":29,"j0":276,"at":26.187520000000575,"cols":12},"stop":"edge","busy":2,"end":"walk"}
+    bored, unclear place | seed 1050 t22.92 lem 9 at 40.2,276 dir -1 | {"o":{"why":"fall","x":26.047296000001445,"y":276,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":280,"st":0,"bored":13,"x":9.068816000001549,"y":276,"sill":{"w":16,"new":60,"i0":14,"i1":29,"j0":276,"at":26.16881600000147,"cols":12},"stop":"edge","busy":0,"end":"walk"}
+    bored, unclear place | seed 1050 t29.45 lem 5 at 344.4,246 dir -1 | {"o":{"why":"fall","x":26.150800000001503,"y":276,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":280,"st":0,"bored":13,"x":9.122560000003741,"y":276,"sill":{"w":16,"new":60,"i0":14,"i1":29,"j0":276,"at":26.37256000000366,"cols":12},"stop":"edge","busy":1,"end":"walk"}
+    bored, unclear place | seed 1050 t32.77 lem 5 at 269.3,270 dir -1 | {"o":{"why":"fall","x":26.150800000001503,"y":276,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":280,"st":0,"bored":13,"x":9.091599999999312,"y":276,"sill":{"w":16,"new":60,"i0":14,"i1":29,"j0":276,"at":26.341599999999232,"cols":12},"stop":"edge","busy":1,"end":"walk"}
+    bored, unclear place | seed 1222 t30.00 lem 6 at 64.5,294 dir -1 | {"o":{"why":"fall","x":22.09791999999905,"y":285,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":248,"st":0,"bored":13,"x":8.73601599999905,"y":285,"sill":{"w":15,"new":55,"i0":11,"i1":25,"j0":285,"at":22.497663999999006,"cols":11},"stop":"edge","busy":0,"end":"walk"}
+    bored, unclear place | seed 1286 t28.50 lem 7 at 288.0,276 dir -1 | {"o":{"why":"fall","x":26.12155200000835,"y":264,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":303,"st":0,"bored":15,"x":8.693072000007215,"y":264,"sill":{"w":14,"new":50,"i0":16,"i1":29,"j0":264,"at":26.483328000007134,"cols":10},"stop":"edge","busy":0,"end":"walk"}
+    bored, unclear place | seed 1286 t35.35 lem 7 at 127.6,291 dir -1 | {"o":{"why":"fall","x":26.12155200000835,"y":264,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":null,"g":303,"st":0,"bored":15,"x":9.138112000007492,"y":264,"sill":{"w":14,"new":50,"i0":16,"i1":29,"j0":264,"at":26.088112000007413,"cols":10},"stop":"edge","busy":0,"end":"walk"}
+## taken, bored, but my test saw no wall 4 
+    taken, bored, but my test saw no wall | seed 1028 t63.65 lem 8 (ground) at 320.0,440 dir 1 | {"o":{"why":"fall","x":449.58476800000153,"y":404,"dir":1,"want":"none","gap":null,"stair":true,"T":0},"code":null,"g":283,"st":0,"bored":13,"x":471.3761119999941,"y":404,"sill":{"w":16,"new":60,"i0":446,"i1":461,"j0":404,"at":449.50124799999736,"cols":12},"stop":"edge","busy":0,"end":"walk"}
+    taken, bored, but my test saw no wall | seed 1028 t66.80 lem 8 at 400.3,416 dir 1 | {"o":{"why":"fall","x":449.58476800000153,"y":404,"dir":1,"want":"none","gap":null,"stair":true,"T":0},"code":null,"g":283,"st":0,"bored":13,"x":471.80027199999677,"y":404,"sill":{"w":16,"new":60,"i0":446,"i1":461,"j0":404,"at":449.80054399999995,"cols":12},"stop":"edge","busy":0,"end":"walk"}
+    taken, bored, but my test saw no wall | seed 1151 t21.10 lem 8 at 35.2,264 dir -1 | {"o":{"why":"fall","x":29.228127999999884,"y":264,"dir":-1,"want":"none","gap":null,"stair":true,"T":0},"code":null,"g":303,"st":0,"bored":15,"x":9.076223999999984,"y":264,"sill":{"w":17,"new":65,"i0":16,"i1":32,"j0":264,"at":29.176223999999877,"cols":13},"stop":"edge","busy":1,"end":"walk"}
+    taken, bored, but my test saw no wall | seed 1208 t28.75 lem 8 at 441.5,228 dir 1 | {"o":{"why":"fall","x":447.8853120000015,"y":228,"dir":1,"want":"none","gap":null,"stair":true,"T":0},"code":null,"g":313,"st":0,"bored":15,"x":471.76207999999775,"y":228,"sill":{"w":18,"new":70,"i0":444,"i1":461,"j0":228,"at":447.5123520000013,"cols":14},"stop":"edge","busy":0,"end":"walk"}
+## refused, unclear place 7 
+    refused, unclear place | seed 1046 t24.40 lem 2 at 264.8,273 dir 1 | {"o":{"why":"fall","x":301.75948800000515,"y":264,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1046 t29.60 lem 9 at 246.7,279 dir 1 | {"o":{"why":"fall","x":301.61867200000097,"y":264,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 1072 t60.53 lem 7 (ground) at 381.3,303 dir -1 | {"o":{"why":"fall","x":312.19735999999926,"y":288,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1095 t49.27 lem 8 at 299.4,263 dir 1 | {"o":{"why":"fall","x":417.9786880000122,"y":296,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 1212 t31.52 lem 9 at 339.6,258 dir -1 | {"o":{"why":"fall","x":333.1310880000093,"y":258,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":1}
+    refused, unclear place | seed 1237 t58.17 lem 5 at 310.8,267 dir -1 | {"o":{"why":"fall","x":304.3764800000028,"y":267,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1275 t29.92 lem 9 at 240.2,264 dir 1 | {"o":{"why":"fall","x":246.70488000000054,"y":264,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+## REFUSED though a wall is in reach 2 
+    REFUSED though a wall is in reach | seed 1072 t31.47 lem 7 (ground) at 308.3,300 dir 1 | {"o":{"why":"turn","x":461.6885280000054,"y":289,"dir":1,"want":"take","gap":0,"stair":false,"T":60,"face":462},"code":"hard","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    REFUSED though a wall is in reach | seed 1167 t29.02 lem 5 (ground) at 438.3,440 dir -1 | {"o":{"why":"turn","x":316.094560000002,"y":440,"dir":-1,"want":"take","gap":0,"stair":false,"T":30,"face":315},"code":"hard","g":0,"st":0,"sill":null,"stop":null,"busy":1}

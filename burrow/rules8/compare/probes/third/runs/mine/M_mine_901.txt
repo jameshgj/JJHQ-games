@@ -1,0 +1,19 @@
+tries 4000 seed 901
+morning {"opened":1931,"refused":1746,"SLIVER":224,"190-399 wall left":60,"400+":24,"opened a lump only":15}
+snap2 {"opened":1931,"refused":1746,"SLIVER":224,"190-399 wall left":60,"400+":24,"opened a lump only":15}
+snap3 {"refused":1684,"opened":2174,"SLIVER":19,"190-399 wall left":50,"opened a lump only":46,"400+":27}
+snap6 {"opened":2705,"refused":1160,"SLIVER":18,"190-399 wall left":26,"opened a lump only":64,"400+":27}
+snap6 sliver; morning was {"opened":2,"refused":9,"SLIVER":7}
+snap6 sliver; snap2 was {"opened":2,"refused":9,"SLIVER":7}
+snap6 sliver; snap3 was {"SLIVER":17,"refused":1}
+morning good, snap6 refused {"190-399 wall left":40,"opened stair":2}
+opened by snap2, snap6 refuses {"lean+":2}
+opened by snap3, snap6 refuses {"lean+":1}
+hang: (i) SLIVER 1
+lean+: (i) SLIVER 13
+lean+: REGR refused, snap2 opened 2
+lean+: REGR refused, snap3 opened 1
+lean: (i) SLIVER 3
+lip+: (i) SLIVER 1
+lip+: (i) opened a lump only 56
+lip: (i) opened a lump only 8

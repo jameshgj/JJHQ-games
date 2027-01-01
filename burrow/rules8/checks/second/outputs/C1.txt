@@ -1,0 +1,196 @@
+gap 0                                          old R | taken | ground -147 stair +0  | tunnels left 3 |  | 0:walk@150,70>
+gap 0                                          old L | taken | ground -1470 stair +0  | tunnels left 3 |  | 0:walk@107,70<
+gap 0                                          new R | taken | ground -1470 stair +0  | tunnels left 3 |  | 0:walk@212,70>
+gap 0                                          new L | taken | ground -1470 stair +0  | tunnels left 3 |  | 0:walk@107,70<
+gap 1                                          old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1                                          old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1                                          new R | taken | ground -1449 stair +5 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 1                                          new L | taken | ground -1449 stair +5 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 2                                          old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 2                                          old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 2                                          new R | taken | ground -1428 stair +10 piece15 | tunnels left 3 |  | 0:walk@213,70>
+gap 2                                          new L | taken | ground -1428 stair +10 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 5                                          old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 5                                          old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 5                                          new R | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+gap 5                                          new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 9                                          old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 9                                          old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 9                                          new R | taken | ground -1281 stair +45 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 9                                          new L | taken | ground -1281 stair +45 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 10                                         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 10                                         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 10                                         new R | taken | ground -1260 stair +50 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 10                                         new L | taken | ground -1260 stair +50 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 11                                         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 11                                         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 11                                         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 11                                         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 12                                         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 12                                         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 12                                         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 12                                         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 1 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 1 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 1 in 12 rows        new R | taken | ground -1470 stair +0  | tunnels left 3 |  | 0:walk@212,70>
+gap 0 face leans out over: 1 in 12 rows        new L | taken | ground -1470 stair +0  | tunnels left 3 |  | 0:walk@107,70<
+gap 0 face leans out over: 3 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 3 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 3 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 3 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 6 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 6 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 6 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 6 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 12 in 12 rows       old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 12 in 12 rows       old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 0 face leans out over: 12 in 12 rows       new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 0 face leans out over: 12 in 12 rows       new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 1 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 1 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 1 in 12 rows        new R | taken | ground -1449 stair +5 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 1 face leans out over: 1 in 12 rows        new L | taken | ground -1449 stair +5 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 1 face leans out over: 3 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 3 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 3 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 3 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 6 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 6 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 6 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 6 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 12 in 12 rows       old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 12 in 12 rows       old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 1 face leans out over: 12 in 12 rows       new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 1 face leans out over: 12 in 12 rows       new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 1 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 1 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 1 in 12 rows        new R | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 4 face leans out over: 1 in 12 rows        new L | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 4 face leans out over: 3 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 3 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 3 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 3 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 6 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 6 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 6 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 6 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 12 in 12 rows       old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 12 in 12 rows       old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4 face leans out over: 12 in 12 rows       new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4 face leans out over: 12 in 12 rows       new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 1 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 1 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 1 in 12 rows        new R | taken | ground -1302 stair +40 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 8 face leans out over: 1 in 12 rows        new L | taken | ground -1302 stair +40 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 8 face leans out over: 3 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 3 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 3 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 3 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 6 in 12 rows        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 6 in 12 rows        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 6 in 12 rows        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 6 in 12 rows        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 12 in 12 rows       old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 12 in 12 rows       old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 8 face leans out over: 12 in 12 rows       new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 8 face leans out over: 12 in 12 rows       new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 1 below the top         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 1 below the top         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 1 below the top         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 1 below the top         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 3 below the top         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 3 below the top         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 3 below the top         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 3 below the top         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 6 below the top         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 6 below the top         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 6 below the top         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 6 below the top         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 9 below the top         old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 9 below the top         old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 9 below the top         new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 9 below the top         new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 10 below the top        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 10 below the top        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 10 below the top        new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 10 below the top        new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 11 below the top        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 11 below the top        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 11 below the top        new R | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 4, wall is a block 11 below the top        new L | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 4, wall is a block 14 below the top        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 4, wall is a block 14 below the top        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 4, wall is a block 14 below the top        new R | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 4, wall is a block 14 below the top        new L | taken | ground -1386 stair +20 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 6, face leans back 1 in 12                 old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 6, face leans back 1 in 12                 old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 6, face leans back 1 in 12                 new R | taken | ground -1302 stair +35 piece15 | tunnels left 3 |  | 0:walk@212,70>
+gap 6, face leans back 1 in 12                 new L | taken | ground -1302 stair +35 piece15 | tunnels left 3 |  | 0:walk@108,70<
+gap 6, face leans back 3 in 12                 old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 6, face leans back 3 in 12                 old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 6, face leans back 3 in 12                 new R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+gap 6, face leans back 3 in 12                 new L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+gap 6, face leans back 6 in 12                 old R | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@212,60>
+gap 6, face leans back 6 in 12                 old L | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@108,60<
+gap 6, face leans back 6 in 12                 new R | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@212,60>
+gap 6, face leans back 6 in 12                 new L | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@108,60<
+gap 6, face leans back 12 in 12                old R | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@212,59>
+gap 6, face leans back 12 in 12                old L | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@108,59<
+gap 6, face leans back 12 in 12                new R | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@212,59>
+gap 6, face leans back 12 in 12                new L | taken | ground -1302 stair +0  | tunnels left 3 |  | 0:walk@108,59<
+water under the gap                            old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+water under the gap                            old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+water under the gap                            new R | taken | ground -1344 stair +30 piece15 | tunnels left 3 |  | 0:walk@212,70>
+water under the gap                            new L | taken | ground -1344 stair +30 piece15 | tunnels left 3 |  | 0:walk@108,70<
+deadly drop under the gap                      old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+deadly drop under the gap                      old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+deadly drop under the gap                      new R | taken | ground -1344 stair +30 piece15 | tunnels left 3 |  | 0:walk@212,70>
+deadly drop under the gap                      new L | taken | ground -1344 stair +30 piece15 | tunnels left 3 |  | 0:walk@108,70<
+hole at chest rows 60-64                       old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+hole at chest rows 60-64                       old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+hole at chest rows 60-64                       new R | taken | ground -476 stair +25 piece15 | tunnels left 3 |  | 0:walk@164,70>
+hole at chest rows 60-64                       new L | taken | ground -493 stair +25 piece15 | tunnels left 3 |  | 0:walk@156,70<
+hole at feet rows 64-70                        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+hole at feet rows 64-70                        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+hole at feet rows 64-70                        new R | taken | ground -975 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+hole at feet rows 64-70                        new L | taken | ground -975 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+hole at head 50-60                             old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+hole at head 50-60                             old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+hole at head 50-60                             new R | taken | ground -715 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+hole at head 50-60                             new L | taken | ground -715 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+wall 2 thick                                   old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+wall 2 thick                                   old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+wall 2 thick                                   new R | taken | ground -42 stair +25 piece15 | tunnels left 3 |  | 0:fall@157,70>
+wall 2 thick                                   new L | taken | ground -42 stair +25 piece15 | tunnels left 3 |  | 0:fall@163,70<
+wall snow face 6 then ice                      old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+wall snow face 6 then ice                      old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+wall snow face 6 then ice                      new R | refused hard | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+wall snow face 6 then ice                      new L | refused hard | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+wall snow face 9 then ice                      old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+wall snow face 9 then ice                      old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+wall snow face 9 then ice                      new R | taken | ground -189 stair +25 piece15,stop hard | tunnels left 3 | Ice and stone cannot be dug. | 0:walk@157,70>
+wall snow face 9 then ice                      new L | taken | ground -189 stair +25 piece15,stop hard | tunnels left 3 | Ice and stone cannot be dug. | 0:walk@163,70<
+wall snow face 25 then ice                     old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+wall snow face 25 then ice                     old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+wall snow face 25 then ice                     new R | taken | ground -525 stair +25 piece15,stop hard | tunnels left 3 | Ice and stone cannot be dug. | 0:walk@173,70>
+wall snow face 25 then ice                     new L | taken | ground -525 stair +25 piece15,stop hard | tunnels left 3 | Ice and stone cannot be dug. | 0:walk@147,70<
+ice below the feet only                        old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+ice below the feet only                        old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+ice below the feet only                        new R | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+ice below the feet only                        new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+low roof over the end (18 up)                  old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+low roof over the end (18 up)                  old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+low roof over the end (18 up)                  new R | taken | ground -1368 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+low roof over the end (18 up)                  new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+low roof over the end (16 up)                  old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+low roof over the end (16 up)                  old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+low roof over the end (16 up)                  new R | taken | ground -1370 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+low roof over the end (16 up)                  new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+low roof over the gap only (14 up)             old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+low roof over the gap only (14 up)             old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+low roof over the gap only (14 up)             new R | taken | ground -1372 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+low roof over the gap only (14 up)             new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<
+low roof over the gap only (10 up)             old R | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@120,70>
+low roof over the gap only (10 up)             old L | refused noWall | ground -0 stair +0  | tunnels left 4 |  | 0:walk@200,70<
+low roof over the gap only (10 up)             new R | taken | ground -1376 stair +25 piece15 | tunnels left 3 |  | 0:walk@213,70>
+low roof over the gap only (10 up)             new L | taken | ground -1365 stair +25 piece15 | tunnels left 3 |  | 0:walk@108,70<

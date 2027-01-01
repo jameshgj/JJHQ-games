@@ -1,0 +1,6 @@
+home-before-dark tries 1200 seed 9
+this morning {"stopped by edge 190+":315,"refused nothing":217,"refused hard":221,"refused noWall":372,"SLIVER":15,"bored 400+":47,"stopped by edge <190":5,"stopped by hard <190":4,"refused edge":4}
+snap3        {"stopped by edge 190+":377,"refused nothing":226,"refused hard":224,"refused noWall":300,"bored 400+":60,"stopped by edge <190":5,"stopped by hard <190":4,"refused edge":4}
+refused by getsIn alone; forced result {"SLIVER":34}
+   stopped by edge <190 5
+   stopped by hard <190 4

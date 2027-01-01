@@ -1,0 +1,2 @@
+soft-landing tries 450 [morning,snap2,now,mend(of snap3),snap3] {"refused noWall":[94,94,94,94,96],"bored 400+":[62,62,62,62,62],"stopped by edge 190+":[124,125,125,125,125],"stopped by hard 190+":[57,57,57,57,57],"refused nothing":[13,13,13,13,13],"refused hard":[72,72,72,72,72],"small, out":[5,5,5,5,3],"SLIVER":[1,0,0,0,0],"stopped by hard <190":[17,17,17,17,17],"refused edge":[1,1,1,1,1],"bored 190-399":[3,3,3,3,3],"stopped by edge <190":[1,1,1,1,1]}
+  taken this morning, refused now: {}

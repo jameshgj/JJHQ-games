@@ -1,0 +1,2 @@
+two-ways-down tries 500 [morning,snap2,now,mend(of snap3),snap3] {"refused noWall":[290,285,286,286,286],"refused edge":[15,17,17,17,17],"stopped by edge 190+":[56,57,57,57,57],"refused hard":[27,27,27,27,27],"bored 400+":[29,29,29,29,29],"stopped by hard 190+":[42,42,42,42,42],"refused nothing":[39,41,42,42,42],"SLIVER":[2,2,0,0,0]}
+  taken this morning, refused now: {"SLIVER  -> refused noWall (mend refused noWall)":1}

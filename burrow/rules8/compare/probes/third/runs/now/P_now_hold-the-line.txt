@@ -1,0 +1,5 @@
+hold-the-line tries 500 seed 9
+this morning {"refused noWall":350,"refused nothing":97,"stopped by edge 190+":29,"refused hard":3,"refused edge":15,"stopped by edge <190":6}
+snap3        {"refused noWall":329,"refused nothing":114,"stopped by edge 190+":29,"refused hard":3,"refused edge":19,"stopped by edge <190":6}
+refused by getsIn alone; forced result {}
+   stopped by edge <190 6

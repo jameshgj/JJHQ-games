@@ -1,0 +1,2 @@
+dig-down tries 450 [morning,snap2,now,mend(of snap3),snap3] {"stopped by edge 190+":[120,123,123,123,123],"refused hard":[123,123,123,123,123],"refused noWall":[137,129,129,129,129],"refused nothing":[49,49,49,49,49],"stopped by hard 190+":[6,6,6,6,6],"bored 400+":[7,12,12,12,12],"refused edge":[2,2,2,2,2],"stopped by hard <190":[2,2,2,2,2],"stopped by edge <190":[2,2,2,2,2],"bored 190-399":[2,2,2,2,2]}
+  taken this morning, refused now: {}

@@ -1,0 +1,13 @@
+long-way-round tries 700 {"probe slip: build":25,"probe slip: guard":5,"probe slip: slant":2}
+┌───────────────────────────────────┬─────┬───────┬───────┐
+│ (index)                           │ old │ snap2 │ snap3 │
+├───────────────────────────────────┼─────┼───────┼───────┤
+│ right: refused, no wall           │ 407 │ 407   │ 407   │
+│ refused, unclear place            │ 62  │ 58    │ 62    │
+│ right: refused, ice/stone         │ 78  │ 97    │ 97    │
+│ right: bored through              │ 62  │ 68    │ 90    │
+│ bored, unclear place              │ 0   │ 3     │ 0     │
+│ REFUSED though a wall is in reach │ 37  │ 28    │ 9     │
+│ refused at ice/stone, other words │ 22  │ 3     │ 3     │
+│ SLIVER                            │ 0   │ 4     │ 0     │
+└───────────────────────────────────┴─────┴───────┴───────┘

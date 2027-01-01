@@ -1,0 +1,5 @@
+stand-guard seed 17 exit 0 49 s
+long-way-round seed 17 exit 1 55 s
+home-before-dark seed 17 exit 1 101 s
+two-ways-down seed 17 exit 1 249 s
+ALL

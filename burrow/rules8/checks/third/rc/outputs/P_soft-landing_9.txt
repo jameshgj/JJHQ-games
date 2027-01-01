@@ -1,0 +1,5 @@
+soft-landing tries 500 seed 9
+this morning {"refused noWall":260,"refused nothing":82,"stopped by edge 190+":144,"stopped by edge <190":2,"refused edge":11,"SLIVER":1}
+snap3        {"refused noWall":231,"refused nothing":96,"stopped by edge 190+":160,"stopped by edge <190":2,"refused edge":11}
+refused by getsIn alone; forced result {"SLIVER":5}
+   stopped by edge <190 2

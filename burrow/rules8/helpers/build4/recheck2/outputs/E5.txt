@@ -1,0 +1,18 @@
+gap 3 builder from 140 pieces undefined  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 3 builder from 130 pieces 1  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 3 builder from 120 pieces 2  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 3 builder from 110 pieces 3  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 3 builder from 100 pieces 4  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 3 builder from 90 pieces 5  | left its aim at 153,70 | tunnels left 3 cells 1617  
+gap 6 builder from 140 pieces undefined  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 6 builder from 130 pieces 1  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 6 builder from 120 pieces 2  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 6 builder from 110 pieces 3  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 6 builder from 100 pieces 4  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 6 builder from 90 pieces 5  | left its aim at 156,70 | tunnels left 3 cells 1554  
+gap 10 builder from 140 pieces 1  | left its aim at 150,67 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN
+gap 10 builder from 130 pieces 2  | left its aim at 150,64 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN
+gap 10 builder from 120 pieces 3  | left its aim at 150,61 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN
+gap 10 builder from 110 pieces 4  | left its aim at 150,58 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN
+gap 10 builder from 100 pieces 5  | left its aim at 150,55 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN
+gap 10 builder from 90 pieces 6  | left its aim at 150,52 | tunnels left 3 cells 0 Tunnel: straight ahead through snow or soil.  given again there: TAKEN

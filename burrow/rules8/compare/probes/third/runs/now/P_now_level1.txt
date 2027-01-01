@@ -1,0 +1,5 @@
+level1 tries 1200 seed 9
+this morning {"small, out":3,"refused nothing":203,"refused noWall":650,"stopped by edge 190+":239,"refused edge":31,"stopped by hard 190+":71,"stopped by edge <190":2,"SLIVER":1}
+snap3        {"stopped by edge 190+":243,"refused nothing":245,"refused noWall":606,"refused edge":33,"stopped by hard 190+":71,"stopped by edge <190":2}
+refused by getsIn alone; forced result {}
+   stopped by edge <190 2

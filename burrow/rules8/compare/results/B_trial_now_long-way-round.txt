@@ -1,0 +1,15 @@
+long-way-round tries 50 games 37
+┌───────────────────────────────────┬─────┬─────┐
+│ (index)                           │ old │ new │
+├───────────────────────────────────┼─────┼─────┤
+│ right: refused, no wall           │ 36  │ 36  │
+│ refused, unclear place            │ 3   │ 3   │
+│ right: refused, ice/stone         │ 7   │ 8   │
+│ right: bored through              │ 3   │ 3   │
+│ refused at ice/stone, other words │ 1   │ 0   │
+└───────────────────────────────────┴─────┴─────┘
+sills {}
+## refused, unclear place 3 
+    refused, unclear place | seed 1007 t20.15 lem 6 at 234.9,336 dir -1 | {"o":{"why":"fall","x":158.3288959999959,"y":333,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1035 t60.97 lem 8 at 280.2,324 dir 1 | {"o":{"why":"fall","x":325.66262400000124,"y":324,"dir":1,"want":"messy","gap":null,"stair":true,"T":0},"code":"nothing","g":0,"st":0,"sill":null,"stop":null,"busy":0}
+    refused, unclear place | seed 1037 t14.75 lem 7 at 155.2,342 dir -1 | {"o":{"why":"fall","x":149.3430239999992,"y":342,"dir":-1,"want":"messy","gap":null,"stair":true,"T":0},"code":"noWall","g":0,"st":0,"sill":null,"stop":null,"busy":0}

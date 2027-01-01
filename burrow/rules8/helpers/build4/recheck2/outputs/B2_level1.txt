@@ -1,0 +1,11 @@
+level1 tries 700 {}
+┌───────────────────────────────────────┬─────┬───────┬───────┐
+│ (index)                               │ old │ snap2 │ snap3 │
+├───────────────────────────────────────┼─────┼───────┼───────┤
+│ right: refused, no wall               │ 511 │ 511   │ 511   │
+│ right: bored through                  │ 167 │ 169   │ 166   │
+│ refused, unclear place                │ 16  │ 16    │ 16    │
+│ taken, bored, but my test saw no wall │ 1   │ 1     │ 1     │
+│ REFUSED though a wall is in reach     │ 2   │ 0     │ 0     │
+│ given back                            │ 3   │ 3     │ 6     │
+└───────────────────────────────────────┴─────┴───────┴───────┘

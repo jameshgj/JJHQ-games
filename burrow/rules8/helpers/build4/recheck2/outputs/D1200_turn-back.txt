@@ -1,0 +1,3 @@
+turn-back gives on a stair 1200 with ice in the bite 11 
+ this morning {"refused hard":7,"refused nothing":2,"refused noWall":2} 
+ snap3        {"refused hard":8,"stopped by edge 190+":3}

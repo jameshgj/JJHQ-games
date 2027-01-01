@@ -1,0 +1,4 @@
+two-ways-down: 1000 games, won 213, lost 30, stuck at 400 s 757 (passed 213, finish() 23); 59722 actions (5641 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 29
+  refusals: nobody 418, hard 2622, noWall 3398, none 32556, climb 1025, digging 485, headingTunnel 143, falling 171, over 282, glider 277, edge 181, gone 280, job 213, heading 35, leaving 7
+  FAIL a spent Dig, Tunnel or Slant removed no ground in 29 games; shortest: seed 1700685 at 51.7 s: tunnel given at 175,580, lemming 0
+    actions (7): [[191,9.55,"give",0,"dig"],[454,22.7,"give",1,"dig"],[857,42.85,"give",0,"tunnel"],[918,45.9,"give",4,"glide"],[918,45.9,"give",2,"glide"],[918,45.9,"give",2,"tunnel"],[993,49.65,"give",2,"dig"]]

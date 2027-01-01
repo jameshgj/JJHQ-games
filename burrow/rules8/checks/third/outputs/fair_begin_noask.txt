@@ -1,0 +1,28 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 a guard 0.5 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 0.5 short of the stair end, heading 1: no piece laid, nothing cut (61 events, 42 ground)
+FAIL: R8 a guard 2 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 2 short of the stair end, heading 1: no piece laid, nothing cut (72 events, 42 ground)
+FAIL: R8 a guard 5 short of the stair end, heading 1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 5 short of the stair end, heading 1: no piece laid, nothing cut (90 events, 42 ground)
+FAIL: R8 a builder 0.5 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 0.5 short of the stair end, heading 1: no piece laid, nothing cut (61 events, 42 ground)
+FAIL: R8 a builder 2 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 2 short of the stair end, heading 1: no piece laid, nothing cut (72 events, 42 ground)
+FAIL: R8 a builder 5 short of the stair end, heading 1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 5 short of the stair end, heading 1: no piece laid, nothing cut (90 events, 42 ground)
+FAIL: R8 a guard 0.5 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 0.5 short of the stair end, heading -1: no piece laid, nothing cut (60 events, 42 ground)
+FAIL: R8 a guard 2 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 2 short of the stair end, heading -1: no piece laid, nothing cut (70 events, 42 ground)
+FAIL: R8 a guard 5 short of the stair end, heading -1: given back (tunnel, 3/4, Guard: stands still and turns the others back.)
+FAIL: R8 a guard 5 short of the stair end, heading -1: no piece laid, nothing cut (92 events, 42 ground)
+FAIL: R8 a builder 0.5 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 0.5 short of the stair end, heading -1: no piece laid, nothing cut (60 events, 42 ground)
+FAIL: R8 a builder 2 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 2 short of the stair end, heading -1: no piece laid, nothing cut (70 events, 42 ground)
+FAIL: R8 a builder 5 short of the stair end, heading -1: given back (tunnel, 3/4, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a builder 5 short of the stair end, heading -1: no piece laid, nothing cut (92 events, 42 ground)
+random rooms: 136 of 400 taken (136 bored through, 0 given back, a piece laid in 116), refused nothing 150, noWall 43, hard 71
+2061 checks passed, 24 failed

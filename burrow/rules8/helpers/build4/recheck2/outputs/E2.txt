@@ -1,0 +1,108 @@
+thin floor 6 deep, wall 40 thick on it 
+      spent 147 cells, began 160, fall at 160,100
+      spent 147 cells, began 160, fall at 160,100
+      refused noWall
+thin floor 6 deep, wall 2 thick on it, open beyond 
+      spent 42 cells, began 160, fall at 160,100
+      spent 42 cells, began 160, fall at 160,100
+      spent 42 cells, began 160, fall at 160,100
+thin floor 6 deep, wall 5 thick on it, open beyond 
+      spent 105 cells, began 160, fall at 160,100
+      spent 105 cells, began 160, fall at 160,100
+      spent 105 cells, began 160, fall at 160,100
+thin floor 6 deep, wall 7 thick on it, open beyond 
+      spent 147 cells, began 160, fall at 160,100
+      spent 147 cells, began 160, fall at 160,100
+      refused noWall
+thin floor 6 deep, wall 9 thick on it, open beyond 
+      spent 147 cells, began 160, fall at 160,100
+      spent 147 cells, began 160, fall at 160,100
+      refused noWall
+thin floor 6 deep, two walls 3 thick, 6 apart 
+      spent 63 cells, began 160, fall at 160,100
+      spent 63 cells, began 160, fall at 160,100
+      spent 63 cells, began 160, fall at 160,100
+thin floor 6 deep, wall 3 thick, low roof 24 up beyond 
+      spent 63 cells, began 160, fall at 160,100
+      spent 63 cells, began 160, fall at 160,100
+      spent 63 cells, began 160, fall at 160,100
+thick floor, wall 2 thick, pit 14 wide, snow beyond 
+      spent 42 cells, began 160, fall at 162,100
+      spent 42 cells, began 160, fall at 162,100
+      spent 42 cells, began 160, fall at 162,100
+thick floor, wall 3 thick, pit 14 wide, snow beyond 
+      spent 63 cells, began 160, fall at 163,100
+      spent 63 cells, began 160, fall at 163,100
+      spent 63 cells, began 160, fall at 163,100
+lump hanging 9 above (rows 85..90) then thick wall 60 on 
+      spent 110 cells, began 130, walk at 139,100
+      spent 110 cells, began 130, walk at 139,100
+      spent 110 cells, began 130, walk at 139,100
+snow curtain hanging to 6 above the floor, 4 thick, then open 
+      spent 60 cells, began 130, walk at 139,100
+      spent 60 cells, began 130, walk at 139,100
+      spent 60 cells, began 130, walk at 139,100
+snow curtain to 6 above over a hole, wall 40 on 
+      spent 60 cells, began 130, walk at 139,100
+      spent 60 cells, began 130, walk at 139,100
+      spent 60 cells, began 130, walk at 139,100
+wall 20 ahead, half its foot cut away (floor lost in 4) 
+      spent 252 cells, began 130, fall at 154,100
+      spent 252 cells, began 130, fall at 154,100
+      spent 252 cells, began 130, fall at 154,100
+ditto but floor lost in 8 
+      spent 336 cells, began 130, fall at 158,100
+      spent 336 cells, began 130, fall at 158,100
+      spent 336 cells, began 130, fall at 158,100
+snow skin 1 thick on ice 
+      refused hard
+      refused hard
+      refused hard
+snow skin 3 thick on ice 
+      refused hard
+      refused hard
+      refused hard
+tunnel begun on plain ground, comes out on to a stair, wall further on 
+      spent 630 cells, began 160, walk at 182,100
+      spent 630 cells, began 160, walk at 182,100
+      spent 630 cells, began 160, walk at 182,100
+ground walker: ice low in its bite, way leads down a slope to a snow wall 
+      spent 1260 cells, began 180, walk at 232,120
+      spent 1260 cells, began 180, walk at 232,120
+      spent 1260 cells, began 180, walk at 232,120
+ditto on a stair 
+      refused hard
+      refused hard
+      spent 1260 cells, began 180, walk at 232,120
+8: ice block 20 above its feet, way flat on the stair to a snow wall 
+      refused hard
+      refused hard
+      spent 1260 cells, began 150, walk at 202,100
+8: same, wall of ice 
+      refused hard
+      refused hard
+      refused hard
+8: same, wall snow 2 thick over ice 
+      refused hard
+      refused hard
+      refused hard
+8: same, a drop, no wall 
+      refused hard
+      refused hard
+      refused hard
+8: same, wall across a gap of 6 
+      refused hard
+      refused hard
+      spent 1134 cells, began 156, walk at 202,100
+8: same, wall across a gap of 12 
+      refused hard
+      refused hard
+      refused hard
+8: same, a guard before the snow wall 
+      refused hard
+      refused hard
+      refused hard
+8: ice wall 3 ahead under its feet to 5 up, snow above, at the wall already 
+      refused hard
+      refused hard
+      refused hard

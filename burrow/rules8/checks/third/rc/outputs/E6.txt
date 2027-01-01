@@ -1,0 +1,17 @@
+begun on plain ground, inside the wall its floor becomes a stair laid over a cavity 30 wide
+    morning taken cells 798 left 3 fall 190,100 
+    snap2 taken cells 2730 left 3 walk 282,100 
+    snap3 taken cells 2730 left 3 walk 282,100 
+a wall taken away meanwhile (dug by others), a second wall 80 further on, no stair
+    morning taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+    snap2 taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+    snap3 taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+the same, no second wall
+    morning taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+    snap2 taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+    snap3 taken cells 300 left 4 walk 160,100 It never reached the wall, so the tunnel is given back.
+two on plain ground, 10 apart: wall 20 thick, and a second wall 60 on: [first,second] cells, spent
+   3 [357,63] spent 2 | [357,63] spent 2 | [357,63] spent 2
+   10 [420,0] spent 2 | [420,0] spent 1 | [420,0] spent 1
+   25 [420,0] spent 2 | [420,0] spent 1 | [420,0] spent 1
+   40 [420,0] spent 1 | [420,0] spent 1 | [420,0] spent 1

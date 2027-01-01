@@ -1,0 +1,341 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R8 a floor 1 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 1 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 5 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 5 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 9 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 9 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 10 thick, heading 1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 10 thick, heading 1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 1 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 1 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 5 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 5 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 9 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 9 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 10 thick, heading -1, given 60 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a floor 10 thick, heading -1, given 3 before the wall: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading 1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 0, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 3, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given on the top piece: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given at the very end: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 3, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 6, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 1 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 5 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a wall cut back 12, 10 rows below the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 3 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 6 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a face leaning out 12 in 12, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 0 above the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 3 above the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside 8 above the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a block hanging with its underside -2 above the feet, gap 8, heading -1, given before the stair: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a brim 1 out and 2 deep, gap 3, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 13 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 13 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 5 deep, gap 3, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 10 deep, gap 3, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 2 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 38 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 38 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 5 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 10 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 2 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 34 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 34 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 5 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 10 deep, gap 8, heading 1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 2 deep, gap 3, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 13 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 13 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 5 deep, gap 3, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 10 deep, gap 3, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 10 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 2 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 38 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 38 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 5 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 1 out and 10 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 35 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 2 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 34 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 34 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 5 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a brim 3 out and 10 deep, gap 8, heading -1: refused and kept, or bored through (0 and 4; 2: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil. | 3: taken, 147 cells, 25 of new stair, Tunnel: straight ahead through snow or soil.)
+FAIL: R8 a real stair from 60 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 63 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 66 to a wall leaning out 2 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 60 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 63 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 66 to a wall leaning out 3 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 60 to a wall leaning out 5 in 12, heading 1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 60 to a wall leaning out 2 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 63 to a wall leaning out 2 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 60 to a wall leaning out 3 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 66 to a wall leaning out 3 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 60 to a wall leaning out 5 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+FAIL: R8 a real stair from 63 to a wall leaning out 5 in 12, heading -1: refused as noWall, kept, nothing changed; got taken
+random rooms: 237 of 400 taken (136 bored through, 0 given back, a piece laid in 207), refused nothing 60, noWall 32, hard 71
+FAIL: R8 random rooms: no tunnel spent on a sliver, 101 were: 0 (hanging -3,0, gap 3, 168 cells); 1 (upright 0,0, gap 0, 168 cells); 2 (foot 1,3, gap 5, 168 cells); 3 (foot 7,3, gap 4, 168 cells); 237 of 400 taken (136 bored through, 0 given back, a piece laid in 207), refused nothing 60, noWall 32, hard 71
+FAIL: R8 random rooms: no piece laid without boring, nothing changed by a refusal, 91 wrong: 0 (hanging -3,0, gap 3, 168 cells); 2 (foot 1,3, gap 5, 168 cells); 3 (foot 7,3, gap 4, 168 cells); 6 (leaning 1,6, gap 10, 168 cells)
+1356 checks passed, 337 failed

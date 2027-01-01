@@ -16,3 +16,8 @@ level1 seed 67 exit 0 447 s
 up-and-over seed 67 exit 0 131 s
 hold-the-line seed 67 exit 0 23 s
 two-ways-down seed 67 exit 0 212 s
+long-way-round seed 67 exit 0 53 s
+home-before-dark seed 67 exit 0 108 s
+level1 seed 311 exit 0 246 s
+level1 seed 733 exit 0 513 s
+ALL

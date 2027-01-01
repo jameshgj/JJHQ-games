@@ -1,0 +1,28 @@
+== long-way-round 1700358
+exit 0
+long-way-round seed 1700358 lost []
+actions [step, time, kind, lemming, job]: [[86,4.73,"give",0,"build"],[116,6.74,"give",4,"build"],[176,10.16,"give",4,"build"],[216,12.53,"give",5,"guard"],[248,14.5,"give",4,"slant"],[525,30.8,"give",4,"tunnel"],[546,32.21,"give",8,"tunnel"],[546,32.21,"give",9,"build"],[546,32.21,"give",4,"tunnel"
+== level1 1700319
+exit 0
+level1 seed 1700319 lost []
+actions [step, time, kind, lemming, job]: [[191,6.37,"give",0,"glide"],[250,8.33,"give",1,"glide"],[280,9.33,"give",2,"glide"],[344,11.47,"give",3,"glide"],[366,12.2,"give",4,"glide"],[439,14.63,"give",5,"glide"],[456,15.2,"give",6,"glide"],[510,17,"give",7,"glide"],[535,17.83,"give",8,"glide"],[611
+== level1 1300299
+exit 0
+level1 seed 1300299 stuck []
+actions [step, time, kind, lemming, job]: [[70,2.33,"give",0,"guard"],[341,11.37,"release",6],[577,19.23,"give",5,"glide"],[1256,41.87,"give",8,"dig"],[1256,41.87,"give",2,"tunnel"],[1256,41.87,"give",7,"dig"],[1256,41.87,"give",7,"slant"],[1256,41.87,"give",5,"tunnel"],[1256,41.87,"give",5,"guard"]
+== level1 1300467
+exit 0
+level1 seed 1300467 lost []
+actions [step, time, kind, lemming, job]: [[89,4.45,"give",2,"tunnel"],[115,5.75,"give",0,"glide"],[144,7.2,"give",1,"glide"],[172,8.6,"give",2,"glide"],[201,10.05,"give",3,"glide"],[228,11.4,"give",4,"glide"],[268,13.4,"give",5,"glide"],[291,14.55,"give",6,"glide"],[324,16.2,"give",7,"glide"],[347,
+== long-way-round 1300815
+exit 0
+long-way-round seed 1300815 won []
+actions [step, time, kind, lemming, job]: [[71,3.55,"give",0,"build"],[151,7.55,"give",1,"guard"],[399,19.95,"give",0,"tunnel"],[2060,103,"release",1],[2060,103,"give",7,"build"],[2060,103,"give",3,"tunnel"],[2060,103,"give",6,"slant"],[2060,103,"give",7,"guard"],[2060,103,"give",1,"glide"],[2060,10
+== home-before-dark 1300720
+exit 0
+home-before-dark seed 1300720 lost []
+actions [step, time, kind, lemming, job]: [[11,0.37,"give",null,"tunnel"],[66,2.2,"give",0,"dig"],[115,3.83,"give",0,"tunnel"],[134,4.47,"release",2],[178,5.93,"give",3,"guard"],[190,6.33,"give",2,"build"],[206,6.87,"give",4,"dig"],[257,8.57,"give",4,"build"],[266,8.87,"give",5,"guard"],[272,9.07,"g
+== home-before-dark 1300369
+exit 0
+home-before-dark seed 1300369 stuck []
+actions [step, time, kind, lemming, job]: [[216,7.2,"release",2],[312,10.4,"give",5,"dig"],[343,11.43,"give",6,"build"],[344,11.47,"give",4,"tunnel"],[689,22.97,"give",9,"dig"],[804,26.8,"give",6,"build"],[854,28.47,"give",7,"build"],[883,29.43,"give",9,"tunnel"],[1048,34.93,"give",8,"guard"],[1051,

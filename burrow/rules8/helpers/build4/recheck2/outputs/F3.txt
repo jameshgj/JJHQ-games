@@ -1,0 +1,61 @@
+made: stair end 150, wall 70 thick; first at 125. took [first,second], spent; this morning | snap2 | snap3
+gap 0 second 0 behind: [147,0] spent 2 | [1470,0] spent 1 | [1470,0] spent 1
+gap 0 second 1 behind: [147,0] spent 1 | [1407,63] spent 2 | [1407,63] spent 2
+gap 0 second 3 behind: [147,0] spent 1 | [1407,63] spent 2 | [1407,63] spent 2
+gap 0 second 8 behind: [147,0] spent 1 | [1449,21] spent 2 | [1449,21] spent 2
+gap 0 second 15 behind: [147,0] spent 1 | [1407,63] spent 2 | [1407,63] spent 2
+gap 0 second 24 behind: [147,0] spent 1 | [1407,63] spent 2 | [1407,63] spent 2
+gap 0 second 40 behind: [147,0] spent 1 | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 0 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 1 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 3 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 8 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 15 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 24 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 3 second 40 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 0 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 1 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 3 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 8 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 15 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 24 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 6 second 40 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 0 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 1 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 3 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 8 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 15 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 24 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+gap 9 second 40 behind: [0,0] spent 0 (2 refused) | [1470,0] spent 1 | [1470,0] spent 1
+long-way-round 500 pairs
+┌─────────┬───────────┬──────────┬─────────────┬────────────┬──────────────────┐
+│ (index) │ bothTaken │ spentTwo │ oneUnder190 │ oneUnder64 │ cells            │
+├─────────┼───────────┼──────────┼─────────────┼────────────┼──────────────────┤
+│ old     │ 37        │ 37       │ 5           │ 4          │ '0,21,42,63,92'  │
+│ snap2   │ 44        │ 14       │ 4           │ 3          │ '21,42,63,92'    │
+│ snap3   │ 43        │ 15       │ 5           │ 4          │ '21,42,42,63,92' │
+└─────────┴───────────┴──────────┴─────────────┴────────────┴──────────────────┘
+home-before-dark 500 pairs
+┌─────────┬───────────┬──────────┬─────────────┬────────────┬─────────────────────────────────────────────┐
+│ (index) │ bothTaken │ spentTwo │ oneUnder190 │ oneUnder64 │ cells                                       │
+├─────────┼───────────┼──────────┼─────────────┼────────────┼─────────────────────────────────────────────┤
+│ old     │ 141       │ 141      │ 28          │ 25         │ '0,0,0,0,0,21,21,21,21,21,21,23,27,36'      │
+│ snap2   │ 162       │ 43       │ 20          │ 16         │ '21,21,21,21,36,42,42,42,42,42,51,63,63,63' │
+│ snap3   │ 158       │ 43       │ 20          │ 16         │ '21,21,21,21,36,42,42,42,42,42,51,63,63,63' │
+└─────────┴───────────┴──────────┴─────────────┴────────────┴─────────────────────────────────────────────┘
+level1 500 pairs
+┌─────────┬───────────┬──────────┬─────────────┬────────────┬────────────────┐
+│ (index) │ bothTaken │ spentTwo │ oneUnder190 │ oneUnder64 │ cells          │
+├─────────┼───────────┼──────────┼─────────────┼────────────┼────────────────┤
+│ old     │ 122       │ 116      │ 3           │ 1          │ '40,82,92'     │
+│ snap2   │ 126       │ 49       │ 4           │ 1          │ '40,82,92,159' │
+│ snap3   │ 124       │ 48       │ 3           │ 1          │ '40,82,92'     │
+└─────────┴───────────┴──────────┴─────────────┴────────────┴────────────────┘
+up-and-over 500 pairs
+┌─────────┬───────────┬──────────┬─────────────┬────────────┬───────┐
+│ (index) │ bothTaken │ spentTwo │ oneUnder190 │ oneUnder64 │ cells │
+├─────────┼───────────┼──────────┼─────────────┼────────────┼───────┤
+│ old     │ 18        │ 18       │ 1           │ 1          │ '63'  │
+│ snap2   │ 21        │ 4        │ 1           │ 1          │ '63'  │
+│ snap3   │ 22        │ 4        │ 1           │ 1          │ '63'  │
+└─────────┴───────────┴──────────┴─────────────┴────────────┴───────┘

@@ -1,0 +1,2 @@
+turn-back tries 500 [morning,snap2,now,mend(of snap3),snap3] {"refused noWall":[118,115,119,119,120],"refused hard":[145,145,145,145,145],"stopped by edge 190+":[61,61,61,61,61],"refused nothing":[10,12,12,12,12],"bored 400+":[81,81,81,81,81],"SLIVER":[3,4,0,0,0],"stopped by hard 190+":[29,29,29,29,29],"stopped by hard <190":[32,32,32,32,32],"stopped by edge <190":[2,2,2,2,2],"bored 190-399":[16,16,16,16,16],"small, out":[3,3,3,3,2]}
+  taken this morning, refused now: {"SLIVER  -> refused noWall (mend refused noWall)":3}

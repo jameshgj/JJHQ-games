@@ -1,0 +1,21 @@
+== level1
+level1: 300 games, won 54, lost 49, stuck at 400 s 197 (passed 56, finish() 9); 16560 actions (3207 jobs taken, 261 releases); stuck flag withdrawn without help in 0 games; guards that fell 11; failed games 0
+  refusals: noWall 163, guard 66, job 48, climb 247, none 7477, hard 85, edge 322, noRoom 228, gone 136, glider 707, over 124, building 98, nothing 70, nobody 79, digging 171, falling 41, headingTunnel 38, heading 7
+exit 0
+== long-way-round
+long-way-round: 300 games, won 62, lost 156, stuck at 400 s 82 (passed 64, finish() 4); 9413 actions (966 jobs taken, 274 releases); stuck flag withdrawn without help in 0 games; guards that fell 1; failed games 0
+  refusals: noWall 291, hard 686, gone 503, climb 143, building 112, none 3808, nobody 70, over 218, guard 137, falling 44, nothing 138, job 29, digging 56, leaving 1, noRoom 18, headingTunnel 21, edge 5
+exit 0
+== home-before-dark
+home-before-dark: 300 games, won 73, lost 118, stuck at 400 s 109 (passed 76, finish() 10); 12574 actions (1395 jobs taken, 304 releases); stuck flag withdrawn without help in 0 games; guards that fell 2; failed games 0
+  refusals: hard 1371, noWall 238, gone 306, climb 183, none 5229, edge 57, over 202, noRoom 8, guard 160, falling 24, nothing 218, building 184, headingTunnel 89, nobody 77, digging 50, job 31
+exit 0
+== two-ways-down
+two-ways-down: 300 games, won 61, lost 10, stuck at 400 s 229 (passed 61, finish() 7); 16078 actions (1679 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: noWall 1003, none 8763, hard 529, climb 254, over 86, edge 58, digging 130, gone 52, nobody 68, glider 70, falling 30, job 50, heading 11, headingTunnel 23
+exit 0
+== stand-guard
+stand-guard: 300 games, won 64, lost 193, stuck at 400 s 43 (passed 66, finish() 5); 6283 actions (623 jobs taken, 333 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: none 2363, gone 160, guard 165, climb 87, edge 1, over 267, noWall 863, headingTunnel 37, nobody 61, digging 10, job 19, leaving 6, falling 10
+exit 0
+DONE

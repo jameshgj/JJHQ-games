@@ -1,0 +1,3 @@
+dig-down gives on a stair 1200 with ice in the bite 1 
+ this morning {"refused hard":1} 
+ snap3        {"stopped by edge 190+":1}

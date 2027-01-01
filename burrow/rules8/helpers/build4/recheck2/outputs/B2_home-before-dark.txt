@@ -1,0 +1,12 @@
+home-before-dark tries 700 {"probe slip: build":35,"probe slip: guard":2}
+┌───────────────────────────────────┬─────┬───────┬───────┐
+│ (index)                           │ old │ snap2 │ snap3 │
+├───────────────────────────────────┼─────┼───────┼───────┤
+│ right: refused, no wall           │ 501 │ 501   │ 501   │
+│ right: bored through              │ 102 │ 113   │ 113   │
+│ REFUSED though a wall is in reach │ 36  │ 10    │ 30    │
+│ refused, unclear place            │ 6   │ 6     │ 6     │
+│ PARTIAL                           │ 2   │ 6     │ 0     │
+│ SLIVER                            │ 3   │ 14    │ 0     │
+│ right: refused, ice/stone         │ 13  │ 13    │ 13    │
+└───────────────────────────────────┴─────┴───────┴───────┘

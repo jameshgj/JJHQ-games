@@ -1,0 +1,25 @@
+X 108: pieces 2, gap 9, places 15, full tunnel 15; followers through 5 of 5
+X 112: pieces 3, gap 3, places 20, full tunnel 20; followers through 5 of 5
+X 116: pieces 3, gap 7, places 20, full tunnel 20; followers through 5 of 5
+X 120: pieces 4, gap 1, places 25, refused: nothing 16, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 124: pieces 4, gap 5, places 25, refused: nothing 16, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 128: pieces 5, gap -1, places 30, full tunnel 30; followers through 5 of 5
+X 132: pieces 5, gap 3, places 30, refused: nothing 21, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 136: pieces 5, gap 7, places 30, refused: nothing 21, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 140: pieces 6, gap 1, places 35, refused: nothing 26, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 144: pieces 6, gap 5, places 35, refused: nothing 26, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 148: pieces 7, gap 0, places 40, full tunnel 40; followers through 5 of 5
+X 152: pieces 7, gap 4, places 40, refused: nothing 31, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 156: pieces 7, gap 8, places 40, refused: nothing 31, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 160: pieces 8, gap 2, places 45, refused: nothing 36, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 164: pieces 8, gap 6, places 45, refused: nothing 36, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 168: pieces 8, gap 10, places 45, refused: nothing 36, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 172: pieces 9, gap 4, places 50, refused: nothing 41, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 176: pieces 9, gap 8, places 50, refused: nothing 41, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 180: pieces 10, gap 2, places 55, refused: nothing 46, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 184: pieces 10, gap 6, places 55, refused: nothing 46, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 188: pieces 10, gap 10, places 55, refused: nothing 46, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 192: pieces 11, gap 3, places 60, refused: nothing 51, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 196: pieces 11, gap 7, places 60, refused: nothing 51, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+X 200: pieces 12, gap 1, places 65, refused: nothing 56, refused: noWall 9; followers through 0 of 5 (refused from the top: noWall)
+TOTAL: 24 stairs, 970 places, full tunnel 125, refused: nothing 674, refused: noWall 171; followers through 25 of 120

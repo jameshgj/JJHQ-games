@@ -1,0 +1,7 @@
+long-way-round tries 1200 seed 9
+this morning {"refused nothing":217,"refused noWall":678,"stopped by edge 190+":102,"refused hard":121,"refused edge":33,"bored 400+":12,"stopped by hard 190+":16,"stopped by hard <190":13,"stopped by edge <190":6,"SLIVER":2}
+snap3        {"refused nothing":246,"refused noWall":617,"stopped by edge 190+":113,"refused hard":132,"refused edge":40,"bored 400+":16,"stopped by hard 190+":17,"stopped by hard <190":13,"stopped by edge <190":6}
+refused by getsIn alone; forced result {"bored 190-399":3,"SLIVER":2}
+   stopped by hard <190 13
+   stopped by edge <190 6
+   REFUSED, forced: bored 190-399 3

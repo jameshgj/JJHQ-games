@@ -1,0 +1,4 @@
+long-way-round games 300 seed 81000 gives of cutting/building jobs 5559 tunnel begun again after a first look 16 highest begins per job 2 longest aim (s) 15.2 [81059,1,"115.9","tunnel"]
+last job of each lemming {"build begins 0":760,"slant begins 0":128,"dig begins 0":130,"tunnel begins 1":70,"tunnel begins 0":297,"tunnel begins 2":4,"dig begins 1":11}
+given back {"tunnel jobOver":39,"tunnel begin":63,"tunnel dropAim":4,"dig begin":1}
+reports 0 [[81001,"20.8","record begins",1,"tunnel"],[81007,"125.2","record begins",2,"tunnel"]]
