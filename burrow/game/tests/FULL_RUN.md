@@ -34,20 +34,27 @@ Exit code 1, or any `FAIL` line, means something to judge (section 6). Times bel
 measured ones are from a two-core machine on the 2.5 page of 31 Dec; most were taken with a second test running beside
 them, so alone on a machine expect the same or less.
 
-## Known before you start (31 Dec, from the chat that wrote these tests)
+## Known before you start (from the lead, evening of 31 Dec: this replaces what the tests' authors wrote here)
 
-- ONE scenario check fails on the page as it was on 31 Dec, at every size, and is the page's (the rules') fault, not the
-  test's: `E1 each is in it for about 1.2 s of the game's clock ... :: saw lemming N was drawn leaving for 2.00 s ...; it
-  was number 7 to reach the door, and the level needs 8`. The rules hold one lemming 0.85 s longer at the door and give
-  that to the seventh to arrive, not to the one that makes the pass mark; TAPS mentions no longer stay. If the lead has
-  not settled it by your run, expect this one FAIL (and with `--with26` the same thing once more in `E2`): report it in one
-  line and go on. Any OTHER failure is yours to judge.
-- The 49 scenarios for 2.6 have never met a page that has 2.6: on their first run expect faults of the tests themselves.
-  A failure that says "shape not understood", "sheet not recognised" or begins "set up:" is the test saying it could not
-  read the page the way it assumed: look at what it printed before you blame the page. The assumptions are written at the
-  top of `tests/lib/v26_cuter.mjs` and in the handoff note of the chat that wrote them (`handoff/critter-escape-tests.md`).
-- Never set `V26_TRY` in the environment for a run that judges a page (it is a tool for trying the Cuter scenarios on an
-  old page: a run with it always fails one `ERR` check).
+- THE BUILD HAS 2.6 AND 2.7: always `W=--with26`, and `--http` on the two `phone_qa` lines. Skip the check in section 0
+  that asks whether the page has 2.6.
+- The suite has already met this page. On 31 Dec the whole scenario suite ran at 390x844 with home (1210 checks) and at
+  360x640 without (1004 checks) after eleven mends to the tests; random play (30 games) and the ten wins by real touches
+  ran at 390. The only red then was the wave at the door (E1, E2), which was the rules' fault and is MENDED: expect E1
+  and E2 green. So a FAIL you meet is new: judge it from its trace, as section 6 says.
+- The rules changed after those runs (five small things; `TAPS.md`, "Rules that changed on 31 Dec (2.7)"): a stair or a
+  thin floor is a floor to a tunneller; a stair's foot joins the ground its builder stands on; ice under a stair stays
+  ice; the wave. A scenario or a random game that fails on R1, R2 or R3 deserves a careful reading of that section.
+- KNOWN AND OPEN, not to be reported again (`TAPS.md`, "Open after 2.7"): when two lemmings cut the same ground, a Dig,
+  Tunnel or Slant can be spent with nothing cut; a Dig on a stair near ice is taken, walks aside and is handed back
+  ("It never reached the spot"); a Tunnel refused on a stair may say "There is nothing there to dig."; chips drawn
+  ice-blue over stone on First Snow. If random play flags one of these, say which and how often, in one line.
+- Pictures: a level may still show a flat stand-in picture (plain colours, no detail) if its path-traced picture had
+  not arrived when you cloned: that is not a fault. Its ground, jobs and solution are final.
+- One scripted tap on Level 9 (`long-way-round`) in `phone_qa` was not taken once on a loaded machine; the level was then
+  won twice alone. If a `phone_qa` win fails, run that level alone before you judge it.
+- Never set `V26_TRY` in the environment for a run that judges a page.
+- The Safari-engine pass (`tests/webkit_pass.py`) is not in your lists: the lead runs it.
 
 ## A. Scenarios at 390x844 with home, the real-time checks, the packed check
 

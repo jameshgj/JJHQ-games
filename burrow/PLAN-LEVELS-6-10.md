@@ -697,3 +697,14 @@ worker owns.
   THE RENDER TOOL: three chats have now added to it (`--shade`, `--lining` joined; Level 7's `--deep`, `--murk`,
   `--tile-from`; the 8 and 9 chat's `--fine`, `--door-wall`; Level 10's `--pit`). Their patches are kept in
   `handoff/`; making ONE tool of them is a job for after this build (before levels 11 to 20 need it).
+- 19:17, THE RULES ARE FINAL FOR THIS BUILD. Step 2f's twenty sweeps (every level, before and after its two changes,
+  on top of the rules chat's first three): no new lost or stuck row anywhere; nine levels without one changed row;
+  Level 9: six Slant rows changed, five of them from stuck to refused ("Ice and stone cannot be dug."). Its table is
+  `burrow/rules2f/report.md`. Its fuzz and the solver's reports are still running, then E1, E2 and R1 to R3 in the
+  browser. The rules chat (on Opus since 13:02) was still in its own proofs at the time set for the decision, 19:15:
+  its last two changes (the Tunnel at the wall a stair leads to; a job that ends having taken nothing is given back)
+  and the checker's three small cures go to the next version. TAPS has them, plain, in a new list "Open after 2.7",
+  after a new section "Rules that changed on 31 Dec (2.7)"; the full-run sheet's "Known before you start" is rewritten
+  for the four test chats (the wave mended; what is known and open; a flat picture is not a fault).
+  The pack waits only for 2f's last steps; the pictures of Levels 8, 9 and 10 are in their last checks and are joined
+  as they come, before the pack if they are there, after it if not.
