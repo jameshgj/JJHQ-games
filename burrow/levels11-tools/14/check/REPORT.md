@@ -54,7 +54,7 @@ Scripts: `/home/claude/studio/burrow/levels11-tools/14/check/`. Beside the save 
 
 1. **CONFIRMED**, by the map: the floor is flat (y 400, x 34 to 285) and row 379 above it is all ice, which refuses every Build and Tunnel, guards or none.
 2. **CONFIRMED** (not broken): 884 of 884 ten home.
-3. **CONFIRMED** (not broken): 359 misses in 1,716 early tries, all from that cause. Plain only in part: in about half he stands within 8 units of the hole's middle, where the eye cannot tell.
-4. **CONFIRMED**: guard on the second 133 of 133; demo ten home (73.0 s in my harness). 3,132 random games: no win skips the idea; odd taps lose 5%, before 9%.
+3. **CONFIRMED** (not broken): 359 misses in 1,716 early tries, all from that cause. Plain only in part: about half stand within 8 units of the hole's middle, where the eye cannot tell.
+4. **CONFIRMED**: guard on the second 133 of 133; demo ten home (73.0 s here). 3,132 random games: no win skips the idea; odd taps lose 5%, before 9%.
 
 Still open: the run is 20 high, a lemming 32.
