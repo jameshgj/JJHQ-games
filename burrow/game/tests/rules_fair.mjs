@@ -1938,34 +1938,40 @@ for (const dir of [1, -1]) for (const who of ['guard', 'builder']) for (const sh
 }
 
 // ------------------------------------------------------------------ rules 8, Q: the stair is lengthened while it is on its way
-// by so many columns, level with the top piece: flush with the wall, or short of it by less
-for (const dir of [1, -1]) for (const [gap, add] of [[6, 6], [6, 3], [9, 5]]) {
-  const t = toWall(dir, gap), {s, end, top, face} = t, b = beforeStair(t), what = 'R8 gap ' + gap + ' and the stair lengthened by ' + add + ', heading ' + dir;
-  const n = s.counts.tunnel, ok = give(s, b, 'tunnel');
-  run(s, 0.3);
-  twigs(s, dir > 0 ? end + 1 : end - add, top, dir > 0 ? end + add + 1 : end, top + 5);
-  const was = stairCells(s), g = groundAt(s);
+// by so many columns, level with the top piece: flush with the wall, or short of it by less.
+// The Tunnel is given back where the stair ended when the player tapped, and the lemming walks on as any walker. (The
+// round before had it walk on up the longer stair and tunnel there. That was undone: the same looking again made a Tunnel
+// wander to walls far from where the player tapped, and spent a second tunneller on another's leftovers.)
+// From giving it: back where it was going, not spent, nothing more laid or cut; then turned by the wall like any walker.
+function givenBack(t, b, n, ok, prepare, what) {
+  const {s, dir, face} = t, x = b.aim?.x;
+  prepare();
+  const was = stairCells(s), g = groundSum(s);
+  let events = 0;
+  s.emit = (type) => { if (type === 'step' || type === 'dug' || type === 'tunnelling') events++; };
   until(s, () => !b.aim && b.state !== 'tunnel', 30);
-  const cut = gone(s, g);
-  check(ok && s.counts.tunnel === n - 1 && cut.n >= 840 && cut.j0 === top - 21 && cut.j1 === top - 1 && (b.x - face) * dir > 0,
-    what + ': walks on and tunnels there, spent once (' + cut.n + ' cells, ' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
-  check(stairCells(s) - was === (gap - add) * 5, what + ': lays only what is still missing (' + (stairCells(s) - was) + ' cells)');
+  check(ok && b.state === 'walk' && s.counts.tunnel === n && s.say === GIVEN('tunnel') && Math.abs(b.x - x) < 1,
+    what + ': given back at the old end of the stair, spent 0 (' + b.state + ' at ' + b.x.toFixed(1) + ' of ' + x?.toFixed(1) + ', ' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
+  const turned = !!until(s, () => b.dir !== dir, 12);
+  check(turned && b.alive && (face - b.x) * dir > -1 && (face - b.x) * dir < 3 && !events && stairCells(s) === was && groundSum(s) === g && s.counts.tunnel === n,
+    what + ': nothing laid or cut, it walks on and the wall turns it (' + events + ' events, ' + (stairCells(s) - was) + ' of new stair, ' + (g - groundSum(s)) + ' ground, ' + b.state + ' at ' + b.x.toFixed(1) + ', face ' + face + ')');
+}
+for (const dir of [1, -1]) for (const [gap, add] of [[6, 6], [6, 3], [9, 5]]) {
+  const t = toWall(dir, gap), {s, end, top} = t, b = beforeStair(t), what = 'R8 gap ' + gap + ' and the stair lengthened by ' + add + ', heading ' + dir;
+  const n = s.counts.tunnel, ok = give(s, b, 'tunnel');
+  givenBack(t, b, n, ok, () => { run(s, 0.3); twigs(s, dir > 0 ? end + 1 : end - add, top, dir > 0 ? end + add + 1 : end, top + 5); }, what);
 }
 // and by a second builder, whose piece climbs: flush (gap 9), or one column short at the new height (gap 10)
 for (const dir of [1, -1]) for (const gap of [9, 10]) {
-  const t = toWall(dir, gap), {s, top, face} = t, b = beforeStair(t), what = 'R8 gap ' + gap + ' and a builder adds to the stair, heading ' + dir;
+  const t = toWall(dir, gap), {s, top} = t, b = beforeStair(t), what = 'R8 gap ' + gap + ' and a builder adds to the stair, heading ' + dir;
   const n = s.counts.tunnel, ok = give(s, b, 'tunnel');
-  const w = onStair(t, 8);
-  give(s, w, 'build');
-  until(s, () => w.state !== 'build', 20);
-  const q = w.q, height = w.y;
-  w.alive = false;
-  const g = groundAt(s);
-  until(s, () => !b.aim && b.state !== 'tunnel', 30);
-  const cut = gone(s, g);
-  check(q === 1 && height < top, what + ': the builder lays one piece (' + q + ', feet at ' + height + ')');
-  check(ok && s.counts.tunnel === n - 1 && cut.n >= 840 && cut.j1 === height - 1 && (b.x - face) * dir > 0,
-    what + ': walks on up it and tunnels there, spent once (' + cut.n + ' cells, rows to ' + cut.j1 + ', ' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
+  givenBack(t, b, n, ok, () => {
+    const w = onStair(t, 8);
+    give(s, w, 'build');
+    until(s, () => w.state !== 'build', 20);
+    w.alive = false;
+    check(w.q === 1 && w.y < top, what + ': the builder lays one piece (' + w.q + ', feet at ' + w.y + ')');
+  }, what);
 }
 
 // ------------------------------------------------------------------ rules 8, R: stair pieces are not ground taken
@@ -2084,6 +2090,134 @@ for (const dir of [1, -1]) {
     const t = toWall(dir, 0, 3);
     keeps8(t, onStair(t, 17), 'hard', 'R8 a wall of ice, given on the piece below the top, heading ' + dir);
   }
+}
+
+// ------------------------------------------------------------------ rules 8, U: thin walls
+// (The independent check, 31 Dec, FAULT 1: a thin wall with a pit or shaft behind it and snow beyond was refused.) The
+// rule: where the dry run loses its floor, the tunnel is refused only if the wall still stands right beyond what it has
+// cut by then. So through a thin wall into a shaft or pit: taken. Floor lost under a thick wall's first columns: refused.
+const QUARTERS = [0, 0.25, 0.5, 0.75, 1];
+const DISTS = [3, 22, 26, 40];              // the walker: so far before the wall; on a stair, so far short of its high end
+// a box over columns n0..n1-1 counted from the wall's face, heading t.dir
+const beyond = (t, n0, n1, y0, y1, v) => box(t.s, t.dir > 0 ? t.face + n0 : t.face - n1, y0, t.dir > 0 ? t.face + n1 : t.face - n0, y1, v);
+// ground left in the tunnel's rows over the wall's columns
+function wallLeft(t, th) {
+  let n = 0;
+  for (let k = 0; k < th; k++) for (let j = t.top - 21; j < t.top; j++) if (isGround(t.s, t.face + t.dir * (k + 0.5), j + 0.5)) n++;
+  return n;
+}
+// flat ground (the floor is the stair top here), and a wall whose face is 190 columns along
+function plain(dir) { return {s: empty(), dir, top: 100, face: dir > 0 ? 190 : 130}; }
+const onPlain = (t, d) => put(t.s, t.face - t.dir * d, t.dir);
+// a wall th thick at the face, on the flat or at the end of a stair
+function wallOf(dir, gap, th) {
+  if (gap === null) { const t = plain(dir); beyond(t, 0, th, 40, 100, 1); return t; }
+  const t = toWall(dir, gap);
+  beyond(t, th, 40, 20, 100, 0);
+  return t;
+}
+// every distance and every quarter: taken, spent once, the wall cut right through, and it comes out into the gap beyond
+function opens(mk, th, wd, what) {
+  const wrong = [];
+  let tries = 0;
+  for (const d of DISTS) for (const q of QUARTERS) {
+    const t = mk(), {s, dir, face, top} = t, b = t.on === undefined ? onPlain(t, d + q) : onStair(t, d + q), n = s.counts.tunnel;
+    tries++;
+    const ok = give(s, b, 'tunnel');
+    if (!ok) { wrong.push(d + '+' + q + ' refused ' + s.refusal.code); continue; }
+    until(s, () => !b.aim && b.state !== 'tunnel', 30);
+    run(s, 0.4);
+    const left = wallLeft(t, th), past = (b.x - face) * dir;
+    if (s.counts.tunnel !== n - 1 || left || !(past > th - 1 && past < th + wd + 1 && b.y > top))
+      wrong.push(d + '+' + q + ' ' + (s.counts.tunnel === n ? 'given back' : left + ' cells of wall left, ' + past.toFixed(1) + ' past the face, y ' + b.y.toFixed(0)));
+  }
+  check(!wrong.length, what + ': taken and cut through, out into the gap; ' + wrong.length + ' of ' + tries + ' wrong: ' + wrong.slice(0, 4).join('; '));
+}
+for (const dir of [1, -1]) for (const gap of [null, 0, 3, 8]) for (const th of [1, 3, 5, 8]) for (const wd of [8, 12, 16]) {
+  opens(() => {
+    const t = wallOf(dir, gap, th);
+    beyond(t, th, th + wd + 30, 40, 100, 1);           // snow beyond the pit, as high as the wall
+    beyond(t, th, th + wd, 20, 170, 0);
+    if (gap !== null) t.on = true;
+    return t;
+  }, th, wd, 'R8 a wall ' + th + ' thick, a pit ' + wd + ' wide, ' + (gap === null ? 'on the flat' : 'stair gap ' + gap) + ', heading ' + dir);
+}
+// the same with a shaft dug by the game's own Dig (14 wide)
+for (const dir of [1, -1]) for (const gap of [null, 0, 3, 8]) for (const th of [1, 3, 5, 8]) {
+  opens(() => {
+    const t = wallOf(dir, gap, th);
+    beyond(t, th, th + 44, 40, 100, 1);
+    const w = put(t.s, t.face + t.dir * (th + 6.8), t.dir, gap === null ? 40 : 20);
+    if (gap !== null) box(t.s, t.dir > 0 ? t.face + th : t.face - th - 44, 20, t.dir > 0 ? t.face + th + 44 : t.face - th, 40, 1);
+    give(t.s, w, 'dig');
+    until(t.s, () => w.state !== 'dig', 30);
+    t.s.lems.length = 0;
+    if (gap !== null) t.on = true;
+    return t;
+  }, th, 14, 'R8 a wall ' + th + ' thick before a dug shaft, ' + (gap === null ? 'on the flat' : 'stair gap ' + gap) + ', heading ' + dir);
+}
+// the other side: the floor gives out under the first columns (k0) of a thick wall. One bite would be a sliver.
+// (9 thick: under its very first column only. A cut that loses its floor a column on reaches all 9.)
+for (const dir of [1, -1]) for (const gap of [null, 0, 3, 8]) for (const [th, k0] of [[9, 0], [12, 0], [12, 1], [40, 0], [40, 1]]) {
+  const where = 'R8 a wall ' + th + ' thick, no floor from its column ' + k0 + ', ' + (gap === null ? 'on the flat' : 'stair gap ' + gap) + ', heading ' + dir;
+  for (const d of DISTS) {
+    const wrong = [];
+    for (const q of QUARTERS) {
+      const t = wallOf(dir, gap, th);
+      if (gap === null) beyond(t, k0, 120, 106, 180, 0);          // 6 deep: a floor to a walker, none to a tunnel
+      else beyond(t, k0, 60, t.top + 6, 100, 0);
+      const b = gap === null ? onPlain(t, d + q) : onStair(t, d + q), {s} = t, n = s.counts.tunnel, g = groundSum(s), tw = stairCells(s);
+      const ok = give(s, b, 'tunnel');
+      // (on a stair, from a lower piece, its bite where it stands is stair pieces alone, and the words are those for that)
+      const codes = gap !== null && d >= 22 ? ['noWall', 'nothing'] : ['noWall'];
+      if (ok || !codes.includes(s.refusal.code) || s.counts.tunnel !== n || b.aim || b.state !== 'walk' || groundSum(s) !== g || stairCells(s) !== tw)
+        wrong.push(q + ' ' + (ok ? 'taken' : s.refusal.code));
+    }
+    check(!wrong.length, where + ', from ' + d + ': refused, kept, nothing changed (' + wrong.join(', ') + ')');
+  }
+}
+
+// ------------------------------------------------------------------ rules 8, V: no wandering
+// A Tunnel taken with its wall 60 ahead; that wall is carved away before it gets there, and another stands 80 further on.
+// It is given back where the first stood; it walks on and the second wall turns it like any walker.
+for (const dir of [1, -1]) for (const th of [5, 20]) {
+  const s = empty(), what = 'R8 the wall (' + th + ' thick) gone before it gets there, another 80 on, heading ' + dir;
+  both(box, s, 110, 40, 110 + th, 100, dir, 1);
+  both(box, s, 190, 40, 230, 100, dir, 1);
+  const b = put(s, mirrored(50, dir), dir), n = s.counts.tunnel, ok = give(s, b, 'tunnel'), x = b.aim?.x, first = mirrored(110, dir);
+  check(ok && Math.abs(x - first) <= 1, what + ': taken, on its way to the first wall (' + x + ')');
+  run(s, 0.5);
+  check(carve(s, dir > 0 ? first : first - th + 0.01, 40, dir > 0 ? first + th - 0.01 : first, 99.99) === null, what + ': carved away');
+  const g = groundSum(s);
+  let events = 0;
+  s.emit = (type) => { if (type === 'step' || type === 'dug' || type === 'tunnelling') events++; };
+  until(s, () => !b.aim && b.state !== 'tunnel', 30);
+  check(b.state === 'walk' && s.counts.tunnel === n && s.say === GIVEN('tunnel') && Math.abs(b.x - first) <= 1.5,
+    what + ': given back there (' + b.state + ' at ' + b.x.toFixed(1) + ', ' + s.counts.tunnel + '/' + n + ', ' + s.say + ')');
+  const turned = !!until(s, () => b.dir !== dir, 12), second = mirrored(190, dir);
+  run(s, 1);
+  check(turned && b.state === 'walk' && b.dir === -dir && (second - b.x) * dir > 0 && !events && groundSum(s) === g && s.counts.tunnel === n,
+    what + ': walks on, turned by the second wall, nothing cut (' + events + ' events, ' + (g - groundSum(s)) + ' cells, ' + b.state + ' at ' + b.x.toFixed(1) + ')');
+}
+
+// ------------------------------------------------------------------ rules 8, W: two tunnellers at a gap
+// A stair 3, 6 or 9 short of a wall, two lemmings so far apart, both given the Tunnel at once, on the stair or before it.
+// The wall is bored through once; a second Tunnel is spent only if its lemming had 168 ground cells or more to take.
+{
+  const told = [];
+  for (const dir of [1, -1]) for (const gap of [3, 6, 9]) for (const place of ['on the stair', 'before the stair']) for (const apart of [0, 1, 2, 5, 8, 20, 40]) {
+    const t = toWall(dir, gap), {s} = t, n = s.counts.tunnel;
+    const pair = place === 'on the stair' ? [onStair(t, 5), onStair(t, 5 + apart)] : [beforeStair(t, 8), beforeStair(t, 8 + apart)];
+    const who = whoCuts(s), oks = pair.map((b) => give(s, b, 'tunnel'));
+    until(s, () => pair.every((b) => !b.aim && b.state !== 'tunnel'), 40);
+    const cells = pair.map((b) => who.took(b)), spent = n - s.counts.tunnel;
+    const what = 'R8 two at gap ' + gap + ', ' + apart + ' apart, ' + place + ', heading ' + dir;
+    const end = pair.map((b, k) => (!oks[k] ? 'refused' : cells[k] ? 'bores ' + cells[k] : 'given back'));
+    check(oks.some(Boolean) && Math.max(...cells) >= 840 && spent >= 1 && !(spent === 2 && Math.min(...cells) < 168),
+      what + ': bored through once, no second spent on leftovers (' + end.join(' / ') + ', spent ' + spent + ')');
+    if (dir > 0) told.push('gap ' + gap + ' ' + place + ' ' + apart + ': ' + end.join(' / ') + ', spent ' + spent);
+  }
+  if (process.env.TELL_PAIRS) console.log(told.join('\n'));
 }
 
 console.log(passed + ' checks passed, ' + failed + ' failed');

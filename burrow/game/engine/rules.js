@@ -394,25 +394,28 @@ function begin(state, b, arrived) {
   if (b.aim.y - b.y > STEP && !(job === 'tunnel' && wallClose(state, b, dir))) { dropAim(state, b); return; }
   if (job === 'tunnel') {
     b.dir = dir;
-    // R3: at the end of a stair that stops short of the wall it lays one more piece, level, across to the wall, and walks on to it
+    let found;
     if (arrived && b.aim.sill) {
+      // R3: at the end of a stair that stops short of the wall it lays one more piece, level, across to the wall, and walks on to it
       const far = sillTo(state, b.x, b.y, dir);
-      if (far && bite(state, b, 'tunnel', far.x, far.y) === 'cut' && getsIn(state, b, far.x, far.y, wallColumn(far, dir))) {
+      found = far ? bite(state, b, 'tunnel', far.x, far.y) : 'none';
+      if (found === 'cut' && getsIn(state, b, far.x, far.y, wallColumn(far, dir))) {
         laySill(state, b.x, b.y, dir, far);
         b.aim = {x: far.x, y: far.y, dir, baked: false, job: 'tunnel'};
         return;
       }
+      // no piece to be laid, or no wall to be had beyond it: it does not start from the stair's end instead
+      b.aim = null;
+    } else {
+      // come to the wall, or stopped short of it by something in its way: it starts where it stands, if it gets going there
+      b.aim = null;
+      found = bite(state, b, 'tunnel');
+      if (found === 'cut' && getsIn(state, b, b.x, b.y)) { startTunnel(b, 'tunnel'); return; }
     }
-    // Come to its place, or stopped short of it: it looks again from where it stands, as if the Tunnel were given here.
-    // It may start, or walk on to a wall (a stair laid or lengthened meanwhile may lead it to another place). If there is
-    // nothing to be had, the tunnel is not spent. (This cannot go round for ever: a new place is further on, save the end
-    // of a stair it already stands on, and from there the piece is laid above or giveTunnel() finds no such place.)
-    b.aim = null;
-    const why = giveTunnel(state, b);
-    if (why) {
-      state.counts.tunnel++;
-      say(state, why === 'hard' ? REFUSAL.hard : 'It never reached the wall, so the tunnel is given back.');
-    }
+    // the wall is not there to be had: nothing could be dug, so the tunnel is not spent. (It does not look for another
+    // wall further on: that could be far from where the player tapped.)
+    state.counts.tunnel++;
+    say(state, found === 'hard' ? REFUSAL.hard : 'It never reached the wall, so the tunnel is given back.');
   } else if (job === 'build') {
     if (roomToBuild(state, b, arrived && baked, dir)) startBuild(state, b, arrived && baked, dir);
     else dropAim(state, b);                  // R1: no piece could be laid here, so the build is not spent
@@ -561,34 +564,53 @@ function hardIn(state, x0, y0, x1, y1) {
   return false;
 }
 
-// R3: would a tunnel begun at (x, y) get going? A dry run of tunnel()'s own walk, in its steps: after its first ground it
-// must keep a floor under it for a second's work, or come out into the open, or be stopped by ice, stone or the level's
-// edge (those say why), or end at stair pieces with no ground close behind them. One that would lose its floor at once
-// with the wall still ahead of it (the wall leans out over open space, or stands on too thin a ledge) would take one bite
-// and stop: a sliver, and it is not taken. `w0`: the first column of the wall that a last piece is still to be laid
-// across to; short of it, that piece is the floor where nothing lies there already.
+// R3: would a tunnel begun at (x, y) get going? A dry run of tunnel()'s own walk, in its steps. It does if, after its
+// first ground, it is stopped by ice, stone or the level's edge (those say why), or ends at stair pieces with no ground
+// close behind them, or comes out into the open, or keeps a floor under it until it stands 9 columns (a second's work)
+// inside the wall. Where it would lose its floor sooner, it is right only if the wall it was boring is cut through by
+// then (a thin wall before a shaft or a pit). If the wall goes on unbroken beyond what it has cut (it leans out over open
+// space, hangs in the air, or stands on too thin a ledge), it would take a bite and stop: a sliver, and it is not taken.
+// `w0`: the first column of the wall that a last piece is still to be laid across to; short of it, that piece is the
+// floor where nothing lies there already.
 function getsIn(state, b, x, y, w0) {
   const dt = 0.02, dir = b.dir, LW = state.level.size.w;
-  let first = 0;                                       // when its box first held ground
+  let face = null, lump = null;      // the first column that is a wall to a walker here: the face of the wall it bores; and the first that held any ground
+  const clear = (i) => inBox(state, i, y - 17, i, y - 0.01) !== 'ground';      // room for a body in column i (the rows above that the tunnel takes as it goes)
   // the last piece will be a stair only where it lies on open air (addStep): over ground it changes nothing
   const floorAt = (x) => floored(state, x, y) || (w0 !== undefined && (Math.floor(x) - w0) * dir < 0 && !isSolid(state, x, y + 0.5));
-  // tunnel() calls it open by one row, 8 up. A block hanging just above that row still turns a walker.
-  const lintel = (x) => [8, 12, 16].some((k) => isGround(state, x + dir * k, y - STEP - 1.5));
+  // It stops at x, having cut as far as `reach` ahead. Is the wall it was boring cut through by then: somewhere from
+  // the wall's face to one column beyond what it has cut, is there room for a body?
+  const through = (x, reach) => {
+    for (let i = face ?? lump, last = Math.floor(x + dir * reach) + dir; (last - i) * dir >= 0; i += dir) if (clear(i)) return true;
+    return false;
+  };
   for (let t = dt; t < 8; t += dt) {
     const nx = x + dir * 9 * dt, fx = nx + dir * 7, x0 = Math.min(nx, fx), x1 = Math.max(nx, fx);
     const found = inBox(state, x0, y - 21, x1, y - 0.01);
-    if (found === 'stair' && first && bite(state, {...b, state: 'tunnel'}, 'tunnel', x, y) !== 'cut') return true;   // as endsAtStair() would
-    if (x0 < 2 || x1 > LW - 2) return first > 0;                          // the edge stops it, as carve() would
+    if (found === 'stair' && lump !== null && bite(state, {...b, state: 'tunnel'}, 'tunnel', x, y) !== 'cut') return true;   // as endsAtStair() would
+    if (x0 < 2 || x1 > LW - 2) return lump !== null;                      // the edge stops it, as carve() would
     if (found === 'ground') {
-      if (hardIn(state, x0, y - 21, x1, y - 0.01)) return first > 0;      // ice or stone stops it
-      first ||= t;
+      if (hardIn(state, x0, y - 21, x1, y - 0.01)) return lump !== null;  // ice or stone stops it
+      for (let i = Math.floor(nx); face === null && (Math.floor(fx) - i) * dir >= 0; i += dir) {
+        if (walled(state, i + 0.5, y)) face = i;
+        else if (lump === null && inBox(state, i, y - 21, i, y - 0.01) === 'ground') lump = i;
+      }
+      if (face !== null && lump === null) lump = face;
     }
     x = nx;
     let open = true;
     for (let k = 8; k <= 16; k += 4) if (isSolid(state, x + dir * k, y - 8)) open = false;
-    if (open && t > 1) return first > 0 && (!lintel(x) || floorAt(x + dir * 8));      // it stops here, out in the open
-    if (!floorAt(x)) return first > 0 && open && !lintel(x);              // nothing under it: right only if nothing more stands ahead
-    if (first && t - first > 1) return true;
+    // It stops here, out in the open by tunnel()'s test (one row, 8 up), and its tidying takes what stands within 19.
+    // Right if the wall is cut through by then; a low lintel that goes on over good floor is taken as it always was.
+    if (open && t > 1) return lump !== null && (through(x, 19) || floorAt(x + dir * 8));
+    if (!floorAt(x)) {
+      // Nothing under it: it stops here, having cut as far as its reach (7) ahead; with nothing at chest height ahead
+      // (open) its tidying takes what stands within 19. Right, if by then the wall is cut through (a thin wall before a
+      // shaft or a pit). A sliver, if the wall goes on unbroken beyond what it has cut. (The real tunnel loses its floor
+      // at the same column's edge, so it has cut to the same column.)
+      return lump !== null && through(x, open ? 19 : 7);
+    }
+    if (lump !== null && (Math.floor(x) - (face ?? lump)) * dir >= 9) return true;
   }
   return false;
 }
