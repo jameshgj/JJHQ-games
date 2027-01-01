@@ -1,0 +1,128 @@
+ 1 PASS 4/4  (base 0, studio 0, line b 4)  L9 shelf, stair from 200 on the ice, up under the ice roof (17 empty columns before it)
+     R3+R1: no floor to go on to, ice ahead: refused and kept, with either of those two lines
+     joined: noWall | noWall | hard
+     studio: nothing | nothing | hard
+ 2 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room, stair from 226, foot on ice, to the snow wall
+     R3 2.8: wherever on the stair, it starts at the wall; stair whole; band safe
+     joined: taken from 284,425 snow 630 twig 10 | taken from 284,425 snow 630 twig 10 | taken from 284,425 snow 630 twig 10
+     studio: nothing | nothing | noWall
+ 3 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room, stair from 151, foot on snow, middle and end over ice, a crack
+     R3 2.8: one more twig, full tunnel, those behind follow
+     joined: taken from 279,404 snow 635 twig 35 | taken from 279,404 snow 635 twig 35 | taken from 279,404 snow 635 twig 35
+     studio: nothing | nothing | noWall
+ 4 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room, leftwards from 225 to the snow before the ice column
+     R1: taken for the snow, stops at the ice, spent, ice whole
+     joined: taken from 107,407 snow 630 twig 35 | taken from 107,407 snow 630 twig 35 | taken from 107,407 snow 630 twig 35
+     studio: nothing | nothing | noWall
+ 5 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: a snow wall stands on the ice bank; the twig lies over the water
+     R3 2.8: twig over water, tunnel, the whole band over dry
+     joined: taken from 254,356 snow 777 twig 20 over 0
+        dt 1/60: taken from 254,356 snow 777 twig 20 over 0
+        dt .05: taken from 255,356 snow 777 twig 15 over 0
+        dt 4/30: taken from 256,356 snow 777 twig 15 over 0
+     studio: noWall over 0
+     line b: taken from 254,356 snow 777 twig 20 over 0
+ 6 PASS 4/4  (base 4, studio 4, line b 4)  L9 pool, the same wall of ice
+     R1: ice at the wall: refused, kept, nothing laid
+     joined: hard
+ 7 PASS 4/4  (base 4, studio 4, line b 4)  L9 pool, the same wall with one column of snow before the ice
+     KNOWN OPEN (a thin skin of snow before ice is taken): ice whole all the same
+     joined: hard
+ 8 PASS 4/4  (base 4, studio 4, line b 4)  L9 Build at the last half units of ice before the pool
+     R2+R1: first piece reaches back over ice; band over dry; ice whole
+     joined: 237: lost 0, 238.5: lost 0, 239.5: lost 0, 240.3: lost 0, 240.7: lost 0
+ 9 PASS 4/4  (base 4, studio 4, line b 4)  L10 Build at the last half units of ice before the pool
+     R2+R1: first piece reaches back over ice; band over dry; ice whole
+     joined: 237: lost 0, 238.5: lost 0, 239.5: lost 0, 240.3: lost 0, 240.7: lost 0
+10 PASS 4/4  (base 4, studio 4, line b 4)  L9 dig on a first piece that reaches back over ice (Build at 239.5)
+     R1 2.7: ice under a stair stays ice: refused or handed back, nothing cut, nobody lost
+     joined: 239.6 nobody, 242: taken, 245: taken, 249: nothing, 253: nothing
+11 PASS 4/4  (base 4, studio 4, line b 4)  L9 slant on a first piece that reaches back over ice (Build at 239.5)
+     R1 2.7: ice under a stair stays ice: refused or handed back, nothing cut, nobody lost
+     joined: 239.6 nobody, 242: nothing, 245: nothing, 249: nothing, 253: nothing
+12 PASS 4/4  (base 4, studio 4, line b 4)  L10 dig on a first piece that reaches back over ice (Build at 239.5)
+     R1 2.7: ice under a stair stays ice: refused or handed back, nothing cut, nobody lost
+     joined: 239.6 nobody, 242: taken, 245: taken, 249: nothing, 253: nothing
+13 PASS 4/4  (base 4, studio 4, line b 4)  L10 slant on a first piece that reaches back over ice (Build at 239.5)
+     R1 2.7: ice under a stair stays ice: refused or handed back, nothing cut, nobody lost
+     joined: 239.6 nobody, 242: nothing, 245: nothing, 249: nothing, 253: nothing
+14 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room: two Tunnels in the same frame at the same wall
+     R3 2.8: one spent, the other took nothing and is given back with the wall line
+     joined: taken true,true, spent 1, snow 630 ice 0
+     studio: taken false,false, spent 0, snow 0 ice 0
+15 PASS 4/4  (base 0, studio 0, line b 4)  L10 shelf, made up: ice 14 under the snow; two Digs in the same frame at the same place
+     R1 2.8: one spent, stopped by ice; the other given back, the line says ice
+     joined: taken true,true, spent 1, snow 204 ice 0, ice line 2x
+     studio: taken true,true, spent 2, snow 204 ice 0, ice line 2x
+16 PASS 4/4  (base 4, studio 4, line b 4)  L10 west room: two stairs cross over the ice, Tunnels from both
+     R2+R3: each goes to its own wall, both stairs whole, no ice cut
+     joined: right taken snow 630 ice 0 stair gone 0, left noWall snow 0 ice 0 stair gone 0
+17 PASS 4/4  (base 4, studio 4, line b 4)  L10 west room: a stair built on a stair (Build again half way up)
+     R2: no wall, no ice touched; a Tunnel from its end is full or refused and kept
+     joined: second build true, tunnel taken at 280,413 snow 630
+18 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room, made up: the wall moved so that the crack is 0 to 17 wide
+     R3 2.8: up to 14 a twig and a tunnel; wider is a drop: refused, kept
+     joined: crack 0: taken snow 819, crack 14: taken snow 525, crack 15: noWall
+     studio: crack 0: taken snow 819, crack 1: noWall <-- wrong, crack 2: noWall <-- wrong, crack 3: noWall <-- wrong, crack 4: noWall <-- wrong, crack 5: noWall <-- wrong, crack 6: noWall <-- wrong, crack 7: noWall <-- wrong, crack 8: noWall <-- wrong, crack 9: noWall <-- wrong, crack 10: noWall <-- wrong, crack 11: noWall <-- wrong, crack 12: noWall <-- wrong, crack 13: noWall <-- wrong, crack 14: noWall <-- wrong, crack 15: noWall
+19 PASS 4/4  (base 0, studio 0, line b 4)  L10 east room: the stair leads to the snow at the picture's side
+     R3 2.8: side within 24 behind: "edge", kept, from foot, middle and end
+     joined: edge | edge | edge
+     studio: nothing | nothing | noWall
+20 PASS 4/4  (base 0, studio 0, line b 4)  L10 east room, made up: wall face 22 to 27 from the side
+     R3 2.8: 24 or less refused, 25 taken
+     joined: 22 edge, 23 edge, 24 edge, 25 taken, 26 taken, 27 taken
+     studio: 22 noWall, 23 noWall, 24 noWall, 25 noWall, 26 noWall, 27 noWall
+21 PASS 4/4  (base 4, studio 4, line b 4)  L10 west room: a guard on the stair between the lemming and the wall
+     R3: turned by a guard before the wall: refused and kept
+     joined: noWall
+22 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room: on its way up to tunnel, another starts to build in front of it
+     R3: turned by a builder: given back, nothing cut, stair whole
+     joined: taken, aimed true, build true, tunnels left 9 of 9, snow 0
+     studio: nothing, aimed false, build true, tunnels left 9 of 9, snow 0
+23 PASS 4/4  (base 0, studio 0, line b 4)  L10 west room: given 0.5 to 14 units before the wall
+     R3 2.8: within 8 units it starts at once; with a crack between it first goes to the end of the stair
+     joined: 3 nobody, 5 nobody, 7: taken walks 0.5 first, 8: taken walks 1.0 first, 9: taken walks 2.5 first, 10: taken walks 3.5 first, 11: taken walks 4.0 first, 12: taken walks 5.5 first, 13: taken walks 6.5 first, 14: taken walks 7.5 first, 15: taken walks 8.0 first, 17: taken walks 10.5 first
+     studio: 3 nobody, 5 nobody, 7: noWall walks 0.0 first, 8: noWall walks 0.0 first, 9: noWall walks 0.0 first, 10: noWall walks 0.0 first, 11: noWall walks 0.0 first, 12: noWall walks 0.0 first, 13: noWall walks 0.0 first, 14: noWall walks 0.0 first, 15: noWall walks 0.0 first, 17: noWall walks 0.0 first
+24 PASS 4/4  (base 4, studio 4, line b 4)  L7 pool: Build in the last units of the snow shelf and on the ice bank (348 to 357.9)
+     R2+R1: followers over dry, no ice cut, the stair is whole
+     joined: 346: lost 0, home 6; 350: lost 0, home 6; 354: lost 0, home 6; 356.5: lost 0, home 6; 357.4: lost 0, home 6; 357.8 refused
+25 PASS 4/4  (base 4, studio 4, line b 4)  L7 pool: Dig and Slant along the stair from 352 (foot on ice)
+     R1 2.7: no ice cut, nothing spent for nothing
+     joined: nobody, dig 356: hard, dig 360: taken back, dig 364: nothing, nobody, slant 356: nothing, slant 360: nothing, slant 364: nothing
+26 PASS 4/4  (base 4, studio 4, line b 4)  hold-the-line, its own demo
+     E1: the longer stay goes to arrival 8 and to no other
+     joined: home 10, longer stay on arrival 8
+27 PASS 4/4  (base 4, studio 4, line b 4)  long-way-round, its own demo
+     E1: the longer stay goes to arrival 8 and to no other
+     joined: home 10, longer stay on arrival 8
+28 PASS 4/4  (base 4, studio 4, line b 4)  home-before-dark, its own demo
+     E1: the longer stay goes to arrival 8 and to no other
+     joined: home 10, longer stay on arrival 8
+29 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: the snow wall with ice from the very row under the tunnel down
+     R1+R3: the ice is only the floor: taken, full, ice whole, band over
+     joined: floor row 356: taken from 254,356 snow 777 twig 20 over 0
+        dt 1/60: floor row 356: taken from 254,356 snow 777 twig 20 over 0
+        dt .05: floor row 356: taken from 255,356 snow 777 twig 15 over 0
+        dt 4/30: floor row 356: taken from 256,356 snow 777 twig 15 over 0
+     studio: floor row 356: noWall over 0
+     line b: floor row 356: taken from 254,356 snow 777 twig 20 over 0
+30 PASS 4/4  (base 4, studio 4, line b 4)  L9 pool, the same with the ice one row higher, in the tunnel's lowest row
+     R1: ice at the wall: refused, kept, nothing laid
+     joined: hard
+31 PASS 4/4  (base 0, studio 0, line b 4)  L9 pool: dig on the new twig over the water, beside the snow wall, before the tunnel is through
+     KNOWN OPEN for a Dig (it may cut the stair's end and the twig): no ice cut, not spent for nothing
+     joined: taken at 259.7,356 snow 138 stair gone 44 lost 6
+     studio: no tunnel: noWall
+32 PASS 4/4  (base 0, studio 0, line b 4)  L9 pool: slant on the new twig over the water, beside the snow wall, before the tunnel is through
+     KNOWN OPEN for a Dig (it may cut the stair's end and the twig): no ice cut, not spent for nothing
+     joined: taken at 259.7,356 snow 129 stair gone 5 lost 0
+     studio: no tunnel: noWall
+33 MISS 0/4  (base 0, studio 0, line b 0)  L9 pool, made up: the crack over an ice floor 11 below the stair instead of water
+     R3 2.8: twig over ice; then a Dig on it meets the ice only when its box does
+     joined: taken from 254,356 snow 777 over 0
+        dt 1/60: taken from 254,356 snow 777 over 0
+        dt .05: taken from 255,356 snow 777 over 0
+        dt 4/30: taken from 256,356 snow 777 over 0
+     studio: taken from 254,356 snow 777 over 0
+     line b: taken from 254,356 snow 777 over 0
+33 cases, 3 not as the sentence says under the joined rules
