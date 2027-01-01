@@ -3,12 +3,12 @@
  "kicker": "Level 17",
  "start": "The door is across the pond, and the ice hangs too low for steps. Eight must get home. Try for all ten.",
  "allHome": "All ten are home.",
- "lostHint": "Go down behind the burrow, where there is no ice above, and then under the pond.",
+ "lostHint": "The stone under the pond reaches back below the burrow. Go round its end.",
  "total": 10,
  "need": 8,
  "jobs": {
   "guard": 1,
-  "slant": 1,
+  "slant": 2,
   "tunnel": 2,
   "build": 2
  },
@@ -28,7 +28,7 @@
   "y": 440,
   "flip": false
  },
- "teaches": "The straight way is shut. Go round it underneath.",
+ "teaches": "To get under it, first walk away from it.",
  "solution": [
   {
    "text": "Guard: turn the band back before the water.",
@@ -38,17 +38,17 @@
    ]
   },
   {
-   "text": "Slant down behind the burrow, where the ice ends.",
+   "text": "Slant down the other way, past the end of the stone.",
    "at": [
-    117,
-    452
+    107,
+    462
    ]
   },
   {
-   "text": "Tunnel on along the stone, under the pond.",
+   "text": "Low enough, tunnel back under the stone.",
    "at": [
-    241,
-    534
+    110,
+    530
    ]
   },
   {
@@ -105,7 +105,7 @@
   {
    "mat": "snow",
    "rect": [
-    75,
+    93,
     380,
     153,
     439
@@ -170,27 +170,27 @@
    "mat": "ice",
    "poly": [
     [
-     51,
+     69,
      386
     ],
     [
-     69,
+     87,
      390
     ],
     [
-     75,
+     93,
      398
     ],
     [
-     75,
+     93,
      420
     ],
     [
-     45,
+     63,
      420
     ],
     [
-     42,
+     60,
      400
     ]
    ],
@@ -201,7 +201,7 @@
    "rect": [
     0,
     420,
-    75,
+    93,
     442
    ],
    "crisp": true
@@ -209,7 +209,7 @@
   {
    "mat": "air",
    "rect": [
-    75,
+    93,
     420,
     153,
     440
@@ -240,8 +240,8 @@
    "mat": "soil",
    "rect": [
     0,
-    492,
-    269,
+    472,
+    285,
     546
    ],
    "crisp": true
@@ -259,10 +259,52 @@
   {
    "mat": "air",
    "rect": [
-    82,
+    100,
     439,
-    83,
+    101,
     441
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "poly": [
+    [
+     130,
+     485
+    ],
+    [
+     134,
+     481
+    ],
+    [
+     144,
+     480
+    ],
+    [
+     320,
+     480
+    ],
+    [
+     320,
+     494
+    ],
+    [
+     294,
+     492
+    ],
+    [
+     274,
+     490
+    ],
+    [
+     142,
+     490
+    ],
+    [
+     133,
+     488
+    ]
    ],
    "crisp": true
   },
@@ -479,56 +521,26 @@
    "crisp": true
   },
   {
-   "mat": "soil",
-   "poly": [
-    [
-     253,
-     489
-    ],
-    [
-     283,
-     489
-    ],
-    [
-     287,
-     498
-    ],
-    [
-     279,
-     512
-    ],
-    [
-     279,
-     497
-    ],
-    [
-     253,
-     497
-    ]
-   ],
-   "crisp": true
-  },
-  {
    "mat": "air",
    "poly": [
     [
-     265,
+     204,
+     497
+    ],
+    [
+     208,
+     493
+    ],
+    [
+     214,
+     493
+    ],
+    [
+     218,
      498
     ],
     [
-     269,
-     494
-    ],
-    [
-     277,
-     494
-    ],
-    [
-     279,
-     496
-    ],
-    [
-     279,
+     218,
      524
     ],
     [
@@ -540,7 +552,7 @@
      544
     ],
     [
-     265,
+     204,
      544
     ]
    ],
@@ -651,6 +663,18 @@
    "poly": [
     [
      0,
+     524
+    ],
+    [
+     10,
+     527
+    ],
+    [
+     34,
+     535
+    ],
+    [
+     60,
      544
     ],
     [
