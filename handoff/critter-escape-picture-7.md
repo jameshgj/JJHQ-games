@@ -1,18 +1,14 @@
 # Critter Escape: the path-traced picture of Level 7 (`hold-the-line`)
-NOT READY: the second render, with the first check's faults cured, is measured and on this branch; the independent re-check is running.
+NOT READY: the final render (deep shaft, blue water) is measured and on this branch; the last independent check is running.
 
-## For any other picture chat (Levels 8, 9 and 10 have the same three things)
-Updated 14:40 after an independent check of the first render. `handoff/critter-escape-picture-7-render.diff` now fits the render tool as it is on
-`studio` (with `--shade` and `--lining` in it) and adds, each behind its own option:
-1. `--deep`: a drop longer than 200 units (175 kills) gets darker the further down it goes, and no sun or loose stones lie on its
-   floor. The first render's navy read as deep water to the checker, so the tone is now a grey one (`DEEP_SNOW` 0.11, 0.125, 0.16).
-2. `--water R,G,B,DENSITY`: water walled in ice comes out nearly black with the setting for pools in snow. `0.667,0.583,0.133,0.030` comes
-   nearest to the green of the older levels' pools without a black corner.
-3. `--tile-from X`: the page draws the open door's tile over the steps, so a bridge that ends just before the door loses its last step
-   when the door opens. This keeps the tile clear left of X. (The better cure is in the page: see "For the lead".)
-4. In `--shade`: a lit patch under 8 units wide is a bump in a wall and no longer catches the sun (it showed as a white chip on the wall).
-Previews: `hold-the-line-previews-round-2.jpg` in `burrow/playtests/2026-12-31-pictures/` (three waters beside Level 3's pool; the wall with and
-without the chip; the whole picture before and after).
+## For any other picture chat (Levels 8, 9 and 10 have the same things)
+Updated 17:00. `handoff/critter-escape-picture-7-render.diff` fits the render tool on `studio` (with `--shade` and `--lining`) and adds, each behind its
+own option: `--deep` (a drop longer than 200 units fades to near black as it goes down), `--water R,G,B,DENSITY`, `--murk M` with `--murk-blue` (the
+Levels 8 and 9 chat's own idea, in blue), `--tile-from X` (keeps the open door's tile off the steps), and a small cure inside `--shade`.
+WHAT FRESH EYES SAID ABOUT WATER IN ICE: two viewers who knew nothing were shown each picture. A light GREEN pool in an ice basin: both said "slime"
+first and gave "water" 22 and 15 points of 100. The standard's nearly black pool: 40 and 55. A deep BLUE pool with a surface line, darker below:
+both said "water" first, 76 and 72. The level's approved mock-up paints it deep blue too. The options for it:
+`--water 0.143,0.529,0.586,0.035 --murk 0.35 --murk-blue` (previews: `hold-the-line-previews-water.jpg`, K4).
 
 ## Done
 - Row P7 of `burrow/QUEUE.md` marked taken and pushed to `studio` (that one line only).
