@@ -202,3 +202,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   Slants); fuzz 0 failed on four seeds. The lead read its note and looked at its sketch: it stands; its independent
   Opus check (step 6) is running. The page helper has T1 to T4 in the code and its targeted checks green; the whole
   scenario suite is running at both sizes.
+- 1 Jan, 11:55: James, to "Saturday night": "Why so long with all the blueprints we have already though". Answered with
+  where the time goes (levels this afternoon, pictures this evening, the full test overnight, mending and retesting
+  on Saturday morning; the real expectation is Saturday around midday). TO DO, so that the date comes forward and
+  not back: (1) write the full-test rows NOW-ish, split by level range so that twenty levels take no longer than ten
+  did (two sizes, each in two halves, plus the real-clock, packed, random-play, real-touch and Safari-engine lists:
+  about eight chats instead of four), and start them the minute the pack exists; (2) start each picture chat the minute
+  its ground passes, never in a batch; (3) start each level's independent check the minute its designer reports;
+  (4) the retest of a mended page is one detached script, ready before the full test comes back.
