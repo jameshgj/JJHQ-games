@@ -1,0 +1,12 @@
+second stair walking left from (dt 0.0333):
+  x 197 to 141: taken, lost 3, home 0, stuck
+  x 140 to 71: taken, lost 0, home 0, stuck
+second stair walking left from (dt 0.0167):
+  x 197 to 141: taken, lost 3, home 0, stuck
+  x 140 to 71: taken, lost 0, home 0, stuck
+285 places, x 318.15 to 377.98; fewest free columns 5, most when the stair was cut short 14, shortest stair 7 pieces, the end nearest the water at 445
+every 1.45: came back 3..3, first on the snow at 14.8..19.6 s; gaps 1-2 5.70..6.57, 2-3 0.67..1.53, 3-4 -, 4-5 -; orders 123
+surface off the hill floor: [0]  stone below the floor: at 96 28 at 123 57  steps min 1 max 2
+{"home":10,"lost":0,"out":0,"time":85.142,"over":true,"passed":true}
+{"home":0,"lost":3,"out":7,"time":11.8,"over":false,"passed":false}
+{"home":10,"lost":0,"out":0,"stop":"nobody out","time":85.142}

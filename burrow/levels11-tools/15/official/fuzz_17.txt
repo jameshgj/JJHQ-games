@@ -1,0 +1,2 @@
+waiting-pit: 1000 games, won 120, lost 562, stuck at 400 s 318 (passed 120, finish() 15); 40569 actions (1304 jobs taken, 0 releases); stuck flag withdrawn without help in 0 games; guards that fell 0; failed games 0
+  refusals: nobody 467, noRoom 2337, hard 10299, noWall 2200, none 9837, building 312, climb 669, nothing 217, edge 108, falling 120, gone 2993, over 716, job 143, leaving 7, digging 9
