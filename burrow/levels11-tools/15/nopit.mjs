@@ -4,7 +4,7 @@
 // usage: node nopit.mjs [n=6] [dt,dt,...]
 import {R, G, fresh, clone, play, zone, walker} from './lib15.mjs';
 const n = +(process.argv[2] || 6), dts = (process.argv[3] || '1/30,1/60,1/20').split(',').map(eval);
-const shore = (b) => walker(b) && b.dir > 0 && Math.abs(b.y - G.S) < 3 && b.x >= G.P && b.x < G.W1 + 1;
+const shore = (b) => walker(b) && b.dir > 0 && Math.abs(b.y - G.S) < 3 && b.x >= G.P && b.x < G.W1 + 8;       // to the very water
 for (const dt of dts) for (const id of [0, 1, 2, 3]) { const h = {}, back = {}; let best = null; const s = fresh();
   while (s.time < 40 && !s.over) { const b = s.lems[id]; if (b && !b.alive) break;
     if (b && shore(b)) { const q = clone(s), g = q.lems[id], x = g.x; if (R.give(q, g, 'build')) { const r = play({s: q, c: {back: [], b1: {forced: 1}}, dt, o: {off: ['dig']}}); h[r.home] = (h[r.home] || 0) + 1; back[r.c.back.length] = (back[r.c.back.length] || 0) + 1; if (!best || r.home > best.home) best = {home: r.home, x: +x.toFixed(2), t: +s.time.toFixed(2)}; } }

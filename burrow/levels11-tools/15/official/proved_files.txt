@@ -1,0 +1,3 @@
+55b9624b0f2081393fe032e382c0ba1a01845be00e39f9b9b2e597515dee8161  /home/claude/work/critter/levels/waiting-pit/mask.bin
+aa1b08e2996de7fd9bb26d4833c5464c93bfd83bd93942b79dae3293781256ba  /home/claude/work/critter/levels/waiting-pit/level.json
+4280e26e161fbafcd192237be2909c1ffdf4e4b632e28de9a8ba9b368f899c5d  /home/claude/work/critter/levels/waiting-pit/demo.js

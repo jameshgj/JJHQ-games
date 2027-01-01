@@ -5,12 +5,13 @@
 #   PL, PR  the snow patch a Dig can be given on       D0  how deep the stone lies at PL; from there one row deeper in every column
 #   SX  spawn and burrow       CM  the chute's upper mouth   RS  where its ice floor starts to go down
 #   P   the foot of the chute (the hollow's way out)   W1, w1  first water: near edge, width     HX, HW  hole to the cellar
-#   W2, w2, gap  the gap in the cellar floor: its right (near) edge, width, depth (ice; nobody can step out of it)   DX  the door
+#   WX  where the second chute ends, at an ice wall about 16 high: too high to step up, and nobody is lost there   FX  where its ceiling ends   DX  the door
+#   x0, L  the shaft: its far edge and its lip   bank: ice on the far side, rising away from it, so that a stair laid over the shaft always comes to land
 # Why the stone slopes: a Tunnel given in the pit to a lemming facing the shaft has to be refused. Under a slope of one
 # row per column, going down to the right, the stone one column left of any pit stands higher than that pit's floor.
 import json, math, sys, os
 P_ = dict(H=330, hs=70, ls=102, ts=73, PL=96, PR=136, D0=28, SX=198, CM=214, RS=221, P=318, foot=8, drop=9, lip=16, W1=378, w1=45, HX=445, RW=462,
-          FX=330, W2=270, w2=38, gap=28, DX=122, every=1.45, first=0.6, L=54, x0=14, shaft=320, lint=20, cc=27.5, foot1=28, foot2=27, roofS=72, roofT=72, bulge=5, hx=214,
+          FX=330, WX=302, DX=150, every=1.45, first=0.6, L=70, x0=30, rim=4, shaft=320, lint=20, cc=27.5, foot1=28, foot2=27, roofS=72, roofT=72, bulge=5, hx=214,
           build=2, tunnel=1, dig=1)
 for a in sys.argv[2:]:
     k, v = a.split('='); P_[k] = float(v) if '.' in v else int(v)
@@ -43,12 +44,15 @@ shapes = [
     {"mat": "soil", "band": [0, 480], "top": 680, "bottom": 1040, "wobble": [7, 0]},
     {"mat": "stone", "band": [0, 480], "top": 975, "bottom": 1040, "wobble": [8, 0]},
     # the caves, weathered: the hill's, the shore's, the cellar
-    poly("air", [(x0, H - 84), (x0 + 16, H - 98), (CM - 16, H - 98), (CM, H - 84), (CM, H), (x0, H)], False),
+    poly("air", [(rim, H - 84), (rim + 16, H - 98), (CM - 16, H - 98), (CM, H - 84), (CM, H), (rim, H)], False),
     poly("air", [(P + 5, S - roofS + 14), (P + 21, S - roofS), (RW - 16, S - roofS), (RW, S - roofS + 14), (RW, S), (P + 5, S)], False),
     poly("air", [(DX - 30, T - roofT + 14), (DX - 14, T - roofT), (FX - 16, T - roofT), (FX, T - roofT + 14), (FX, T), (DX - 30, T)], False),
     # the deadly shaft, its inner wall of ice
-    rect("air", x0, H - 4, L, H + shaft),
+    rect("air", x0, H - 9, L, H + shaft),
     rect("ice", L, H + 24, L + 14, H + shaft),
+    # the bank on its far side: a slope of one in one, so that a stair's end always lies on it, and no slot is left over the shaft
+    poly("air", [(rim, H - 66), (L + 4, H - 66), (L + 4, H), (L, H), (L, H + 6), (x0, H + 6), (x0, H - 8), (rim, H - 8 - x0 + rim)]),
+    poly("ice", [(rim, H - 8 - x0 + rim), (x0, H - 8), (x0, H + 30), (18, H + 46), (0, H + 38), (0, H - 12 - x0 + rim), (rim, H - 12 - x0 + rim)]),
     # the stone: bare at the lip, then it dives under the snow patch, and comes out again as the floor of the hollow
     poly("stone", [(L, H), (PL, H)] + bed + [(bedx + 20, bedy + 12), (hx, S + 20), (P - 8, S + drop), (P, S + drop), (P, S + 26), (hx - 20, S + 36), (bedx - 12, bedy + 24), (L + 14, H + 60), (L, H + 40)]),
     # the snow the pit and the tunnel go through, left exactly as drawn: no bump of stone in it, no dip on top
@@ -67,22 +71,21 @@ shapes = [
     rect("ice", W1 - 10, S + 2, W1 + w1 + 10, S + 34),
     rect("air", W1, S - 6, W1 + w1, S + 6),
     rect("water", W1, S + 6, W1 + w1, S + 26),
-    rect("ice", W1, S + 2, W1 + 5, S + 26),
     rect("ice", W1 + w1, S, HX, S + 20),
     # the hole, and under it the second chute down to the cellar: low again, so that no Build is begun in it
     rect("air", HX, S - 6, RW, ramp2(HX)),
     poly("snow", over(roof2)),
     poly("air", [(HX + 1, ramp2(HX) - cc - 4)] + roof2 + [(FX, T), (RW, L2), (RW, ramp2(HX) - cc - 4)]),
-    poly("ice", [(RW + 4, L2), (RW, L2), (FX, T), (W2, T), (W2, T + 14), (FX - 4, T + 14), (RW - 4, L2 + 16), (RW + 4, L2 + 14)]),
+    poly("ice", [(RW + 4, L2), (RW, L2), (WX, ramp2(WX)), (WX - 12, ramp2(WX)), (WX - 12, ramp2(WX) + 14), (WX + 8, ramp2(WX) + 14), (RW - 4, L2 + 16), (RW + 4, L2 + 14)]),
     rect("ice", RW, S - roofS, RW + 12, L2 + 14),
     # a bulge of ice over the hole: a stair stops short of it, so there is always room to drop past the stair's end
     poly("ice", [(RW - 7, S - roofS + 2), (RW + 1, S - roofS + 2), (RW + 1, S - 35), (RW - bulge, S - 37), (RW - bulge, S - 58)]),
     poly("air", [(RW - bulge - 24, S - 57), (RW - bulge, S - 57), (RW - bulge, S - 37), (RW, S - 35), (RW, S), (RW - bulge - 24, S)]),
-    # the cellar: a dry gap with sides of ice (it holds whoever falls in, as the pit does), and the door's side
+    # the cellar: the chute runs on below the door's floor to a wall too high to step up (a Build begun there is refused, or lands on top)
     rect("air", DX - 24, T - 52, FX, T),
-    rect("ice", W2 - w2 - 10, T, W2 + 10, T + gap + 12),
-    rect("air", W2 - w2, T - 6, W2, T + gap),
-    rect("stone", DX - 34, T, W2 - w2 - 8, T + 18),
+    poly("air", [(FX, T - 30), (FX, T), (WX, ramp2(WX)), (WX, T - 30)]),
+    rect("ice", WX - 12, T, WX, ramp2(WX) + 14),
+    rect("stone", DX - 34, T, WX - 12, T + 18),
 ]
 bp = {
     "name": "The Waiting Pit", "kicker": "Level 15",
@@ -95,11 +98,11 @@ bp = {
     "solution": [
         {"text": "Build over the water. The ones behind turn back.", "at": [W1 - 26, S - 30]},
         {"text": "The first to come back digs in the snow on the stone. The others fall in, and wait.", "at": [(PL + PR) // 2, H - 24]},
-        {"text": "The builder goes on, and builds over the gap.", "at": [W2 + 36, T - 30]},
+        {"text": "Down below, build over the wall at the end of the ice.", "at": [WX + 22, T - 34]},
         {"text": "Tunnel out of the pit. Under the ice, over both stairs, and home.", "at": [PR + 30, H + 46]}],
-    "labels": {"water": [W1 + 22, S + 54], "stone": [172, H + 122], "snow": [60, 668], "ice": [396, T + 26]},
+    "labels": {"water": [W1 + 22, S + 54], "stone": [176, H + 122], "snow": [60, 668], "ice": [396, T + 26]},
     "burrow": {"x": SX, "y": H, "flip": False}, "shapes": shapes,
-    "geometry": dict(H=H, S=S, L2=L2, T=T, PL=PL, PR=PR, P=P, W1=W1, w1=w1, HX=HX, RW=RW, FX=FX, W2=W2, w2=w2, DX=DX, L=L, CM=CM, RS=RS, SX=SX, plate=plate[1:])}      # for the scripts beside this file; the tools do not read it
+    "geometry": dict(H=H, S=S, L2=L2, T=T, PL=PL, PR=PR, P=P, W1=W1, w1=w1, HX=HX, RW=RW, FX=FX, WX=WX, x0=x0, DX=DX, L=L, CM=CM, RS=RS, SX=SX, plate=plate[1:])}      # for the scripts beside this file; the tools do not read it
 os.makedirs(sys.argv[1], exist_ok=True)
 json.dump(bp, open(os.path.join(sys.argv[1], 'blueprint.json'), 'w'), indent=1)
 print('H', H, 'S', S, 'T', T, 'stone at PR side', round(bedy - H, 1), 'below the snow')

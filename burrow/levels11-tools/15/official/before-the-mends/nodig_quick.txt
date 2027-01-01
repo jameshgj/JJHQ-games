@@ -1,0 +1,6 @@
+dt 1/20: Build 1 taken at 8 frames from x 374; passes at 1 (x 382.14 to 382.14, 0.050 s)
+dt 1/24: Build 1 taken at 9 frames from x 374; passes at 0
+dt 1/30: Build 1 taken at 12 frames from x 374; passes at 1 (x 382.51 to 382.51, 0.033 s)
+dt 1/47: Build 1 taken at 19 frames from x 374; passes at 2 (x 382.26 to 382.73, 0.043 s)
+dt 1/60: Build 1 taken at 24 frames from x 374; passes at 3 (x 382.14 to 382.88, 0.050 s)
+dt 1/120: Build 1 taken at 48 frames from x 374; passes at 5 (x 382.14 to 382.88, 0.042 s)

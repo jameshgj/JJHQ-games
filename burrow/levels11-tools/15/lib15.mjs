@@ -6,7 +6,7 @@ export const DIR = process.env.LEVEL_DIR || C + 'levels/waiting-pit';
 export const level = JSON.parse(fs.readFileSync(DIR + '/level.json'));
 export const cells = new Uint8Array(fs.readFileSync(DIR + '/mask.bin'));
 const bp = JSON.parse(fs.readFileSync(DIR + '/blueprint.json'));
-export const G = bp.geometry;        // the numbers gen15.py used: H S L2 T PL PR P W1 w1 HX RW FX W2 w2 DX L CM RS SX
+export const G = bp.geometry;        // the numbers gen15.py used: H S L2 T PL PR P W1 w1 HX RW FX WX x0 DX L CM RS SX
 export function fresh(emit) { const s = R.createGame(level, cells); s.deaths = []; s.pieces = 0; s.emit = emit || ((t, d) => { if (t === 'lost') s.deaths.push({how: d.how, x: Math.round(d.x), y: Math.round(d.y), t: +s.time.toFixed(2)}); if (t === 'stepPlaced') s.pieces++; }); return s; }
 export function clone(s) {
   const c = {...s, grid: {}, lems: s.lems.map((b) => ({...b, aim: b.aim ? {...b.aim} : null})), counts: {...s.counts}, seen: new Set(s.seen), deaths: s.deaths.slice()};
@@ -19,7 +19,7 @@ export const on = (b, y, r = 9) => Math.abs(b.y - y) < r;
 const floor1 = (x) => { const q = G.plate; for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q[q.length - 1][1]; };
 // where a lemming is, in words
 export function zone(s, b) {
-  const {H, S, L2, T, PL, PR, P, W1, w1, HX, FX, W2, w2, L, CM, RS, SX} = G;
+  const {H, S, L2, T, PL, PR, P, W1, w1, HX, FX, WX, L, CM, RS, SX} = G;
   if (R.isStair(s, b.x, b.y + 0.5) && b.y < S + 2 && b.x > P) return 'on the first stair';
   if (R.isStair(s, b.x, b.y + 0.5) && b.y > S + 60) return 'on the second stair';
   if (R.isStair(s, b.x, b.y + 0.5)) return 'on another stair';
@@ -30,16 +30,16 @@ export function zone(s, b) {
   if (b.y < L2 - 2) return 'falling';
   if (b.x >= HX - 4) return 'landing';
   if (b.x > FX) return 'second chute';
-  return b.x > W2 ? 'cellar floor' : 'door side';
+  return b.x > WX ? 'foot of the second chute' : 'door side';
 }
 // An able player who goes by the idea. o: {xb1, xd, k (which returner digs), xb2, hold: {job: until this time}, lateTunnel, off: [jobs it never gives]}
 export function able(s, c, o = {}) {
-  const {H, S, L2, T, PL, PR, P, W1, FX, W2} = G, off = o.off || [];
+  const {H, S, L2, T, PL, PR, P, W1, FX, WX} = G, off = o.off || [];
   const give = (key, b, job) => { if (R.give(s, b, job)) { c[key] = {id: b.id, x: b.x, t: s.time}; return true; } (c.no ||= []).push(key + ': ' + s.refusal.text); return false; };
   for (const b of s.lems) if (walker(b) && b.dir < 0 && on(b, H, 2) && b.x < G.SX && !c.back.includes(b.id)) c.back.push(b.id);
   if (!c.b1 && s.counts.build > 0 && !off.includes('build')) { const b = s.lems.find((l) => walker(l) && l.dir > 0 && on(l, S) && l.x >= (o.xb1 ?? 345) && l.x < W1); if (b) give('b1', b, 'build'); }
   if (!c.dig && s.counts.dig > 0 && !off.includes('dig')) { const id = c.back[(o.k ?? 1) - 1], b = id !== undefined && s.lems[id]; if (b && walker(b) && b.dir < 0 && on(b, H, 2) && b.x <= (o.xd ?? 112) && b.x > PL) give('dig', b, 'dig'); }
-  if (!c.b2 && s.counts.build > 0 && !off.includes('build')) { const b = s.lems.find((l) => walker(l) && l.dir < 0 && on(l, T, 2) && l.x <= (o.xb2 ?? 314) && l.x > W2); if (b) give('b2', b, 'build'); }
+  if (!c.b2 && s.counts.build > 0 && !off.includes('build')) { const b = s.lems.find((l) => walker(l) && l.dir < 0 && l.y > T - 9 && l.x <= (o.xb2 ?? 328) && l.x > WX + 9); if (b) give('b2', b, 'build'); }
   if (!c.tun && s.counts.tunnel > 0 && c.dig && !off.includes('tunnel') && s.time >= (o.tunAt ?? 0)) {
     const busy = s.lems.some((l) => l.alive && (l.state === 'build' || l.state === 'dig' || (l.state === 'walk' && l.dir < 0 && l.x > PR && l.y < S + 2)));
     if (o.tunAt !== undefined || (s.spawned >= level.total && !busy)) { const b = s.lems.find((l) => walker(l) && zone(s, l) === 'pit' && l.dir > 0); if (b) give('tun', b, 'tunnel'); }

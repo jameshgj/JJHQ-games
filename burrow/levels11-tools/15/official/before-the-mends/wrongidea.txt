@@ -1,0 +1,8 @@
+second stair at x 190, walking left: built by #1 -> home 0, lost 3, the game says stuck at 49 s; left: {"in the gap":7}
+second stair at x 150, walking left: built by #1 -> home 0, lost 3, the game says stuck at 49 s; left: {"in the gap":7}
+second stair at x 130, walking left: built by #1 -> home 0, lost 0, the game says stuck at 49 s; left: {"in the gap":7,"cellar":3}
+second stair at x 110, walking left: built by #1 -> home 0, lost 0, the game says stuck at 49 s; left: {"in the gap":7,"cellar":3}
+second stair at x 90, walking left: built by #1 -> home 0, lost 0, the game says stuck at 49 s; left: {"in the gap":7,"cellar":3}
+second stair at x 75, walking left: built by #1 -> home 0, lost 3, the game says stuck at 49 s; left: {"in the gap":7}
+second stair at x 60, walking left: built by #1 -> home 0, lost 3, the game says stuck at 49 s; left: {"in the gap":7}
+second stair at x 56, walking left: built by #1 -> home 0, lost 3, the game says stuck at 49 s; left: {"in the gap":7}

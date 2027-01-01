@@ -1,0 +1,14 @@
+dt 0.0333: Build 1 taken from x 374 on at 12 frames, x 374.3 to 382.5
+  Build 1 at x 374.33 y 400 (walk, t 8.47): 0 of 4750 second Builds pass
+  Build 1 at x 375.07 y 400 (walk, t 8.50): 0 of 4748 second Builds pass
+  Build 1 at x 375.82 y 400 (walk, t 8.53): 0 of 4753 second Builds pass
+  Build 1 at x 376.56 y 400 (walk, t 8.57): 0 of 4758 second Builds pass
+  Build 1 at x 377.30 y 400 (walk, t 8.60): 0 of 4763 second Builds pass
+  Build 1 at x 378.05 y 402 (walk, t 8.63): 0 of 4783 second Builds pass
+  Build 1 at x 378.79 y 402 (walk, t 8.67): 0 of 4786 second Builds pass
+  Build 1 at x 379.54 y 402 (walk, t 8.70): 0 of 4798 second Builds pass
+  Build 1 at x 380.28 y 402 (walk, t 8.73): 0 of 4796 second Builds pass
+  Build 1 at x 381.02 y 402 (walk, t 8.77): 0 of 4799 second Builds pass
+  Build 1 at x 381.77 y 402 (walk, t 8.80): 0 of 4802 second Builds pass
+  Build 1 at x 382.51 y 402 (walk, t 8.83): 87 of 4928 second Builds pass; #3 second chute < x 330.7-342.4 t 21.33-21.80 home 8; #3 cellar floor < x 318.1-329.8 t 21.83-22.30 home 8; #3 tunnel or hollow < x 270.2-317.2 t 22.33-24.20 home 8
+dt 0.0167: Build 1 taken from x 374 on at 24 frames, x 374.3 to 382.9

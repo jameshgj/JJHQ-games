@@ -1,0 +1,4 @@
+dt 1/20: demo.js home 10 lost 0 at 80.1 s, taps 4/4; able player home 10 lost 0
+dt 1/30: demo.js home 10 lost 0 at 85.7 s, taps 4/4; able player home 10 lost 0
+dt 1/47: demo.js home 10 lost 0 at 83.3 s, taps 4/4; able player home 10 lost 0
+dt 1/60: demo.js home 10 lost 0 at 85.7 s, taps 4/4; able player home 10 lost 0
