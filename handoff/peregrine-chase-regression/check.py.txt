@@ -1,0 +1,36 @@
+import re,json,collections as C
+D='/home/claude/studio/handoff/peregrine-chase-regression/'
+L=lambda n:[l for l in open(D+n).read().split('\n') if l.strip()]
+v=lambda l:l.split(' ')[0] if re.match('(PASS|FAIL|SKIP) ',l) else '#' if l[0]=='#' else '?'
+for n in ['new_messy','old_messy','new_fuzz','old_fuzz']+['rerun_P1_%s_%d'%(a,i) for a in('new','old') for i in(1,2)]:
+    x=L(n+'.log');m=open(D+n+'.meta.txt').read()
+    print(n,len(x),dict(C.Counter(map(v,x))),re.findall(r'(?:seconds|exit) \d+',m),[l for l in x if re.match(r'# \d+ (passed|sess)',l)])
+def split(l):
+    m=re.match(r'^(.*?)(?: ([\[{"].*))?$',l); return m.group(1),m.group(2)
+a,b=L('new_messy.log'),L('old_messy.log')
+num=lambda s:re.sub(r'-?\d+(\.\d+)?','N',s)
+keybad=0;diff=[]
+for i,(x,y) in enumerate(zip(a,b)):
+    kx,ky=split(x)[0],split(y)[0]
+    sx,sy=[re.sub('^(PASS|FAIL|SKIP) ','',k) for k in(kx,ky)]
+    if num(sx)!=num(sy) or (v(x)=='#')!=(v(y)=='#'): keybad+=1;print('PAIR?',i+1,sx[:100],'|',sy[:100])
+    if v(x)!=v(y):print('VERDICT',i+1,x[:400],'\n  OLD',y[:300])
+    if x!=y:diff.append(i)
+print('same',len(a)-len(diff),'diff',len(diff),'bad',keybad,C.Counter('check' if v(a[i])!='#' else 'sec' if re.match(r'# .*: \d+ s$',a[i]) else 'close' if 'passed' in a[i] else 'reading' for i in diff))
+print('fail same set',[i+1 for i in range(len(a)) if v(a[i])=='FAIL']==[i+1 for i in range(len(b)) if v(b[i])=='FAIL'],'skip new',sum(v(l)=='SKIP' for l in a),'skip both',sum(v(x)==v(y)=='SKIP' for x,y in zip(a,b)))
+t=[(a[i][2:],b[i].split(': ')[-1],) for i in range(len(a)) if re.match(r'# .*: \d+ s$',a[i])]
+print('sections',len(t),' ; '.join(p+'|'+q for p,q in t))
+def flat(o,p=''):
+    if isinstance(o,dict):
+        for k,z in o.items(): yield from flat(z,p+'.'+k)
+    elif isinstance(o,list):
+        for k,z in enumerate(o): yield from flat(z,p+'.%d'%k)
+    else: yield p,o
+for i in diff:
+    if re.match(r'# .*: \d+ s$',a[i]):continue
+    kx,jx=split(a[i]);ky,jy=split(b[i])
+    try:
+        p,q=dict(flat(json.loads(jx))),dict(flat(json.loads(jy)))
+        d=['%s %s/%s'%(k,p.get(k),q.get(k)) for k in {**p,**q} if p.get(k)!=q.get(k)]
+        print(i+1,kx[:75],len(d),' '.join(d)[:210])
+    except Exception as e: print(i+1,'RAW',a[i][:150],'|',b[i][:150])

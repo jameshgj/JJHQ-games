@@ -1,0 +1,32 @@
+import re,json,collections as C
+D='/home/claude/studio/handoff/peregrine-chase-regression/'
+L=lambda n:[l for l in open(D+n).read().split('\n') if l.strip()]
+def f(n):
+    r={}
+    for l in L(n):
+        m=re.match(r'(PASS|FAIL) .*?seed (\d+) (.*)',l)
+        if m:r[m[2]]=(m[1],json.loads(m[3]))
+    return r
+a,b=f('new_fuzz.log'),f('old_fuzz.log')
+for s in a:
+    x,y=a[s],b[s];dx,dy=x[1]['did'],y[1]['did']
+    print(s,x[0],y[0],x[1]['actions'],y[1]['actions'],x[1]['seconds'],y[1]['seconds'],'EQ' if dx==dy else {k:(dx.get(k),dy.get(k)) for k in {**dx,**dy} if dx.get(k)!=dy.get(k)},x[1]['failures']==y[1]['failures'])
+la,lb=[[l for l in L(n) if 'last 30' in l] for n in('new_fuzz.log','old_fuzz.log')]
+print('last30',len(la),la==lb,la[0][-170:],la[0].count(' | ')+1)
+print([l[:170] for l in L('new_fuzz.log') if '1007' in l])
+t=C.defaultdict(list);R=[]
+for l in L('probe_load.log'):
+    if l.startswith('{"copy"'):
+        r=json.loads(l);R.append(r);t[r['copy'],r['hash'],r['with']].append(r)
+print(len(R),'errs',{r['errs'] for r in R},'topNEW',{r['top'] for r in R if r['copy']=='NEW'})
+for k,x in t.items():
+    print(k,dict(C.Counter('%d/%d'%(r['whileLoading'],r['after']) for r in x)),'live2/2',sorted(r['buttonLiveMs'] for r in x if r['whileLoading']==2))
+T=[r for r in R if r['with']=='alone' and r['whileLoading']==2]
+print('first two',max(r['tapHandledMs'][1] for r in T),'last two',min(r['tapHandledMs'][2] for r in T),max(r['tapHandledMs'][3] for r in T))
+S=[r for r in R if r['with']!='alone'];print('look',min(r['firstLookMs'] for r in S),max(r['firstLookMs'] for r in S))
+for w in(4,0):
+    q=[r['tapHandledMs'] for r in S if r['whileLoading']==w];print(w,min(map(min,q)),max(map(max,q)),'max spread',max(max(z)-min(z) for z in q))
+for p in ('new','old'):
+    for n in (p+'_messy.log',):
+        for l in L(n):
+            if 'P7 HIGH survives a' in l or 'P7 LEVEL survives' in l:print(p,l[:900])
