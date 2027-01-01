@@ -36,9 +36,7 @@ window.__thumb=(kind,seed)=>{
     for(const q of v.foes){ if(q.h<=14&&q.vy>0&&q.y<me.y+25&&q.y>me.y-90&&noticed('f'+q.id))danger.push([q.u,q.half*.6+7,.3]); }
     for(const q of v.foes){ if(q.h>14&&!q.ram||q.vy>=0)continue;const T=(q.y-me.y)/-q.vy-late;if(T<-.1||T>K.warn)continue;if(!noticed('f'+q.id))continue;danger.push([q.u+q.vu*(T+late),q.half*.6+7,T]); }
     if(danger.some(d=>Math.abs(tu-d[0])<d[1]+1||Math.abs(me.u-d[0])<d[1]+1||(me.u-d[0])*(tu-d[0])<0&&d[2]<.6)){
-      let best=null,bv=1e9;for(let x=mid-half;x<=mid+half;x+=1.5){ let c=Math.abs(x-tu)*.4+Math.abs(x-me.u)*.6;
-        // (a standing rock that is nearly here is no way out of a bolt's way: not into it, and not across its face)
-        if(rk&&rk.y-me.y<170&&rk.y>me.y-20&&(Math.abs(x-rk.u)<rk.half+7||(me.u-rk.u)*(x-rk.u)<0))c+=1e4;for(const d of danger){const o=d[1]+2-Math.abs(x-d[0]);if(o>0)c+=40+o*8;if((me.u-d[0])*(x-d[0])<0&&(Math.abs(me.u-d[0])>=d[1]?d[2]<.6:d[2]<.35&&Math.abs(me.u-d[0])>2))c+=60;}if(c<bv){bv=c;best=x;} }
+      let best=null,bv=1e9;for(let x=mid-half;x<=mid+half;x+=1.5){ let c=Math.abs(x-tu)*.4+Math.abs(x-me.u)*.6;for(const d of danger){const o=d[1]+2-Math.abs(x-d[0]);if(o>0)c+=40+o*8;if((me.u-d[0])*(x-d[0])<0&&(Math.abs(me.u-d[0])>=d[1]?d[2]<.6:d[2]<.35&&Math.abs(me.u-d[0])>2))c+=60;}if(c<bv){bv=c;best=x;} }
       tu=best; }
     tu=Math.max(mid-half,Math.min(mid+half,tu));
     const step=K.speed*now.W/390*dt,k=1-Math.exp(-dt/.09);let dx=(tu-me.u)*now.ppm.x*k,dy=-(ty-me.y)*now.ppm.y*k;const d=Math.hypot(dx,dy);if(d>step){dx*=step/d;dy*=step/d;}

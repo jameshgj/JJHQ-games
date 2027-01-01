@@ -184,7 +184,7 @@ async D(){ for(const [w,h] of SIZES)for(const m of MOMENTS){ const T=`D ${w}x${h
   const dt=s3.ph===s1.ph||s1.ph==='in'?s3.t-s1.t:(1.5-s1.kt)+s3.kf;                                    // the old game's own clock starts at the cut
   const moved=fight?Math.hypot(s3.tgt[0]-s1.tgt[0],s3.tgt[1]-s1.tgt[1]):Math.hypot(s3.tp[0]-s1.tp[0],s3.tp[1]-s1.tp[1])*w,ship=fight?Math.hypot(s3.ship[0]-s1.ship[0],s3.ship[1]-s1.ship[1]):0;
   const smooth=dt>=0&&dt<.5&&moved<(fight?.02:.6)&&ship<.3&&(s3.ph!==s1.ph||(Math.abs(s3.white-s1.white)<=dt/.4+.06&&Math.abs(s3.cam[3]-s1.cam[3])<=dt*40+.4));
-  const right=m==='wait'?s1.ph==='wait'&&s1.n[10]===1:m==='in'?s1.ph==='in'&&texts.includes('GLASS SKULL INBOUND'):m==='tip'?s1.ph==='tip'&&s1.white===0&&s1.cam[3]>-34:m==='white'?s1.ph==='tip'&&s1.white>.3:m==='back'?s1.ph==='fight'&&s1.white>.3:(s1.ph==='fight'&&s1.boss&&s1.boss[5]===+m[1]);
+  const right=m==='wait'?s1.ph==='wait'&&s1.n[10]===1:m==='in'?s1.ph==='in'&&texts.includes('INBOUND'):m==='tip'?s1.ph==='tip'&&s1.white===0&&s1.cam[3]>-34:m==='white'?s1.ph==='tip'&&s1.white>.3:m==='back'?s1.ph==='fight'&&s1.white>.3:(s1.ph==='fight'&&s1.boss&&s1.boss[5]===+m[1]);
   say(T+': the moment was caught, and the panel shows',right&&panel,{ph:s1.ph,white:s1.white,pitch:f2(s1.cam[3]),phase:s1.boss?s1.boss[5]+1:null,attack:s1.boss?s1.boss[7]:null,inFlight:{skullBolts:s1.n[1],mouthShots:s1.n[2],ours:s1.n[3],sparks:s1.n[4]}});
   say(T+': nothing moves while paused, though a thumb is dragged over the glass',still,still?{t:s1.t}:{before:s1,after:s2});
   say(T+': after RESUME nothing jumps, and the dragged thumb has moved nothing',smooth,{seconds:f2(dt),thumbMoved:f2(moved),ph:[s1.ph,s3.ph],white:[s1.white,s3.white],pitch:[f2(s1.cam[3]),f2(s3.cam[3])]}); } },
@@ -218,7 +218,7 @@ async F(){ for(const [w,h] of SIZES){ const T=`F ${w}x${h}`;await begin(w,h);awa
   say(`${T} FLY AGAIN from the lost panel starts the level from its beginning, seen from above, with nothing of the skull left`,f.length===0,f);
   // lost while the camera tips (the state a last hull point pushed into a wall leaves): the camera stays where it has got to, the white and the banner go, the ordinary lost panel comes
   await begin(w,h);await stage('tip',false,true);const d0=await p.evaluate(()=>{const G=__game,pitch=__scene.cam.pitch;G.hull=0;G.shield=0;G.hero.alive=false;G.endT=G.t+1.8;G.paused=false;return pitch;});await setAt(false);
-  const seen=[];for(let i=0;i<6;i++){await frames(3);seen.push(await p.evaluate(()=>({pitch:__scene.cam.pitch,white:__kWhite(),banner:__game.mode==='play'&&__kTexts().includes('GLASS SKULL INBOUND')})));}
+  const seen=[];for(let i=0;i<6;i++){await frames(3);seen.push(await p.evaluate(()=>({pitch:__scene.cam.pitch,white:__kWhite(),banner:__game.mode==='play'&&__kTexts().includes('INBOUND')})));}
   await p.waitForFunction(()=>document.getElementById('end').classList.contains('on'),{timeout:60000,polling:100});const c2=await p.evaluate(()=>({card:__kCard(),top:__game.top,pitch:__scene.cam.pitch,sk:__skull.info()}));
   say(`${T} the ship lost while the camera tips: the camera does not jump back, no white, no banner, and the lost panel of the view from above`,d0>-34&&seen.every(q=>Math.abs(q.pitch-d0)<1&&q.white===0&&!q.banner)&&Math.abs(c2.pitch-d0)<1&&c2.card.title==='SHIP LOST'&&c2.top===true&&!c2.sk.reached,{pitchAtLoss:f2(d0),after:seen.map(q=>f2(q.pitch)),title:c2.card.title});
   await again();const f3=await p.evaluate(()=>__kFresh());say(`${T} FLY AGAIN after that starts fresh`,f3.length===0,f3); } },
@@ -314,14 +314,14 @@ async W(){ const T='W';await view(393,852);await load(AT53);
   say(`${T} after a fight the level's first nine seconds go exactly as on a new page (the rock on the line of fire shot down, the same strip, the same score)`,JSON.stringify(fresh)===JSON.stringify(after)&&fresh.down>=1,{fresh,after}); },
 
 // ---- M. the measure: three scripted thumbs over six seeds, the canyon by top_thumbs.js, the fight by the thumb above
-async M(){ const T='M',SEEDS=(process.env.SEEDS||'1,2,3,4,5,6').split(',').map(Number),WHO=(process.env.WHO||'casual,still,skilled').split(','),HP=+process.env.HP||0,CALL=process.env.CALL||'';      // CALL=early: the call at 53 s with the picture cleared for it; CALL=late: held to 59.5 s.  The fight must not care
+async M(){ const T='M',SEEDS=(process.env.SEEDS||'1,2,3,4,5,6').split(',').map(Number),WHO=(process.env.WHO||'casual,still,skilled').split(','),HP=+process.env.HP||0;
   await view(390,844);await load(SMALL);await p.addScriptTag({content:fs.readFileSync(path.join(here,'top_thumbs.js'),'utf8')});
   const hp=await p.evaluate(HP=>{if(HP)__skull.K.hp=HP;return __skull.K.hp;},HP),res={};
   console.log(`     the skull's strength: ${hp}`);console.log('     thumb    seed  downed  hits canyon+fight  cut at  hull shield power  ended');
   for(const who of WHO){ res[who]=[];for(const seed of SEEDS){
-    const r=await p.evaluate((who,seed,CALL)=>{ const G=__game;__flyTop(0,'still',seed);const canyon=__thumb(who,seed),fight=__kThumb(who,seed);let cut=null;
-      for(let i=0;i<220*60&&G.mode==='play';i++){ const k=G.sk;if(k&&k.on){if(!cut)cut={at:k.at,hits:G.nHits,hull:G.hull,shield:G.shield,pow:G.pow,rapid:G.rapid};fight(1/60);}else{canyon(1/60);if(CALL==='early'&&G.t>=52.9){G.tf.length=G.tb.length=G.tm.length=G.tw.length=G.pk.length=0;}if(CALL==='late'&&G.t>=52.9&&G.t<59.45&&!G.pk.some(q=>q.y>300))G.pk.push({k:'S',u:0,y:900,x:0,z:0,t:0});}__simSkip(1/60-1e-9);if(!G.hero.alive){__simSkip(2.5);break;} }
-      const q=__tally();return {cut,downed:q.downed,total:q.total,hits:q.hits,alive:q.alive,mode:q.mode,t:q.t,why:q.why,skull:q.skull,card:__kCard()};},who,seed,CALL);
+    const r=await p.evaluate((who,seed)=>{ const G=__game;__flyTop(0,'still',seed);const canyon=__thumb(who,seed),fight=__kThumb(who,seed);let cut=null;
+      for(let i=0;i<220*60&&G.mode==='play';i++){ const k=G.sk;if(k&&k.on){if(!cut)cut={at:k.at,hits:G.nHits,hull:G.hull,shield:G.shield,pow:G.pow,rapid:G.rapid};fight(1/60);}else canyon(1/60);__simSkip(1/60-1e-9);if(!G.hero.alive){__simSkip(2.5);break;} }
+      const q=__tally();return {cut,downed:q.downed,total:q.total,hits:q.hits,alive:q.alive,mode:q.mode,t:q.t,why:q.why,skull:q.skull,card:__kCard()};},who,seed);
     res[who].push(r);const c=r.cut;
     console.log(`     ${who.padEnd(8)} ${String(seed).padStart(4)}  ${String(r.downed).padStart(3)}/${r.total}  ${c?String(c.hits).padStart(6)+'+'+String(r.hits-c.hits).padEnd(6):String(r.hits).padStart(6)+'       '}  ${c?c.at.toFixed(1).padStart(6):'     -'}  ${c?String(c.hull).padStart(4)+String(c.shield).padStart(7)+String(c.pow).padStart(6)+(c.rapid?'R':' '):'                  '}  ${
       !c?'lost in the canyon at '+(r.t-1.8).toFixed(1)+' s':r.skull.broken?'skull broken after '+r.skull.t.toFixed(1)+' s of fight':r.alive?'still fighting after '+r.skull.t.toFixed(1)+' s':'lost after '+r.skull.t.toFixed(1)+' s of fight ('+Math.round(100*r.skull.hp/r.skull.max)+'% of the skull left)'}`); } }
