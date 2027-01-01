@@ -210,3 +210,10 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   about eight chats instead of four), and start them the minute the pack exists; (2) start each picture chat the minute
   its ground passes, never in a batch; (3) start each level's independent check the minute its designer reports;
   (4) the retest of a mended page is one detached script, ready before the full test comes back.
+- 1 Jan, 12:06: LEVEL 11 PASSED its independent Opus check (172,000 tokens, 11 minutes): READY, nothing to change; every
+  number of the note confirmed but one (the drop into the cave is 51, not 40); no win skips the cave in 24,000 random
+  games; its taps all fair. Joined into `burrow/game/levels/break-the-fall`; row L11 done; its picture chat (X11)
+  started. FOUND BY THAT CHECK, for every level with a Guard at a deadly drop (7, 9, 10 today): the stuck card says "No
+  way on from here. Or tap a guard twice to send it walking." while a job in the tray still wins, and following it
+  loses the band. Decided: the card comes only when nothing in the tray can be given, and it names the guard only
+  where a what-if shows nobody is lost (brief "Step H", to run after Step G in the lead's chat).

@@ -350,3 +350,47 @@ Where T1 to T4 leave a number open, choose it, and write the exact sentence into
 invent new screens or controls: if twenty levels want one (a level picker, say), write it under "Ideas, not built" in
 your report. Keep PROGRESS.md in your folder. Report in under 300 words: what changed (files), every test with its
 numbers, what you chose, what you did not do. Budget: past about 250,000 tokens hand back what stands, steps 1 and 2 first.
+
+## Step H (a helper in the lead's chat, AFTER Step G has reported; Sonnet, high): the stuck card tells the truth. Folder `/home/claude/work/out/stuck28/`
+
+Why. Level 11's independent check (1 Jan) read S1 of `TAPS.md` and tried it: with a Guard holding the band back from a
+deadly drop and the player thinking for 20 seconds, the card says "No way on from here. Or tap a guard twice to send it
+walking." Both are wrong there: a Slant in the tray wins the level, and sending the guard walking lets the band walk
+off the cliff (nine lost). The full test of 31 Dec had already noted that the card comes "also while a helpful job is
+in the tray". Levels 15 to 20 are made so that an adult has to think while a Guard or a pit holds the band: the card
+would come up in every one of them. The same holds today on Levels 7, 9 and 10. James, 30 Dec: "too many tooltips
+[...] just let people figure it out."
+
+The rule (the lead's decision). Write it into `TAPS.md` as S1 (2.8), G4 (2.8) and G5 (2.8), in place of the sentences it
+changes, keeping what was so before in an "(until 2.8 ...)" clause as the file does elsewhere:
+1. The stuck card comes only when the game is stuck AND nothing in the tray could be given: for every job with a
+   number above zero and every lemming that is out, the rules' own answer to "could it take this job where it is now"
+   has been no for the whole of the last 5 seconds of game time. While a job could be given there is no card: the
+   player is thinking. (Starting again is on the pause bar, as ever.)
+2. The sentence about the guard (S1's "Or tap a guard twice to send it walking." and G4's "Only your guard is left. Tap
+   it twice to send it home.") is said only where it is safe. The page asks a what-if: a copy of the game, that guard
+   sent walking, no more taps, run to the level's end or for 120 seconds of game time, whichever comes first. It is
+   safe if nobody who is alive now is lost in that run. With several guards one safe guard is enough for the sentence.
+   If no guard is safe the card says only "No way on from here." with "Start again" (and "Finish here" once passed).
+3. G5: a guard's mark goes bright "while the game is stuck or hopeless" only if that guard passes the what-if of 2.
+   The other times it goes bright (its first 3 seconds, while it is chosen, G4 when safe) stay as they are.
+4. Nothing else changes. A tap on a guard chooses it and a second tap sends it walking, whatever the what-if says: the
+   game never refuses the player's move, it only stops recommending a bad one.
+
+How. The what-if must not touch the game being played: copy the state, the ground too, step the copy with the rules'
+own step, throw it away. Put it in a small module of its own (`engine/whatif.js`) that imports the rules. Do NOT
+change `engine/rules.js`: if the rules lack a way to copy a game, or to ask "could it take this job now" without
+giving it, say so with the smallest addition you would make, and stop on that point: the lead decides. It must be
+cheap: at most one what-if per guard per second of real time, and only while the game is stuck; measure one run on
+Level 10 and say the number (the aim: under 5 ms on this machine).
+
+Tests, in `tests/scenarios.mjs`, at both sizes: (a) on Hold the Line, Long Way Round and Home Before Dark, the Guard
+set at the drop and nothing else done for 30 seconds: no card, the mark faint after its first 3 seconds; (b) on Stand
+Guard, both guards standing, the wall tunnelled through and no job left that can be given: the card comes with the
+guard sentence and both marks bright; (c) a Guard at a deadly drop with nothing left to give (make the case with the
+test hooks): the card comes WITHOUT the guard sentence and the mark stays faint; (d) G4 where the last guard's walk is
+safe: unchanged; (e) the old scenarios for S1, S5, G4 and G5 brought to the new words. Then the whole suite at both
+sizes, `check_packed` and `webkit_pass.py`, one at a time (use `tests/retest.sh` if Step G has made it).
+Yours: `engine/view.js`, `engine/whatif.js`, `index.html` only if the card needs it, `TAPS.md` (those three rules),
+`tests/`. Not yours: `engine/rules.js`, `levels/`, the tools. Copy originals to `before/` in your folder first; keep
+PROGRESS.md. Report under 250 words: files; the what-if's cost; every test's numbers; anything you needed of the rules.

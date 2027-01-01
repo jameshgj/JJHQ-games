@@ -1,0 +1,209 @@
+{
+ "name": "Break the Fall",
+ "kicker": "Level 11",
+ "start": "The door is far below, and the cliff is ice. One long drop is too far. Eight must get home. Try for all ten.",
+ "allHome": "All ten are home.",
+ "lostHint": "Hold the band back, then slope down into the cave under the cliff.",
+ "fact": "",
+ "total": 10,
+ "need": 8,
+ "jobs": {
+  "guard": 1,
+  "slant": 2
+ },
+ "spawn": {
+  "x": 170,
+  "y": 380,
+  "dir": 1,
+  "first": 0.6,
+  "every": 1.2
+ },
+ "door": {
+  "x": 444,
+  "y": 620
+ },
+ "burrow": {
+  "x": 170,
+  "y": 380,
+  "flip": false
+ },
+ "teaches": "One fall that is too far can be made into two short ones.",
+ "solution": [
+  {
+   "text": "Make the first lemming a guard at the edge.",
+   "at": [
+    350,
+    356
+   ]
+  },
+  {
+   "text": "As one walks back, start a slope down to the left. It breaks into the cave.",
+   "at": [
+    262,
+    356
+   ]
+  },
+  {
+   "text": "Everyone walks down the slope, through the cave and drops the short way down.",
+   "at": [
+    300,
+    480
+   ]
+  },
+  {
+   "text": "Tap the guard twice so it follows them home.",
+   "at": [
+    356,
+    356
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "mat": "snow",
+   "rect": [
+    0,
+    620,
+    480,
+    760
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "soil",
+   "band": [
+    0,
+    480
+   ],
+   "top": 730,
+   "bottom": 1040,
+   "wobble": [
+    7,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "band": [
+    0,
+    480
+   ],
+   "top": 965,
+   "bottom": 1040,
+   "wobble": [
+    8,
+    0
+   ]
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    0,
+    380,
+    380,
+    621
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     126,
+     478
+    ],
+    [
+     134,
+     466
+    ],
+    [
+     148,
+     460
+    ],
+    [
+     380,
+     460
+    ],
+    [
+     380,
+     500
+    ],
+    [
+     126,
+     500
+    ]
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    244,
+    436,
+    380,
+    460
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    0,
+    500,
+    380,
+    514
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    300,
+    380,
+    380,
+    460
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    360,
+    500,
+    380,
+    620
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "rect": [
+    300,
+    620,
+    480,
+    642
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    380,
+    0,
+    480,
+    620
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    0,
+    300,
+    380,
+    380
+   ],
+   "crisp": true
+  }
+ ]
+}

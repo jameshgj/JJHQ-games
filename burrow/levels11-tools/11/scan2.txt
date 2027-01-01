@@ -1,0 +1,2 @@
+wasted first slants tried 130 | a second slant still passes after 130 | none found after 0
+[]

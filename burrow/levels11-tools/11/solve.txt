@@ -1,0 +1,20 @@
+search: 20000 sims, 22 per second
+break-the-fall: need 8 of 10, seed 1
+1. DESIGNER: PASSES, home 10 of 10, lost 0, game time 58.4 s
+   jobs used/given: guard 1/1, slant 1/2, guards sent walking 1
+   every tap late: 0.5 s passes, home 10; 1 s passes, home 10
+2. NO INPUT: home 0, lost 3, level lost or ended at 14.1 s
+3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)
+   guard (guard)     oooxxx  longest winning 1 s
+   slant (slant)     ooooxx  longest winning 2 s
+   release (release) oooooo  longest winning 5 s
+   tightest: guard, safe window 1 s; tightest for all 10: guard, 1 s
+4. SLOPPY PLAYER (200 runs each): D=0.5 s passed 100%, all home 100%, mean home 10.00; D=1 s passed 100%, all home 100%, mean home 10.00; D=2 s passed 67%, all home 67%, mean home 6.65
+5. OTHER WINS (20000 sims, demo.js not used): 3 distinct job sets win (7301 winning runs)
+   sets, cheapest first: slant x2 | guard + slant | guard + slant x2
+   cheapest plan (2 jobs, home 10, ends 35.5 s; job #lemming @seconds):
+     slant #0 @0.73, slant #1 @3.53
+   fewer jobs than the designer's 2: none found
+   most home by any searched plan: 10 (searched plans give jobs only, no guard is sent walking)
+   Finding nothing does not prove there is nothing.
+6. SUMMARY: cheapest known win 2 jobs (slant x2); tightest tap guard 1 s; passed at D=1: 100%, all home 100%

@@ -1,0 +1,35 @@
+IDLE first out 0.60 deaths 11.6@380,620 12@380,620 13.7@380,620 14.17@380,620 15.8@380,620 17.5@380,620 17.93@380,620 19.6@380,620 20.07@380,620 21.7@380,620 home 0
+SOLUTION home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok | stops 
+ drops [[9,236,398,18],[1,190,500,50],[6,191,500,51],[5,191,500,51],[7,191,500,51],[8,191,500,51],[9,191,500,51],[3,191,500,51],[2,191,500,51],[4,191,500,51],[1,380,620,120],[6,380,620,120],[5,380,620,120],[8,380,620,120],[7,380,620,120],[9,380,620,120],[3,380,620,120],[2,380,620,120],[4,380,620,120],[0,191,500,51],[0,380,620,120]] noCave []
+GUARD WINDOW (slant L at 260 if walkers come that way, else R at 100)
+ guard on 1 home 10: x 171..379 (105) latest tap 9.33 s after first out, x 379.1
+ guard on 2 home 9: x 171..379 (105) latest tap 9.77 s after first out, x 379.8
+ guard on 3 home 8: x 171..379 (105) latest tap 11.47 s after first out, x 379.6
+ guard on 4 home 7: x 171..379 (105) latest tap 11.90 s after first out, x 379.1
+FIRST TAP at time T (guard to foremost walker):
+ T 8 home 10 lost 0 x 350
+ T 8.5 home 10 lost 0 x 361.2
+ T 9 home 10 lost 0 x 372.4
+ T 9.5 home 9 lost 1 x 374.1
+ T 10 home 8 lost 2 x 346.4
+ T 10.5 home 8 lost 2 x 358
+ T 11 home 8 lost 2 x 369.5
+ T 11.5 home 7 lost 3 x 369.8
+ T 12 home 6 lost 4 x 342.9
+ T 12.5 home 6 lost 4 x 354.9
+ T 13 home 6 lost 4 x 366.8
+ T 13.5 home 6 lost 4 x 378.8
+ T 14 home 5 lost 5 x 351.7
+ T 14.5 home 5 lost 5 x 363
+ T 15 home 5 lost 5 x 374.4
+ T 15.5 home 4 lost 6 x 375.8
+ T 16 home 3 lost 7 x 348.7
+SLANT place scan with guard at 350:
+ L 4 .. 8 ref edge
+ L 10 .. 208 h0l0s
+ L 210 .. 300 h10l0
+ L 302 .. 344 ref hard
+ R 4 .. 164 h10l0
+ R 166 .. 292 h0l0s
+ R 294 .. 340 ref hard
+ R 342 .. 344 never

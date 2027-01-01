@@ -1,0 +1,45 @@
+171 alone: lost 0 pen 10 stop 237,445 7.9s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+172 alone: lost 0 pen 10 stop 237,444 7.9s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+173 alone: lost 0 pen 10 stop 237,443 7.8s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+174 alone: lost 0 pen 10 stop 237,442 7.7s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+175 alone: lost 0 pen 10 stop 237,441 7.7s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+180 alone: lost 0 pen 10 stop 237,436 7.3s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+190 alone: lost 0 pen 10 stop 246,435 7.7s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+200 alone: lost 0 pen 10 stop 256,435 8.2s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+210 alone: lost 0 pen 10 stop 266,435 8.6s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+220 alone: lost 0 pen 10 stop 277,435 9.1s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+230 alone: lost 0 pen 10 stop 286,435 9.5s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+240 alone: lost 0 pen 10 stop 293,432 9.6s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+250 alone: lost 0 pen 10 stop 293,422 8.9s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+260 alone: lost 0 pen 10 stop 293,412 8.3s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+270 alone: lost 0 pen 10 stop 293,402 7.6s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+271 alone: lost 0 pen 10 stop 293,401 7.5s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+272 alone: lost 0 pen 10 stop 293,400 7.4s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+273 alone: lost 0 pen 10 stop 293,399 7.4s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+274 alone: lost 0 pen 10 stop 293,398 7.3s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+275 alone: lost 0 pen 10 stop 293,397 7.2s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+276 alone: lost 0 pen 10 stop 293,396 7.2s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+277 alone: lost 0 pen 10 stop 293,395 7.1s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+278 alone: lost 0 pen 10 stop 293,394 7s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+279 alone: lost 0 pen 10 stop 293,393 7s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+280 alone: lost 0 pen 10 stop 293,392 6.9s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+281 alone: lost 0 pen 10 stop 293,391 6.8s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+282 alone: lost 0 pen 10 stop 293,390 6.8s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+283 alone: lost 0 pen 10 stop 293,389 6.8s first death - | +guard+L255: 0 | +guard+R100: 0 | +R100 only: 10
+284 alone: lost 10 pen 0 stop 293,388 6.7s first death 12 | +guard+L255: 9 | +guard+R100: 9 | +R100 only: 0
+285 alone: lost 10 pen 0 stop 293,387 6.6s first death 12 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+286 alone: lost 10 pen 0 stop 293,386 6.6s first death 12 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+287 alone: lost 10 pen 0 stop 293,385 6.5s first death 11.97 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+288 alone: lost 10 pen 0 stop 293,384 6.4s first death 11.93 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+289 alone: lost 10 pen 0 stop 293,383 6.4s first death 11.87 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+290 alone: lost 10 pen 0 stop 293,382 6.3s first death 11.77 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+291 alone: lost 10 pen 0 stop 293,381 6.2s first death 11.73 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+292 alone: lost 10 pen 0 stop 293,380 6.2s first death 11.67 | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+293 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+294 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+295 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+296 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+297 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+298 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+299 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0
+300 ref hard | +guard+L255: 10 | +guard+R100: 10 | +R100 only: 0

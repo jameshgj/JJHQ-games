@@ -1,0 +1,16 @@
+seed 13
+break-the-fall: 1000 games, won 271, lost 385, stuck at 400 s 344 (passed 272, finish() 26); 42524 actions (2020 jobs taken, 684 releases); stuck flag withdrawn without help in 0 games; guards that fell 16; failed games 0
+  refusals: hard 323, none 28334, gone 148, climb 672, over 698, guard 131, falling 81, leaving 8, nothing 12, nobody 258, digging 292, job 138, edge 9
+exit 0
+seed 59
+break-the-fall: 1000 games, won 245, lost 394, stuck at 400 s 361 (passed 252, finish() 29); 44893 actions (2022 jobs taken, 689 releases); stuck flag withdrawn without help in 0 games; guards that fell 11; failed games 0
+  refusals: none 30226, nobody 308, digging 288, over 720, falling 109, job 154, climb 678, hard 315, gone 171, guard 135, edge 7, nothing 8, leaving 5
+exit 0
+seed 17
+break-the-fall: 1000 games, won 232, lost 437, stuck at 400 s 331 (passed 232, finish() 23); 45354 actions (1936 jobs taken, 656 releases); stuck flag withdrawn without help in 0 games; guards that fell 14; failed games 0
+  refusals: nobody 337, none 30436, climb 773, over 728, gone 179, hard 289, guard 121, digging 329, edge 16, job 173, falling 89, leaving 6, nothing 5
+exit 0
+seed 71
+break-the-fall: 1000 games, won 250, lost 402, stuck at 400 s 348 (passed 254, finish() 27); 41299 actions (1972 jobs taken, 674 releases); stuck flag withdrawn without help in 0 games; guards that fell 12; failed games 0
+  refusals: none 27468, climb 620, over 685, hard 259, job 142, falling 80, guard 130, edge 21, gone 106, digging 263, nobody 258, nothing 4, leaving 6
+exit 0

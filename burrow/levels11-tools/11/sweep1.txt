@@ -1,0 +1,31 @@
+break-the-fall: need 8 of 10, jobs guard 1, slant 2; the demo: all (10 home)
+
+guard (guard): 42 tries
+  right  x 171-256  y 380       stuck 0 home [no spare]
+  right  x 260-375  y 380       all
+  total: stuck 18, all 24
+
+slant (slant): 170 tries
+  right  x 0-0      y 380       refused: That is the edge of the level.
+  right  x 6-20     y 380       stuck 0 home [spare demo]
+  right  x 25-165   y 380       all
+  right  x 171-240  y 380       stuck 0 home [spare ok]
+  right  x 190-206  y 380       early stuck 0 home [spare 0]
+  right  x 215-215  y 380       early stuck 0 home [spare 0]
+  right  x 235-245  y 380       early stuck 0 home [spare 0]
+  right  x 248-341  y 380       stuck 0 home [spare demo]
+  right  x 256-256  y 380       early stuck 0 home [spare demo]
+  right  x 265-265  y 380       early stuck 0 home [spare demo]
+  right  x 276-280  y 380       early stuck 0 home [spare demo]
+  right  x 291-315  y 380       early stuck 0 home [spare demo]
+  right  x 325-340  y 380       early stuck 0 home [spare demo]
+  right  x 345-376  y 380       not reached
+  right  x 346-346  y 380       early stuck 0 home (1 fall) [spare demo]  first: 1 fall at 380,620
+  right  x 350-350  y 380       early stuck 0 home [spare demo]
+  left   x 5-5      y 380       refused: That is the edge of the level.
+  left   x 9-230    y 380       stuck 0 home [spare demo]
+  left   x 235-300  y 380       all
+  left   x 305-342  y 380       stuck 0 home [spare 0]
+  left   x 349-349  y 380       not reached
+  total: refused 2, stuck 117, all 43, not reached 8
+325.9 s

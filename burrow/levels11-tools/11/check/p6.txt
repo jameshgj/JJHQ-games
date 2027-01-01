@@ -1,0 +1,13 @@
+all taps 0.5 late: home 10
+all taps 1 late: home 10
+all taps 2 late: home 0
+all taps 3 late: home 0
+300 sloppy runs up to 1 s: pass 100% ten 100%
+300 sloppy runs up to 2 s: pass 70.33333333333333% ten 70.33333333333333%
+guard + L205: stuck card at 49.1 lost 0
+guard only, then nothing: stuck card at 42.9 lost 0
+guard at lip, Slant on first one back after 0 s, retrying: refused 4 taken at x 298 home 10
+guard at lip, Slant on first one back after 1 s, retrying: refused 2 taken at x 294 home 10
+guard at lip, Slant on first one back after 2 s, retrying: refused 0 taken at x 291 home 10
+guard at lip, Slant on first one back after 3 s, retrying: refused 0 taken at x 266 home 10
+guard at lip, Slant on first one back after 4 s, retrying: refused 0 taken at x 242 home 10

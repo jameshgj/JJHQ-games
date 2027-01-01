@@ -1,0 +1,29 @@
+break-the-fall: need 8 of 10, jobs guard 1, slant 2; the demo: all (10 home)
+
+guard (guard): 42 tries
+  right  x 171-375  y 380       all
+  total: all 42
+
+slant (slant): 170 tries
+  right  x 0-0      y 380       refused: That is the edge of the level.
+  right  x 6-165    y 380       all
+  right  x 171-236  y 380       stuck 0 home [spare ok]
+  right  x 190-206  y 380       early stuck 0 home [spare demo]
+  right  x 215-215  y 380       early stuck 0 home [spare demo]
+  right  x 235-245  y 380       early stuck 0 home [spare demo]
+  right  x 240-290  y 380       stuck 0 home [spare demo]
+  right  x 256-256  y 380       early stuck 0 home [spare demo]
+  right  x 265-265  y 380       early stuck 0 home [spare demo]
+  right  x 276-280  y 380       early stuck 0 home [spare demo]
+  right  x 291-291  y 380       early stuck 0 home [spare demo]
+  right  x 295-341  y 380       refused: Ice and stone cannot be dug.
+  right  x 296-315  y 380       early refused: Ice and stone cannot be dug.
+  right  x 325-350  y 380       early refused: Ice and stone cannot be dug.
+  right  x 345-376  y 380       not reached
+  left   x 5-5      y 380       refused: That is the edge of the level.
+  left   x 9-205    y 380       stuck 0 home [spare demo]
+  left   x 209-300  y 380       all
+  left   x 305-342  y 380       refused: Ice and stone cannot be dug.
+  left   x 349-349  y 380       not reached
+  total: refused 32, stuck 78, all 52, not reached 8
+214.1 s

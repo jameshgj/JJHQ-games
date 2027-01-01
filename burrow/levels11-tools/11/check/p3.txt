@@ -1,0 +1,75 @@
+1 Slant R on the ice cap x296 first lemming, then demo 
+     home 10 lost 0 left 0 t 77.5 | taps slant#0@296.5,380R 6.23s REFUSED hard; guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok | stops  | left 1 slants
+2 Slant L x303 by guard (on ice), then at 260 
+     home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@303,380L 10.57s REFUSED hard; slant#1@259.9,380L 12.33s ok | stops  | left 1 slants
+3a Slant L x205 (4 short) 
+     home 0 lost 9 left 1 t 72.83 STUCK | taps guard#0@350,380R 8.63s ok; slant#1@204.6,380L 14.6s ok | stops hard@85,499 | dead 52.57s@380 55.63s@380 58.67s@380 61.6s@380 62.43s@380 64.43s@380 65.23s@380 66.03s@380 71.07s@380 | left 1 slants
+3b ..then spare L 260 
+     home 10 lost 0 left 0 t 91.23 | taps guard#0@350,380R 8.63s ok; slant#1@204.6,380L 14.6s ok; slant#3@255.2,380L 14.6s ok | stops hard@85,499 | left 0 slants
+4a Slant R first lemming at burrow x171 
+     home 0 lost 0 left 10 t 31.5 STUCK | taps slant#0@170.7,380R 0.6s ok | stops hard@237,446 | left 1 slants
+4b ..then R x150 on one coming back from the left 
+     home 10 lost 0 left 0 t 55.8 | taps slant#0@170.7,380R 0.6s ok; slant#1@150.5,380R 17.63s ok | stops hard@237,446 | left 0 slants
+5a after guard, Slant R x168 (3 late) 
+     home 0 lost 0 left 10 t 60.43 STUCK | taps guard#0@350,380R 8.63s ok; slant#7@170.8,380R 9.03s ok | stops hard@237,446 | left 1 slants
+5b ..then L 260 
+     home 0 lost 0 left 10 t 60.43 STUCK | taps guard#0@350,380R 8.63s ok; slant#7@170.8,380R 9.03s ok; slant#1@259.9,380L 12.33s ok | stops hard@237,446 | left 0 slants
+5c ..then R 120 
+     home 10 lost 0 left 0 t 98.73 | taps guard#0@350,380R 8.63s ok; slant#7@170.8,380R 9.03s ok; slant#8@120.7,380R 24.17s ok | stops hard@237,446 | left 0 slants
+6 R220 first, then R in the trench x245 
+     home 0 lost 0 left 10 t 39.77 STUCK | taps slant#0@220.6,380R 2.83s ok; slant#1@242.4,398R 4.73s ok | stops hard@280,435 hard@277,435 | left 0 slants
+7 R220 first, then L in the trench x265 
+     home 0 lost 0 left 10 t 35.63 STUCK | taps slant#0@220.6,380R 2.83s ok; slant#2@266.7,420L 7.2s ok | stops hard@251,435 hard@277,435 | left 0 slants
+7b R220 first, then L in the trench x235 
+     home 10 lost 0 left 0 t 38.83 | taps slant#0@220.6,380R 2.83s ok; slant#1@237.9,398L 5.43s ok | stops hard@277,435 | left 0 slants
+8a demo, Slant R in cave x250 
+     home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok; slant#1@246.3,500R 28.33s REFUSED hard | stops  | left 1 slants
+8b demo, Slant R at cave mouth x374 
+     home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok; slant#1@370.8,500R 33.43s REFUSED hard | stops  | left 1 slants
+8c demo, Slant L in cave x180 
+     home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok; slant#1@183.3,500L 20.93s REFUSED hard | stops  | left 1 slants
+9 demo, Slant at foot x400 R 
+     home 10 lost 0 left 0 t 77.5 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok; slant#1@396.4,620R 35.5s REFUSED hard | stops  | left 1 slants
+10a Guard at burrow x171, Slant L 120 
+     home 0 lost 10 left 0 t 63.37 | taps guard#0@171.5,380R 0.63s ok; slant#1@120,380L 3.97s ok | stops edge@9,490 | dead 47.33s@380 48.2s@380 48.3s@380 49.47s@380 49.6s@380 53.23s@380 56.87s@380 58.97s@380 59.4s@380 62.93s@380 | left 1 slants
+10b ..then R 120 
+     home 10 lost 0 left 0 t 69.97 | taps guard#0@171.5,380R 0.63s ok; slant#1@120,380L 3.97s ok; slant#2@120.7,380R 8.23s ok | stops edge@9,490 | left 0 slants
+10c Guard at burrow, Slant R 120 
+     home 10 lost 0 left 0 t 80.4 | taps guard#0@171.5,380R 0.63s ok; slant#1@120.4,380R 13.97s ok | stops  | left 1 slants
+11a R220, R100, Guard in first trench 
+     home 10 lost 0 left 0 t 111.1 | taps slant#0@220.6,380R 2.83s ok; guard#2@245.5,406R 6.27s ok; slant#1@100.1,380R 19.43s ok | stops hard@277,435 | left 0 slants
+11b R220, then Guard on slope of R100 (y420) 
+     home 10 lost 0 left 0 t 89.13 | taps slant#0@220.6,380R 2.83s ok; slant#1@100.1,380R 19.43s ok; guard#9@128.4,409L 22.87s ok | stops hard@277,435 | left 0 slants
+12 R220,R100, Guard in the cave x250 
+     home 10 lost 0 left 0 t 78.5 | taps slant#0@220.6,380R 2.83s ok; slant#1@100.1,380R 19.43s ok; guard#1@246.6,500R 30.9s ok | stops hard@277,435 | left 0 slants
+12b R220,R100, Guard at the cave mouth x375 
+     home 10 lost 0 left 0 t 93.97 | taps slant#0@220.6,380R 2.83s ok; slant#1@100.1,380R 19.43s ok; guard#1@371.8,500R 36.03s ok | stops hard@277,435 | left 0 slants
+13 R220,R100, Guard at the foot x400 
+     home 10 lost 0 left 0 t 63.3 | taps slant#0@220.6,380R 2.83s ok; slant#1@100.1,380R 19.43s ok; guard#1@396.6,620R 38.07s ok | stops hard@277,435 | left 0 slants
+14 two Slants in a row, same place x220, lemmings 1 and 2 
+     home 0 lost 0 left 10 t 36.67 STUCK | taps slant#0@220.6,380R 2.83s ok; slant#1@217.2,380R 3.7s ok | stops hard@277,435 | left 0 slants
+15 two L Slants in a row at x200 after guard 
+     home 0 lost 9 left 1 t 74.9 STUCK | taps guard#0@350,380R 8.63s ok; slant#1@199.7,380L 14.8s ok; slant#2@200.4,380L 16.7s ok | stops hard@80,499 | dead 54.83s@380 56.47s@380 59.5s@380 62.4s@380 63.3s@380 65.23s@380 66.07s@380 66.83s@380 72.27s@380 | left 0 slants
+16 demo but guard released at once after slant (20s) 
+     home 7 lost 3 left 0 t 47 | taps guard#0@350,380R 8.63s ok; slant#1@259.9,380L 12.33s ok; release#0@350,380L 20s ok | stops  | dead 24.2s@380 24.43s@380 28.53s@380 | left 1 slants
+17 demo, guard released before any slant 
+     home 0 lost 5 left 5 t 42.87 STUCK | taps guard#0@350,380R 8.63s ok; release#0@350,380L 16.03s ok | stops  | dead 19.6s@380 20.07s@380 21.7s@380 40.33s@380 41.57s@380 | left 2 slants
+
+SECOND SLANT MAP: after a wasted first, how many of the places for the spare win (any walker passing x,dir; x 10..340 step 6)
+G, L40 spare taken at 96, wins at 40 {"lost":["10L:3","16L:3","22L:3","28L:3","34L:3","40L:3","46L:3","52L:10","58L:10","64L:10","70L:10","76L:10","82L:10","88L:10","94L:10","100L:10","106L:9","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:8","166L:8","172L:8","178L:9","184L:8","190L:9","196L:9","202L:9","292R:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, L90 spare taken at 96, wins at 36 {"lost":["10L:10","16L:10","22L:10","28L:10","34L:10","40L:10","46L:10","52L:10","58L:10","64L:10","70L:10","76L:10","82L:10","88L:10","94L:10","100L:10","106L:10","112L:10","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:9","166L:9","172L:9","178L:8","184L:9","190L:8","196L:8","202L:9","292R:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, L140 spare taken at 93, wins at 32 {"lost":["16L:9","22L:9","28L:9","34L:9","40L:9","46L:9","52L:9","58L:9","64L:9","70L:9","76L:9","82L:9","88L:9","94L:9","100L:10","106L:10","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:9","166L:9","172L:8","178L:8","184L:8","190L:9","196L:8","202L:8","292R:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, L180 spare taken at 82, wins at 30 {"lost":["52L:9","58L:9","64L:9","70L:9","76L:9","82L:9","88L:9","94L:9","100L:9","106L:9","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:9","166L:9","172L:9","178L:9","184L:9","190L:9","196L:9","202L:9","52R:9","292R:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[88,94,100,106,112,118,124,130,136,142,148,154,160,166,172]}
+G, L200 spare taken at 74, wins at 30 {"lost":["76L:9","82L:9","88L:9","94L:9","100L:9","106L:9","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:9","166L:9","172L:9","178L:9","184L:9","190L:9","196L:9","202L:9","76R:9","286R:9","292R:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[100,106,112,118,124,130,136,142,148,154,160,166,172,178,184]}
+G, L208 spare taken at 72, wins at 28 {"lost":["82L:9","88L:9","94L:9","100L:9","106L:9","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:10","160L:10","166L:9","172L:9","178L:10","184L:9","190L:9","196L:9","202L:9","208L:9","214L:9","82R:9","292R:9"],"L":[220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[106,112,118,124,130,136,142,148,154,160,166,172,178,184,190]}
+G, R170 spare taken at 96, wins at 31 {"L":[190,196,202,208,214],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160]}
+G, R200 spare taken at 96, wins at 33 {"L":[202,208,214,220,226,232],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, R230 spare taken at 96, wins at 36 {"L":[208,214,220,226,232,238,244,250,256],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, R260 spare taken at 96, wins at 39 {"L":[208,214,220,226,232,238,244,250,256,262,268,274],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+G, R290 spare taken at 95, wins at 42 {"lost":["10L:4","16L:4","22L:4","28L:3","34L:3","40L:3","46L:2","52L:10","58L:10","64L:10","70L:10","76L:10","82L:10","88L:10","94L:10","100L:9","106L:9","112L:9","118L:9","124L:9","130L:9","136L:9","142L:9","148L:9","154L:9","160L:9","166L:9","172L:9","178L:9","184L:9","190L:9","196L:9","202L:9"],"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286,292],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+no G, first lemming R171 spare taken at 78, wins at 36 {"L":[190,196,202,208,214,220,226,232,238,244],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160]}
+no G, first lemming R200 spare taken at 86, wins at 36 {"L":[202,208,214,220,226,232,238,244,250],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+no G, first lemming R220 spare taken at 92, wins at 36 {"L":[208,214,220,226,232,238,244,250,256],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+no G, first lemming R250 spare taken at 97, wins at 39 {"L":[208,214,220,226,232,238,244,250,256,262,268,274],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+no G, first lemming R275 spare taken at 97, wins at 40 {"L":[208,214,220,226,232,238,244,250,256,262,268,274,280],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
+no G, first lemming R283 spare taken at 97, wins at 41 {"L":[208,214,220,226,232,238,244,250,256,262,268,274,280,286],"R":[10,16,22,28,34,40,46,52,58,64,70,76,82,88,94,100,106,112,118,124,130,136,142,148,154,160,166]}
