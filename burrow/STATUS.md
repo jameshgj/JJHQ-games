@@ -2,20 +2,22 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2027-01-01, 11:54 (Pacific)
+Last updated: 2027-01-01, 15:05 (Pacific)
 
-## Now (1 Jan, 11:16 Pacific)
+## Now (1 Jan, 15:05 Pacific)
 
-- THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md`: levels 11 to 20 on the six jobs the game
-  has. Told to James: all twenty, tested, on his private page by Saturday 2 Jan at night; the live site on his yes.
+- THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md` (its dated log at the foot is the record):
+  levels 11 to 20 on the six jobs the game has. Told to James: all twenty, tested, on his private page by Saturday
+  2 Jan at night (the lead expects the morning); the live site on his yes, asked when the build is in his hands.
   Climb and Thump are the next update. The weasel and the 3D chase game are PARKED by James (1 Jan, 11:07).
-- ALL TEN LEVELS ARE IN WORK (11:54): eight worker chats took L13 to L20 between 11:44 and 11:52 (James's "Yes" of 11:25
-  covers running the queue task once per job for the level chats, then the picture chats and the full-test chats as each
-  group is ready); L11 and L12 are with Sonnet helpers in the lead's chat. L11 is designed (no lost row; ten home in
-  62 s) and in its independent Opus check. The page helper (brief "Step G"; `game/TAPS.md` T1 to T4) has the code done
-  and the whole scenario suite running.
-- `game/` on this branch carries the joined rules (788 checks) and `TAPS.md` 2.8 in the making. The build on his page
-  is the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
+- LEVELS: 11 (with its picture), 13 and 17 are in `game/levels/`, proved and independently checked; their pictures
+  (X13, X17) are rendering in worker chats. 14, 15, 16, 18, 19, 20 are in worker chats. 12 is in a second round in the
+  lead's chat (decoys; its first round is kept as the fallback).
+- THE PAGE for twenty levels (T1 to T4 of `game/TAPS.md`) and its tests are in `game/`, green on the ten levels.
+  Step H (the stuck card: S1, G4, G5 of 2.8) is with a helper in the lead's chat.
+- `QUEUE.md` is OPEN, the hourly task on. James's "Yes" of 11:25 covers running the task once per job for the level
+  chats, the picture chats and the full-test chats (rows F1 to F9, which wait for P20, the lead's pack of all twenty).
+- The build on his page is still the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
 
 ## The ten-level build (1 Jan, 03:25 Pacific)
 
