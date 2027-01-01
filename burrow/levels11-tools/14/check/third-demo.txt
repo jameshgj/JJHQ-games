@@ -1,0 +1,4 @@
+demo at step 0.0333 10 home, 0 lost, 0 out, t 73.0 over last home at 73.00 entries used 5 of 5
+demo at step 0.0167 10 home, 0 lost, 0 out, t 72.9 over last home at 72.92 entries used 5 of 5
+demo at step 0.0500 10 home, 0 lost, 0 out, t 73.0 over last home at 73.05 entries used 5 of 5
+demo, taps late by s: 0: 10 home 73.0 | 0.1: 10 home 73.4 | 0.2: 10 home 73.9 | 0.3: 10 home 74.5 | 0.42: 10 home 72.3 | 0.6: 10 home 72.6 | 0.9: 10 home 73.1

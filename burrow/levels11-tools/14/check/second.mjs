@@ -1,6 +1,6 @@
 // second look after the mend. node second.mjs taps | answer | finger
 import {R, level, cells, W, F, fresh} from './mine.mjs'; import {quiet, auto, onRun} from './auto.mjs';
-const mode = process.argv[2], floorAt = (x) => (x < 103 ? 389 : 400); let minX = 999, seed = 5; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const mode = process.argv[2], floorAt = () => 400; let minX = 999, seed = 5; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
 const start = (c = cells) => { const s = fresh(level, c); s.seen = quiet; return s; }; const top = (s) => s.lems.filter((b) => b.alive && b.y < 425);
 const guardAt = (s, b, gx) => { b.x = gx; b.y = floorAt(gx); return R.give(s, b, 'guard'); };      // put there by hand, at a place it has just walked over
 const ask = (s, b, job) => { const c = {...s, counts: {...s.counts}, emit() {}}; return R.give(c, {...b}, job) ? 'TAKEN' : c.refusal.code; };

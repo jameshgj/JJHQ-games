@@ -6,7 +6,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 87,
-  "y": 389,
+  "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -20,7 +20,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 90,
-  "y": 389,
+  "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -34,7 +34,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 96,
-  "y": 389,
+  "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -48,7 +48,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 100,
-  "y": 389,
+  "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -61,7 +61,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 103,
+  "x": 105,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -75,21 +75,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 106,
-  "y": 400,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 1.5
- },
- {
-  "level": "the-scout",
-  "tap": "glide",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
-  "x": 110,
+  "x": 111,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -109,7 +95,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 2
+  "t": 1.9
  },
  {
   "level": "the-scout",
@@ -117,13 +103,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 121,
+  "x": 120,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 2.2
+  "t": 2.1
  },
  {
   "level": "the-scout",
@@ -137,7 +123,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 2.4
+  "t": 2.3
  },
  {
   "level": "the-scout",
@@ -145,7 +131,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 130,
+  "x": 131,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -165,7 +151,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 2.9
+  "t": 2.8
  },
  {
   "level": "the-scout",
@@ -173,13 +159,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 141,
+  "x": 140,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 3.1
+  "t": 3
  },
  {
   "level": "the-scout",
@@ -187,13 +173,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 145,
+  "x": 146,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 3.3
+  "t": 3.2
  },
  {
   "level": "the-scout",
@@ -201,7 +187,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 150,
+  "x": 151,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -215,13 +201,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 156,
+  "x": 155,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 3.8
+  "t": 3.7
  },
  {
   "level": "the-scout",
@@ -235,7 +221,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 4
+  "t": 3.9
  },
  {
   "level": "the-scout",
@@ -243,13 +229,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 165,
+  "x": 166,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 4.2
+  "t": 4.1
  },
  {
   "level": "the-scout",
@@ -263,7 +249,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 4.4
+  "t": 4.3
  },
  {
   "level": "the-scout",
@@ -271,13 +257,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 176,
+  "x": 175,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 4.7
+  "t": 4.6
  },
  {
   "level": "the-scout",
@@ -291,7 +277,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 4.9
+  "t": 4.8
  },
  {
   "level": "the-scout",
@@ -299,13 +285,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 185,
+  "x": 186,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 5.1
+  "t": 5
  },
  {
   "level": "the-scout",
@@ -313,13 +299,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 191,
+  "x": 190,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 5.3
+  "t": 5.2
  },
  {
   "level": "the-scout",
@@ -327,13 +313,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 196,
+  "x": 195,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 5.6
+  "t": 5.5
  },
  {
   "level": "the-scout",
@@ -341,13 +327,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 200,
+  "x": 201,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 5.8
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -361,7 +347,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6
+  "t": 5.9
  },
  {
   "level": "the-scout",
@@ -369,13 +355,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 211,
+  "x": 210,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6.2
+  "t": 6.1
  },
  {
   "level": "the-scout",
@@ -397,13 +383,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 220,
+  "x": 221,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6.7
+  "t": 6.6
  },
  {
   "level": "the-scout",
@@ -411,13 +397,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 226,
+  "x": 225,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6.9
+  "t": 6.8
  },
  {
   "level": "the-scout",
@@ -425,13 +411,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 231,
+  "x": 230,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 7.1
+  "t": 7
  },
  {
   "level": "the-scout",
@@ -439,7 +425,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 235,
+  "x": 236,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -459,7 +445,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 7.6
+  "t": 7.5
  },
  {
   "level": "the-scout",
@@ -467,13 +453,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 246,
+  "x": 245,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 7.8
+  "t": 7.7
  },
  {
   "level": "the-scout",
@@ -487,7 +473,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 8
+  "t": 7.9
  },
  {
   "level": "the-scout",
@@ -495,7 +481,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 255,
+  "x": 256,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -515,7 +501,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 8.5
+  "t": 8.4
  },
  {
   "level": "the-scout",
@@ -523,13 +509,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 266,
+  "x": 265,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 8.7
+  "t": 8.6
  },
  {
   "level": "the-scout",
@@ -537,13 +523,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 270,
+  "x": 271,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 8.9
+  "t": 8.8
  },
  {
   "level": "the-scout",
@@ -551,7 +537,7 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 275,
+  "x": 276,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -565,13 +551,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 281,
+  "x": 280,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 9.4
+  "t": 9.3
  },
  {
   "level": "the-scout",
@@ -585,7 +571,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 9.6
+  "t": 9.5
  },
  {
   "level": "the-scout",
@@ -594,7 +580,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 87,
-  "y": 389,
+  "y": 400,
   "cls": "lost",
   "home": 0,
   "lost": 3,
@@ -609,7 +595,7 @@
   "mode": "early",
   "dir": 1,
   "x": 87,
-  "y": 389,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -624,7 +610,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 91,
-  "y": 389,
+  "y": 400,
   "cls": "lost",
   "home": 0,
   "lost": 3,
@@ -639,7 +625,7 @@
   "mode": "early",
   "dir": 1,
   "x": 90,
-  "y": 389,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -654,7 +640,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 96,
-  "y": 389,
+  "y": 400,
   "cls": "lost",
   "home": 0,
   "lost": 3,
@@ -669,7 +655,7 @@
   "mode": "early",
   "dir": 1,
   "x": 96,
-  "y": 389,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -683,14 +669,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 100,
-  "y": 389,
-  "cls": "lost",
-  "home": 0,
-  "lost": 3,
-  "deaths": "3 fall at 286,594",
-  "t": 7.2,
-  "spare": "spare demo"
+  "x": 102,
+  "y": 400,
+  "cls": "pass",
+  "home": 8,
+  "lost": 2,
+  "deaths": "2 fall at 286,594",
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -699,7 +684,7 @@
   "mode": "early",
   "dir": 1,
   "x": 100,
-  "y": 389,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -713,7 +698,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 103,
+  "x": 105,
   "y": 400,
   "cls": "pass",
   "home": 8,
@@ -727,65 +712,36 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 103,
+  "x": 105,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
   "t": 1.4,
-  "spare": "spare demo"
+  "spare": "spare 0"
  },
  {
   "level": "the-scout",
   "tap": "guard",
   "job": "guard",
   "mode": "turn",
-  "dir": 1,
-  "x": 106,
-  "y": 400,
-  "cls": "pass",
-  "home": 8,
-  "lost": 2,
-  "deaths": "2 fall at 286,594",
-  "t": 6
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "early",
-  "dir": 1,
-  "x": 106,
-  "y": 400,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 1.5,
-  "spare": "spare demo"
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "turn",
-  "dir": 1,
-  "x": 111,
-  "y": 400,
-  "cls": "pass",
-  "home": 8,
-  "lost": 2,
-  "deaths": "2 fall at 286,594",
-  "t": 6.2
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "early",
   "dir": 1,
   "x": 110,
+  "y": 400,
+  "cls": "pass",
+  "home": 8,
+  "lost": 2,
+  "deaths": "2 fall at 286,594",
+  "t": 6.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "guard",
+  "job": "guard",
+  "mode": "early",
+  "dir": 1,
+  "x": 111,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -800,13 +756,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 116,
+  "x": 115,
   "y": 400,
   "cls": "pass",
   "home": 8,
   "lost": 2,
   "deaths": "2 fall at 286,594",
-  "t": 6.4
+  "t": 6.3
  },
  {
   "level": "the-scout",
@@ -820,7 +776,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2,
+  "t": 1.9,
   "spare": "spare 0"
  },
  {
@@ -843,13 +799,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 121,
+  "x": 120,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.2,
+  "t": 2.1,
   "spare": "spare 0"
  },
  {
@@ -878,7 +834,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.4,
+  "t": 2.3,
   "spare": "spare 0"
  },
  {
@@ -887,13 +843,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 135,
+  "x": 131,
   "y": 400,
   "cls": "pass",
-  "home": 9,
-  "lost": 1,
-  "deaths": "1 fall at 286,594",
-  "t": 5.8
+  "home": 8,
+  "lost": 2,
+  "deaths": "2 fall at 286,594",
+  "t": 6.9
  },
  {
   "level": "the-scout",
@@ -901,7 +857,7 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 130,
+  "x": 131,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -916,13 +872,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 136,
+  "x": 135,
   "y": 400,
   "cls": "pass",
   "home": 9,
   "lost": 1,
   "deaths": "1 fall at 286,594",
-  "t": 5.8
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -936,7 +892,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.9,
+  "t": 2.8,
   "spare": "spare 0"
  },
  {
@@ -945,7 +901,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 140,
+  "x": 141,
   "y": 400,
   "cls": "pass",
   "home": 9,
@@ -959,13 +915,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 141,
+  "x": 140,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 3.1,
+  "t": 3,
   "spare": "spare 0"
  },
  {
@@ -973,28 +929,28 @@
   "tap": "guard",
   "job": "guard",
   "mode": "turn",
-  "dir": 1,
-  "x": 146,
-  "y": 400,
-  "cls": "pass",
-  "home": 9,
-  "lost": 1,
-  "deaths": "1 fall at 286,594",
-  "t": 6.3
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "early",
   "dir": 1,
   "x": 145,
   "y": 400,
+  "cls": "pass",
+  "home": 9,
+  "lost": 1,
+  "deaths": "1 fall at 286,594",
+  "t": 6.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "guard",
+  "job": "guard",
+  "mode": "early",
+  "dir": 1,
+  "x": 146,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 3.3,
+  "t": 3.2,
   "spare": "spare 0"
  },
  {
@@ -1003,13 +959,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 150,
+  "x": 151,
   "y": 400,
   "cls": "pass",
   "home": 9,
   "lost": 1,
   "deaths": "1 fall at 286,594",
-  "t": 6.5
+  "t": 6.4
  },
  {
   "level": "the-scout",
@@ -1017,7 +973,7 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 150,
+  "x": 151,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -1032,13 +988,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 156,
+  "x": 155,
   "y": 400,
   "cls": "pass",
   "home": 9,
   "lost": 1,
   "deaths": "1 fall at 286,594",
-  "t": 6.7
+  "t": 6.6
  },
  {
   "level": "the-scout",
@@ -1046,13 +1002,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 156,
+  "x": 155,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 3.8,
+  "t": 3.7,
   "spare": "spare 0"
  },
  {
@@ -1061,13 +1017,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 160,
+  "x": 161,
   "y": 400,
   "cls": "pass",
   "home": 9,
   "lost": 1,
   "deaths": "1 fall at 286,594",
-  "t": 6.9
+  "t": 6.8
  },
  {
   "level": "the-scout",
@@ -1081,7 +1037,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4,
+  "t": 3.9,
   "spare": "spare 0"
  },
  {
@@ -1089,28 +1045,28 @@
   "tap": "guard",
   "job": "guard",
   "mode": "turn",
-  "dir": 1,
-  "x": 166,
-  "y": 400,
-  "cls": "pass",
-  "home": 9,
-  "lost": 1,
-  "deaths": "1 fall at 286,594",
-  "t": 7.1
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "early",
   "dir": 1,
   "x": 165,
   "y": 400,
+  "cls": "pass",
+  "home": 9,
+  "lost": 1,
+  "deaths": "1 fall at 286,594",
+  "t": 7
+ },
+ {
+  "level": "the-scout",
+  "tap": "guard",
+  "job": "guard",
+  "mode": "early",
+  "dir": 1,
+  "x": 166,
+  "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4.2,
+  "t": 4.1,
   "spare": "spare 0"
  },
  {
@@ -1119,7 +1075,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 170,
+  "x": 171,
   "y": 400,
   "cls": "pass",
   "home": 9,
@@ -1139,7 +1095,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4.4,
+  "t": 4.3,
   "spare": "spare 0"
  },
  {
@@ -1154,7 +1110,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 5.8
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -1162,13 +1118,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 176,
+  "x": 175,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4.7,
+  "t": 4.6,
   "spare": "spare 0"
  },
  {
@@ -1177,13 +1133,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 181,
+  "x": 180,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6
+  "t": 5.9
  },
  {
   "level": "the-scout",
@@ -1197,7 +1153,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4.9,
+  "t": 4.8,
   "spare": "spare 0"
  },
  {
@@ -1206,13 +1162,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 186,
+  "x": 185,
   "y": 400,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6.2
+  "t": 6.1
  },
  {
   "level": "the-scout",
@@ -1220,13 +1176,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 185,
+  "x": 186,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.1,
+  "t": 5,
   "spare": "spare 0"
  },
  {
@@ -1241,7 +1197,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 6.4
+  "t": 6.3
  },
  {
   "level": "the-scout",
@@ -1249,13 +1205,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 191,
+  "x": 190,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.3,
+  "t": 5.2,
   "spare": "spare 0"
  },
  {
@@ -1264,7 +1220,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 195,
+  "x": 196,
   "y": 400,
   "cls": "all",
   "home": 10,
@@ -1278,13 +1234,13 @@
   "job": "guard",
   "mode": "early",
   "dir": 1,
-  "x": 196,
+  "x": 195,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.6,
+  "t": 5.5,
   "spare": "spare 0"
  },
  {
@@ -1299,22 +1255,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.8,
-  "spare": "spare 0"
- },
- {
-  "level": "the-scout",
-  "tap": "guard",
-  "job": "guard",
-  "mode": "early",
-  "dir": 1,
-  "x": 200,
-  "y": 400,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 5.8,
+  "t": 5.7,
   "spare": "spare 0"
  },
  {
@@ -1329,7 +1270,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 6,
+  "t": 5.9,
   "spare": "spare 0"
  },
  {
@@ -1338,13 +1279,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 211,
+  "x": 210,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 6.2,
+  "t": 6.1,
   "spare": "spare 0"
  },
  {
@@ -1368,13 +1309,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 220,
+  "x": 221,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 6.7,
+  "t": 6.6,
   "spare": "spare 0"
  },
  {
@@ -1383,13 +1324,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 226,
+  "x": 225,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 6.9,
+  "t": 6.8,
   "spare": "spare 0"
  },
  {
@@ -1398,13 +1339,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 231,
+  "x": 230,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.1,
+  "t": 7,
   "spare": "spare 0"
  },
  {
@@ -1413,7 +1354,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 235,
+  "x": 236,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -1434,7 +1375,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.6,
+  "t": 7.5,
   "spare": "spare 0"
  },
  {
@@ -1443,13 +1384,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 246,
+  "x": 245,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.8,
+  "t": 7.7,
   "spare": "spare 0"
  },
  {
@@ -1464,7 +1405,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8,
+  "t": 7.9,
   "spare": "spare 0"
  },
  {
@@ -1473,7 +1414,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 255,
+  "x": 256,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -1494,7 +1435,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.5,
+  "t": 8.4,
   "spare": "spare 0"
  },
  {
@@ -1503,13 +1444,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 266,
+  "x": 265,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.7,
+  "t": 8.6,
   "spare": "spare 0"
  },
  {
@@ -1518,13 +1459,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 270,
+  "x": 271,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.9,
+  "t": 8.8,
   "spare": "spare 0"
  },
  {
@@ -1533,7 +1474,7 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 275,
+  "x": 276,
   "y": 400,
   "cls": "stuck",
   "home": 0,
@@ -1548,13 +1489,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 281,
+  "x": 280,
   "y": 400,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.4,
+  "t": 9.3,
   "spare": "spare 0"
  },
  {
@@ -1569,7 +1510,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.6,
+  "t": 9.5,
   "spare": "spare 0"
  },
  {
@@ -1578,14 +1519,14 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 286,
+  "x": 287,
   "y": 594,
   "cls": "lost",
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 13.8,
-  "spare": "spare 0"
+  "t": 13.7,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1593,14 +1534,14 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 288,
+  "x": 287,
   "y": 592,
   "cls": "lost",
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 13.9,
-  "spare": "spare 0"
+  "t": 13.8,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1608,14 +1549,14 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 291,
+  "x": 290,
   "y": 584,
   "cls": "lost",
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 14,
-  "spare": "spare 0"
+  "t": 13.9,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1629,8 +1570,8 @@
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 14.1,
-  "spare": "spare 0"
+  "t": 14,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1644,8 +1585,8 @@
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 14.2,
-  "spare": "spare 0"
+  "t": 14.1,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1653,14 +1594,14 @@
   "job": "guard",
   "mode": "turn",
   "dir": 1,
-  "x": 300,
+  "x": 301,
   "y": 570,
   "cls": "lost",
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
   "t": 14.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1674,8 +1615,8 @@
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 14.5,
-  "spare": "spare 0"
+  "t": 14.4,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1689,8 +1630,8 @@
   "home": 0,
   "lost": 3,
   "deaths": "3 fall at 286,594",
-  "t": 14.7,
-  "spare": "spare 0"
+  "t": 14.6,
+  "spare": "spare demo"
  },
  {
   "level": "the-scout",
@@ -1698,14 +1639,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 104,
+  "x": 35,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.7
+  "t": 18.6
  },
  {
   "level": "the-scout",
@@ -1713,7 +1654,217 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 110,
+  "x": 39,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 45,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 49,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 55,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 59,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 65,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 69,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 75,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 79,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 85,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 89,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 95,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 99,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 105,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 109,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -1765,7 +1916,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.8
+  "t": 14.7
  },
  {
   "level": "the-scout",
@@ -1780,7 +1931,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.6
+  "t": 14.5
  },
  {
   "level": "the-scout",
@@ -1795,7 +1946,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.4
+  "t": 14.3
  },
  {
   "level": "the-scout",
@@ -1855,7 +2006,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.5
+  "t": 13.4
  },
  {
   "level": "the-scout",
@@ -1870,7 +2021,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.3
+  "t": 13.2
  },
  {
   "level": "the-scout",
@@ -1885,7 +2036,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.1
+  "t": 13
  },
  {
   "level": "the-scout",
@@ -1938,7 +2089,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 185,
+  "x": 184,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -1953,14 +2104,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 189,
+  "x": 190,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 12
+  "t": 11.9
  },
  {
   "level": "the-scout",
@@ -1968,14 +2119,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 195,
+  "x": 194,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 11.8
+  "t": 11.7
  },
  {
   "level": "the-scout",
@@ -1983,14 +2134,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 199,
+  "x": 200,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 11.6
+  "t": 11.5
  },
  {
   "level": "the-scout",
@@ -1998,7 +2149,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 205,
+  "x": 204,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2013,7 +2164,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 209,
+  "x": 210,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2028,7 +2179,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 215,
+  "x": 214,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2043,14 +2194,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 219,
+  "x": 220,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 10.7
+  "t": 10.6
  },
  {
   "level": "the-scout",
@@ -2058,14 +2209,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 225,
+  "x": 224,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 10.5
+  "t": 10.4
  },
  {
   "level": "the-scout",
@@ -2073,14 +2224,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 229,
+  "x": 230,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 10.3
+  "t": 10.2
  },
  {
   "level": "the-scout",
@@ -2103,7 +2254,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 239,
+  "x": 240,
   "y": 400,
   "cls": "not reached",
   "home": 0,
@@ -2117,14 +2268,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 284,
+  "x": 285,
   "y": 599,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 22.2
+  "t": 22.1
  },
  {
   "level": "the-scout",
@@ -2139,21 +2290,6 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 22.1
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": -1,
-  "x": 289,
-  "y": 587,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
   "t": 22
  },
  {
@@ -2162,8 +2298,8 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 292,
-  "y": 582,
+  "x": 290,
+  "y": 587,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -2177,14 +2313,29 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 295,
-  "y": 574,
+  "x": 291,
+  "y": 582,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
   "t": 21.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 294,
+  "y": 574,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.7
  },
  {
   "level": "the-scout",
@@ -2206,13 +2357,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 301,
+  "x": 300,
   "y": 570,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.5
+  "t": 21.4
  },
  {
   "level": "the-scout",
@@ -2220,13 +2371,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 304,
+  "x": 305,
   "y": 568,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.3
+  "t": 21.2
  },
  {
   "level": "the-scout",
@@ -2240,7 +2391,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.1
+  "t": 21
  },
  {
   "level": "the-scout",
@@ -2248,13 +2399,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 315,
+  "x": 314,
   "y": 561,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 20.8
  },
  {
   "level": "the-scout",
@@ -2276,13 +2427,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 321,
+  "x": 320,
   "y": 558,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.6
+  "t": 20.5
  },
  {
   "level": "the-scout",
@@ -2290,13 +2441,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 324,
+  "x": 325,
   "y": 555,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.4
+  "t": 20.3
  },
  {
   "level": "the-scout",
@@ -2304,13 +2455,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 330,
+  "x": 329,
   "y": 552,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.2
+  "t": 20.1
  },
  {
   "level": "the-scout",
@@ -2318,13 +2469,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 335,
+  "x": 334,
   "y": 549,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20
+  "t": 19.9
  },
  {
   "level": "the-scout",
@@ -2332,13 +2483,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 339,
+  "x": 340,
   "y": 546,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.8
+  "t": 19.7
  },
  {
   "level": "the-scout",
@@ -2352,7 +2503,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.5
+  "t": 19.4
  },
  {
   "level": "the-scout",
@@ -2360,13 +2511,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 350,
+  "x": 349,
   "y": 540,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.2
  },
  {
   "level": "the-scout",
@@ -2380,7 +2531,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.1
+  "t": 19
  },
  {
   "level": "the-scout",
@@ -2388,13 +2539,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 359,
+  "x": 358,
   "y": 534,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
+  "t": 18.8
  },
  {
   "level": "the-scout",
@@ -2402,13 +2553,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 359,
+  "x": 360,
   "y": 533,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
+  "t": 18.8
  },
  {
   "level": "the-scout",
@@ -2416,7 +2567,7 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 365,
+  "x": 364,
   "y": 530,
   "cls": "all",
   "home": 10,
@@ -2430,13 +2581,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 370,
+  "x": 369,
   "y": 527,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.4
+  "t": 18.3
  },
  {
   "level": "the-scout",
@@ -2444,13 +2595,13 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 374,
+  "x": 375,
   "y": 524,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.2
+  "t": 18.1
  },
  {
   "level": "the-scout",
@@ -2464,7 +2615,172 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 17.9
+  "t": 17.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 34,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 35,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 41,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 45,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 51,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 55,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 61,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 65,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 71,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 75,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 81,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.8
  },
  {
   "level": "the-scout",
@@ -2473,7 +2789,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 87,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -2487,14 +2803,29 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 90,
-  "y": 389,
+  "x": 94,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.8
+  "t": 8.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 90,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 0.8
  },
  {
   "level": "the-scout",
@@ -2503,7 +2834,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 95,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -2518,7 +2849,7 @@
   "mode": "early",
   "dir": 1,
   "x": 96,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -2533,7 +2864,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 100,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -2547,7 +2878,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 104,
+  "x": 106,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2562,7 +2893,7 @@
   "job": "build",
   "mode": "early",
   "dir": 1,
-  "x": 103,
+  "x": 105,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2577,52 +2908,22 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 105,
+  "x": 110,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9
+  "t": 9.2
  },
  {
   "level": "the-scout",
   "tap": "build",
   "job": "build",
   "mode": "early",
-  "dir": 1,
-  "x": 106,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 1.5
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
   "dir": 1,
   "x": 111,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.3
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 110,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2644,28 +2945,13 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.5
+  "t": 9.4
  },
  {
   "level": "the-scout",
   "tap": "build",
   "job": "build",
   "mode": "turn",
-  "dir": 1,
-  "x": 120,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.7
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
   "dir": 1,
   "x": 121,
   "y": 400,
@@ -2674,7 +2960,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.2
+  "t": 9.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 120,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 2.1
  },
  {
   "level": "the-scout",
@@ -2682,14 +2983,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 129,
+  "x": 130,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.5
+  "t": 8.4
  },
  {
   "level": "the-scout",
@@ -2704,7 +3005,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.4
+  "t": 2.3
  },
  {
   "level": "the-scout",
@@ -2712,7 +3013,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 130,
+  "x": 131,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2742,172 +3043,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 141,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 145,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.2
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 150,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.4
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 156,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.6
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 161,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 9.8
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 160,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 4
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 170,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 8.5
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 165,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 4.2
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 170,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 8.5
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 175,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 8.7
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 176,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 4.7
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 180,
+  "x": 140,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2922,7 +3058,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 185,
+  "x": 146,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2937,7 +3073,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 191,
+  "x": 151,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2952,7 +3088,67 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 197,
+  "x": 155,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 9.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 160,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 9.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 170,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 8.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 166,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 4.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 171,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -2967,14 +3163,119 @@
   "job": "build",
   "mode": "early",
   "dir": 1,
-  "x": 196,
+  "x": 170,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.6
+  "t": 4.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 175,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 8.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 180,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 8.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 185,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 9
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 186,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 5
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 190,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 9.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 198,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 8.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 195,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 5.5
  },
  {
   "level": "the-scout",
@@ -2989,7 +3290,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.6
+  "t": 8.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 201,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -3019,22 +3335,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.1
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 211,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 6.2
+  "t": 9
  },
  {
   "level": "the-scout",
@@ -3049,7 +3350,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.3
+  "t": 9.2
  },
  {
   "level": "the-scout",
@@ -3064,7 +3365,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.5
+  "t": 9.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 221,
+  "y": 400,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 6.6
  },
  {
   "level": "the-scout",
@@ -3079,22 +3395,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.7
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 226,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 6.9
+  "t": 9.6
  },
  {
   "level": "the-scout",
@@ -3109,22 +3410,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.9
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": 1,
-  "x": 231,
-  "y": 400,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 7.1
+  "t": 9.8
  },
  {
   "level": "the-scout",
@@ -3138,7 +3424,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 44.4
+  "t": 43
  },
  {
   "level": "the-scout",
@@ -3146,7 +3432,7 @@
   "job": "build",
   "mode": "early",
   "dir": 1,
-  "x": 235,
+  "x": 236,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -3167,7 +3453,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 44.7
+  "t": 43.2
  },
  {
   "level": "the-scout",
@@ -3182,36 +3468,36 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.6
+  "t": 7.5
  },
  {
   "level": "the-scout",
   "tap": "build",
   "job": "build",
   "mode": "turn",
-  "dir": 1,
-  "x": 245,
-  "y": 400,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 44.9
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
   "dir": 1,
   "x": 246,
   "y": 400,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 43.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
+  "x": 245,
+  "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.8
+  "t": 7.7
  },
  {
   "level": "the-scout",
@@ -3219,13 +3505,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 250,
+  "x": 251,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.1
+  "t": 43.6
  },
  {
   "level": "the-scout",
@@ -3240,7 +3526,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8
+  "t": 7.9
  },
  {
   "level": "the-scout",
@@ -3248,13 +3534,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 255,
+  "x": 256,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.3
+  "t": 43.8
  },
  {
   "level": "the-scout",
@@ -3262,7 +3548,7 @@
   "job": "build",
   "mode": "early",
   "dir": 1,
-  "x": 255,
+  "x": 256,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -3277,14 +3563,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 261,
+  "x": 262,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.5
+  "t": 8.4
  },
  {
   "level": "the-scout",
@@ -3299,7 +3585,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.5
+  "t": 8.4
  },
  {
   "level": "the-scout",
@@ -3307,14 +3593,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 266,
+  "x": 265,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.7
+  "t": 8.6
  },
  {
   "level": "the-scout",
@@ -3322,14 +3608,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 270,
+  "x": 271,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.9
+  "t": 8.8
  },
  {
   "level": "the-scout",
@@ -3337,7 +3623,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 275,
+  "x": 276,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -3352,14 +3638,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 281,
+  "x": 280,
   "y": 400,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.4
+  "t": 9.3
  },
  {
   "level": "the-scout",
@@ -3374,7 +3660,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 22.3
+  "t": 22.2
  },
  {
   "level": "the-scout",
@@ -3389,7 +3675,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.6
+  "t": 9.5
  },
  {
   "level": "the-scout",
@@ -3397,8 +3683,23 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 286,
+  "x": 287,
   "y": 594,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 13.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 287,
+  "y": 592,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -3412,29 +3713,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 288,
-  "y": 592,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 13.9
- },
- {
-  "level": "the-scout",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 291,
+  "x": 290,
   "y": 584,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14
+  "t": 13.9
  },
  {
   "level": "the-scout",
@@ -3449,7 +3735,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.1
+  "t": 14
  },
  {
   "level": "the-scout",
@@ -3464,7 +3750,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.2
+  "t": 14.1
  },
  {
   "level": "the-scout",
@@ -3472,7 +3758,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 300,
+  "x": 301,
   "y": 570,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -3494,7 +3780,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.5
+  "t": 14.4
  },
  {
   "level": "the-scout",
@@ -3509,7 +3795,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.7
+  "t": 14.6
  },
  {
   "level": "the-scout",
@@ -3517,14 +3803,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 311,
+  "x": 310,
   "y": 564,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.9
+  "t": 14.8
  },
  {
   "level": "the-scout",
@@ -3532,14 +3818,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 315,
+  "x": 316,
   "y": 561,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.1
+  "t": 15
  },
  {
   "level": "the-scout",
@@ -3547,7 +3833,7 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 320,
+  "x": 321,
   "y": 558,
   "cls": "refused",
   "reason": "No room to build here.",
@@ -3569,7 +3855,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.4
+  "t": 15.3
  },
  {
   "level": "the-scout",
@@ -3577,14 +3863,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 326,
+  "x": 325,
   "y": 555,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.6
+  "t": 15.5
  },
  {
   "level": "the-scout",
@@ -3599,7 +3885,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.8
+  "t": 15.7
  },
  {
   "level": "the-scout",
@@ -3607,14 +3893,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 335,
+  "x": 336,
   "y": 548,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16
+  "t": 15.9
  },
  {
   "level": "the-scout",
@@ -3629,7 +3915,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.2
+  "t": 16.1
  },
  {
   "level": "the-scout",
@@ -3637,14 +3923,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 346,
+  "x": 345,
   "y": 542,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.5
+  "t": 16.4
  },
  {
   "level": "the-scout",
@@ -3659,7 +3945,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.7
+  "t": 16.6
  },
  {
   "level": "the-scout",
@@ -3667,14 +3953,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 355,
+  "x": 356,
   "y": 536,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.9
+  "t": 16.8
  },
  {
   "level": "the-scout",
@@ -3689,7 +3975,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.1
+  "t": 17
  },
  {
   "level": "the-scout",
@@ -3697,14 +3983,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 361,
+  "x": 360,
   "y": 533,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.1
+  "t": 17
  },
  {
   "level": "the-scout",
@@ -3727,14 +4013,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 370,
+  "x": 371,
   "y": 527,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.6
+  "t": 17.5
  },
  {
   "level": "the-scout",
@@ -3749,7 +4035,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.8
+  "t": 17.7
  },
  {
   "level": "the-scout",
@@ -3757,7 +4043,292 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 105,
+  "x": 35,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 39,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 45,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 50,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 49,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 55,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 59,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 65,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 70,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 69,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 74,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 75,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 75,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 79,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 85,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 89,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 95,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 100,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 99,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 104,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -3772,14 +4343,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 104,
+  "x": 105,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.7
+  "t": 15.6
  },
  {
   "level": "the-scout",
@@ -3787,14 +4358,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 109,
+  "x": 110,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.2
+  "t": 20.1
  },
  {
   "level": "the-scout",
@@ -3802,7 +4373,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 110,
+  "x": 109,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -3817,6 +4388,21 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
+  "x": 114,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
   "x": 115,
   "y": 400,
   "cls": "refused",
@@ -3824,7 +4410,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20
+  "t": 15.2
  },
  {
   "level": "the-scout",
@@ -3847,7 +4433,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 124,
+  "x": 125,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -3860,22 +4446,22 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 125,
+  "x": 126,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.8
+  "t": 19.4
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": -1,
   "x": 130,
   "y": 400,
@@ -3884,7 +4470,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.9
+  "t": 14.5
  },
  {
   "level": "the-scout",
@@ -3899,7 +4485,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.7
+  "t": 19.6
  },
  {
   "level": "the-scout",
@@ -3907,14 +4493,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 138,
+  "x": 139,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.5
+  "t": 19.4
  },
  {
   "level": "the-scout",
@@ -3944,28 +4530,13 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.3
+  "t": 21.2
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": -1,
-  "x": 149,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 21.1
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": -1,
   "x": 150,
   "y": 400,
@@ -3974,13 +4545,42 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.7
+  "t": 21
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
+  "dir": -1,
+  "x": 154,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 33.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 154,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
   "dir": -1,
   "x": 155,
   "y": 400,
@@ -3989,7 +4589,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 13.4
  },
  {
   "level": "the-scout",
@@ -3997,13 +4597,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 155,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
+  "x": 160,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 33.4
+  "t": 20.6
  },
  {
   "level": "the-scout",
@@ -4025,29 +4626,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 159,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
+  "x": 165,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": -1,
-  "x": 160,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 13.3
+  "t": 32.8
  },
  {
   "level": "the-scout",
@@ -4056,18 +4641,19 @@
   "mode": "turn",
   "dir": -1,
   "x": 164,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 32.9
+  "t": 20.4
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": -1,
   "x": 165,
   "y": 400,
@@ -4076,7 +4662,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.4
+  "t": 13
  },
  {
   "level": "the-scout",
@@ -4090,7 +4676,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 32.7
+  "t": 32.6
  },
  {
   "level": "the-scout",
@@ -4113,6 +4699,20 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
+  "x": 174,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 32.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
   "x": 175,
   "y": 400,
   "cls": "refused",
@@ -4128,13 +4728,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 175,
+  "x": 180,
   "y": 562,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 32.5
+  "t": 32.2
  },
  {
   "level": "the-scout",
@@ -4143,20 +4743,6 @@
   "mode": "turn",
   "dir": -1,
   "x": 179,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 32.3
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 180,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4169,15 +4755,16 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": -1,
-  "x": 184,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
+  "x": 180,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 32
+  "t": 12.4
  },
  {
   "level": "the-scout",
@@ -4185,14 +4772,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 184,
+  "x": 185,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.6
+  "t": 19.5
  },
  {
   "level": "the-scout",
@@ -4200,7 +4787,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 185,
+  "x": 184,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4215,14 +4802,28 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 186,
+  "x": 185,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 31.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 187,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.5
+  "t": 19.4
  },
  {
   "level": "the-scout",
@@ -4230,14 +4831,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 189,
+  "x": 190,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 12
+  "t": 11.9
  },
  {
   "level": "the-scout",
@@ -4245,13 +4846,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 190,
+  "x": 189,
   "y": 562,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 31.8
+  "t": 31.7
  },
  {
   "level": "the-scout",
@@ -4259,7 +4860,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 195,
+  "x": 194,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4280,7 +4881,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 31.6
+  "t": 31.5
  },
  {
   "level": "the-scout",
@@ -4288,7 +4889,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 200,
+  "x": 199,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4303,14 +4904,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 199,
+  "x": 200,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 11.6
+  "t": 11.5
  },
  {
   "level": "the-scout",
@@ -4318,27 +4919,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 199,
+  "x": 200,
   "y": 562,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 31.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 205,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 31.1
+  "t": 31.3
  },
  {
   "level": "the-scout",
@@ -4359,16 +4946,59 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": -1,
-  "x": 207,
+  "x": 204,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.5
+  "t": 11.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 205,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 31
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 209,
+  "y": 562,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 30.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 208,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.4
  },
  {
   "level": "the-scout",
@@ -4376,7 +5006,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 209,
+  "x": 210,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4391,28 +5021,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 210,
-  "y": 562,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 30.9
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 214,
+  "x": 215,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.1
+  "t": 21
  },
  {
   "level": "the-scout",
@@ -4420,7 +5036,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 215,
+  "x": 214,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -4441,7 +5057,7 @@
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 30.7
+  "t": 30.6
  },
  {
   "level": "the-scout",
@@ -4463,29 +5079,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 220,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 20.9
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": -1,
   "x": 219,
-  "y": 400,
+  "y": 506,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 10.7
+  "t": 29.3
  },
  {
   "level": "the-scout",
@@ -4494,13 +5095,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 220,
-  "y": 506,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.4
+  "t": 20.8
  },
  {
   "level": "the-scout",
@@ -4509,13 +5110,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 224,
-  "y": 506,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.2
+  "t": 20.6
  },
  {
   "level": "the-scout",
@@ -4524,13 +5125,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 225,
-  "y": 400,
+  "y": 506,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
+  "t": 29.1
  },
  {
   "level": "the-scout",
@@ -4539,28 +5140,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 230,
-  "y": 400,
+  "y": 506,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": -1,
-  "x": 229,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 10.3
+  "t": 51.1
  },
  {
   "level": "the-scout",
@@ -4569,13 +5155,28 @@
   "mode": "turn",
   "dir": -1,
   "x": 229,
-  "y": 506,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 51.2
+  "t": 20.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 230,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 10.2
  },
  {
   "level": "the-scout",
@@ -4598,14 +5199,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 235,
+  "x": 234,
   "y": 509,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 51
+  "t": 50.9
  },
  {
   "level": "the-scout",
@@ -4613,7 +5214,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 239,
+  "x": 240,
   "y": 400,
   "cls": "not reached",
   "home": 0,
@@ -4634,7 +5235,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 50.8
+  "t": 50.7
  },
  {
   "level": "the-scout",
@@ -4657,14 +5258,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 244,
+  "x": 245,
   "y": 512,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 50.6
+  "t": 50.5
  },
  {
   "level": "the-scout",
@@ -4679,7 +5280,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 50.3
+  "t": 50.2
  },
  {
   "level": "the-scout",
@@ -4687,14 +5288,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 255,
+  "x": 254,
   "y": 515,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 50.1
+  "t": 50
  },
  {
   "level": "the-scout",
@@ -4709,7 +5310,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 49.9
+  "t": 49.8
  },
  {
   "level": "the-scout",
@@ -4717,14 +5318,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 264,
+  "x": 265,
   "y": 518,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 49.7
+  "t": 49.6
  },
  {
   "level": "the-scout",
@@ -4732,7 +5333,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 270,
+  "x": 269,
   "y": 518,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -4754,7 +5355,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 49.2
+  "t": 49.1
  },
  {
   "level": "the-scout",
@@ -4762,22 +5363,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 279,
-  "y": 521,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 49
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 282,
+  "x": 280,
   "y": 521,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -4792,8 +5378,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 285,
-  "y": 524,
+  "x": 283,
+  "y": 521,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -4807,7 +5393,22 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 290,
+  "x": 285,
+  "y": 524,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 48.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 289,
   "y": 524,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -4829,7 +5430,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 48.3
+  "t": 48.2
  },
  {
   "level": "the-scout",
@@ -4837,14 +5438,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 299,
+  "x": 300,
   "y": 527,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 48.1
+  "t": 48
  },
  {
   "level": "the-scout",
@@ -4852,14 +5453,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 305,
+  "x": 304,
   "y": 530,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 47.9
+  "t": 47.8
  },
  {
   "level": "the-scout",
@@ -4867,7 +5468,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 310,
+  "x": 309,
   "y": 530,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -4882,14 +5483,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 314,
+  "x": 315,
   "y": 533,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 47.4
+  "t": 47.3
  },
  {
   "level": "the-scout",
@@ -4904,21 +5505,6 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 47.2
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 322,
-  "y": 533,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
   "t": 47.1
  },
  {
@@ -4927,14 +5513,29 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 325,
-  "y": 536,
+  "x": 323,
+  "y": 533,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
   "t": 47
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 324,
+  "y": 536,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 46.9
  },
  {
   "level": "the-scout",
@@ -4957,14 +5558,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 334,
+  "x": 335,
   "y": 539,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 46.5
+  "t": 46.4
  },
  {
   "level": "the-scout",
@@ -4979,7 +5580,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 46.3
+  "t": 46.2
  },
  {
   "level": "the-scout",
@@ -4987,35 +5588,20 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 345,
+  "x": 344,
   "y": 543,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 46.1
+  "t": 46
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": -1,
-  "x": 349,
-  "y": 540,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 45.9
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": -1,
   "x": 350,
   "y": 540,
@@ -5024,7 +5610,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 45.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": -1,
+  "x": 349,
+  "y": 540,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.2
  },
  {
   "level": "the-scout",
@@ -5032,14 +5633,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 354,
+  "x": 355,
   "y": 537,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.6
+  "t": 45.5
  },
  {
   "level": "the-scout",
@@ -5054,7 +5655,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.1
+  "t": 19
  },
  {
   "level": "the-scout",
@@ -5077,44 +5678,44 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 359,
+  "x": 358,
   "y": 534,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
+  "t": 18.8
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
+  "dir": -1,
+  "x": 359,
+  "y": 533,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 45.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
   "dir": -1,
   "x": 360,
   "y": 533,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 45.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": -1,
-  "x": 359,
-  "y": 533,
-  "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
+  "t": 18.8
  },
  {
   "level": "the-scout",
@@ -5129,7 +5730,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.2
+  "t": 45.1
  },
  {
   "level": "the-scout",
@@ -5137,7 +5738,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 365,
+  "x": 364,
   "y": 530,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -5152,14 +5753,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 369,
+  "x": 370,
   "y": 527,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45
+  "t": 44.9
  },
  {
   "level": "the-scout",
@@ -5167,14 +5768,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 370,
+  "x": 369,
   "y": 527,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.4
+  "t": 18.3
  },
  {
   "level": "the-scout",
@@ -5189,7 +5790,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 44.7
+  "t": 44.6
  },
  {
   "level": "the-scout",
@@ -5197,14 +5798,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": -1,
-  "x": 374,
+  "x": 375,
   "y": 524,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.2
+  "t": 18.1
  },
  {
   "level": "the-scout",
@@ -5219,7 +5820,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 44.5
+  "t": 44.4
  },
  {
   "level": "the-scout",
@@ -5234,7 +5835,217 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.9
+  "t": 17.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 34,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 35,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 44,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 41,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 49,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 45,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 51,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 55,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 61,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 65,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 71,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 75,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 81,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 20.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 85,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21
  },
  {
   "level": "the-scout",
@@ -5243,9 +6054,9 @@
   "mode": "early",
   "dir": 1,
   "x": 87,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
@@ -5255,10 +6066,25 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 91,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
   "mode": "early",
   "dir": 1,
   "x": 90,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -5270,10 +6096,25 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 95,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 21.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
   "mode": "early",
   "dir": 1,
   "x": 96,
-  "y": 389,
+  "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -5285,31 +6126,31 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 100,
-  "y": 389,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 1.2
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 103,
+  "x": 101,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.5
+  "t": 21.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 100,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 1.2
  },
  {
   "level": "the-scout",
@@ -5324,22 +6165,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 106,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 1.5
+  "t": 21.9
  },
  {
   "level": "the-scout",
@@ -5347,14 +6173,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 111,
+  "x": 110,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 22.1
  },
  {
   "level": "the-scout",
@@ -5362,7 +6188,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 110,
+  "x": 111,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -5384,7 +6210,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.1
+  "t": 22.3
  },
  {
   "level": "the-scout",
@@ -5399,43 +6225,13 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 121,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 2.2
+  "t": 22.5
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": 1,
-  "x": 129,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": 1,
   "x": 125,
   "y": 400,
@@ -5444,7 +6240,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 2.4
+  "t": 22.7
  },
  {
   "level": "the-scout",
@@ -5452,20 +6248,35 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 130,
+  "x": 131,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.6
+  "t": 22.9
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
+  "dir": 1,
+  "x": 136,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 23.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
   "dir": 1,
   "x": 135,
   "y": 400,
@@ -5474,7 +6285,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.8
+  "t": 2.8
  },
  {
   "level": "the-scout",
@@ -5489,7 +6300,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20
+  "t": 23.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 140,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 3
  },
  {
   "level": "the-scout",
@@ -5497,14 +6323,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 145,
+  "x": 146,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.2
+  "t": 23.5
  },
  {
   "level": "the-scout",
@@ -5512,14 +6338,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 150,
+  "x": 151,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.4
+  "t": 23.7
  },
  {
   "level": "the-scout",
@@ -5534,22 +6360,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 33.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 155,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 33.8
+  "t": 33.4
  },
  {
   "level": "the-scout",
@@ -5564,7 +6375,37 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
+  "t": 23.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 155,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 3.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 155,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 33.7
  },
  {
   "level": "the-scout",
@@ -5579,7 +6420,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 24.1
  },
  {
   "level": "the-scout",
@@ -5594,7 +6435,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 4
+  "t": 3.9
  },
  {
   "level": "the-scout",
@@ -5602,14 +6443,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 160,
+  "x": 161,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34
+  "t": 33.9
  },
  {
   "level": "the-scout",
@@ -5618,13 +6459,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 165,
-  "y": 400,
+  "y": 562,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.1
+  "t": 34.1
  },
  {
   "level": "the-scout",
@@ -5633,28 +6474,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 166,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 34.2
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 170,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.3
+  "t": 24.3
  },
  {
   "level": "the-scout",
@@ -5663,13 +6489,43 @@
   "mode": "turn",
   "dir": 1,
   "x": 171,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 24.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 170,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 4.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 170,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.5
+  "t": 34.4
  },
  {
   "level": "the-scout",
@@ -5678,13 +6534,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 175,
-  "y": 562,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.7
+  "t": 24.6
  },
  {
   "level": "the-scout",
@@ -5693,43 +6549,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 176,
-  "y": 400,
+  "y": 562,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 182,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 180,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 4.9
+  "t": 34.6
  },
  {
   "level": "the-scout",
@@ -5744,7 +6570,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.9
+  "t": 34.8
  },
  {
   "level": "the-scout",
@@ -5752,20 +6578,35 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 188,
+  "x": 180,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.5
+  "t": 24.8
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
+  "dir": 1,
+  "x": 185,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 35
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
   "dir": 1,
   "x": 185,
   "y": 400,
@@ -5774,7 +6615,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.1
+  "t": 25
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 186,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 5
  },
  {
   "level": "the-scout",
@@ -5782,14 +6638,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 186,
-  "y": 562,
+  "x": 190,
+  "y": 400,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 35.1
+  "t": 25.2
  },
  {
   "level": "the-scout",
@@ -5812,51 +6668,6 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 190,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 191,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 5.3
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 195,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 35.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
   "x": 195,
   "y": 400,
   "cls": "refused",
@@ -5864,37 +6675,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.8
+  "t": 25.4
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
   "dir": 1,
   "x": 196,
-  "y": 400,
+  "y": 562,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 5.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 200,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 20.1
+  "t": 35.5
  },
  {
   "level": "the-scout",
@@ -5909,7 +6705,37 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 35.8
+  "t": 35.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 200,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 25.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 201,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 5.7
  },
  {
   "level": "the-scout",
@@ -5924,7 +6750,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.3
+  "t": 25.8
  },
  {
   "level": "the-scout",
@@ -5932,14 +6758,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 206,
+  "x": 205,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36
+  "t": 35.9
  },
  {
   "level": "the-scout",
@@ -5948,6 +6774,21 @@
   "mode": "turn",
   "dir": 1,
   "x": 210,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 26
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 211,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -5962,29 +6803,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 210,
+  "x": 215,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 211,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 6.2
+  "t": 19.4
  },
  {
   "level": "the-scout",
@@ -5993,43 +6819,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 216,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.5
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 215,
-  "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 6.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 215,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36.5
+  "t": 36.4
  },
  {
   "level": "the-scout",
@@ -6038,6 +6834,21 @@
   "mode": "turn",
   "dir": 1,
   "x": 220,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 36.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 221,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6052,37 +6863,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 221,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 36.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 225,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 36.9
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 225,
+  "x": 226,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6097,14 +6878,14 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 226,
+  "x": 225,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 6.9
+  "t": 6.8
  },
  {
   "level": "the-scout",
@@ -6112,14 +6893,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 230,
+  "x": 225,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.1
+  "t": 36.8
  },
  {
   "level": "the-scout",
@@ -6140,16 +6921,16 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
   "dir": 1,
   "x": 231,
-  "y": 400,
+  "y": 562,
   "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.1
+  "t": 37.1
  },
  {
   "level": "the-scout",
@@ -6157,13 +6938,28 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 236,
+  "x": 235,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 37.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 235,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 73.1
+  "t": 75
  },
  {
   "level": "the-scout",
@@ -6171,7 +6967,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 235,
+  "x": 236,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6186,28 +6982,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 235,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 37.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
   "x": 240,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 73.3
+  "t": 75.2
  },
  {
   "level": "the-scout",
@@ -6222,7 +7003,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.6
+  "t": 7.5
  },
  {
   "level": "the-scout",
@@ -6230,58 +7011,43 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 241,
+  "x": 240,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.6
+  "t": 37.5
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": 1,
-  "x": 245,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 37.8
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 245,
-  "y": 400,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 73.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": 1,
   "x": 246,
   "y": 400,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 75.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 245,
+  "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 7.8
+  "t": 7.7
  },
  {
   "level": "the-scout",
@@ -6289,13 +7055,28 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 250,
+  "x": 245,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 37.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 251,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 73.8
+  "t": 75.6
  },
  {
   "level": "the-scout",
@@ -6310,7 +7091,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8
+  "t": 7.9
  },
  {
   "level": "the-scout",
@@ -6318,7 +7099,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 250,
+  "x": 251,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
@@ -6334,12 +7115,27 @@
   "mode": "turn",
   "dir": 1,
   "x": 255,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 38.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 256,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 74
+  "t": 75.8
  },
  {
   "level": "the-scout",
@@ -6347,7 +7143,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 255,
+  "x": 256,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6362,28 +7158,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 256,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 38.3
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
   "x": 261,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 74.2
+  "t": 76
  },
  {
   "level": "the-scout",
@@ -6398,7 +7179,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.5
+  "t": 8.4
  },
  {
   "level": "the-scout",
@@ -6406,72 +7187,28 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 261,
+  "x": 260,
   "y": 562,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 38.5
+  "t": 38.4
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": 1,
-  "x": 265,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 38.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 265,
-  "y": 400,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 74.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": 1,
   "x": 266,
   "y": 400,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 8.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 270,
-  "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 74.7
+  "t": 76.2
  },
  {
   "level": "the-scout",
@@ -6479,14 +7216,29 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 270,
+  "x": 265,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 8.9
+  "t": 8.6
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 266,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 38.6
  },
  {
   "level": "the-scout",
@@ -6501,7 +7253,51 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 38.9
+  "t": 38.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 271,
+  "y": 400,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 76.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 271,
+  "y": 400,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 8.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 275,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 39.1
  },
  {
   "level": "the-scout",
@@ -6515,7 +7311,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 74.9
+  "t": 76.6
  },
  {
   "level": "the-scout",
@@ -6523,7 +7319,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 275,
+  "x": 276,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6538,43 +7334,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 276,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 39.2
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 280,
-  "y": 562,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 39.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 280,
+  "x": 281,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 75.1
+  "t": 76.8
  },
  {
   "level": "the-scout",
@@ -6582,14 +7348,29 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 281,
+  "x": 280,
   "y": 400,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.4
+  "t": 9.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 280,
+  "y": 562,
+  "cls": "refused",
+  "reason": "No wall ahead to tunnel.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 39.3
  },
  {
   "level": "the-scout",
@@ -6604,7 +7385,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 40.2
+  "t": 40.1
  },
  {
   "level": "the-scout",
@@ -6612,13 +7393,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 285,
+  "x": 286,
   "y": 400,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 75.3
+  "t": 77
  },
  {
   "level": "the-scout",
@@ -6633,7 +7414,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 9.6
+  "t": 9.5
  },
  {
   "level": "the-scout",
@@ -6647,7 +7428,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 76.2
+  "t": 77.9
  },
  {
   "level": "the-scout",
@@ -6655,8 +7436,38 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 286,
+  "x": 285,
   "y": 597,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 40.2
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 287,
+  "y": 594,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 13.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 288,
+  "y": 592,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6670,8 +7481,8 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 286,
-  "y": 594,
+  "x": 287,
+  "y": 592,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6685,8 +7496,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 287,
-  "y": 592,
+  "x": 291,
+  "y": 584,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6700,8 +7511,8 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 288,
-  "y": 592,
+  "x": 290,
+  "y": 584,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6716,7 +7527,21 @@
   "mode": "turn",
   "dir": 1,
   "x": 290,
-  "y": 584,
+  "y": 524,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 78.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 293,
+  "y": 579,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6730,8 +7555,8 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 291,
-  "y": 584,
+  "x": 292,
+  "y": 579,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6745,36 +7570,7 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 290,
-  "y": 524,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 76.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 292,
-  "y": 579,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 40.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 295,
+  "x": 296,
   "y": 573,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6787,15 +7583,30 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 295,
+  "y": 573,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 296,
+  "x": 295,
   "y": 527,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 76.8
+  "t": 78.5
  },
  {
   "level": "the-scout",
@@ -6804,13 +7615,27 @@
   "mode": "turn",
   "dir": 1,
   "x": 301,
+  "y": 527,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 78.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 300,
   "y": 570,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41
+  "t": 40.9
  },
  {
   "level": "the-scout",
@@ -6818,7 +7643,7 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
-  "x": 300,
+  "x": 301,
   "y": 570,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -6833,19 +7658,20 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 300,
-  "y": 527,
-  "cls": "not reached",
+  "x": 302,
+  "y": 569,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 77
+  "t": 40.9
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": 1,
   "x": 301,
   "y": 569,
@@ -6854,21 +7680,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 305,
-  "y": 530,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 77.3
+  "t": 14.4
  },
  {
   "level": "the-scout",
@@ -6883,7 +7695,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41.2
+  "t": 41.1
  },
  {
   "level": "the-scout",
@@ -6891,20 +7703,19 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 310,
-  "y": 564,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
+  "x": 306,
+  "y": 530,
+  "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41.4
+  "t": 78.9
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
   "dir": 1,
   "x": 311,
   "y": 564,
@@ -6913,7 +7724,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.9
+  "t": 41.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 310,
+  "y": 564,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.8
  },
  {
   "level": "the-scout",
@@ -6927,7 +7753,21 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 77.5
+  "t": 79.1
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 316,
+  "y": 533,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 79.3
  },
  {
   "level": "the-scout",
@@ -6942,50 +7782,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 315,
-  "y": 533,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 77.7
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 321,
-  "y": 533,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 77.9
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 321,
-  "y": 558,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 41.9
+  "t": 41.5
  },
  {
   "level": "the-scout",
@@ -6993,7 +7790,51 @@
   "job": "tunnel",
   "mode": "early",
   "dir": 1,
+  "x": 316,
+  "y": 561,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 321,
+  "y": 533,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 79.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
   "x": 320,
+  "y": 558,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 41.8
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 321,
   "y": 558,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
@@ -7015,7 +7856,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41.9
+  "t": 41.8
  },
  {
   "level": "the-scout",
@@ -7023,27 +7864,13 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 324,
+  "x": 323,
   "y": 536,
   "cls": "not reached",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 78.1
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 325,
-  "y": 536,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 78.1
+  "t": 79.6
  },
  {
   "level": "the-scout",
@@ -7058,28 +7885,56 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 42.1
+  "t": 42
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 326,
+  "y": 536,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 79.7
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 331,
+  "y": 536,
+  "cls": "not reached",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 79.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 331,
+  "y": 551,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 42.2
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "early",
-  "dir": 1,
-  "x": 326,
-  "y": 555,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 15.6
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
   "dir": 1,
   "x": 330,
   "y": 551,
@@ -7088,36 +7943,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 42.3
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 330,
-  "y": 536,
-  "cls": "not reached",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 78.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
-  "dir": 1,
-  "x": 335,
-  "y": 548,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16
+  "t": 15.7
  },
  {
   "level": "the-scout",
@@ -7140,14 +7966,44 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 341,
+  "x": 335,
+  "y": 548,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 42.4
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 336,
+  "y": 548,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 340,
   "y": 539,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 42.8
+  "t": 42.7
  },
  {
   "level": "the-scout",
@@ -7162,28 +8018,13 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.2
+  "t": 16.1
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": 1,
-  "x": 345,
-  "y": 542,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 43
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": 1,
   "x": 346,
   "y": 542,
@@ -7192,7 +8033,22 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.5
+  "t": 42.9
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 345,
+  "y": 542,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.4
  },
  {
   "level": "the-scout",
@@ -7207,28 +8063,13 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 43.2
+  "t": 43.1
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
-  "dir": 1,
-  "x": 356,
-  "y": 536,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 43.4
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "early",
   "dir": 1,
   "x": 355,
   "y": 536,
@@ -7237,13 +8078,43 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.9
+  "t": 43.3
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
+  "dir": 1,
+  "x": 356,
+  "y": 536,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.8
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "turn",
+  "dir": 1,
+  "x": 360,
+  "y": 533,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 43.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "early",
   "dir": 1,
   "x": 359,
   "y": 533,
@@ -7252,7 +8123,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 43.6
+  "t": 17
  },
  {
   "level": "the-scout",
@@ -7273,22 +8144,22 @@
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "early",
+  "mode": "turn",
   "dir": 1,
-  "x": 361,
-  "y": 533,
+  "x": 366,
+  "y": 530,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.1
+  "t": 43.8
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
-  "mode": "turn",
+  "mode": "early",
   "dir": 1,
   "x": 365,
   "y": 530,
@@ -7297,7 +8168,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 43.9
+  "t": 17.3
  },
  {
   "level": "the-scout",
@@ -7312,28 +8183,28 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 44.1
- },
- {
-  "level": "the-scout",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 376,
-  "y": 524,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 44.3
+  "t": 44
  },
  {
   "level": "the-scout",
   "tap": "tunnel",
   "job": "tunnel",
   "mode": "early",
+  "dir": 1,
+  "x": 371,
+  "y": 527,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.5
+ },
+ {
+  "level": "the-scout",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
   "dir": 1,
   "x": 375,
   "y": 524,
@@ -7342,6 +8213,6 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.8
+  "t": 44.2
  }
 ]

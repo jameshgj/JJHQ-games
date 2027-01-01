@@ -1,0 +1,3 @@
+// the demo with every tap a little late, as a page or a test harness would play it
+import {R, fresh, F} from './mine.mjs'; import {nextTap} from '/home/claude/work/critter/engine/replay.js'; const demo = (await import('/home/claude/work/critter/levels/the-scout/demo.js')).default;
+const out = []; for (const late of [0, 0.1, 0.2, 0.3, 0.42, 0.6, 0.9]) { const s = fresh(); s.script = {}; let wait = null; while (!s.over && s.time < 200) { if (!wait) { const n = nextTap(s, demo); if (n) wait = {n, t: s.time + late}; } if (wait && s.time >= wait.t) { const n = wait.n; n.release ? R.release(s, n.b) : R.give(s, n.b, n.job); wait = null; } R.step(s, F); } out.push(`${late}: ${s.home} home ${s.homeAt.toFixed(1)}`); } console.log('demo, taps late by s:', out.join(' | '));
