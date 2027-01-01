@@ -1,10 +1,10 @@
 // Point c: first stair begun at every frame on the shore x (by lemming `who`), Dig by the k-th lemming that comes back at every place of the patch,
 // then sensible play: second Build to whoever leads in the cellar at x <= 310, Tunnel to the first one in the finished pit that faces right.
 // node grid_c.mjs who kmax xstep2 framestep dt > out
-import {fresh, clone, drop, run, tap, walks, R, sum, where} from './lib.mjs';
+import {fresh, clone, drop, run, tap, walks, R, sum, where, CURED} from './lib.mjs';
 const who = +(process.argv[2] ?? 0), kmax = +(process.argv[3] ?? 3), dx2 = +(process.argv[4] ?? 2), every = +(process.argv[5] ?? 3), dt = 1 / +(process.argv[6] ?? 60);
 export const inPit = (b) => b.state === 'walk' && b.x > 90 && b.x < 140 && b.y > 340 && b.y < 395;
-export const lead = (s, x) => { let m = null; for (const b of s.lems) if (b.state === 'walk' && b.y > 568 && b.y < 580 && b.dir < 0 && b.x <= x && b.x > 271 && (!m || b.x < m.x)) m = b; return m; };
+export const lead = (s, x) => { let m = null; for (const b of s.lems) if (b.state === 'walk' && b.y > (CURED ? 560 : 568) && b.y < (CURED ? 600 : 580) && b.dir < 0 && b.x <= (CURED ? Math.max(x, 330) : x) && b.x > 271 && (!m || b.x < m.x)) m = b; return m; };
 export function finish(s, {xb = 310, wait = 0, dt = 1 / 60, tmax = 260} = {}) {       // sensible play to the end
   let t0 = null, built = s.counts.build === 0, tun = s.counts.tunnel === 0;
   while (!s.over && s.time < tmax) {

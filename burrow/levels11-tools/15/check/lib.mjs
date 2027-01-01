@@ -5,6 +5,15 @@ const D = '/home/claude/work/critter/levels/waiting-pit/';
 export const level = JSON.parse(fs.readFileSync(D + 'level.json', 'utf8'));
 export const cells = new Uint8Array(fs.readFileSync(D + 'mask.bin'));
 export const W = level.size.w, H = level.size.h;
+// GROUND=cured node ...: the two cures the report proposes, in memory only: the ice step at the water ends at x 382; the gap is moved under the chute's foot, 17 deep.
+export const CURED = process.env.GROUND === 'cured';
+if (CURED) {
+  const set = (x, y, v) => { cells[y * W + x] = v; };
+  for (let y = 402; y < 426; y++) set(382, y, y < 406 ? 0 : 4);
+  for (let y = 575; y < 603; y++) for (let x = 232; x < 270; x++) set(x, y, 3);
+  for (let x = 299; x < 334; x++) { const f = Math.round(575 + 0.553 * (330 - x - 0.5)); for (let y = 560; y < f; y++) set(x, y, 0); for (let y = f; y < f + 14; y++) set(x, y, 3); }
+  for (let y = 575; y < 606; y++) for (let x = 289; x < 299; x++) set(x, y, 3);
+}
 export {R};
 const Y0 = 200 * W, Y1 = 700 * W;                       // only these rows can change (the scan below checks nothing else does)
 let proto = R.createGame(level, cells);

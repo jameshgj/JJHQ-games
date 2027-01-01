@@ -31,3 +31,10 @@ Own harness: `lib.mjs` (clone, tap, run on engine/rules.js). Ground in letters: 
 - FOUND (shaft): `shaftbridge.mjs`, `out_shaftbridge.txt`: a second stair over the shaft holds everybody from 32 of 138 starts at x 54 to 110; from the others it stops a sliver short of the
   far wall and three die in the slot.
 - Next: cures tried in memory (`cure.mjs`), then REPORT.md.
+- Cures tried in memory (`cure.mjs`, `cure_wedge.mjs`, `cure_shaft.mjs`; outputs `out_cure*.txt`): ice step at the water one unit shorter: no pass without the pit any more (193 starts, all 7).
+  Gap moved under the chute's foot, 12 to 18 deep (wall at x 308 to 297): every second Build that is taken brings 10 home, all others refused and kept, nobody trapped; without a second stair 0 home.
+  Gap floor as a ramp up to the right: also cures the pair, but then right-facing Builds on the cellar floor are taken and wasted.
+- Slot at the shaft's far wall: 1 to 10 units (`slot.mjs`).
+- To do: other time steps for the one-Build scan and the grid, builders 1 and 2, left-facing Tunnels, REPORT.md.
+- Other builders and time steps done (lemming 1: 9 and 8; lemming 2: 8; 1/20 s the same). Left-facing Tunnels (`tunnel_left.mjs`): 46,225 tries, 40 taken, all in the step the dig stops.
+- Both cures together (`GROUND=cured node claim1_onebuild.mjs`, `grid_c.mjs`, `inv.mjs`): hold. `REPORT.md` written. DONE.

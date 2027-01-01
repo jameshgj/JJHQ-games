@@ -1,0 +1,7 @@
+// How close is the no-pit pass elsewhere? For each late start: when is lemming 3 turned back, and when is the builder done?  Then the level's own demo.
+import {fresh, clone, drop, run, tap, walks, R, sum} from './lib.mjs';
+import demo from '/home/claude/work/critter/levels/waiting-pit/demo.js';
+const dt = 1 / 120, s = fresh(); run(s, (s) => s.lems[0]?.x >= 318, 30, dt); const m = [];
+while (s.lems[0].state === 'walk') { const a = clone(s), x = a.lems[0].x; if (tap(a, 0, 'build')) { let t3 = null, t0 = null; run(a, (a) => { if (t3 === null && a.lems[3]?.dir < 0) t3 = a.time; if (t0 === null && a.lems[0].state !== 'build') t0 = a.time; return (t3 !== null && t0 !== null) || a.time > 30; }, 40, dt); m.push({x, gap: t3 === null ? null : t0 - t3}); } drop(a); R.step(s, dt); }
+const ok = m.filter((r) => r.gap !== null && r.gap > 0), lo = ok.reduce((a, b) => (b.gap < a.gap ? b : a)); console.log('lemming 3 is turned back this long before the builder is done: least', lo.gap.toFixed(2), 's at x', lo.x.toFixed(1), '; at 345', ok.find((r) => r.x >= 345).gap.toFixed(2), 's; starts where it is not turned back: x', m.filter((r) => r.gap === null || r.gap <= 0).map((r) => r.x.toFixed(1)).join(' '));
+const g = fresh(), left = demo.slice(); while (!g.over && g.time < 200) { R.step(g, 1 / 60); for (const e of left.slice()) { const b = g.lems.find((b) => b.alive && e.when(b, g)); if (b && tap(g, b.id, e.job)) left.splice(left.indexOf(e), 1); } } console.log('demo:', JSON.stringify(sum(g)), g.taps.filter((t) => t.ok).map((t) => `${t.t} ${t.job}>${t.id}`).join(' | '));

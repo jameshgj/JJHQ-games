@@ -6,9 +6,9 @@ const X1 = +(process.argv[2] ?? 345), ts = +(process.argv[3] ?? 0.1), dt = 1 / 6
 // the sensible player, as a set of rules looked at on every step
 export function player(s, m, X1, X2 = 116) {
   if (!m.b1 && s.counts.build > 0) { const b = s.lems.find((b) => walks(b, 400, 4) && b.dir > 0 && b.x >= X1 && b.x < 383); if (b) m.b1 = tap(s, b.id, 'build'); }
-  if (!m.d && s.counts.dig > 0) { const b = s.lems.find((b) => walks(b, 330, 3) && b.dir < 0 && b.x <= X2 && b.x > 97); if (b) m.d = tap(s, b.id, 'dig'); }
+  if (s.counts.dig > 0) { const b = s.lems.find((b) => walks(b, 330, 3) && b.dir < 0 && b.x <= X2 && b.x > 97); if (b) m.d = tap(s, b.id, 'dig'); }
   if (!m.b2 && s.counts.build > 0 && m.b1) { const g = lead(s, 310); if (g) m.b2 = tap(s, g.id, 'build'); }
-  if (!m.tu && s.counts.tunnel > 0 && m.d && s.home > 0) { const p = s.lems.find((b) => inPit(b) && b.dir > 0 && b.turn <= 0 && b.land <= 0); if (p) m.tu = tap(s, p.id, 'tunnel'); }
+  if (s.counts.tunnel > 0 && s.counts.dig === 0 && s.home > 0) { const p = s.lems.find((b) => inPit(b) && b.dir > 0 && b.turn <= 0 && b.land <= 0); if (p) m.tu = tap(s, p.id, 'tunnel'); }
 }
 export const zone = (s, b) => {
   const st = b.state === 'walk' ? '' : ' (' + b.state + ')', on = R.isStair(s, b.x, b.y + 0.5) ? ' on a stair' : '';
@@ -28,7 +28,7 @@ if (process.argv[1].endsWith('onewrong.mjs')) {
           const c = clone(s), mm = {...m}; const z = zone(c, c.lems[b.id]);
           if (!tap(c, b.id, job)) { drop(c); continue; }
           // a tap that is itself the sensible one counts as that
-          if (job === 'dig') mm.d = true; if (job === 'tunnel') mm.tu = true; if (job === 'build') { if (!m.b1 && z === 'shore, water, island >') mm.b1 = true; else if (/^cellar right/.test(z) && m.b1) mm.b2 = true; }
+          if (job === 'build') { if (!m.b1 && z === 'shore, water, island >') mm.b1 = true; else if (/^cellar right/.test(z) && m.b1) mm.b2 = true; }
           while (!c.over && c.time < 200) { R.step(c, dt); player(c, mm, X1); if (c.stuck && c.time > 110) break; }
           n++; const k = `${job} | ${z}`; const r = (res[k] ??= {n: 0, homes: {}, x: [], eg: {}}); r.n++; r.homes[c.home] = (r.homes[c.home] ?? 0) + 1; r.x.push(+b.x.toFixed(0)); r.eg[c.home] ??= `t ${s.time.toFixed(1)} #${b.id} at ${b.x.toFixed(0)},${b.y.toFixed(0)} -> lost ${c.lost}; ${where(c)}`;
           drop(c);

@@ -1,0 +1,4 @@
+roof down to 246 {"right of it: 3 die, slot wide (over 12)":108,"right of it: 3 die, slot narrow":103,"right of it: holds all":39,"bare stone: 3 die, slot narrow":81,"bare stone: holds all":23}
+roof down to 298 {"right of it: 3 die, slot wide (over 12)":250,"bare stone: 3 die, slot wide (over 12)":54,"bare stone: 3 die, slot narrow":47,"bare stone: holds all":3}
+roof down to 304 {"right of it: 3 die, slot wide (over 12)":250,"bare stone: 3 die, slot wide (over 12)":104}
+roof down to 309 {"right of it: 3 die, slot wide (over 12)":250,"bare stone: 3 die, slot wide (over 12)":104}
