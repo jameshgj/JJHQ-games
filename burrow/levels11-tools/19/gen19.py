@@ -23,7 +23,8 @@ P = dict(
     n1=12, h1=30, W=95, slope=0.62,      # the slope of stone: its steep foot, its width, its rise
     hall=131,             # how far the gallery is high (room for the stair), left of its edge
     W0=58, Z0=96, Z1=156, # the gallery's left end; the snow in its floor
-    tz=26, CL=58, XM=196, # the low way under that snow: how thick its roof, its left end, its mouth
+    tz=10, CL=58, XM=196, # the low way under that snow: how thick its roof (10 at most: then a Slant breaks it at its first
+                          # bite; a thicker one is met by the ice beside the snow, and the Slant is lost), its left end, its mouth
     md=64, mw=12,         # the drop at its mouth, and how wide
     door=84, dx0=36, slab=12,
     HX=320, HW=80, hd=60, # the hollow
@@ -103,13 +104,14 @@ shapes = [
     rect("air", W0, F0 - gap, GO + 1, F0),
     rect("snow", Z0, F0 - gap - 12, Z1, F0 - gap),
     # BOTTOM: the low way under the snow, its mouth, the last passage, the hollow
-    rect("ice", CL - 12, F0 + 12, XM + mw + 12, YC + slab),
+    rect("ice", CL - 12, F0 + 8, XM + mw + 12, YC + slab),
     rect("snow", Z0, F0, Z1, F0 + tz),
     rect("air", CL, F0 + tz, XM + mw, YC),
-    rect("ice", XM + mw, F0 + 12, XM + mw + 12, YF - gap),
+    rect("ice", XM + mw, F0 + 8, XM + mw + 12, YF - gap),
     rect("air", XM, YC - 1, XM + mw, YF),
-    rect("stone", dx0 - 10, YF, HX, YF + 14),
-    rect("air", dx0 + 8, YF - 26, XM + mw, YF),
+    rect("stone", dx0 - 12, YF, HX, YF + 14),
+    poly("stone", [[dx0 - 12, YF + 14], [dx0 - 12, YC + slab + 22], [dx0 - 4, YC + slab + 2], [dx0 + 8, YC + slab + 2], [dx0 + 8, YF + 14]]),
+    rect("air", dx0 + 8, YF - 32, XM + mw, YF),
     rect("stone", XM + mw, YF - gap - 12, HX + HW + 12, YF - gap),
     rect("stone", HX - 12, YF, HX + HW + 12, YH + 14),
     rect("air", XM + mw, YF - gap, HX + HW, YF),
