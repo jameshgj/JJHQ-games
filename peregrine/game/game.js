@@ -1346,7 +1346,7 @@ function updateTop(dt){ if(G.mode!=='play')return;const h=G.hero;G.t+=dt;
   const s=TS();patchWork();for(const k of STACKS)if(k[11]&&!k[5]&&k[4]<16)rockWear(k);
   if(h.alive){ if(G.auto)topThumb(dt);const u=G.tp.u,v=G.tp.v;topMove(dt,O);if(h.alive){topAhead(O);topLean((G.tp.u-u)*390/dt,(v-G.tp.v)*H*390/W/dt,dt);topGuns(dt);vents(dt);}cue(s>LEVEL-200?'open':canyonAt(s).D>.4?'canyon':'open'); }
   topBattle(dt);
-  if(G.sk&&skullStep(dt))return;
+  if((G.sk||G.skJ)&&skullStep(dt))return;
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2&&h.alive)G.dmg=null;
   if(G.red>0){G.red=Math.max(0,G.red-dt);$('hurt').style.opacity=Math.min(1,G.red/.16);}                              // gone in a quarter of a second
   flyBolts(dt);effects(dt);
@@ -1804,30 +1804,33 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ flow
 // ------------------------------------------------------------------ the skull at the end of the level (TB12 item 8): the call, the tip of the camera, the cut, and the 28 Dec skull fight, wrapped
 // Level seconds: at, the call; latest, the banner comes by then whatever is still in the picture.  Seconds: lead (banner before the tip), tip, white (its rise, the end of the tip), back (its fall, in the fight).
-// clock: the second of the old game's clock at which the fight starts.  hp: the skull's strength, what tuning changes.  view: the old game's camera, as aimCam sets it.
-const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,hp:2000,view:{back:57,up:41,down:19.2,fov:55}};
-// G.sk: null but from the call to the next start.  ph 'wait', 'in', 'tip', then 'fight' (on: true, from the cut, through the card after it)
-G.sk=null;LEVEL_ONE.push([SKULL.at,skullCall,0]);
+// clock: the second of the old game's clock at which the fight starts.  land: metres of the old game's ground made before that place (skullLand).  hp: the skull's strength, what tuning changes
+// (2000 from the three scripted thumbs over six seeds, tests/top_skull_test.mjs section M; the old game on its own keeps its 810).  view: the old game's camera, as aimCam sets it.
+const SKULL={at:53,lead:.5,tip:1.5,white:.4,back:.5,latest:59.5,clock:58.8,land:760,hp:2000,view:{back:57,up:41,down:19.2,fov:55}};
+// G.sk: null but from the call to the next start.  ph 'wait', 'in', 'tip', then 'fight' (on: true, from the cut, through the card after it).  G.skJ: a flight has just begun (its first step looks whether the address jumped past the call)
+G.sk=null;G.skJ=0;LEVEL_ONE.push([SKULL.at,skullCall,0]);
 const skW=document.createElement('div');skW.id='skullWhite';skW.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none';wrap.insertBefore(skW,hudC);    // over the scene, under the instruments
 queueMicrotask(()=>addEventListener('resize',skullSized));                                     // added once the game's own listener is, so that layout() has run by then
 function skullCall(){ if(!G.sk&&G.hero.alive)G.sk={ph:'wait',t:0,f:0,on:false,busy:0,hand:0,boss:null,broken:false,at:0,size:null}; }
 function skullClear(){ G.tf.length=G.tb.length=G.tm.length=G.tw.length=G.pk.length=0; }
 function skullWhite(){ const k=G.sk;skW.style.opacity=!k||k.lost?0:k.on?clamp(1-k.f/SKULL.back,0,1):k.ph==='tip'?clamp((k.t-SKULL.tip+SKULL.white)/SKULL.white,0,1):0; }
 // one step of the canyon between the call and the cut.  True: the cut was made, and the rest of the canyon's step must not run
-function skullStep(dt){ const k=G.sk,h=G.hero;if(k.on||k.lost)return false;
+function skullStep(dt){ const k=G.sk,h=G.hero;G.skJ=0;
+  if(!k){ if(!G.peace&&h.alive&&G.ti>=LEVEL_ONE.length&&G.t>=SKULL.at&&G.t<=SKULL.latest)skullCall();return false; }      // the first step of a flight whose address starts it after the call (#at=57): called now
+  if(k.on||k.lost)return false;
   if(!h.alive){if(k.ph==='tip')k.lost=1;else G.sk=null;skullWhite();return false;}          // lost in the tip: the camera stays where it has got to, and the lost panel comes as ever
   if(k.ph==='wait'){ if(G.t<SKULL.latest&&(G.tf.length||G.tb.length||G.tm.length||G.tw.length||G.pk.length))return false;k.ph='in';k.t=0;Snd.warn();return false; }
   k.t+=dt;
   if(k.ph==='in'){ if(k.t<SKULL.lead-1e-6)return false;k.ph='tip';k.t-=SKULL.lead; }
   skullClear();if(k.t>=SKULL.tip-1e-6){skullCut();return true;}
-  topAim();const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);skullWhite();return false; }      // the ship keeps its place on the picture as the camera tips
+  topAim();const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);skullWhite();return false; }      // the ship stays on its place of the picture as the camera tips (parked at a side it is eased inward as it grows: the box's own rule, TF3)
 // the camera tips from the view from above to the old game's, about the home point (called at the end of topAim)
 function skullTip(){ const k=G.sk;if(k.on||k.ph!=='tip')return;const e=smooth(0,1,k.t/SKULL.tip),mix=(a,b)=>a+(b-a)*e,V=SKULL.view,back=mix(TOP.back,V.back),y=G.tc.yaw*.0174533;
   CAM.x=canyonAt(TS()).c-back*Math.sin(y);CAM.y=-back*Math.cos(y);CAM.h=topZ()+mix(TOP.up,V.up);CAM.pitch=-mix(TOP.down,V.down);CAM.fov=mix(TOP.fov,V.fov); }
 // at full white: the old game's world is built, what is carried over is put back, and the ship stays on its place in the picture
 function skullCut(){ const k=G.sk,h=G.hero,X=G.tp.u*W,Y=G.tp.v*H,was=G.t,parts=Object.assign({},G.parts),partT=Object.assign({},G.partT),
     kept=['score','hull','shield','pow','rapid','fast','kills','fired','landed','nHits'].map(n=>[n,G[n]]);
-  skullClear();G.fls.length=0;G.top=false;G.fly=false;if(!VIEWS[location.hash.slice(1)])G.view=null;
+  skullClear();G.fls.length=0;G.top=false;G.fly=false;if(!VIEWS[location.hash.slice(1)])G.view=null;skullLand();
   reset();for(const [n,v] of kept)G[n]=v;
   G.t=SKULL.clock;G.scroll=G.s0+G.t*SCROLL;while(G.evI<G.ev.length&&G.ev[G.evI].t<=G.t)G.evI++;
   for(const n of ['earth','laser','plume','air','rock','slab','nav','flip','skull'])G.told[n]=1;                    // no old help text; the note on the eye bar and the jaw stays
@@ -1836,9 +1839,25 @@ function skullCut(){ const k=G.sk,h=G.hero,X=G.tp.u*W,Y=G.tp.v*H,was=G.t,parts=O
   k.on=true;k.ph='fight';k.at=was;k.f=0;k.size=[W,H];skullWhite();
   draw();                                                                                  // the engine takes the old view's camera, by which the thumb and the ship are placed
   sxT=X;syT=Y;toTarget();h.x=h.tx;h.y=h.ty; }
+// The old game's ground for the fight.  Making a whole strip again takes 2 to 3 s (buildTrack; 1.8 s where this was built), a long hold at white, and as long again at the next start.
+// So only the stretch the fight can see is made, in place (heights, shadows and the packed picture, as buildTrack makes them for the old game's world), and the canyon's own rows
+// are kept, to be put back in a few milliseconds at the next start: what UNDO does for a shot rock.  The first row made is SKULL.land metres before the place where the fight begins,
+// further than a wall's shadow reaches, so nothing of the canyon shows.  If buildTrack changes what it makes, this must follow it.
+function skullLand(){ const k=G.sk,w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,j0=clamp(Math.floor((SKULL.clock*SCROLL-SKULL.land)/m),0,l-1),cl=(v,a,b)=>v<a?a:v>b?b:v;
+  if(G.topWorld)unbreak();                                                                   // the canyon as it was made: shot rock stands again
+  k.land={dirty:TRK.dirty,stacks:STACKS.slice(),rows:[['H',1],['Hr',1],['lit',1],['lit2',1],['sky',2],['data',4]].map(([n,c])=>[n,TRK[n].slice(j0*w*c),j0*w*c])};
+  setWorld(false,false);for(let j=j0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+  TRK.Hr.set(TRK.H.subarray(j0*w),j0*w);E.setRocks(null);
+  for(const q of STACKS){ if(q[7]===undefined)continue;const a0=cl(Math.floor((q[7]-17-x0)/m),0,w-1),a1=cl(Math.ceil((q[7]+17-x0)/m),0,w-1),b0=cl(Math.floor((q[0]-21)/m),j0,l-1),b1=cl(Math.ceil((q[0]+17)/m),0,l-1);
+    for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true); }
+  shadeRect(0,w-1,j0,l-1);packRect(0,w-1,j0,l-1);UNDO.length=0;PATCH.length=0;TRK.dirty=false;E.setTrack(TRK); }
+// ...and the canyon put back, with its own blocks (the rocks that stand in it know them by name), first thing at the next start
+function skullHome(k){ const L=k.land;if(!L)return;k.land=null;setWorld(true,true);STACKS.length=0;for(const q of L.stacks)STACKS.push(q);
+  for(const [n,a,at] of L.rows)TRK[n].set(a,at);UNDO.length=0;PATCH.length=0;TRK.dirty=L.dirty;if(E)E.setTrack(TRK);ROCKS.s0=null; }
 // the fight: the old game's own step, with the guns firing by themselves, the tally, and the two ways it ends
 function skullFight(dt){ const k=G.sk,h=G.hero;if(G.mode!=='play'||!(dt>0))return;
   if(G.endT&&G.t+dt>=G.endT){G.endT=0;skullEnd(h.alive);return;}                          // before the old step would end it its own way
+  if(Math.abs(W-k.size[0])>1||Math.abs(H-k.size[1])>1)skullPlace();                       // a new size that came while the picture was lost: the thumb's place is taken again now
   k.f+=dt;skullWhite();G.firing=true;h.pxX=h.pxY=0;
   const auto=G.auto,hull=G.hull,was=G.hull+G.shield,alive=h.alive;if(k.hand)G.auto=false;       // a test thumb has the fight: the old autopilot lets go
   k.busy=1;update(dt);k.busy=0;G.auto=auto;
@@ -1850,10 +1869,10 @@ function skullFight(dt){ const k=G.sk,h=G.hero;if(G.mode!=='play'||!(dt>0))retur
 function skullEnd(won){ G.top=G.fly=true;finish(won);G.top=G.fly=false;
   if(won&&G.sk.broken){const d=document.createElement('div'),b=document.createElement('b');d.className='tb';d.textContent='GLASS SKULL';b.textContent='BROKEN';d.appendChild(b);$('endStat').appendChild(d);} }
 // first thing at any start: what the cut changed is put back
-function skullOut(){ const k=G.sk;if(!k)return;if(k.on)G.top=G.fly=true;G.sk=null;skullWhite(); }
+function skullOut(){ const k=G.sk;G.skJ=1;if(!k)return;if(k.on){G.top=G.fly=true;skullHome(k);}G.sk=null;skullWhite(); }
 // a new size of the picture in the fight: the thumb's place is taken again from the ship, and the game pauses
-function skullSized(){ const k=G.sk;if(!k||!k.on||Math.abs(W-k.size[0])<=1&&Math.abs(H-k.size[1])<=1)return;k.size=[W,H];
-  if(G.mode!=='play'||!G.hero.alive||lost)return;draw();const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1];if(!G.paused)pause(true); }
+function skullSized(){ const k=G.sk;if(!k||!k.on||lost||Math.abs(W-k.size[0])<=1&&Math.abs(H-k.size[1])<=1)return;skullPlace();if(G.mode==='play'&&G.hero.alive&&!G.paused)pause(true); }
+function skullPlace(){ const k=G.sk;k.size=[W,H];if(G.mode!=='play'||!G.hero.alive)return;draw();const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1]; }
 // the instruments: the game's own up to the cut; the banner over them at the very top, between the score and the pause button (TH3)
 function skullHud(){ const k=G.sk;if(!k){drawHud();return;}
   skullWhite();if(k.on){skullFightHud();return;}
