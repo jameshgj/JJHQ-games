@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 17 (`under-the-pond`)
-NOT READY: the picture is made, measured and played; its independent check is running (1 Jan, 15:55 Pacific).
+NOT READY: the picture is made, measured and played; its independent check is running (1 Jan, 16:20 Pacific).
 
 ## For the lead, first
 - **Picture D is in the level folder. It needs one condition in the render tool widened** (`handoff/critter-escape-picture-17-render.diff`, two lines: the condition and its help text).
@@ -8,6 +8,14 @@ NOT READY: the picture is made, measured and played; its independent check is ru
 - **Picture S, the best the tool gives exactly as it is on `studio`, is complete beside it** in `burrow/playtests/2027-01-levels-11-20/under-the-pond-picture-S/`. Taking it instead costs no
   render: copy its three files over D's. Look at `under-the-pond-compare.jpg` first.
 - **`--fine` is left out on purpose**, although your brief names it for caves in earth. See "What did not read right", 2.
+- **`--shade 32`, not the 5 of Level 11's advice.** I read that advice at 15:50, after the renders, and tried 5 on a crop. It is not needed here: see "What did not read right", 4.
+
+## For the chats that render the levels still to come
+- **Water in STONE** comes out black or as green glass: `--murk` counts only ice until the patch of this note is in the tool. `python3 handoff/critter-escape-picture-17-kit/facts.py <level>` says what lies behind each water, which
+  caves are joined and what they lie in, the longest open column and the room over the door: run it before you choose options.
+- **`--fine` judges a cave as a whole.** If one cave runs from snow into earth, or has stone behind it, look at a crop with and without it.
+- **Look at the height of your PNG.** If it is 2328 rows, the top row is missing ("What did not read right", 3).
+- **A crop is enough to choose by:** `--view 80,400,400,250 --width 896 --spp 14 --no-check` is the picture's own scale and takes 5 minutes, a full render 20.
 
 ## Done
 In `burrow/game/levels/under-the-pond/` on this branch (the ground and every other file there are untouched):
@@ -23,11 +31,13 @@ In `burrow/game/levels/under-the-pond/` on this branch (the ground and every oth
 - Misalignment: **1.80 level units at worst** (limit 3), map edge to picture edge, at x 474, y 518, the corner of the low nook behind the door. The other way 1.50, at x 261, y 280, the snow's surface. Median 0.5,
   99% within 1.5, 0.29% of pixels disagree. No place is at 3 or over, so this map has no specks to explain.
 - `node tests/sim.mjs under-the-pond`: ten home, 81.1 s, as before.
-- The page, packed with the ten levels and this one as the eleventh: `check_packed` 65 ok, 2 FAIL. Both FAIL lines are the test's own list of ten levels ("Level 11" expected on the card, which says "Level 17"; and "ten
-  levels in the order of A6"). Under the Pond: home 10 of 10 at 1x and at 4x, no console errors.
+- The page for twenty levels (`studio` at d8d3a15, 15:05), packed with the ten levels, Level 11 and this one: `check_packed` **72 ok, 0 FAIL**. The card says "Level 17"; Under the Pond: home 10 of 10 at 1x and at 4x, no console errors.
+  On the page of this morning, which my branch was cut from: 65 ok and 2 FAIL, both only that test's own list of ten levels.
+- At the door the page begins to trim a critter when it has shrunk to 70% of its size and takes 7 to 10% of it, 1.6 units at most off one side, over 1 unit for 0.04 s (Level 11's script; Level 7: 75%, 11 to 14%, 2.5 units). No number
+  was set by hand.
 - Sheets in `burrow/playtests/2027-01-levels-11-20/`: `under-the-pond.jpg` (the sheet you asked for, with Levels 7, 9 and 10 beside it), `under-the-pond-compare.jpg` (with `--fine`, S, D, the sketch),
-  `under-the-pond-in-the-page.jpg` (eight page shots).
-- S: `--shade 32 --lining 2 --water 0.22,0.50,0.52,0.035` with the tool of `studio`, 1171 s, quality 75, 393,459 bytes, the same misalignment, the same 65 ok and 2 FAIL. D and S differ in the waters and within 30 units of them, nowhere else.
+  `under-the-pond-in-the-page.jpg` (eight page shots, on the page for twenty levels).
+- S: `--shade 32 --lining 2 --water 0.22,0.50,0.52,0.035` with the tool of `studio`, 1171 s, quality 75, 393,459 bytes, the same misalignment; on this morning's page the same 65 ok and 2 FAIL. D and S differ in the waters and within 30 units of them, nowhere else.
 
 ## What did not read right, and what I did about it
 1. **The pond was a black box.** Its value (brightness, 0 to 1) from top to bottom: 0.11 to 0.34 in S, 0.03 to 0.20 with the tool's own choice for it. The soft light stands low in front of the soil, and the stone bed hides most of it from
@@ -38,6 +48,8 @@ In `burrow/game/levels/under-the-pond/` on this branch (the ground and every oth
    What we lose: the door stands in the shade, as on Level 10. It is still plain.
 3. **The tool wrote 2328 rows, not 2329.** Its camera height gives 2328.89 rows here and Blender drops the fraction; the picture hangs from the bottom, so the missing row is the topmost row of sky. That row was doubled and
    `doorPicture.y` moved down by it (465.265 to 465.712). Another level can meet the same: check the height of each new render.
+4. **The low run between its ice roof and its ice floor** had to read as open. It does without Level 11's `--shade 5`: its back wall has lightness 49 (58 where the roof is snow), its roof 70, its floor 82; Level 7's cave has 58. Level 11's camera stood
+   under its cave, this one stands above the run. On a crop with 5 the run is a little darker and the scratch of sun named below is gone, but so is the sun on the balcony and on the door's ledge, the two floors a player has to find.
 
 Not used: `--deep` (the longest open column is 160 units, nothing here dies of a fall), `--door-wall` (the roof over the door is 107 units up), `--tile-from` (the page now draws the steps over the door's picture), `--pit`.
 
@@ -48,13 +60,13 @@ What is still not quite right, and left:
 
 ## Checked (what, how, by whom, the numbers)
 - By the Sonnet helper that measured: everything under "Done".
-- By me: the options on seven previews; the picture at phone size and in full-size crops; the missing row (from the tool's own camera); the colours and lightness quoted here; D against S pixel by pixel; the patch applies to `studio`'s tool and gives the tool that made D byte for byte.
+- By me: the options on seven small previews; the picture at phone size and in full-size crops; the missing row (from the tool's own camera); the colours and lightness quoted here; D against S pixel by pixel; the patch applies to `studio`'s tool and gives the tool that made D byte for byte.
 
 ## Not checked
-- A real phone, sound, WebKit, the page for twenty levels (it is not on `studio` yet).
+- A real phone, sound, WebKit. S on the page for twenty levels.
 
 ## For the lead (what to merge: the files; anything to look at by eye, with paths)
-1. **Merge** the three files in `burrow/game/levels/under-the-pond/`, the three sheets, `under-the-pond-picture-S/` if you want it, and the patch in `handoff/`.
+1. **Merge** the three files in `burrow/game/levels/under-the-pond/`, the three sheets, `under-the-pond-picture-S/` if you want it, and from `handoff/` this note, the patch and the small kit.
 2. **Look at** `under-the-pond-compare.jpg`, then `under-the-pond-in-the-page.jpg`.
 3. **For your one tool:** the patch changes nothing for pools in ice, snow or soil. No other new level needs it today: on their branches as they stood at 15:55 only The Waiting Pit has water, and it lies in ice.
    If `--fine` is touched again: it judges a cave as a whole; a cave that runs from snow into earth would be better judged place by place.
