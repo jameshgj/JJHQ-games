@@ -331,7 +331,7 @@ function stairStart(state, b, baked, dir) {
 
 // R1: could a Build begun here lay even its first piece? A dry run of build()'s first turn.
 function roomToBuild(state, b, baked, dir = b.dir) {
-  return !nextPiece(state, {...b, dir, q: 0, ...stairStart(state, b, baked, dir)}).why;
+  return !nextPiece(state, {...b, dir, baked, q: 0, ...stairStart(state, b, baked, dir)}).why;
 }
 
 // The stair the picture knows starts inside level.stair.from. Given a little short of it, the builder walks on to it.
@@ -434,6 +434,15 @@ function clearSpot(state, b) {
   return null;
 }
 
+// R3: is there a floor under a tunneller at (x, y)? Anything solid, ground or stair piece, from under its feet down to
+// STEP + 1 below them: a stair is thinner than that, and a probe at the one depth went right past it, so a tunnel begun
+// on a stair ended after one step, a sliver. A slant keeps the one probe (R4). One place for the tunnel and its dry run.
+function floored(state, job, x, y) {
+  if (job === 'slant') return isSolid(state, x, y + STEP + 1);
+  for (let k = 0; k <= STEP + 1; k++) if (isSolid(state, x, y + k)) return true;
+  return false;
+}
+
 // What would a dig, tunnel or slant begun by `b` at (x, y) take away first? 'cut': ground (stair pieces on the way go with
 // it). Else it holds no ground and is not to be had (R1): 'hard' (ice or stone stops it), 'edge' (the level's edge does),
 // 'stair' (stair pieces and air) or 'none' (open air). A dry run of dig() and tunnel(), in the same small steps and with
@@ -482,7 +491,7 @@ function bite(state, b, job, x = b.x, y = b.y) {
       let open = true;
       for (let k = 8; k <= 16; k += 4)
         if (isSolid(state, x + b.dir * k, y - 8 + (job === 'slant' ? k : 0))) open = false;
-      if ((open && t > 1) || !isSolid(state, x, y + STEP + 1)) break;
+      if ((open && t > 1) || !floored(state, job, x, y)) break;
     }
   }
   return twigs ? 'stair' : 'none';
@@ -795,7 +804,7 @@ function endsAtStair(state, b, x0, y0, x1, y1) {
   else if (job === 'dig') breakThrough(state, b);
   else {
     b.y = Math.floor(b.y);
-    b.state = isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
+    b.state = floored(state, job, b.x, b.y) ? 'walk' : 'fall';
     b.fall = 0; b.gliding = false;
   }
   if (!b.bit) {
@@ -836,7 +845,7 @@ function tunnel(state, b, dt) {
   let open = true;
   for (let k = 8; k <= 16; k += 4)
     if (isSolid(state, b.x + b.dir * k, b.y - 8 + (b.state === 'slant' ? k : 0))) open = false;
-  if ((open && b.t > 1) || !isSolid(state, b.x, b.y + STEP + 1)) {
+  if ((open && b.t > 1) || !floored(state, b.state, b.x, b.y)) {
     if (open) {
       for (let k = 0; k <= 12; k += 3) {
         const sx = b.x + b.dir * k, sy = b.y + (b.state === 'slant' ? k : 0);
@@ -852,7 +861,7 @@ function tunnel(state, b, dt) {
         if (k) carve(state, Math.floor(x), y, Math.floor(x), y + k - 0.01, false, true);
       }
     }
-    b.state = !through && isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
+    b.state = !through && floored(state, b.state, b.x, b.y) ? 'walk' : 'fall';
     b.fall = 0; b.gliding = false;
   }
 }
@@ -869,24 +878,52 @@ function wayBlocked(state, b, x0, top) {
   return false;
 }
 
-// The builder's next piece, and why it cannot be laid ('ground' or 'edge'), or null if it can.
+// R2. A stair's foot joins the ground its builder stands on. Whoever follows walks on from the builder's place, column by
+// column, over the ground as it is. Returns how many columns the first piece must reach back from its near end so that the
+// follower does not fall, or come to water, before it is on the piece: 0 where it gets on as things are, is turned before
+// that, or has ground under it all along the piece and walks beneath.
+function reachBack(state, b, x0, top) {
+  const near = Math.floor(x0), far = Math.floor(x0 + b.dir * STAIR.len), row = Math.floor(top);
+  let x = b.x, y = b.y, from = Math.floor(b.x);           // from: the last column it could step up on to the piece from
+  for (let i = from + b.dir; (far - i) * b.dir >= 0; i += b.dir) {
+    if ((i - near) * b.dir >= 0 && y - row <= STEP) return 0;
+    const nx = i + 0.5, ny = stride(state, x, y, nx);
+    if (ny === null || ny === THROUGH) return 0;          // ground turns it or lets it down through a stair, piece or no piece
+    if (ny === undefined || isWater(state, nx, ny - 2))      // water that stands over the piece too drowns them on it just the same
+      return isWater(state, nx, row - 2) ? 0 : Math.max(0, (near - from) * b.dir - 1);
+    x = nx; y = ny;
+    if (y - row <= STEP) from = i;
+  }
+  return 0;
+}
+
+// R2. Has each column reached back over room for a body on the piece? One without could not be stepped on to.
+function roomAtFoot(state, b, x0, top, back) {
+  for (let k = 1; k <= back; k++) if (!hasRoom(state, Math.floor(x0) - b.dir * k + 0.5, Math.floor(top))) return false;
+  return true;
+}
+
+// The builder's next piece, why it cannot be laid ('ground' or 'edge', or null if it can), and how far it reaches back.
 function nextPiece(state, b) {
   const x0 = b.sx + b.dir * b.q * STAIR.run, top = b.sy - b.q * STAIR.rise - STAIR.th;
+  const back = b.q === 0 && !b.baked ? reachBack(state, b, x0, top) : 0;   // only the foot; the pictured stair is its own
   // ground stops a builder; another stair does not, it is no wall to anyone (R2)
   // and it stops before a piece that would leave no room to stand on it, looked at along the whole piece
   let why = null;
   if (isGround(state, x0 + b.dir * 9, top - 3) || isGround(state, x0 + b.dir * 9, top - 18) || wayBlocked(state, b, x0, top) ||
-      noHeadroom(state, x0, b.dir * STAIR.len, top)) why = 'ground';
+      noHeadroom(state, x0 - b.dir * back, b.dir * (STAIR.len + back), top) || !roomAtFoot(state, b, x0, top, back)) why = 'ground';
   else if (b.dir < 0 && x0 - 8 < 0) why = 'edge';          // the left side has no wall
-  return {x0, top, why};
+  return {x0, top, why, back};
 }
 
 function build(state, b) {
   if (b.t < STEP_TIME) return;
   b.t = 0;
-  const {x0, top, why} = nextPiece(state, b);
+  const {x0, top, why, back} = nextPiece(state, b);
   if (why) { b.state = 'walk'; if (why === 'edge') say(state, REFUSAL.edge); return; }
-  addStep(state, x0, top, b.dir * STAIR.len, STAIR.th, b.baked, b.q);
+  // R2: reaching back it is still one piece, its far end where it always was
+  const near = x0 - b.dir * back, len = back ? x0 + b.dir * STAIR.len - near : b.dir * STAIR.len;
+  addStep(state, near, top, len, STAIR.th, b.baked, b.q);
   b.x = x0 + b.dir * 8; b.y = Math.floor(top); b.q++;
   state.emit('stepPlaced', {lem: b});
   if (b.q >= STAIR.n) { b.state = 'walk'; say(state, 'The stair is finished.'); }

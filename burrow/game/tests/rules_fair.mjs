@@ -1067,6 +1067,194 @@ for (const dir of [1, -1]) {
   }
 }
 
+// ------------------------------------------------------------------ R2: the foot of a stair joins the ground its builder stands on
+{
+  // A bank that ends at x = 160 (mirrored for heading -1), a gap 60 wide over water or a deep pit, and a far bank.
+  // rounded: the last two columns of the bank are a unit lower. roof: boxes of [x0, y0, x1, y1], given as for heading 1.
+  const chasm = (dir, {water = true, rounded = false, roof = [], ground = null} = {}) => {
+    const w = 320, h = 400, cells = new Uint8Array(w * h);
+    const fill = (x0, y0, x1, y1, v) => {
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) cells[j * w + (dir > 0 ? i : w - 1 - i)] = v;
+    };
+    if (ground) for (let i = 0; i < w; i++) fill(i, ground(i), i + 1, h, 1);
+    else {
+      fill(0, 100, 160, h, 1); fill(220, 100, w, h, 1);
+      if (water) fill(160, 150, 220, h - 10, 4);
+      fill(160, h - 10, 220, h, 3);
+      if (rounded) fill(158, 100, 160, 101, 0);
+    }
+    fill(0, 0, 4, 100, 3); fill(w - 4, 0, w, 100, 3);
+    for (const [x0, y0, x1, y1] of roof) fill(x0, y0, x1, y1, 3);
+    const level = {size: {w, h}, total: 8, need: 1, jobs: {guard: 0, dig: 0, tunnel: 0, slant: 0, climb: 0, glide: 0, build: 4},
+      spawn: {x: 40, y: 100, dir: 1, first: 0, every: 1}, backLimit: -14, door: {x: 9999, y: 0}, text: {start: '', allHome: ''}};
+    const s = createGame(level, cells);
+    s.spawned = level.total; s.home = level.need;
+    s.steps = [];
+    s.emit = (type, d) => { if (type === 'step') s.steps.push(d); };
+    return s;
+  };
+  // where the builder stands, t units back from the edge of the bank, and the height of the ground there
+  const stand = (s, dir, x) => { let y = 90; while (!isSolid(s, x, y + 0.5)) y++; return put(s, x, dir, y); };
+  const finishStair = (s, b) => until(s, () => b.state !== 'build', 20);
+  // run until all of `lems` have walked on over the far bank, or somebody is lost; how many did not
+  const across = (s, dir, lems) => {
+    const past = new Set();
+    until(s, () => {
+      for (const f of lems) if (f.alive && (dir > 0 ? f.x > 225 : f.x < 95) && f.y === 100 && f.state === 'walk') past.add(f);
+      return past.size === lems.length || s.lost;
+    }, 30);
+    return lems.length - past.size;
+  };
+  // columns with nothing solid at the stair's foot, from the builder's own on for 20
+  const holes = (s, x, y, dir) => [...Array(20).keys()].map((k) => Math.floor(x) + dir * k)
+    .filter((i) => ![-3, -2, -1, 0, 1].some((k) => isSolid(s, i + 0.5, y + k + 0.5)));
+  const cellsOf = (s) => [...s.grid.stair.keys()].filter((c) => s.grid.stair[c]);
+  // the first piece as it was before the foot was looked at: from 3 ahead of the feet, 14 long, wherever no ground is
+  const oldFirst = (s, x, y, dir) => {
+    const a = x + dir * 3, z = a + dir * 14, out = [];
+    for (let j = y - 3; j <= y + 1; j++)
+      for (let i = Math.floor(Math.min(a, z)); i <= Math.floor(Math.max(a, z)); i++)
+        if (!isGround(s, i + 0.5, j + 0.5)) out.push(j * s.level.size.w + i);
+    return out;
+  };
+  const firstPiece = (s, b) => {
+    const want = oldFirst(s, b.x, b.y, b.dir);
+    if (!give(s, b, 'build')) return {want, got: []};
+    until(s, () => s.steps.length, 3);
+    return {want, got: cellsOf(s), d: s.steps[0]};
+  };
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+  for (const dir of [1, -1]) for (const water of [true, false]) for (const rounded of [false, true]) {
+    const what = 'heading ' + dir + ' at a ' + (rounded ? 'rounded' : 'sharp') + ' brink over ' + (water ? 'water' : 'a pit');
+    let open = 0, lost = 0, short = 0, refused = 0;
+    for (let k = 0; k < 60; k++) {
+      const x = dir > 0 ? 154 + k / 10 : 160 + k / 10;                  // every tenth of the last 6 units of the bank
+      const s = chasm(dir, {water, rounded}), b = stand(s, dir, x), y = b.y;
+      if (!give(s, b, 'build')) { refused++; continue; }
+      finishStair(s, b);
+      open += holes(s, x, y, dir).length > 0;
+      b.alive = false;                        // (left to walk, it would be back from the far wall and into the gap)
+      const three = [30, 40, 50].map((back) => stand(s, dir, x - dir * back));
+      short += across(s, dir, three);
+      lost += s.lost;
+    }
+    check(open === 0 && refused === 0, 'R2 ' + what + ': no empty column between the bank and the stair, ' + open + ' of 60 starts had one (' + refused + ' refused)');
+    check(lost === 0 && short === 0, 'R2 ' + what + ': three who follow walk on, lost ' + lost + ', not over ' + short);
+  }
+  for (const dir of [1, -1]) {
+    const way = ' heading ' + dir;
+    const at = (back) => dir > 0 ? 160 - back : 160 + back;              // `back` units short of the edge
+    for (const rounded of [false, true]) {
+      let other = 0;
+      // three units is the nearest asked about: there the bank's last column and the piece's first still meet
+      for (const back of [3, 3.1, 3.5, 4, 5, 6.3, 10, 30]) {
+        const s = chasm(dir, {rounded}), b = stand(s, dir, at(back)), x = b.x, y = b.y;
+        const {want, got, d} = firstPiece(s, b);
+        other += !(same(want, got) && d.x0 === x + dir * 3 && d.len === dir * 14 && d.top === y - 3 + 4.2 - 4.2);
+      }
+      check(other === 0, 'R2 begun 3 units or more back' + way + (rounded ? ' on a rounded bank' : '') + ': the first piece is as it was, ' + other + ' differ');
+    }
+    {   // written out: 10 back, columns 153 to 167 (either way), rows 97 to 99, and rows 100 and 101 where the bank is not
+      const s = chasm(dir), b = stand(s, dir, at(10)), {got} = firstPiece(s, b);
+      const x0 = 153, x1 = 167;
+      const want = [];
+      for (let j = 97; j <= 101; j++) for (let i = x0; i <= x1; i++) if (j < 100 || (dir > 0 ? i >= 160 : i <= 159)) want.push(j * 320 + i);
+      check(same(want, got), 'R2 10 back' + way + ': the first piece is columns ' + x0 + ' to ' + x1 + ', got ' + got.length + ' cells of ' + want.length);
+    }
+    {   // half a unit short of the edge: one longer piece, back to the column next to the builder's, far end where it was
+      const s = chasm(dir), x = dir > 0 ? 159.5 : 160.5, b = stand(s, dir, x), {got, d} = firstPiece(s, b);
+      const x0 = dir > 0 ? 160 : 143, x1 = dir > 0 ? 176 : 159;      // today: 162 to 176 (143 to 157)
+      const want = [];
+      for (let j = 97; j <= 101; j++) for (let i = x0; i <= x1; i++) want.push(j * 320 + i);
+      check(same(want, got) && s.steps.length === 1 && d.i0 === x0 && d.i1 === x1 && b.x === x + dir * 11 && b.y === 97,
+        'R2 half a unit short' + way + ': one piece from column ' + x0 + ' to ' + x1 + ', got ' + (d ? d.i0 + ' to ' + d.i1 : 'none') + ', builder at ' + b.x);
+    }
+    {   // the gap is a ford: floor 5 below the bank, under water. Whoever follows would walk into it, not fall
+      const s = chasm(dir, {water: false});
+      for (let j = 100; j < 140; j++) for (let i = 160; i < 220; i++) {
+        const c = j * 320 + (dir > 0 ? i : 319 - i);
+        s.grid.solid[c] = j < 105 ? 0 : 1; s.grid.water[c] = j < 105 ? 1 : 0;
+      }
+      const b = stand(s, dir, at(0.5));
+      give(s, b, 'build');
+      finishStair(s, b);
+      b.alive = false;
+      const f = stand(s, dir, at(20));
+      const short = across(s, dir, [f]);
+      check(short === 0 && s.lost === 0, 'R2 a brink above a shallow pool' + way + ': the follower does not walk into the water, lost ' + s.lost);
+    }
+    {   // a second Build at the very end of a stair over water
+      let open = 0, wet = 0, tried = 0;
+      for (let k = 0; k < 30; k++) {
+        const s = chasm(dir, {water: true}), x = dir > 0 ? 40 : 280;
+        for (let j = 100; j < 400; j++) for (let i = 60; i < 260; i++) {        // the bank ends at 60, water to 260
+          const c = j * 320 + (dir > 0 ? i : 319 - i);
+          s.grid.solid[c] = j >= 390 ? 1 : 0; s.grid.water[c] = j >= 150 && j < 390 ? 1 : 0;
+        }
+        const first = stand(s, dir, x);
+        give(s, first, 'build');
+        finishStair(s, first);
+        first.alive = false;
+        const cols = cellsOf(s).map((c) => c % 320), tip = dir > 0 ? Math.max(...cols) + 1 : Math.min(...cols);
+        const at2 = tip - dir * (3 - k / 10) - (dir > 0 ? 0 : 0.05);       // each tenth of the stair's last 3 units
+        let y = 30; while (!isSolid(s, at2, y + 0.5)) y++;
+        const b = put(s, at2, dir, y);
+        if (!give(s, b, 'build')) continue;
+        tried++;
+        finishStair(s, b);
+        open += holes(s, at2, y, dir).length > 0;
+        // a follower from the bank, up the first stair and on to the second
+        b.alive = false;
+        const f = stand(s, dir, x - dir * 8);
+        let past = false;
+        until(s, () => { if ((f.x - (tip + dir * 30)) * dir > 0) past = true; return past || f.state === 'dead'; }, 20);
+        wet += !past;
+      }
+      check(tried === 30 && open === 0, 'R2 a second stair from the end of a stair' + way + ' joins it: ' + open + ' of ' + tried + ' left a hole');
+      check(tried === 30 && wet === 0, 'R2 and a walker goes up both' + way + ': ' + wet + ' did not');
+    }
+    {   // water that stands higher than the piece itself: reaching back would save nobody, so the piece is as it was
+      const s = chasm(dir);
+      for (let j = 80; j < 100; j++) for (let i = 160; i < 220; i++) s.grid.water[j * 320 + (dir > 0 ? i : 319 - i)] = 1;
+      const b = stand(s, dir, at(0.5)), {want, got, d} = firstPiece(s, b);
+      check(same(want, got) && d.len === dir * 14, 'R2 water deeper than the piece is high' + way + ': the first piece is as it was');
+    }
+    // a roof over the brink, over the two columns the piece must reach back over and no others
+    const low = (rows, what, stale) => {
+      const s = chasm(dir, {roof: [[160, rows[0], 162, rows[1]]]}), b = stand(s, dir, at(0.5)), n = s.counts.build, was = solidSum(s);
+      if (stale) b.baked = true;                          // as one is left that has dug the pictured shaft
+      const ok = give(s, b, 'build'), then = b.state;
+      run(s, 2);
+      check(!ok && s.refusal.code === 'noRoom' && s.counts.build === n && then === 'walk' && solidSum(s) === was,
+        'R2 ' + what + way + ': refused and kept, got ' + (ok ? 'taken' : s.refusal.code));
+    };
+    low([40, 80], 'a low roof over the brink', false);
+    low([80, 83], 'a thin ledge at head height over the brink', false);
+    low([80, 83], 'the same ledge, for a lemming that has used the pictured shaft', true);
+    {
+      const s = chasm(dir, {roof: [[160, 40, 162, 79]]}), b = stand(s, dir, at(0.5)), y = b.y;
+      const ok = give(s, b, 'build');
+      finishStair(s, b);
+      check(ok && holes(s, at(0.5), y, dir).length === 0, 'R2 a roof over the brink with just room under it' + way + ': taken and joined');
+    }
+    // slopes that whoever follows does not fall on: the first piece is as it was
+    for (const [name, ground, back] of [
+      ['a slope down of 4 a column', (i) => Math.min(130, 100 + 4 * Math.max(0, i - 159)), 0.5],
+      ['a slope down of 9 a column', (i) => Math.min(130, 100 + 9 * Math.max(0, i - 159)), 0.5],
+      ['a curb 5 high going up', (i) => i < 160 ? 100 : 95, 0.5],
+      ['a slope down and up again', (i) => 100 + Math.max(0, 16 - 4 * Math.abs(i - 163)), 0.5]]) {
+      const s = chasm(dir, {ground}), b = stand(s, dir, at(back));
+      const f = stand(s, dir, at(back + 12));
+      const {want, got, d} = firstPiece(s, b);
+      finishStair(s, b);
+      run(s, 4);
+      check(same(want, got) && d.len === dir * 14 && f.alive && s.lost === 0,
+        'R2 ' + name + way + ': the first piece is as it was (' + got.length + ' cells of ' + want.length + ') and nobody falls');
+    }
+  }
+}
+
 // ------------------------------------------------------------------ 2.5, R3: a stair across the way does not take a pending job
 // Lay a stair from (x, 100) heading dir in a room of its own, and put it into s all at once.
 function stamp(s, x, dir) {
@@ -1329,6 +1517,102 @@ for (const dir of [1, -1]) {
     if (stairCells(s) < t && solid() - stairCells(s) === g) bad.push(dir + ':' + r + ':' + d.toFixed(2));
   }
   check(!bad.length, 'no stair piece goes without ground at the edge of the level: ' + bad.length + ' starts, ' + bad.slice(0, 4).join(' '));
+}
+
+// ------------------------------------------------------------------ 2.6, R3: a stair, or a thin floor, is a floor to a tunneller
+// (The checker, 31 Dec 2026: a Tunnel given on a stair that ends against a wall was spent on a sliver. Its one probe ten
+// units under its feet went right past a stair, and it ended after one step.)
+// A whole stair heading dir, a snow wall 30 wide on the very next column after its last one, and a walker at its top.
+const wallColumn = (s, x, w0, dir) => (x - (dir > 0 ? w0 : w0 + 1)) * dir;       // how far x is into a wall that begins at column w0
+function stairToWall(dir) {
+  const s = empty();
+  stamp(s, fx(dir, 0), dir);
+  const w = s.level.size.w, cols = [];
+  for (let c = 0; c < s.grid.stair.length; c++) if (s.grid.stair[c]) cols.push(c % w);
+  const w0 = dir > 0 ? Math.max(...cols) + 1 : Math.min(...cols) - 1;
+  box(s, Math.min(w0, w0 + dir * 29), 20, Math.max(w0, w0 + dir * 29) + 1, 100, 1);
+  return {s, w0};
+}
+// Cells of ground left at a tunneller's height (the 21 rows over y) in the columns `a` to `b` of the wall.
+function leftIn(s, w0, dir, y, a, b) {
+  let n = 0;
+  for (let k = a; k < b; k++) for (let j = y - 21; j < y; j++) n += s.grid.solid[j * s.level.size.w + w0 + dir * k];
+  return n;
+}
+for (const dir of [1, -1]) {
+  const way = ' heading ' + dir;
+  {   // given at the top: right through the wall, spent once, the stair whole, and one who follows goes up and through
+    const {s, w0} = stairToWall(dir), twig = stairCells(s), n = s.counts.tunnel;
+    const b = put(s, fx(dir, -30), dir);
+    until(s, () => wallColumn(s, b.x, w0, dir) > -8, 20);
+    const y = b.y, ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 15);
+    check(y === 64 && ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, y, 0, 30) === 0 && wallColumn(s, b.x, w0, dir) > 20 && b.alive,
+      'R3' + way + ': a Tunnel at the top of a stair against a wall goes right through (x ' + b.x.toFixed(0) + ', ' + leftIn(s, w0, dir, y, 0, 30) + ' cells left)');
+    check(stairCells(s) === twig, 'R3' + way + ': and the stair stays whole (' + twig + ' -> ' + stairCells(s) + ')');
+    const f = put(s, fx(dir, -30), dir);
+    const r = follow(s, f, () => wallColumn(s, f.x, w0, dir) > 40 && f.state === 'walk');
+    check(r.done && !r.turned && r.top === y && f.alive && f.y === 100 && s.lost === 0,
+      'R3' + way + ': one who follows walks up and through, and down on the far side (x ' + f.x.toFixed(0) + ', y ' + f.y + ', turned ' + r.turned + ')');
+  }
+  {   // the second tunneller of fuzz game 5900532: the first seven columns of the wall already gone at its height. Wherever
+      // near the end it stands, at whatever frame time, it is never spent with nothing removed, and it goes through.
+    const bad = [];
+    let tried = 0;
+    for (const dt of [1 / 60, 1 / 30, 0.013, 0.0171, 0.019, 0.05]) for (let d = -0.4; d <= 0.6; d += 0.01) {
+      const {s, w0} = stairToWall(dir);
+      box(s, Math.min(w0, w0 + dir * 6), 43, Math.max(w0, w0 + dir * 6) + 1, 64, 0);
+      const b = put(s, (dir > 0 ? w0 : w0 + 1) - dir * d, dir, 64), n = s.counts.tunnel, was = solidSum(s), twig = stairCells(s);
+      tried++;
+      const ok = give(s, b, 'tunnel');
+      for (let k = 0; k < 2000 && b.state === 'tunnel'; k++) step(s, dt);
+      if (!ok || s.counts.tunnel !== n - 1 || solidSum(s) === was || stairCells(s) !== twig || leftIn(s, w0, dir, 64, 0, 30) || !b.alive)
+        bad.push(d.toFixed(2) + '@' + dt.toFixed(3) + (ok ? ':' + (was - solidSum(s)) : ':' + s.refusal.code));
+    }
+    check(!bad.length, 'R3' + way + ': the second tunneller at a wall off a stair goes through, never spent on nothing: ' + bad.length + ' of ' + tried + ', ' + bad.slice(0, 4).join(' '));
+  }
+  // a wall on a floor over a cave: thinner than the old probe was deep, and it still goes through
+  for (const thick of [1, 3, 6, 9]) {
+    const s = empty();
+    box(s, 4, 100, 316, 220, 0);
+    box(s, 4, 100, 316, 100 + thick, 1);
+    const x = dir > 0 ? 122 : 198, w0 = dir > 0 ? 130 : 189;
+    box(s, 130, 40, 190, 100, 1);
+    const b = put(s, x, dir), n = s.counts.tunnel, ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    run(s, 1);
+    check(ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, 100, 0, 60) === 0 && b.alive && b.y === 100 && wallColumn(s, b.x, w0, dir) > 59,
+      'R3' + way + ': through a wall on a floor ' + thick + ' thick (x ' + b.x.toFixed(0) + ', y ' + b.y + ', ' + leftIn(s, w0, dir, 100, 0, 60) + ' cells left)');
+  }
+  // the floor gives out inside the wall: it ends there still, unless there is something within a step and one of its feet
+  for (const [below, goes] of [[null, false], [111, false], [110, true]]) {
+    const s = empty();
+    box(s, 4, 100, 316, 220, 0);
+    const x = dir > 0 ? 122 : 198, w0 = dir > 0 ? 130 : 189;
+    box(s, dir > 0 ? 4 : 170, 100, dir > 0 ? 150 : 316, 130, 1);                  // a floor as far as 20 columns into the wall
+    if (below) box(s, 4, below, 316, below + 4, 1);
+    box(s, 130, 40, 190, 100, 1);
+    const b = put(s, x, dir), ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    const left = leftIn(s, w0, dir, 100, 0, 60);
+    check(ok && (goes ? left === 0 : left > 500 && Math.abs(wallColumn(s, b.x, w0, dir) - 20) < 1.5),
+      'R3' + way + ': the floor gives out in the wall, ' + (below ? 'another ' + (below - 100) + ' down' : 'nothing under') + (goes ? ': it goes on' : ': it ends there') + ' (' + left + ' cells left)');
+  }
+  // out of its wall on to a stair: it ends there, the stair stays and it walks on over it
+  for (const wide of [6, 30]) {
+    const s = empty(), w0 = dir > 0 ? 130 : 189;
+    const edge = w0 + dir * wide + (dir > 0 ? 0 : 1);                                // the far face of the wall
+    box(s, dir > 0 ? edge : 60, 100, dir > 0 ? 260 : edge, 220, 0);                  // beyond it, a drop with a stair lying level over it
+    twigs(s, dir > 0 ? edge : 60, 100, dir > 0 ? 260 : edge, 105);
+    box(s, Math.min(w0, w0 + dir * (wide - 1)), 40, Math.max(w0, w0 + dir * (wide - 1)) + 1, 100, 1);
+    const b = put(s, dir > 0 ? 122 : 198, dir), n = s.counts.tunnel, twig = stairCells(s), ok = give(s, b, 'tunnel');
+    until(s, () => b.state !== 'tunnel', 20);
+    const at = wallColumn(s, b.x, w0, dir);
+    run(s, 1);
+    check(ok && s.counts.tunnel === n - 1 && leftIn(s, w0, dir, 100, 0, wide) === 0 && stairCells(s) === twig && at < wide + 12 &&
+      b.alive && b.state === 'walk' && b.y === 100 && wallColumn(s, b.x, w0, dir) > at + 15,
+      'R3' + way + ': out of a wall ' + wide + ' wide on to a stair it ends there and walks on (ended ' + at.toFixed(1) + ' in, ' + b.state + ' y ' + b.y + ')');
+  }
 }
 
 console.log(passed + ' checks passed, ' + failed + ' failed');

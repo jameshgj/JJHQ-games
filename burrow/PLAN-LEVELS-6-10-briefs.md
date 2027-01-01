@@ -1094,12 +1094,18 @@ stop and report at 200,000.
 
 ## Step 2f: the last rules pass of this build, and the ten levels proved on the final rules (helper in the lead chat, Sonnet, high; an Opus helper checks after). Folder `/home/claude/work/out/rules2f/`
 
-WHEN. After the lead has joined job R8b's changes into `/home/claude/work/critter/engine/rules.js` (the lead says so
-in your prompt, with what R8b changed). You work on the files as they then stand. Nobody else changes them meanwhile.
+WHEN. Started 31 Dec, 17:10. The lead has joined THREE finished changes of job R8b into `/home/claude/work/critter/`
+(`engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs`; the files as they were before are in
+`/home/claude/work/out/rules_before_r8b/`): (1) the fuzz check charges a cut to the lemming whose cut it was; (2) a
+stair, or a thin floor, is a floor to a tunneller (`floored()`); (3) a stair begun at the brink joins the ground its
+builder stands on (`reachBack()`, `roomAtFoot()`, `nextPiece()`, and the piece laid in `build`). With them
+`rules_fair` gives 554 passed and the ten solutions ten home at unchanged times. That chat is still building two
+more small things (the Tunnel at the wall a stair leads to; a job that ends having taken nothing is given back):
+they are NOT in your files and not your business. You work on the files as they stand. Nobody else changes them here.
 Read "## Step 1" in this file for how a rules pass is done here (a check that fails before and passes after, in
 `tests/rules_fair.mjs`; the smallest change that does it; nothing that alters what a level's own solution does).
 
-THREE CHANGES, each made and proved on its own before the next (keep a copy of `rules.js` after each: `after_A.js`...):
+TWO CHANGES, A and B, each made and proved on its own before the next (keep a copy of `rules.js` after each: `after_A.js`, `after_B.js`):
 A. THE WAVE AT THE DOOR (TAPS 2.7, "E1, E2"). One lemming stays 0.85 s longer at the door: it must be the one whose
    arrival makes the pass mark (the eighth to reach the door on a level that needs eight). Today it is the one before
    (`engine/rules.js`, about line 731: `b.state = 'exit'` is set first and the lemmings in `exit` are then counted,
@@ -1119,16 +1125,13 @@ B. ICE UNDER A STAIR STAYS ICE (TAPS R1: "Stair pieces in the bite do not change
    on a stair begun on snow still digs as before; `stairdig.mjs` for Build places 208 to 216 and 226 to 237 on Level
    10: no tap loses anybody. Then the same kind of search on Levels 7 and 9 (their stairs also start from ice over
    water): point the scripts at them (`check2/lib.mjs` reads the level folder; `reg/lib.mjs` takes `LEVEL_DIR`).
-C. TWO TUNNELS SIDE BY SIDE (try it; stop after an honest hour of your work if it does not yield, and say exactly what
-   you found). Two lemmings tunnelling a few units apart: the one behind sees open air ahead through the other's cut
-   (the look-ahead in `tunnel()` samples 8, 12 and 16 units ahead and steps over a remnant two cells thick) and stops;
-   and the tidying `carve` after a break-through takes nothing from a box that holds any ice. Where ice lies at the
-   far foot, one column of wall stays and both Tunnels are spent. Reproduction: `L10/manager/tt_trace.mjs` on the first
-   round's level (its files are in `L10/round1/`; read `L10/manager/` and the note
-   `/home/claude/studio/handoff/critter-escape-level-10.md`, "For the lead", point 4). A mend must not change any
-   level's own solution. If you leave it: write the two sentences for TAPS's "open" list.
+C. NOT IN THIS PASS: two tunnels side by side (two lemmings tunnelling a few units apart can leave a wall one cell
+   thick with both Tunnels spent, where ice lies at the far foot: `L10/manager/tt_trace.mjs`, and the note
+   `/home/claude/studio/handoff/critter-escape-level-10.md`, "For the lead", point 4). Another chat is still changing
+   how a Tunnel meets a stair, and the two would collide in `tunnel()`. Do NOT touch `tunnel()` or its look-ahead. Only
+   write, in your report, the two sentences for TAPS's "open" list.
 
-THE PROOFS, on the rules with everything in (R8b's, A, B, and C if made). Before-figures come from a copy of the rules
+THE PROOFS, on the rules with everything in (R8b's three that the lead has joined, A and B). Before-figures come from a copy of the rules
 as you found them (`before.js`), so every table has before and after:
 1. `node tests/rules_fair.mjs`: all pass (480 before R8b; more with R8b's and yours).
 2. The ten levels' own solutions (`node tests/sim.mjs <name>` for dig-down, stand-guard, soft-landing, turn-back,
@@ -1152,8 +1155,8 @@ YOU MAY CHANGE: `engine/rules.js`, `tests/rules_fair.mjs`, and `tests/fuzz_rules
 wrong (say why). Nothing else: no level, no page, no other test. If a level's own solution stops working, stop and
 report: do not touch the level.
 
-REPORT (short): for A, B, C: what you changed (lines), the checks that failed before and pass after; the six proofs
-as tables; every sweep row that changed; the sentences TAPS needs (changed rules, and the "open" list if C is left);
+REPORT (short): for A and B: what you changed (lines), the checks that failed before and pass after; the six proofs
+as tables; every sweep row that changed; the sentences TAPS needs (changed rules, and the two sentences on C for the "open" list);
 what you did not run. Keep `PROGRESS.md` current after every step (this server has restarted several times today: a
 resumed helper must be able to see where it was), and `DONE` at the end. Budget: aim under 250,000 tokens; at 300,000
 stop, write where you are, and report.
