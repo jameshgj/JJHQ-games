@@ -1,0 +1,20 @@
+over-the-ice: need 8 of 10, seed 1
+1. DESIGNER: PASSES, home 10 of 10, lost 0, game time 46.0 s
+   jobs used/given: guard 1/1, tunnel 1/2, build 1/2, guards sent walking 1
+   every tap late: 0.5 s passes, home 10; 1 s passes, home 10
+2. NO INPUT: home 0, lost 0, still running at 180 s
+3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)
+   build (build)     ooooox  longest winning 3 s
+   tunnel (tunnel)   ooooox  longest winning 3 s
+   guard (guard)     ooooox  longest winning 3 s
+   release (release) oooooo  longest winning 5 s
+   tightest: build, safe window 3 s; tightest for all 10: build, 3 s
+4. SLOPPY PLAYER (200 runs each): D=0.5 s passed 100%, all home 95%, mean home 9.95; D=1 s passed 100%, all home 97%, mean home 9.97; D=2 s passed 100%, all home 92%, mean home 9.92
+5. OTHER WINS (20000 sims, demo.js not used): 6 distinct job sets win (4538 winning runs)
+   sets, cheapest first: guard + tunnel + build | tunnel + build x2 | guard + tunnel + build x2 | guard + tunnel x2 + build | tunnel x2 + build x2 | guard + tunnel x2 + build x2
+   cheapest plan (3 jobs, home 9, ends 51.2 s; job #lemming @seconds):
+     build #5 @12.03, tunnel #3 @20, guard #3 @29.8
+   fewer jobs than the designer's 3: none found
+   most home by any searched plan: 10 (searched plans give jobs only, no guard is sent walking)
+   Finding nothing does not prove there is nothing.
+6. SUMMARY: cheapest known win 3 jobs (guard + tunnel + build); tightest tap build 3 s; passed at D=1: 100%, all home 97%

@@ -54,20 +54,20 @@
      true,
      true,
      true,
-     false,
+     true,
      false
     ],
-    "safe": 2,
-    "longest": 2,
+    "safe": 3,
+    "longest": 3,
     "homes": [
      10,
      10,
      10,
      10,
-     0,
+     10,
      0
     ],
-    "safeAll": 2
+    "safeAll": 3
    },
    {
     "key": "tunnel",
@@ -160,8 +160,8 @@
    "D": 2,
    "runs": 200,
    "share": 1,
-   "shareAll": 0.925,
-   "home": 9.925
+   "shareAll": 0.92,
+   "home": 9.92
   }
  ],
  "search": {
@@ -385,5 +385,5 @@
    }
   ]
  },
- "summary": "cheapest known win 3 jobs (guard + tunnel + build); tightest tap build 2 s; passed at D=1: 100%, all home 97%"
+ "summary": "cheapest known win 3 jobs (guard + tunnel + build); tightest tap build 3 s; passed at D=1: 100%, all home 97%"
 }
