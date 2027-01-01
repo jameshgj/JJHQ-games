@@ -364,8 +364,8 @@ function begin(state, b, arrived) {
   if (job === 'tunnel') {
     b.aim = null;
     b.dir = dir;
-    const found = bite(state, b, 'tunnel');
-    if (found === 'cut') startTunnel(b, 'tunnel');
+    const found = tunnelBite(state, b);
+    if (found === 'cut') boreFrom(state, b);
     else {
       // the wall is not there to be had: nothing could be dug, so the tunnel is not spent
       state.counts.tunnel++;
@@ -451,8 +451,8 @@ function floored(state, job, x, y) {
 // near it would hold it: the trailing edge of each box is drawn in by that much travel. (A slant running down along a
 // slope clips only single corners, which one frame rate takes and another steps over.) For the same reason ice, stone and
 // the edge are looked for in a tunnel's or slant's box stretched by that much both ways: a shorter step than these still
-// has the column it is leaving.
-function bite(state, b, job, x = b.x, y = b.y) {
+// has the column it is leaving. Short of the column `promised`, if given, there is a floor: boreFrom() lays it (R3).
+function bite(state, b, job, x = b.x, y = b.y, promised) {
   const {w, h} = state.level.size, {solid, hard, stair} = state.grid;
   const dt = 0.02, run = 9 * dt, drop = (job === 'dig' ? DIG : job === 'slant' ? 9 : 0) * dt;
   let twigs = 0;                            // when the first stair piece was met
@@ -491,7 +491,8 @@ function bite(state, b, job, x = b.x, y = b.y) {
       let open = true;
       for (let k = 8; k <= 16; k += 4)
         if (isSolid(state, x + b.dir * k, y - 8 + (job === 'slant' ? k : 0))) open = false;
-      if ((open && t > 1) || !floored(state, job, x, y)) break;
+      const bridged = promised !== undefined && (promised - Math.floor(x)) * b.dir > 0;
+      if ((open && t > 1) || !(bridged || floored(state, job, x, y))) break;
     }
   }
   return twigs ? 'stair' : 'none';
@@ -507,20 +508,65 @@ function whyNoBite(state, b, job) {
 const TUNNEL_REACH = 24;          // about as far as a tunnel begun here gets before it gives up in open air
 
 // Is there ground at chest height close ahead, on unbroken floor, for a tunnel begun here to get into? A ledge low
-// enough to step on to, or a lump in the roof, is not enough.
+// enough to step on to, or a lump in the roof, is not enough. Says what it is: 'soft', or 'hard' (ice, stone, the side).
 function atHand(state, b) {
   for (let d = 0; d <= TUNNEL_REACH; d++) {
     const x = b.x + b.dir * d;
-    if (isGround(state, x, b.y - STEP - 1.5)) return true;
+    if (isGround(state, x, b.y - STEP - 1.5)) return isHard(state, x, b.y - STEP - 1.5) ? 'hard' : 'soft';
     let floor = false;
     for (let k = 0; k <= STEP && !floor; k++) floor = isSolid(state, x, b.y + k + 0.5);
-    if (!floor) return false;
+    if (!floor) return null;
   }
-  return false;
+  return null;
 }
 
-// Where `b`, walking on as it is, would be turned back by ground: {x, y}. Null if a drop, water, a guard, a builder,
-// the way in or the red door comes first.
+// R3. What lies under the feet of a walker at height y, in column i: 'ground' within a step (stair pieces may lie on it),
+// 'stair' pieces alone, or null.
+function underfoot(state, i, y) {
+  let found = null;
+  for (let k = 0; k <= STEP; k++) {
+    if (isGround(state, i + 0.5, y + k + 0.5)) return 'ground';
+    if (isStair(state, i + 0.5, y + k + 0.5)) found = 'stair';
+  }
+  return found;
+}
+
+// R3. A stair mostly stops a little short of its wall: the builder had no room for another piece. Going on from (x, y)
+// at that height, over stair pieces and empty columns, to the first column with ground to go on to: {wall: that column,
+// first, last: the first and last empty ones, if any}. Null where more than a stair piece is empty, or the empty part is
+// under water: a wall that hangs there, or stands further off, is not to be had.
+function crackAhead(state, x, y, dir) {
+  let first, last, empty = 0;
+  for (let i = Math.floor(x); empty <= STAIR.len; i += dir) {
+    const under = underfoot(state, i, y);
+    if (under === 'ground') return {wall: i, first, last};
+    if (under) continue;
+    if (isWater(state, i + 0.5, y - 2)) break;
+    first ??= i;
+    last = i;
+    empty++;
+  }
+  return null;
+}
+
+// R3: what would a tunnel begun by `b` at (x, y) take away first? As bite() has it; on a stair the floor is promised up
+// to its wall, and where there is no floor to go on to there is nothing to be had.
+function tunnelBite(state, b, x = b.x, y = b.y) {
+  if (!isStair(state, x, y + 0.5)) return bite(state, b, 'tunnel', x, y);
+  const crack = crackAhead(state, x, y, b.dir);
+  return crack ? bite(state, b, 'tunnel', x, y, crack.wall) : 'none';
+}
+
+// R3. Where a walker on a stair can go no further as a walker (`ny` is what stride() said: turned, off the stair's end, or
+// down through it), is that the place for a tunnel? Only with a floor to go on to; off the end, with a wall within a
+// tunnel's reach; down through, with one close ahead (a low roof alone is no wall).
+function wallAtStair(state, x, y, dir, ny) {
+  if (ny !== null && !wallClose(state, {x, y}, dir, ny === THROUGH ? undefined : TUNNEL_REACH)) return false;
+  return crackAhead(state, x, y, dir) !== null;
+}
+
+// Where `b`, walking on as it is, would be turned back by ground, or on a stair would come to the wall the stair leads
+// to: {x, y}. Null if a drop, water, a guard, a builder, the way in or the red door comes first.
 function wallAhead(state, b) {
   const {door, backLimit, size} = state.level, dir = b.dir;
   let x = b.x, y = b.y;
@@ -528,6 +574,8 @@ function wallAhead(state, b) {
     const nx = x + dir * 0.5;
     if ((nx < backLimit && dir < 0) || blockedBy(state, b, x, y, nx, dir)) return null;
     const ny = stride(state, x, y, nx);
+    if ((ny === null || ny === undefined || ny === THROUGH) && isStair(state, x, y + 0.5))
+      return wallAtStair(state, x, y, dir, ny) ? {x, y} : null;
     if (ny === null) return {x, y};
     if (ny === undefined || ny === THROUGH || isWater(state, nx, ny - 2)) return null;
     x = nx; y = ny;
@@ -538,9 +586,22 @@ function wallAhead(state, b) {
 
 function startTunnel(b, job) { b.state = job; b.t = 0; b.bit = false; b.baked = false; b.aim = null; }
 
+// R3. Every Tunnel starts here. On a stair that stops short of its wall, one more twig goes across the crack first, for
+// the tunneller and whoever follows. It overlaps the piece before by 4 and ends at the last empty column: laid on ground,
+// it would make that wood, and wood is cut where ice and stone are not.
+function boreFrom(state, b) {
+  const crack = isStair(state, b.x, b.y + 0.5) ? crackAhead(state, b.x, b.y, b.dir) : null;
+  if (crack?.first !== undefined) {
+    let from = crack.first;
+    for (let k = 0; k < 4 && underfoot(state, from - b.dir, b.y) !== 'ground'; k++) from -= b.dir;
+    addStep(state, from, b.y, crack.last - from, STAIR.th, false, 0);
+  }
+  startTunnel(b, 'tunnel');
+}
+
 // R3: is there ground at chest height within a tunneller's first reach?
-function wallClose(state, b, dir) {
-  for (let d = 1; d <= 8; d++) if (isGround(state, b.x + dir * d, b.y - STEP - 1.5)) return true;
+function wallClose(state, b, dir, reach = 8) {
+  for (let d = 1; d <= reach; d++) if (isGround(state, b.x + dir * d, b.y - STEP - 1.5)) return true;
   return false;
 }
 
@@ -567,24 +628,38 @@ function stillReaches(state, b) {
   return Math.abs(y - ty) <= STEP;
 }
 
+// R3. On a stair, is `b` at its wall already: the wall within a tunneller's first reach, and nothing left to climb to get
+// there? (At a stair's foot, lying on ground, it starts as it always has, whatever is left of the climb.)
+function thereAlready(state, b, wall) {
+  return wallClose(state, b, b.dir) && (wall.y === b.y || underfoot(state, Math.floor(b.x), b.y) === 'ground');
+}
+
 // Null if the tunnel is taken (begun, or the lemming is on its way to the wall); else why not, with nothing changed.
+// R3: on a stair a Tunnel is for the wall the stair leads to, so the walk there comes first, and it starts where it stands
+// only if there is no such place, or it is there already.
 function giveTunnel(state, b) {
-  const here = bite(state, b, 'tunnel');
-  if (here === 'hard') return 'hard';
-  if (here === 'cut' && atHand(state, b)) { startTunnel(b, 'tunnel'); return null; }
-  const wall = wallAhead(state, b);
-  if (wall) {
-    const there = bite(state, b, 'tunnel', wall.x, wall.y);
-    if (there === 'hard') return 'hard';
-    if (there === 'cut') {
-      if (wall.x === b.x) startTunnel(b, 'tunnel');
-      else b.aim = {x: wall.x, y: wall.y, dir: b.dir, baked: false, job: 'tunnel'};
-      return null;
-    }
+  const onStair = isStair(state, b.x, b.y + 0.5), here = tunnelBite(state, b);
+  // (on a stair, not before ice or stone: a lump hanging in front of it would be all that the tunnel got, a sliver)
+  const startsHere = () => { const wall = here === 'cut' ? atHand(state, b) : null; return onStair ? wall === 'soft' : wall !== null; };
+  if (!onStair) {
+    if (here === 'hard') return 'hard';
+    if (startsHere()) { boreFrom(state, b); return null; }
   }
-  if (here === 'stair') return 'nothing';                    // R1: stair pieces alone, and no wall to walk on to
+  const wall = wallAhead(state, b), there = wall && tunnelBite(state, b, wall.x, wall.y);
+  if (onStair && startsHere() && (there !== 'cut' || thereAlready(state, b, wall))) { boreFrom(state, b); return null; }
+  if (there === 'cut') {
+    if (wall.x === b.x) boreFrom(state, b);
+    else b.aim = {x: wall.x, y: wall.y, dir: b.dir, baked: false, job: 'tunnel'};
+    return null;
+  }
+  const plain = bite(state, b, 'tunnel');               // what stands ahead of it, floor or no floor, says why
+  if (plain === 'hard' || here === 'hard' || there === 'hard') return 'hard';
+  // R1: stair pieces alone, and no wall to walk on to. On a stair, only where they are in the very first bite: further off
+  // they are the stair it stands on, and what is wrong is that no wall is there.
+  const x1 = b.x + b.dir * (7 + 9 * 0.02);
+  if (onStair ? inBox(state, Math.min(b.x, x1), b.y - 21, Math.max(b.x, x1), b.y - 0.01) === 'stair' : here === 'stair') return 'nothing';
   // given right at the side of the level, facing out of it
-  if (here === 'edge' && (b.x - state.level.size.w / 2) * b.dir > 0) return 'edge';
+  if (plain === 'edge' && (b.x - state.level.size.w / 2) * b.dir > 0) return 'edge';
   return 'noWall';
 }
 

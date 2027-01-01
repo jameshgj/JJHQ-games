@@ -11,6 +11,8 @@
 // stoppedShort); a Build that was spent laid at least one piece; and a pending job is not given
 // back while the way from its lemming to its place is plainly open (see plainlyOpen); and whoever follows a builder from
 // the place it stood on does not fall before it is on the first piece of the stair (see fallsShort).
+// R3 on a stair: a Tunnel's twig lies on no ground and a Tunnel starts from it (twigs), and none is refused for want of
+// a wall that stands just across a crack from the stair's end (see wallAcross).
 import fs from 'node:fs';
 import {createGame, step, give, release, finish, isSolid, isStair, isGround, isHard, isWater, createRandom, JOB_KEYS, REFUSAL} from '../engine/rules.js';
 
@@ -166,6 +168,39 @@ function clearing(state, level, type, b) {
   });
 }
 
+// R3. Is there plainly a snow wall at the end of the stair `b` walks on, across a crack of 14 or less? The test's own
+// follower, not the rules' reckoning: up or down the stair column by column with nothing else near its body, off its end
+// over empty columns, then snow as high as a body and 8 thick on the same level. It answers yes only where all that is
+// so, with no ice or stone about, nobody in the way and the level's sides well off: there a Tunnel must not be refused
+// for want of a wall.
+function wallAcross(state, b) {
+  const {size: {w}, door} = state.level, dir = b.dir;
+  if (b.state !== 'walk' || b.aim || !isStair(state, b.x, b.y + 0.5)) return false;
+  if (state.lems.some((o) => o !== b && o.alive && (o.state === 'guard' || o.state === 'build') && (o.x - b.x) * dir > -2)) return false;
+  const rows = (i, y0, y1, f) => { for (let y = y0; y <= y1; y++) if (f(state, i + 0.5, y + 0.5)) return true; return false; };
+  const inside = (i) => i >= 30 && i < w - 30;
+  let i = Math.floor(b.x), y = b.y;
+  for (;; i += dir) {                                   // along the stair
+    if (!inside(i) || rows(i, y - 21, y - 1, isGround) || rows(i, y - 21, y, isHard) || isWater(state, i + 0.5, y - 2) ||
+      (Math.abs(i - door.x) < 8 && Math.abs(y - door.y) < 20)) return false;
+    let next = null;
+    for (let k = 9; k >= -9 && next === null; k--)
+      if (isSolid(state, i + dir + 0.5, y - k + 0.5) && (k <= 0 || (isStair(state, i + dir + 0.5, y - k + 0.5) && !isSolid(state, i + dir + 0.5, y - k - 0.5)))) next = y - k;
+    if (next === null) break;
+    if (!isStair(state, i + dir + 0.5, next + 0.5)) break;        // ground: the wall itself, or a way off the stair
+    y = next;
+  }
+  let crack = 0;
+  for (i += dir; crack <= 14 && inside(i) && !rows(i, y, y + 9, isSolid); i += dir, crack++)
+    if (rows(i, y - 21, y - 1, isSolid) || rows(i, y - 21, y, isHard) || isWater(state, i + 0.5, y - 2)) return false;
+  if (crack > 14) return false;
+  for (let k = 0; k < 24; k++, i += dir) {              // the wall
+    if (!inside(i) || rows(i, y - 21, y, isHard)) return false;
+    if (k < 8) for (let j = y - 17; j <= y - 1; j++) if (!isGround(state, i + 0.5, j + 0.5)) return false;
+  }
+  return true;
+}
+
 async function load(name) {
   const dir = new URL('../levels/' + name + '/', import.meta.url);
   return {name, level: JSON.parse(fs.readFileSync(new URL('level.json', dir), 'utf8')),
@@ -180,6 +215,7 @@ function play({level, cells, script}, seed) {
   const builds = [];                             // each Build taken: has it laid a piece yet, or has it ended?
   const pending = new Map();                     // as the step began: who was on its way to a job, and the counts
   let had = {}, piece = null, twigsLaid = false;      // piece: the stair piece laid last; twigsLaid: one went in during this step
+  let bare = [];                                 // pieces laid that no builder has stepped on to: a Tunnel's twigs
   let held = [], named = null, tidy = [];        // cuts not yet known to be anyone's, who the rules named last and what it clears
   // What went in one cut, charged to the one lemming whose cut it was. A job that owes ground for pieces it has cut is
   // excused only where ANOTHER lemming has since taken ground from its stretch, or what held it up there: its own cuts
@@ -211,6 +247,12 @@ function play({level, cells, script}, seed) {
       }
       if (main) charge(named, main);
     }
+    if (type === 'step') {                       // R3: how much of it lies on ground, before the shadow learns of it
+      let over = 0;
+      for (let j = data.j0; j <= Math.floor(data.top + data.th); j++) for (let i = Math.max(0, data.i0); i <= Math.min(level.size.w - 1, data.i1); i++)
+        over += shadow[j * level.size.w + i] === 1;
+      bare.push({data, over});
+    }
     if (type === 'step') { piece = data; twigsLaid = true; note(data.i0 - 1, data.j0, Math.max(data.i1 + 1, level.stair?.runners?.x1 ?? 0), data.j0 + 12); }
     if (type === 'dug') {                        // what went: ground, stair pieces or both (shadow holds what was there)
       let ground = 0, twigs = 0;
@@ -226,6 +268,7 @@ function play({level, cells, script}, seed) {
     }
     if (type === 'digStopped' && cutting.has(data.lem)) cutting.get(data.lem).stopped = true;
     if (type === 'stepPlaced') {
+      bare.pop();                                // the builder's own
       const r = builds.findLast((q) => q.b === data.lem); if (r) r.laid = true;
       // R2: its first piece is down (the pictured stair apart). stood: where it stood as the step began, and till now
       const from = data.lem.q === 1 && !data.lem.baked && stood.get(data.lem);
@@ -261,6 +304,17 @@ function play({level, cells, script}, seed) {
   const last = new Map();                        // each lemming as it was at the last check: state and place
   let steps = 0, lastHome = 0, prompted = false;      // prompted: flagged stuck and not helped since
 
+  // R3: what is left in `bare` is a Tunnel's: it lies on no ground, and a Tunnel starts from it (that one then takes
+  // ground or is given back: see the check on every spent job)
+  const twigs = () => {
+    for (const {data, over} of bare) {
+      if (over) fail('a Tunnel laid its twig over ground', over + ' cells, columns ' + data.i0 + ' to ' + data.i1 + ' at ' + data.top);
+      if (![...cutting].some(([b, c]) => c.job === 'tunnel' && b.y === data.top && (b.state === 'tunnel' || c.stopped)))
+        fail('a twig was laid and no Tunnel started from it', 'columns ' + data.i0 + ' to ' + data.i1 + ' at ' + data.top);
+    }
+    bare = [];
+  };
+
   const act = (kind, b, job) => {
     if (kind === 'finish') {
       out.actions.push([steps, +state.time.toFixed(2), kind]);
@@ -274,10 +328,14 @@ function play({level, cells, script}, seed) {
     if (kind === 'give') {
       state.job = rnd2() < 0.5 ? job : null;
       const armed = state.job;
+      const across = job === 'tunnel' && !!b && b.alive && state.counts.tunnel > 0 && !state.over && wallAcross(state, b);
       const ok = give(state, b, job);
+      if (across && !ok && state.refusal?.code !== 'hard' && state.refusal?.code !== 'headingTunnel')
+        fail('a Tunnel on a stair refused with its wall just across a crack', state.refusal?.code + ', lemming ' + b.id + ' at ' + b.x.toFixed(1) + ',' + b.y);
       if (state.job !== (ok && armed && state.counts[job] === 0 ? null : armed)) fail('the armed job was not kept or put away', job);
       if (ok && job === 'build') builds.push({b, laid: false, ended: false});
       if (ok && CUTS.includes(job)) cutting.set(b, {job, took: false, at: b.x.toFixed(0) + ',' + b.y.toFixed(0)});
+      twigs();
       if (ok) { out.taken++; prompted = false; if (state.refusal !== null) fail('refusal not cleared', job); return; }
       const r = state.refusal;
       if (!r || REFUSAL[r.code] !== r.text) fail('refused without a reason', job + ' ' + before);
@@ -470,6 +528,7 @@ function play({level, cells, script}, seed) {
       step(state, dt);
       steps++;
       settle();
+      twigs();
       named = null;
       tidy = [];
       check(dt / Math.max(1, Math.ceil(dt / 0.02)));

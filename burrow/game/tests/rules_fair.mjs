@@ -1827,5 +1827,263 @@ for (const dir of [1, -1]) {
   }
 }
 
+// ------------------------------------------------------------------ 2.6, R3: on a stair a Tunnel is for the wall the stair leads to
+// (Measured 31 Dec: a stair mostly stops a little short of its wall, and the crack looked like a drop to a tunneller:
+// "No wall ahead to tunnel." with the wall in front of the lemming's nose.)
+{
+  // one whole stair each way, laid once and copied
+  const planks = new Map([1, -1].map((dir) => { const t = empty(); laid(t, fx(dir, 0), dir); return [dir, t.grid.stair.slice()]; }));
+  // a room with that stair in it; `end` is its last column, and col(k) the k-th column beyond
+  const room = (dir) => {
+    const s = empty(), w = s.level.size.w, cols = [];
+    planks.get(dir).forEach((v, c) => { if (v) { s.grid.stair[c] = s.grid.solid[c] = s.grid.wood[c] = 1; cols.push(c % w); } });
+    const end = dir > 0 ? Math.max(...cols) : Math.min(...cols);
+    return {s, dir, end, col: (k) => end + dir * k};
+  };
+  // columns a to b beyond the stair's end (both in), in the rows y0 to y1
+  const slab = (r, a, b, y0, y1, v) => box(r.s, Math.min(r.col(a), r.col(b)), y0, Math.max(r.col(a), r.col(b)) + 1, y1, v);
+  const cells = (s, f) => { const w = s.level.size.w; let n = 0; for (let c = 0; c < s.grid.solid.length; c++) n += f(c % w, Math.floor(c / w), c) ? 1 : 0; return n; };
+  // everything a refusal must leave alone
+  const asItWas = (s, b) => JSON.stringify([s.counts, b]) + cells(s, (i, j, c) => s.grid.solid[c]) + ',' + cells(s, (i, j, c) => s.grid.wood[c]) + ',' + stairCells(s);
+  // the moments a Tunnel is given: every 7 units from 30 before the stair's foot, and on its last column
+  const places = (r) => {
+    const last = (r.end + (r.dir > 0 ? 0 : 0.9) - fx(r.dir, 0)) * r.dir, out = [];
+    for (let d = -30; d < last; d += 7) out.push(d);
+    return [...out, last];
+  };
+  // a walker from 30 before the foot, walked to `d` units along
+  const walkerAt = (r, d) => {
+    const b = put(r.s, fx(r.dir, -30), r.dir);
+    if (d > -30) until(r.s, () => (b.x - fx(r.dir, d)) * r.dir >= 0, 20);
+    return b;
+  };
+  // give it the Tunnel and see it out; three then follow from the start
+  const bore = (r, b, follows = true) => {
+    const {s, dir} = r, n = s.counts.tunnel, stair = [], wood = s.grid.wood.slice();
+    s.grid.stair.forEach((v, c) => { if (v) stair.push(c); });
+    const got = {ok: give(s, b, 'tunnel'), y: null, why: s.refusal?.code};
+    if (!got.ok) return got;
+    until(s, () => { if (b.state === 'tunnel') got.y ??= b.y; return got.y !== null ? b.state !== 'tunnel' : !b.aim; }, 30);
+    got.spent = s.counts.tunnel === n - 1;
+    got.cut = stair.filter((c) => !s.grid.stair[c]).length;
+    // ground that was not wood and is now, from its wall on
+    got.wooded = cells(s, (i, j, c) => s.grid.wood[c] && !wood[c] && !s.grid.stair[c]);
+    if (follows) {
+      const band = [0, 1, 2].map((k) => put(s, fx(dir, -30 - 6 * k), dir));
+      const across = (f) => (f.x - r.col(60)) * dir > 0 && f.state === 'walk';
+      got.band = !!until(s, () => band.every(across), 40) && band.every((f) => f.alive) && s.lost === 0;
+    }
+    return got;
+  };
+  // ground left at the tunneller's height from the stair's end to 60 beyond it
+  const left = (r, y) => cells(r.s, (i, j, c) => r.s.grid.solid[c] && !r.s.grid.stair[c] && (i - r.end) * r.dir > 0 && (i - r.end) * r.dir <= 60 && j >= y - 21 && j < y);
+  const through = (r, got) => got.ok && got.spent && got.y !== null && left(r, got.y) === 0 && got.cut === 0 && got.wooded === 0 && got.band !== false;
+  const told = (d, got) => d + (got.ok ? ':spent ' + got.spent + ' y ' + got.y + ' cut ' + got.cut + ' wooded ' + got.wooded + ' band ' + got.band : ':' + got.why);
+  // every moment along the stair, in a room made by `make`: all of them good by `good`
+  const everywhere = (dir, make, good, what) => {
+    const bad = [];
+    const all = places(make(dir));
+    for (const d of all) {
+      const r = make(dir), said = good(r, walkerAt(r, d));
+      if (said !== true) bad.push(d + ':' + said);
+    }
+    check(!bad.length, 'R3 heading ' + dir + ', ' + what + ': ' + bad.length + ' of ' + all.length + ' wrong, ' + bad.slice(0, 3).join(' | '));
+  };
+  const taken = (r, b) => { const got = bore(r, b); return through(r, got) || told('', got); };
+  // are there stair pieces in the very first bite of a tunnel begun by `b` as it stands (the 7 units ahead, over its feet)?
+  const piecesAhead = (s, b, far) => cells(s, (i, j, c) => s.grid.stair[c] && i >= Math.floor(Math.min(b.x, b.x + b.dir * far)) &&
+    i <= Math.floor(Math.max(b.x, b.x + b.dir * far)) && j >= b.y - 21 && j < b.y) > 0;
+  // refused as `code` and nothing changed; where that is "no wall", R1's line stands for stair pieces right ahead: on a stair
+  // in the very first bite, off one (as it was) within the second's work that a bite looks on to
+  const kept = (code) => (r, b) => {
+    const was = asItWas(r.s, b), want = code === 'noWall' && piecesAhead(r.s, b, isStair(r.s, b.x, b.y + 0.5) ? 7.18 : 16.18) ? 'nothing' : code;
+    const ok = give(r.s, b, 'tunnel');
+    return !ok && r.s.refusal.code === want && asItWas(r.s, b) === was ? true : ok ? 'taken' : r.s.refusal.code + ' not ' + want;
+  };
+  // a wall 30 thick beyond `crack` empty columns, over the ground, water, or a pit too deep to live through
+  const walled = (crack, under = 'ground', v = 1) => (dir) => {
+    const r = room(dir);
+    if (under !== 'ground') slab(r, -20, crack, 100, 240, 0);
+    if (under === 'water') for (let j = 150; j < 240; j++) for (let k = -20; k <= crack; k++) r.s.grid.water[j * r.s.level.size.w + r.col(k)] = 1;
+    slab(r, crack + 1, crack + 30, 20, under === 'ground' ? 100 : 240, v);
+    return r;
+  };
+  for (const dir of [1, -1]) {
+    for (let crack = 0; crack <= 14; crack++) everywhere(dir, walled(crack), taken, 'a crack of ' + crack + ' before the wall: through it, the stair whole, three follow');
+    for (let crack = 15; crack <= 23; crack++) everywhere(dir, walled(crack), kept('noWall'), 'a crack of ' + crack + ': refused and kept');
+    for (const under of ['water', 'pit']) for (const crack of [1, 5, 10, 14])
+      everywhere(dir, walled(crack, under), taken, 'a crack of ' + crack + ' over ' + under + ': as over ground, nobody lost');
+    for (const crack of [0, 3, 9, 14]) {
+      everywhere(dir, walled(crack, 'ground', 3), kept('hard'), 'ice beyond a crack of ' + crack + ': refused as hard and kept');
+      // ice right behind 8 units of snow (the first bite's box is 7.4 long): taken, the snow goes, and it says why it stops (R6)
+      everywhere(dir, (d) => { const r = walled(crack)(d); slab(r, crack + 9, crack + 30, 20, 100, 3); return r; }, (r, b) => {
+        const snow = () => cells(r.s, (i, j, c) => r.s.grid.solid[c] && !r.s.grid.hard[c] && (i - r.col(crack)) * r.dir > 0 && (i - r.col(crack)) * r.dir <= 8 && j < 100);
+        const was = snow(), got = bore(r, b, false);
+        return got.ok && got.spent && snow() < was - 60 && r.s.say === REFUSAL.hard ? true : told('', got) + ' ' + r.s.say;
+      }, 'snow then ice beyond a crack of ' + crack + ': taken, the snow goes, and it says why it stops');
+    }
+    everywhere(dir, (d) => room(d), kept('noWall'), 'no wall at all: refused and kept');
+    for (const crack of [0, 6, 14])
+      everywhere(dir, (d) => { const r = room(d); slab(r, crack + 1, crack + 30, 20, 64, 1); return r; }, kept('noWall'), 'a wall that hangs, nothing under it, ' + crack + ' beyond: refused and kept');
+    // faces that are not straight: [what, the column (beyond the stair's end) where the wall begins in row j]
+    for (const [what, face] of [['overhanging the crack', (j) => (j < 64 ? 2 : 11)], ['far overhanging', (j) => (j < 60 ? 1 : 15)],
+      ['leaning back', (j) => 1 + Math.floor((100 - j) / 6)], ['leaning forward', (j) => 12 - Math.floor((100 - j) / 8)], ['ragged', (j) => 3 + (j * 7) % 6],
+      ['ragged down to the floor', (j) => 5 + ((j >> 1) * 5) % 7]])
+      everywhere(dir, (d) => { const r = room(d); for (let j = 20; j < 100; j++) slab(r, face(j), 40, j, j + 1, 1); return r; }, taken, 'a face ' + what + ': through it');
+    // a second stair begun at the end of the first: on, up both, and the wall at the end of the second
+    {
+      const s = empty();
+      laid(s, fx(dir, -45), dir);
+      const far = () => { const cols = []; s.grid.stair.forEach((v, c) => { if (v) cols.push(c % s.level.size.w); }); return dir > 0 ? Math.max(...cols) : Math.min(...cols); };
+      laid(s, far() - dir * 4, dir, 64);
+      const end = far(), two = {s, dir, end, col: (k) => end + dir * k};
+      slab(two, 7, 14, 0, 100, 1);
+      const b = put(s, fx(dir, -52), dir), got = bore(two, b, false);
+      const rest = got.ok ? cells(s, (i, j, c) => s.grid.solid[c] && !s.grid.stair[c] && (i - end) * dir >= 7 && (i - end) * dir <= 14 && j >= got.y - 21 && j < got.y) : -1;
+      check(got.ok && got.spent && got.y < 40 && rest === 0 && got.cut === 0, 'R3 heading ' + dir + ': two stairs end to end, and through the wall at the top: ' + told('', got));
+    }
+    // the wall is gone when it gets there: given back, and no twig laid
+    {
+      const r = walled(8)(dir), b = walkerAt(r, -30), n = r.s.counts.tunnel, twig = stairCells(r.s);
+      const ok = give(r.s, b, 'tunnel');
+      slab(r, 9, 38, 20, 100, 0);
+      until(r.s, () => !b.aim, 20);
+      check(ok && !b.aim && b.state !== 'tunnel' && r.s.counts.tunnel === n && stairCells(r.s) === twig, 'R3 heading ' + dir + ': the wall gone before it gets there: given back, no twig (' + r.s.say + ')');
+    }
+    // two for one wall: the second, given while the wall stands, arrives when the first has bored it: its Tunnel comes back,
+    // and no second twig is laid
+    {
+      const r = walled(8)(dir), a = walkerAt(r, -30), n = r.s.counts.tunnel;
+      let twigs = 0;
+      r.s.emit = (type) => { if (type === 'step') twigs++; };
+      const first = give(r.s, a, 'tunnel');
+      until(r.s, () => a.state === 'tunnel', 30);
+      const c = put(r.s, fx(dir, -30), dir), second = give(r.s, c, 'tunnel');
+      const m = r.s.counts.tunnel, sets = c.aim?.job === 'tunnel';
+      until(r.s, () => !c.aim && c.state !== 'tunnel', 30);
+      check(first && second && sets && m === n - 2 && twigs === 1 && r.s.counts.tunnel === n - 1 && c.state !== 'tunnel' && left(r, 64) === 0 && a.alive && c.alive,
+        'R3 heading ' + dir + ': the second tunneller finds the wall bored: its Tunnel comes back, one twig in all (' + twigs + ', ' + r.s.counts.tunnel + ' of ' + n + ', ' + r.s.say + ')');
+    }
+    {
+      const r = walled(8)(dir), a = walkerAt(r, -30);
+      const c = put(r.s, fx(dir, -30), dir), n = r.s.counts.tunnel;
+      give(r.s, c, 'glide');
+      give(r.s, a, 'tunnel'); until(r.s, () => a.state === 'tunnel', 30);
+      run(r.s, 5);
+      c.x = fx(dir, -30); c.y = 100; c.dir = dir; c.state = 'walk';
+      const m = r.s.counts.tunnel, twig = stairCells(r.s), ok = give(r.s, c, 'tunnel');
+      check(!ok && r.s.refusal.code === 'noWall' && r.s.counts.tunnel === m && stairCells(r.s) === twig, 'R3 heading ' + dir + ': one given after the wall is through: refused and kept (' + (ok ? 'taken' : r.s.refusal.code) + ')');
+    }
+    // R3's pending tunneller, carried up to the very wall by a stair laid since, and turned there by a face that overhangs
+    // the crack, with water or a long way down beneath: right through (it stopped after one step)
+    for (const [crack, under] of [[4, 'water'], [9, 'water'], [9, 'pit']]) {
+      const r = room(dir), s = empty(), p = {s, dir, end: r.end, col: r.col};
+      slab(p, crack + 1, crack + 30, 40, 240, 1);
+      const b = put(s, fx(dir, -30), dir), n = s.counts.tunnel, ok = give(s, b, 'tunnel');
+      stamp(s, fx(dir, 0), dir);
+      slab(p, -10, crack, 100, 240, 0);
+      if (under === 'water') for (let j = 150; j < 240; j++) for (let k = -10; k <= crack; k++) s.grid.water[j * s.level.size.w + p.col(k)] = 1;
+      slab(p, 1, crack, 43, 64, 1);
+      let y = null;
+      until(s, () => { if (b.state === 'tunnel') y ??= b.y; return y !== null ? b.state !== 'tunnel' : !b.aim; }, 30);
+      check(ok && y === 64 && s.counts.tunnel === n - 1 && left(p, 64) === 0 && b.alive && (b.x - p.col(crack)) * dir > 20,
+        'R3 heading ' + dir + ': pending, carried up to its wall over ' + under + ' (crack ' + crack + '): right through (x ' + b.x.toFixed(0) + ', y ' + y + ', ' + left(p, 64) + ' left, ' + s.say + ')');
+    }
+    // a stair low over the ground (within a step): given short of it, it walks to its wall and starts there, the stair whole
+    {
+      const make = (d) => { const s = empty(), x = fx(d, 60); twigs(s, Math.min(x, x + d * 60), 96, Math.max(x, x + d * 60), 99); return {s, dir: d, end: x + d * 59, col: (k) => x + d * (59 + k)}; };
+      const r = make(dir);
+      slab(r, 1, 30, 20, 100, 1);
+      const b = put(r.s, fx(dir, 30), dir), got = bore(r, b);
+      check(through(r, got) && got.y === 96, 'R3 heading ' + dir + ': a stair low over the ground: to the wall, and through, the stair whole: ' + told('', got));
+    }
+  }
+  // ice at hand, and only a lump of snow hanging in front of it, over the heads of those who walk beneath: refused as hard, not
+  // spent on the lump. Off a stair it is taken, as it always was (snow in front of ice: something comes away)
+  for (const dir of [1, -1]) for (const onStair of [true, false]) {
+    const s = empty(), x = fx(dir, 60), at = (a, b, y0, y1, v, f = box) => f(s, Math.min(x + dir * a, x + dir * b), y0, Math.max(x + dir * a, x + dir * b), y1, v);
+    if (onStair) at(0, 40, 96, 99, 0, (q, x0, y0, x1, y1) => twigs(q, x0, y0, x1, y1));
+    at(34, 37, 20, onStair ? 79 : 83, 1);
+    at(52, 90, 20, 100, 3);
+    const b = put(s, x + dir * 31, dir, onStair ? 96 : 100), n = s.counts.tunnel, was = solidSum(s), ok = give(s, b, 'tunnel');
+    check(onStair ? !ok && s.refusal.code === 'hard' && s.counts.tunnel === n && solidSum(s) === was : ok && s.counts.tunnel === n - 1,
+      'R3 heading ' + dir + (onStair ? ' on a stair' : ' off a stair') + ': ice at hand behind a hanging lump: ' + (ok ? 'taken' : s.refusal.code));
+  }
+  {
+    const {level, cells: map} = read('long-way-round');
+    for (const [x, y] of [[343.5, 470], [352.5, 471]]) {
+      const s = createGame({...level, jobs: {...level.jobs, tunnel: 9, build: 9}}, map);
+      while (!s.lems[0]) step(s, DT);
+      s.spawned = level.total; s.home = level.need;
+      const b = s.lems[0];
+      Object.assign(b, {x, y, dir: -1, turn: 0, land: 0});
+      give(s, b, 'build');
+      until(s, () => b.state !== 'build', 40);
+      const n = s.counts.tunnel, was = solidSum(s), ok = give(s, b, 'tunnel');
+      check(!ok && s.refusal.code === 'hard' && s.counts.tunnel === n && solidSum(s) === was, 'R3 Level 9, at the top of a stair built left from ' + x + ', ice behind a hanging lump: refused and kept, got ' + (ok ? 'taken' : s.refusal.code));
+    }
+  }
+  // the checker's table: on up-and-over, a stair built against the left wall from 24 places, a Tunnel given at 201 moments
+  {
+    const {level, cells: map} = read('up-and-over');
+    const lvl = {...level, jobs: {...level.jobs, tunnel: 9, build: 9}};
+    const copy = (s) => ({...s, emit: () => {}, grid: Object.fromEntries(Object.entries(s.grid).map(([k, v]) => [k, v.slice()])),
+      lems: s.lems.map((l) => ({...l, aim: l.aim && {...l.aim}})), seen: new Set(s.seen), counts: {...s.counts}});
+    const ground = (s) => cells(s, (i, j, c) => s.grid.solid[c] && !s.grid.stair[c]);
+    const bad = [];
+    let tries = 0;
+    for (let X = 108; X <= 200; X += 4) {
+      const s = createGame(lvl, map);
+      while (!s.lems[0]) step(s, DT);
+      const b = s.lems[0];
+      s.spawned = level.total; b.dir = -1; b.x = X; b.y = 560;
+      if (!give(s, b, 'build')) continue;
+      until(s, () => b.state !== 'build', 40);
+      for (let k = 0; k < 14; k++) {
+        if (b.state === 'walk' && b.dir < 0 && b.y < 556) {
+          const c = copy(s), q = c.lems[0], was = ground(c), n = c.counts.tunnel;
+          tries++;
+          const ok = give(c, q, 'tunnel');
+          for (let i = 0; i < 900 && ok && (q.aim || q.state === 'tunnel'); i++) step(c, DT);
+          const dug = was - ground(c);
+          if (!ok || c.counts.tunnel !== n - 1 || dug <= 1000) bad.push(b.x.toFixed(1) + ':' + (ok ? dug : c.refusal.code));
+        }
+        step(s, DT);
+      }
+    }
+    check(tries === 201 && !bad.length, 'R3 up-and-over, ' + tries + ' tries at the top of a stair: every one a full tunnel, ' + bad.length + ' not: ' + bad.slice(0, 4).join(' '));
+  }
+  // real places on First Snow, Level 9 and Level 10: build from there, give a Tunnel at the top. Deadly: walking off that
+  // stair's end was death.
+  for (const [name, x, y, dir, deadly] of [['level1', 91.5, 593, 1, true], ['level1', 103.5, 691, 1, true], ['level1', 151.5, 539, -1, true],
+    ['level1', 244.5, 514, -1, true], ['long-way-round', 55.5, 369, -1, true], ['long-way-round', 64.5, 360, -1, true], ['long-way-round', 283.5, 343, -1, true],
+    ['long-way-round', 295.5, 344, -1, true], ['home-before-dark', 178.5, 443, -1], ['home-before-dark', 151.5, 574, 1], ['home-before-dark', 241.5, 579, -1],
+    ['home-before-dark', 373.5, 723, 1]]) {
+    const {level, cells: map} = read(name);
+    const s = createGame({...level, jobs: {...level.jobs, tunnel: 9, build: 9}}, map);
+    while (!s.lems[0]) step(s, DT);
+    s.spawned = level.total; s.home = level.need;
+    const b = s.lems[0];
+    Object.assign(b, {x, y, dir, turn: 0, land: 0});
+    give(s, b, 'build');
+    until(s, () => b.state !== 'build', 40);
+    const w = level.size.w, stair = [], ground = () => cells(s, (i, j, c) => s.grid.solid[c] && !s.grid.stair[c]);
+    s.grid.stair.forEach((v, c) => { if (v) stair.push(c); });
+    const was = ground(), n = s.counts.tunnel, from = b.x, ok = give(s, b, 'tunnel');
+    until(s, () => !b.aim && b.state !== 'tunnel', 30);
+    const ahead = [1, 2, 3, 4, 5, 6, 7, 8].some((d) => isGround(s, b.x + dir * d, b.y - 10.5));
+    const there = name + ' ' + x + ',' + y + ' heading ' + dir;
+    // (a wall that goes on into ice or to the level's side ends it there, with its line)
+    check(ok && s.counts.tunnel === n - 1 && was - ground() > 100 && stair.every((c) => s.grid.stair[c]) &&
+      (!ahead || s.say === REFUSAL.hard || s.say === REFUSAL.edge) && b.alive,
+      'R3 ' + there + ': a full tunnel from the top of the stair, ' + (ok ? (was - ground()) + ' cells, ground ahead ' + ahead + ', ' + s.say : s.refusal.code));
+    // one who follows goes up and through: past where the tunnel ended, alive
+    const end = b.x, f = put(s, x, dir, y);
+    f.id = 99;
+    const r = until(s, () => !f.alive || (f.x - end) * dir > 2, 40);
+    check(!!r && f.alive, 'R3 ' + there + ': one who follows gets through, ' + (f.alive ? 'at ' + f.x.toFixed(0) + ',' + f.y : 'lost') + (deadly ? ' (the crack was death)' : '') + ', stair end ' + Math.round(from) + ' of ' + w);
+  }
+}
+
 console.log(passed + ' checks passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
