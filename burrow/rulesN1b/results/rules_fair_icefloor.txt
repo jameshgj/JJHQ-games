@@ -1,0 +1,9 @@
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+FAIL: R1 tunnel at ice under a stair, heading 1: refused, not spent, nothing gone (taken, 0 cells of ice)
+FAIL: R1 heading 1: the ground itself takes nothing from a box with ice under wood
+FAIL: R1 tunnel at ice under a stair, heading -1: refused, not spent, nothing gone (taken, 0 cells of ice)
+FAIL: R1 heading -1: the ground itself takes nothing from a box with ice under wood
+FAIL: R3 heading 1, given just before a row of ice by which the floor rises: it walks on to the snow wall and goes through, got x 222
+FAIL: R3 heading -1, given just before a row of ice by which the floor rises: it walks on to the snow wall and goes through, got x 98
+784 checks passed, 6 failed

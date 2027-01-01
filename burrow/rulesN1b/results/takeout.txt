@@ -1,0 +1,26 @@
+A out (the wave)                                              3 red   785 checks passed, 3 failed
+B out (all three places)                                     22 red   766 checks passed, 22 failed
+B out of carve() only                                         2 red   786 checks passed, 2 failed
+B out of digClips() only                                      2 red   786 checks passed, 2 failed
+B out of bite() only                                         18 red   770 checks passed, 18 failed
+b1 out: no cut job is given back                             22 red   766 checks passed, 22 failed
+b1 out: no Build is given back                                4 red   784 checks passed, 4 failed
+b1: everything is given back                                134 red   654 checks passed, 134 failed
+b1: not after ice or the edge                                 8 red   780 checks passed, 8 failed
+b1: not after a dig broke through                             2 red   786 checks passed, 2 failed
+b1: not after a tunnel ran out                               10 red   778 checks passed, 10 failed
+b1: not where stair pieces end it                             2 red   786 checks passed, 2 failed
+b1: a refused bite counts as taken                            8 red   780 checks passed, 8 failed
+b2 out: no crack is crossed                                 112 red   676 checks passed, 112 failed
+b2: no twig is laid                                          88 red   700 checks passed, 88 failed
+b2: crack up to 15                                            2 red   786 checks passed, 2 failed
+b2: crack up to 13                                           13 red   775 checks passed, 13 failed
+b2: cracks under water too                                    0 red   788 checks passed, 0 failed   <-- NOTHING GOES RED
+b2: starts where it stands on a stair                         0 red   788 checks passed, 0 failed   <-- NOTHING GOES RED
+b2: on a stair before ice too                                 4 red   784 checks passed, 4 failed
+b2: no wall distance off the end                              0 red   788 checks passed, 0 failed   <-- NOTHING GOES RED
+b2: carried up to the very wall is given back                 8 red   780 checks passed, 8 failed
+b2: twig without overlap                                      0 red   788 checks passed, 0 failed   <-- NOTHING GOES RED
+b3 out: the side close behind is no matter (df124ac)         14 red   774 checks passed, 14 failed
+b3: side at 23                                                4 red   784 checks passed, 4 failed
+b4 out: the old word (fc99fb9)                               29 red   759 checks passed, 29 failed

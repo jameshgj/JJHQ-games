@@ -1,0 +1,46 @@
+home-before-dark dt 1/60 a: 4480 Tunnel taps
+     71  on the stair: as the sentences say (hard)
+    363  on the stair: as the sentences say (noWall)
+    544  on the stair: as the sentences say (taken)
+      1  on the stair: as the sentences say (taken, with a twig)
+     30  on the stair: expected edge, got noWall
+           home-before-dark/shelf/left/66 t 7.483 id 5 x 30.8 y 288 dir -1: expected edge (side close behind, x 18.3 y 288, crack 8); got noWall
+    127  on the stair: expected edge, got nothing
+           home-before-dark/shelf/left/66 t 6.550 id 5 x 51.9 y 294 dir -1: expected edge (side close behind, x 18.3 y 288, crack 8); got nothing
+      3  on the stair: expected edge, got taken
+           home-before-dark/east room/right/386 t 11.433 id 1 x 458.1 y 419 dir 1: expected edge (side close behind, x 461.7 y 419); got taken at x 458.2 y 419, snow 323 stair gone 0 twig 0
+     15  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/341 t 13.950 id 1 x 309.2 y 291 dir -1: expected noWall (drop, no floor to go on to, x 213.2 y 264); got hard
+    523  on the stair: expected noWall, got nothing
+           home-before-dark/over the pool/right/316 t 15.517 id 2 x 351.4 y 288 dir 1: expected noWall (drop, no floor to go on to, x 443.8 y 264); got nothing
+      2  on the stair: expected taken, got hard
+           home-before-dark/west room/left/184 t 11.933 id 0 x 175.0 y 441 dir 1: expected taken (turned, x 285.8 y 440); got hard
+     73  on the stair: expected taken, got noWall
+           home-before-dark/west room/right/164 t 15.900 id 2 x 277.3 y 406 dir 1: expected taken (drop, x 281.9 y 406, crack 4); got noWall
+    301  on the stair: expected taken, got nothing
+           home-before-dark/west room/right/144 t 18.717 id 5 x 152.8 y 437 dir 1: expected taken (drop, x 272.0 y 404, crack 14); got nothing
+     79  on the stair: taken, but started elsewhere
+           home-before-dark/over the pool/right/411 t 12.617 id 1 x 446.1 y 290 dir 1: expected taken (turned, x 461.9 y 289); got taken at x 446.2 y 290, snow 337 stair gone 0 twig 0
+    174  on the way to it: as the sentences say (hard)
+    353  on the way to it: as the sentences say (noWall)
+    998  on the way to it: as the sentences say (taken)
+     10  on the way to it: expected edge, got hard
+           home-before-dark/east room/right/396 t 14.117 id 3 x 397.5 y 440 dir 1: expected edge (side close behind, x 453.7 y 425, crack 7); got hard
+     21  on the way to it: expected edge, got noWall
+           home-before-dark/over the pool/right/341 t 19.633 id 0 x 326.0 y 300 dir 1: expected edge (side close behind, x 458.9 y 267, crack 3); got noWall
+     22  on the way to it: expected edge, got nothing
+           home-before-dark/shelf/left/71 t 5.967 id 5 x 70.1 y 300 dir -1: expected edge (side close behind, x 23.3 y 288, crack 13); got nothing
+      3  on the way to it: expected edge, got taken
+           home-before-dark/east room/right/386 t 12.967 id 3 x 378.7 y 440 dir 1: expected edge (side close behind, x 461.8 y 419); got taken at x 461.7 y 419, snow 323 stair gone 0 twig 0
+    226  on the way to it: expected noWall, got hard
+           home-before-dark/shelf/right/231 t 14.483 id 5 x 226.6 y 302 dir -1: expected noWall (drop on the ground, x 54.3 y 313); got hard
+    107  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/right/316 t 13.833 id 5 x 314.8 y 300 dir 1: expected noWall (drop, no floor to go on to, x 443.7 y 264); got nothing
+    245  on the way to it: expected taken, got hard
+           home-before-dark/over the pool/left/356 t 7.033 id 0 x 283.2 y 300 dir 1: expected taken (turned, x 461.8 y 289); got hard
+     75  on the way to it: expected taken, got noWall
+           home-before-dark/west room/right/144 t 13.100 id 4 x 118.0 y 443 dir 1: expected taken (drop, x 271.8 y 404, crack 14); got noWall
+     50  on the way to it: expected taken, got nothing
+           home-before-dark/west room/right/159 t 12.417 id 3 x 159.6 y 439 dir 1: expected taken (drop, x 276.8 y 406, crack 9); got nothing
+     64  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/right/321 t 11.233 id 0 x 456.6 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 456.7 y 299, snow 357 stair gone 0 twig 0

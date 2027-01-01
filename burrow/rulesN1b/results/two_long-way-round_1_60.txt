@@ -1,0 +1,15 @@
+long-way-round dt 1/60 joined: 925 games of 2 to 4 workers, 2267 jobs followed to their end
+      1  build: nothing taken, given back
+   1094  build: something taken, spent
+      4  dig: given back, but it cut stair pieces
+           long-way-round/east room/right/344 from t 19.250: 20.083 7 tunnel @325.2,471; 20.100 0 dig @345.4,471; 22.200 4 dig @370.8,462 -> lemming 4 dig took {"snow":0,"ice":0,"stair":48,"laid":0}, given back
+           long-way-round/east room/right/369 from t 12.533: 12.550 0 build @391.4,465; 12.567 2 dig @415.3,456; 12.933 5 dig @402.7,459; 13.517 3 dig @397.4,470; 16.017 5 dig @386.1,462; 18.683 4 dig @356.1,471; 20.217 0 dig @342.2,470 -> lemming 5 dig took {"snow":0,"ice":0,"stair":75,"laid":0}, given back
+      6  dig: nothing taken, given back
+    254  dig: something taken, spent
+      3  slant: given back, but it cut stair pieces
+           long-way-round/east room/right/374 from t 11.117: 11.133 7 slant @454.8,448; 12.850 1 build @436.3,454 -> lemming 7 slant took {"snow":0,"ice":0,"stair":8,"laid":0}, given back
+           long-way-round/east room/left/359 from t 5.950: 5.967 0 slant @334.5,464; 7.200 3 build @338.2,471; 7.333 6 slant @346.6,476; 7.350 5 slant @326.8,470; 9.633 5 slant @330.5,470; 9.650 7 tunnel @330.5,471; 11.700 7 slant @316.5,479; 11.867 4 dig @340.0,480 -> lemming 6 slant took {"snow":0,"ice":0,"stair":80,"laid":0}, given back
+      1  slant: nothing taken, given back
+    441  slant: something taken, spent
+    116  tunnel: nothing taken, given back
+    347  tunnel: something taken, spent

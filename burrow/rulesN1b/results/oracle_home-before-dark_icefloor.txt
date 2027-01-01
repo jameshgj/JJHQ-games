@@ -1,0 +1,21 @@
+home-before-dark dt 1/60 icefloor: 4480 Tunnel taps
+    160  on the stair: as the sentences say (edge)
+     71  on the stair: as the sentences say (hard)
+    886  on the stair: as the sentences say (noWall)
+    617  on the stair: as the sentences say (taken)
+    376  on the stair: as the sentences say (taken, with a twig)
+     15  on the stair: expected noWall, got hard
+           home-before-dark/over the pool/left/341 t 13.950 id 1 x 309.2 y 291 dir -1: expected noWall (drop, no floor to go on to, x 213.2 y 264); got hard
+      7  on the stair: taken, but started elsewhere
+           home-before-dark/over the pool/right/441 t 3.783 id 2 x 454.5 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 454.7 y 299, snow 357 stair gone 0 twig 0
+     56  on the way to it: as the sentences say (edge)
+    174  on the way to it: as the sentences say (hard)
+    353  on the way to it: as the sentences say (noWall)
+   1216  on the way to it: as the sentences say (taken)
+    152  on the way to it: as the sentences say (taken, with a twig)
+    226  on the way to it: expected noWall, got hard
+           home-before-dark/shelf/right/231 t 14.483 id 5 x 226.6 y 302 dir -1: expected noWall (drop on the ground, x 54.3 y 313); got hard
+    107  on the way to it: expected noWall, got nothing
+           home-before-dark/over the pool/right/316 t 13.833 id 5 x 314.8 y 300 dir 1: expected noWall (drop, no floor to go on to, x 443.7 y 264); got nothing
+     64  on the way to it: taken, but started elsewhere
+           home-before-dark/over the pool/right/321 t 11.233 id 0 x 456.6 y 299 dir 1: expected taken (turned, x 461.8 y 289); got taken at x 456.7 y 299, snow 357 stair gone 0 twig 0

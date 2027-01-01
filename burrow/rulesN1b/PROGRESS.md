@@ -1,8 +1,8 @@
 # N1b progress (the independent check of the joined rules)
-Done: row taken, branch cut, setup READY, versions frozen (base 8fba87d, a = studio 6cbad3d, b = rules-8b, joined; baseA and bA = base and b
-with only the wave line put in). joined = b + A + B + comments, line by line. rules_fair 788. A out: 3 red, B out: 22 red. Level 9 scans: no
-interaction of the two lines. Level 10: 7 Tunnels tapped before a stair's foot are refused as ice where line b alone takes them (B uncovers the
-known icy-floor fault under the stair's foot; refused and kept). 33 crafted cases at four frame times: all as the sentences say.
-In hand: four-corner scans of Levels 10 and 7 (my/corners.mjs), many workers (my/two.mjs), the oracle (my/oracle.mjs), take-outs (my/takeout.py),
-the recount of N1's own proofs (run/queue, results to come).
-Next: the twenty sweeps, fuzz on my seeds, the note.
+Done: joined = line b + A + B + comments, line by line; rules_fair 788; take-outs of A, B and each of line b's four changes (all go red; four
+single conditions have no guard); four-corner scans of Levels 7, 9, 10 (31,093 taps); many workers on one ground (10,274 games); the oracle for
+Tunnels on stairs; 33 crafted cases at four frame times; N1's stair proofs, sims and page run again (the same text or numbers).
+In hand: the recount queue (fuzz on seeds 509, 23, 67, 311, 733; the twenty sweeps) and my probes on ground with random patches of ice.
+Findings so far: one place where the two lines meet (a Tunnel tapped before a stair whose foot lies on higher ice: refused as ice, kept);
+the offered icy-floor cure fails 6 checks on the joined rules; nothing spent for nothing, no ice cut, nobody lost by a Tunnel on a stair.
+Next: read those runs, write the note.
