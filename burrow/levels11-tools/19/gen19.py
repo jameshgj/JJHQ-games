@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Level 19, "The Long Winter": writes blueprint.json. usage: python3 gen19.py <level folder> [key=value ...]
+The defaults are the level as installed. Level units; y runs down; a floor's number is where the feet are.
+
+TOP     burrow, the upper run (low ice roof), a patch of snow on a sloping bed of stone, a step down, the lower run, the lip.
+MIDDLE  the cleft: a deadly fall. At its foot a slope of stone; over the notch the gallery, with one stretch of snow in its floor.
+BOTTOM  a low way under that snow comes out facing RIGHT, where a hollow with sheer walls has no way out; the door is to the LEFT.
+"""
+import json, math, os, sys
+P = dict(
+    S1=290,               # the upper run
+    sx=68, up=11, ch=50,  # spawn and burrow; its chamber stands `up` above the run (nobody steps back into it) and is `ch` high
+    gap=20,               # the low roofs: a lemming walks under 17, a stair needs 21, a Tunnel or Slant is 21 tall (an ice roof stops it)
+    mouth=8,              # the first bit of the run, where the roof is `up` higher
+    PL=180, PR=230,       # the snow patch where a Dig is taken
+    D0=29, sl=1.06,       # how deep the stone lies at PL, and how fast it falls away (1 or more: a Tunnel back to the left is refused)
+    plate=6,              # the ice over the snow between the patch and the step; a Tunnel out of the shallowest pit passes under it
+    XS=248, hs=100,       # the step: its face, and how far down the lower run lies
+    dropw=12,             # the open bit under the step, before the low roof begins again
+    L=322, over=5, u=3,   # the lip; the roof reaches `over` past it; it stands `u` out over the gallery's edge (E)
+    thick=50,             # the shelf under the lower run
+    DG=162, notch=42,     # from the lower run down to the gallery; the gallery's edge above the foot of the notch
+    n1=12, h1=30, W=95, slope=0.62,      # the slope of stone: its steep foot, its width, its rise
+    hall=131,             # how far the gallery is high (room for the stair), left of its edge
+    W0=58, Z0=96, Z1=156, # the gallery's left end; the snow in its floor
+    tz=26, CL=58, XM=196, # the low way under that snow: how thick its roof, its left end, its mouth
+    md=64, mw=12,         # the drop at its mouth, and how wide
+    door=84, dx0=36, slab=12,
+    HX=320, HW=80, hd=60, # the hollow
+    every=1.5, first=0.6, top=196,
+    guard=1, dig=2, tunnel=1, slant=1, glide=1, build=2,
+)
+for a in sys.argv[2:]:
+    k, v = a.split('=')
+    if k not in P: sys.exit('no parameter ' + k)
+    P[k] = float(v) if '.' in v else int(v)
+globals().update(P)
+S2 = S1 + hs; E = L - u; F0 = S2 + DG; C = F0 + notch; X = E + W
+YC = F0 + tz + gap; YF = YC + md; YH = YF + hd
+GO = E - hall                                  # where the gallery's roof comes down low
+yt = C - h1 - slope * (W - n1)                 # the top of the stone slope, at the rock wall
+cx0, cx1 = sx - 56, sx + 17
+def rect(m, x0, y0, x1, y1, crisp=True):
+    s = {"mat": m, "rect": [x0, y0, x1, y1]}
+    if crisp: s["crisp"] = True
+    return s
+def poly(m, pts, crisp=True):
+    s = {"mat": m, "poly": [[round(a, 2), round(b, 2)] for a, b in pts]}
+    if crisp: s["crisp"] = True
+    return s
+def bed(x): return S1 + D0 + sl * (x - PL)     # the top of the stone under the patch
+def rough(x0, x1, y, k=0.5):                   # an uneven underside, never lower than y and never more than 1.2 above it
+    return [(x0, y)] + [(x, y - 0.6 - k * math.sin(x * 0.11) * math.cos(x * 0.043 + 1)) for x in range(int(x0) + 6, int(x1) - 4, 7)] + [(x1, y)]
+
+shapes = [
+    {"mat": "snow", "band": [0, 480], "top": top, "bottom": 660},
+    {"mat": "soil", "band": [0, 480], "top": YC + 10, "bottom": 1040, "wobble": [6, 0]},
+    {"mat": "stone", "band": [0, 480], "top": 975, "bottom": 1040, "wobble": [8, 0]},
+    {"mat": "stone", "stones": [[104, YF + 96, 50, 32], [196, YF + 168, 62, 38], [66, YF + 196, 36, 24], [262, YF + 104, 34, 22]]},
+    # ---- weathered: the cleft open to the sky, the high part of the gallery, the burrow's chamber, the door's room
+    poly("air", [[L + over, top - 30], [X, top - 30], [X, yt], [E + n1, C - h1], [E, C], [E, S2 + 40], [L + over, S2 + 40]], False),
+    poly("air", [[E + 4, S2 + thick], [E - 44, S2 + thick], [GO + 24, F0 - 62], [GO, F0 - 50], [GO, F0], [E + 4, F0]], False),
+    poly("air", [[cx0, S1 - up - ch + 12], [cx0 + 14, S1 - up - ch], [cx1 - 10, S1 - up - ch], [cx1, S1 - up - ch + 10], [cx1, S1 - up], [cx0, S1 - up]], False),
+    poly("air", [[dx0, YC + slab + 12], [dx0 + 14, YC + slab], [XM, YC + slab], [XM, YF], [dx0, YF]], False),
+    # the rock on the right, down to the bed of the picture
+    poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E - 20, C + 110], [E - 8, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
+
+    # ---- what play hangs on, exact. TOP
+    poly("ice", [[cx1 - 4, S1 - gap - up - 12], [cx1 + 40, S1 - gap - 20], [XS + dropw - 30, S1 - gap - 17], [XS + dropw + 12, S1 - gap - 14], [XS + dropw + 12, S1 - gap - 3], [cx1, S1 - gap - 3]], False),
+    rect("ice", cx1, S1 - gap - up - 6, cx1 + mouth + 6, S1 - gap),
+    rect("ice", cx1 + mouth, S1 - gap - 7, XS + dropw + 9, S1 - gap),
+    rect("air", cx1, S1 - gap - up, cx1 + mouth, S1 - gap),
+    rect("air", cx1, S1 - gap, XS + dropw, S1),
+    poly("air", rough(cx1 + mouth, XS + dropw, S1 - gap) + [(XS + dropw, S1 - gap + 1), (cx1 + mouth, S1 - gap + 1)]) if 0 else rect("air", cx1 + mouth, S1 - gap, XS + dropw, S1 - gap + 1),
+    rect("air", cx1 - 14, S1 - up - 30, cx1, S1 - up),
+    rect("ice", cx0 - 12, S1 - up, cx1, S1 + 12),
+    rect("ice", cx0 - 12, S1 - up - 34, cx0, S1),
+    rect("ice", cx1, S1, PL, S1 + 12),
+    # the snow over the stone, from the patch to the step's face, and the stone under it: an upright face at PL, then falling away
+    poly("snow", [[PL, S1], [XS, S1], [XS, S2], [PL, S2]]),
+    poly("stone", [[PL - 16, S1 + 12], [PL, S1 + 12], [PL, S1 + D0], [XS, bed(XS)], [XS + 8, S2 + 10], [XS - 4, S2 + 26], [PL + 24, S1 + D0 + 62], [PL - 4, S1 + D0 + 30], [PL - 16, S1 + D0 + 6]]),
+    rect("ice", PR, S1, XS, S1 + plate),
+    # the step, and the lower run
+    rect("air", XS, S1 - gap, XS + dropw, S2),
+    rect("ice", XS + dropw, S1 - gap - 7, XS + dropw + 9, S2 - gap),
+    poly("ice", [[XS + dropw, S2 - gap - 16], [L - 40, S2 - gap - 18], [L + over - 2, S2 - gap - 15], [L + over - 2, S2 - gap - 3], [XS + dropw, S2 - gap - 3]], False),
+    rect("ice", XS + dropw, S2 - gap - 7, L + over, S2 - gap),
+    rect("air", XS + dropw, S2 - gap, L + over, S2),
+    rect("ice", XS, S2, L, S2 + 12),
+    rect("stone", XS - 5, S2 - 2, XS, S2 + 12),
+    poly("snow", [[L - 40, S2 + 12], [L, S2 + 12], [L, S2 + thick - 16], [L - 5, S2 + thick - 6], [L - 15, S2 + thick - 1], [L - 27, S2 + thick - 3], [L - 40, S2 + thick - 9]]),
+    rect("air", L, S2 - gap, L + 34, S2 + thick),
+    # MIDDLE: the fall, the notch, the slope of stone
+    rect("air", E, S2 + thick, L + 34, F0),
+    poly("ice", [[E - 42, F0 + 3], [E - 3, F0 + 3], [E - 3, C + 16], [E - 17, C + 12], [E - 31, F0 + 28]], False),
+    rect("air", GO, F0 - 24, E, F0),
+    rect("ice", GO - 4, F0, E, F0 + 12),
+    rect("ice", E - 12, F0, E, C + 10),
+    poly("air", [[E, S2 + thick + 20], [X, S2 + thick + 20], [X, yt], [E + n1, C - h1], [E, C]]),
+    poly("stone", [[E, C], [E + n1, C - h1], [X, yt], [X, yt - 46], [X + 14, yt - 46], [X + 14, yt + 14], [E + n1 + 8, C - h1 + 16], [E, C + 20]]),
+    # the low part of the gallery: ice above and below, but for the stretch of snow
+    rect("ice", W0 - 12, F0 - gap - 12, GO, F0 + 12),
+    rect("air", W0, F0 - gap, GO + 1, F0),
+    rect("snow", Z0, F0 - gap - 12, Z1, F0 - gap),
+    # BOTTOM: the low way under the snow, its mouth, the last passage, the hollow
+    rect("ice", CL - 12, F0 + 12, XM + mw + 12, YC + slab),
+    rect("snow", Z0, F0, Z1, F0 + tz),
+    rect("air", CL, F0 + tz, XM + mw, YC),
+    rect("ice", XM + mw, F0 + 12, XM + mw + 12, YF - gap),
+    rect("air", XM, YC - 1, XM + mw, YF),
+    rect("stone", dx0 - 10, YF, HX, YF + 14),
+    rect("air", dx0 + 8, YF - 26, XM + mw, YF),
+    rect("stone", XM + mw, YF - gap - 12, HX + HW + 12, YF - gap),
+    rect("stone", HX - 12, YF, HX + HW + 12, YH + 14),
+    rect("air", XM + mw, YF - gap, HX + HW, YF),
+    rect("air", HX, YF - gap, HX + HW, YH),
+]
+bp = {
+    "name": "The Long Winter", "kicker": "Level 19",
+    "start": "Three rooms, one under another, and a single guard. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Look where the last room wants a guard. What else could hold them at the top?",
+    "total": 10, "need": 8,
+    "jobs": {"guard": guard, "dig": dig, "tunnel": tunnel, "slant": slant, "glide": glide, "build": build},
+    "spawn": {"x": sx, "y": S1 - up, "dir": 1, "first": first, "every": every},
+    "burrow": {"x": sx, "y": S1 - up, "flip": False},
+    "door": {"x": door, "y": YF},
+    "teaches": "One guard and two places that want it: the other is held by a pit dug down on to stone.",
+    "solution": [
+        {"text": "Give the first one a glider. It goes down alone.", "at": [L - 30, S2 - 34]},
+        {"text": "The next one digs in the snow on the stone. The rest fall in, and wait.", "at": [(PL + PR) // 2, S1 - 36]},
+        {"text": "As the scout comes back down the slope, build over the notch.", "at": [E + 62, C - h1 - slope * 50 - 28]},
+        {"text": "Slant down through the snow in the gallery's floor.", "at": [(Z0 + Z1) // 2, F0 - 40]},
+        {"text": "The scout stands guard before the hollow.", "at": [XM + 84, YF - 36]},
+        {"text": "Tunnel out of the pit. Everyone lands on the steps.", "at": [XS - 24, S1 + 50]},
+        {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 40, YF - 30]}],
+    "labels": {"stone": [440, 760], "snow": [150, 440], "ice": [132, F0 + 62], "soil": [150, 880]},
+    "shapes": shapes,
+}
+os.makedirs(sys.argv[1], exist_ok=True)
+json.dump(bp, open(os.path.join(sys.argv[1], 'blueprint.json'), 'w'), indent=1)
+print('S1', S1, 'S2', S2, 'E', E, 'X', X, 'F0', F0, 'C', C, 'YC', YC, 'YF', YF, 'YH', YH, 'bed at the step', round(bed(XS) - S1, 1), 'fall about', round(C - S2 - h1 / n1 * u, 1))

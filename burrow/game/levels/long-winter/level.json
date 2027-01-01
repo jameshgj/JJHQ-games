@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 19",
+    "name": "The Long Winter",
+    "title": "Critter Escape: The Long Winter",
+    "label": "The Long Winter: a cutaway of snow over soil with small lemmings",
+    "start": "Three rooms, one under another, and a single guard. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Look where the last room wants a guard. What else could hold them at the top?",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 1,
+    "dig": 2,
+    "tunnel": 1,
+    "slant": 1,
+    "climb": 0,
+    "glide": 1,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 68,
+    "y": 279,
+    "dir": 1
+  },
+  "door": {
+    "x": 84,
+    "y": 662
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 620,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 68,
+    "y": 279,
+    "flip": false
+  }
+}
