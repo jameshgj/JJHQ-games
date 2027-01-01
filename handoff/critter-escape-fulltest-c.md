@@ -102,7 +102,7 @@ row has nobody behind it but eyes.
    let the packer stop when one is missing, and compare all 44 files, not one (your log says you did for the mended pack).
 2. Known to you, for comparison only: with nobody tapping, Levels 9 and 10 are out of reach 6.4 s after the clock starts
    (Level 7: 9.5 s, Stand Guard: 11.4 s). They keep your "first death no sooner than 3.5 s". Level 7 was changed on 31 Dec when
-   it stood at 7.1 s. On both, the level's own solution gives its first job at 2.6 s.
+   it stood at 7.1 s. On Levels 9 and 10 the level's own solution gives its first job at 2.6 s.
 3. "Eight are home. Bring the rest in." is never seen when both Guards are standing and the other eight go home with nobody
    lost: the pass and "only guards left" come in the same step, and the guard line takes the place at once (410193, step
    24). Every level with Guards has two and needs eight, so a player who uses both can meet it at each of the six; in the
