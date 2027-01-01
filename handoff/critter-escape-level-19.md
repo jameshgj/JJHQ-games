@@ -83,9 +83,13 @@ On the final ground (`mask.bin` sha256 9500384bf7ad747c...), by the worker chat;
   instead of 6, and a Guard for the first of the band holds from the step after landing on (`results/lead.txt`). That line, and all the numbers above, were checked by the
   worker chat, not by a third checker.
 
+- **The page** (the twenty-level page of `studio` at d8d3a15, this level put into a scratch copy, packed with `--allow-flat`): `check_packed`: "The Long Winter: home 10 of
+  10, lost 0" at 1x and at 4x, no errors. Its one FAIL says that two levels are not the whole list: only Dig Down and this one were packed. Everything that matters
+  stands clear of the menus and the tray at 390 by 845: `burrow/levels11-tools/19/page_in_play.jpg` (the pit full and the scout building; the guard below, the band coming down).
+
 ## Not checked
-- The page: no touch, no phone, no packed build with this level in it. Which lemming a tap picks in a pit 13 wide with nine in it (the rules refuse those facing left,
-  so the tap should go to one facing right: rule L1). The way back of the first slip needs the one WEARING the glider to tunnel, when the scout himself dug.
+- Real touches, a phone, the small screen (360 by 640). Which lemming a tap picks in a pit 13 wide with nine in it (the rules refuse those facing left, so the tap
+  should go to one facing right: rule L1). The way back of the first slip needs the one WEARING the glider to tunnel, when the scout himself dug.
 - The painted picture. Three or more slips in one game beyond the random ones.
 
 ## For the lead (what to merge: the files; anything to look at by eye, with paths)
@@ -93,7 +97,7 @@ To merge: `burrow/game/levels/long-winter/` (all eight files) and `burrow/levels
 1. **For the rules' list, not mended:** a lemming that lands within half a unit beyond a guard walks on. A Guard made in the very step somebody lands lets about half
    of those after him pass. It needs the tap in one frame of 60; every level with a drop has it. "Whoever lands on a guard is turned" would cure it.
 2. The runs, the ledge and the last passage are 20 high, lower than a critter is drawn (32), as in Levels 14 and 15: heads overlap the roof. It is what refuses a stray Build.
-3. By eye: `sketch.png`; the chute and its hollow; the glaze of ice (3 thick) beside the snow patch; the thin snow in the gallery's floor. Those last two carry the
+3. By eye: `sketch.png`, `page_in_play.jpg`; the chute and its hollow; the glaze of ice (3 thick) beside the snow patch; the thin snow in the gallery's floor. Those last two carry the
    puzzle: the picture must keep them plain.
 4. For picture X19: caves in ice, in rock and, at the door, half in earth (`--fine`); an open cleft (Level 10's `--pit`, if its back wall shows false snow); the door's niche
    is 46 wide and 53 high, the door 20 from its right wall.
