@@ -31,7 +31,8 @@ const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:4,hullM
 // ------------------------------------------------------------------ sound effects (all synthesised; original). The music is music.js
 const Snd=(function(){
   let ac=null,out=null,nbuf=null,muted=false,lastShot=0;
-  function init(){ if(ac)return; try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return; ac=new AC();
+  function init(){ if(ac)return; if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}   // an iPhone plays it with its ring switch on silent; SOUND: OFF still stops it all
+    try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return; ac=new AC();
       out=ac.createGain();out.gain.value=muted?0:.9;const lim=ac.createDynamicsCompressor();out.connect(lim);lim.connect(ac.destination);
       nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     }catch(e){ac=null;} }
@@ -1864,7 +1865,7 @@ function toTarget(){ const k=W/390;sxT=clamp(sxT,W*.07,W*.93);syT=clamp(syT,E.pr
 const lift=id=>{const i=fing.findIndex(f=>f.id===id);if(i>=0){fing.splice(i,1);hands();}};
 cv.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused)return;e.preventDefault();lift(e.pointerId);fing.push({id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'});
   if(fing.length===2){const r=wrap.getBoundingClientRect();side=e.clientX-r.left<r.width/2?-1:1;G.edge=0;}      // a second finger: onto the side, toward its half of the screen
-  hands();Snd.resume();try{cv.setPointerCapture(e.pointerId);}catch(_){} });
+  hands();Snd.resume();if(!Snd.muted)Music.pause(false);try{cv.setPointerCapture(e.pointerId);}catch(_){} });
 cv.addEventListener('pointermove',e=>{ const f=fing.find(f=>f.id===e.pointerId);if(!f)return;e.preventDefault();const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;if(f!==fing[0]||G.mode!=='play'||G.paused)return;      // a finger that moves while the game is paused moves nothing, then or later
   if(G.top){G.hero.pxX=(G.hero.pxX||0)+dx;G.hero.pxY=(G.hero.pxY||0)+dy;return;}                       // from above: the ship moves by exactly what the finger moves, pixel for pixel
   if(G.fly){const g=390/W;G.hero.pxX=(G.hero.pxX||0)+dx*g;G.hero.pxY=(G.hero.pxY||0)-dy*g;return;}const gn=G.fast?1.3:1.12;sxT+=dx*gn;syT+=dy*gn;toTarget(); });
