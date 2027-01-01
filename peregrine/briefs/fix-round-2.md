@@ -21,6 +21,13 @@ Written by the lead on 31 Dec 2026, 15:55. Model: Sonnet, high effort. Budget: a
 8. **The flick** (Opus 7), only if it takes under about 30 lines and does not weaken "walls never take the ship": `topMove` walks up to 400 short steps, each calling `topWall` over 41 cells, 32 to 37 ms at worst. If it does not fit, leave it and say so.
 9. **The test's own jumps** (flight tester). `top_test.mjs` jumps `__game.scroll` over several hundred metres in places, which can lose the ship without the card showing for some frames. Make sure none of its lines runs with a lost ship: assert that the ship is alive after each such jump, and mend the test where it is not.
 
+## Added at 16:58 (sent to the builder as a message; from the Safari-engine check and the flight tester's random play)
+
+10. **Turned phone, the picture** (Safari-engine check, finding 1). In Playwright's WebKit, turning the phone in flight leaves a black picture behind the pause panel until RESUME. After the draw that follows a size change in `loop()`, draw once more two frames later. A `top_test` line counts that draw; the lead runs the WebKit script.
+11. **Turned phone, the ship** (flight tester's second fault). While paused after a size change the ship is drawn where it was in the canyon, up to 47 px off the new picture, and jumps up to 60 px in the frame of RESUME; `__top().box` is stretched to it. Put the ship inside the new picture's box at once. Done when the tester's probes `turnside` and `turn` pass.
+12. **Sound on an iPhone** (Safari-engine check, part C). If the pause panel has a sound switch: `navigator.audioSession.type='playback'` where the audio is unlocked, guarded, so the game is heard with the ring switch on silent, as Critter Escape does; and resume the audio context on a touch in flight if it is found not running. At most 10 lines each.
+13. **A measure, no code**: the page's own thumb, `__flyTop(63,'casual',seed)`, seeds 1 to 12 at 393x659 and 390x844 (lost to the heavy from behind in 11 of 12 and 12 of 12 on 6a7092c).
+
 ## Checks at the end, one heavy process at a time (`flock /home/claude/work/out/heavy.lock`)
 
 1. `node --check` on each changed .js file.
