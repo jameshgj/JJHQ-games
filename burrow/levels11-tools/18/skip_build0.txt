@@ -1,39 +1,18 @@
---- tray build0 seed 2 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 1.6
-games by home count {"0":3839,"1":830,"2":331} wins by jobs used {}
+--- tray build0 seed 2 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 0.6
+games by home count {"0":4374,"1":221,"2":405} wins by jobs used {}
 wins that go round the idea: 0
---- tray build0 seed 2 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 2.5
-games by home count {"0":8555,"1":931,"2":514} wins by jobs used {}
+--- tray build0 seed 2 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 1.1
+games by home count {"0":8560,"1":395,"2":1045} wins by jobs used {}
 wins that go round the idea: 0
---- tray build0 seed 2 games 15000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 4.7
-games by home count {"0":11980,"1":1749,"2":1271} wins by jobs used {}
+--- tray build0 seed 2 games 15000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 2.0
+games by home count {"0":12076,"1":1045,"2":1879} wins by jobs used {}
 wins that go round the idea: 0
---- tray build0 seed 2 games 20000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 5.8
-games by home count {"0":15411,"1":2475,"2":2114} wins by jobs used {}
+--- tray build0 seed 2 games 20000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 2.9
+games by home count {"0":15769,"1":1699,"2":2532} wins by jobs used {}
 wins that go round the idea: 0
---- tray build0 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 6.7
-games by home count {"0":19075,"1":3165,"2":2760} wins by jobs used {}
+--- tray build0 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 4.2
+games by home count {"0":18950,"1":2639,"2":3411} wins by jobs used {}
 wins that go round the idea: 0
---- tray build0 seed 2 games 30000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 8.2
-games by home count {"0":22473,"1":3701,"2":3826} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 35000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 10.2
-games by home count {"0":26413,"1":4215,"2":4372} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 40000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 11.6
-games by home count {"0":30445,"1":4315,"2":5240} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 45000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 13.5
-games by home count {"0":33913,"1":5121,"2":5966} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 50000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 15.2
-games by home count {"0":36790,"1":6410,"2":6800} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 55000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 17.7
-games by home count {"0":40002,"1":6871,"2":8127} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 60000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 19.5
-games by home count {"0":42987,"1":8089,"2":8924} wins by jobs used {}
-wins that go round the idea: 0
---- tray build0 seed 2 games 60000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 19.5
-games by home count {"0":42987,"1":8089,"2":8924} wins by jobs used {}
+--- tray build0 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 4.2
+games by home count {"0":18950,"1":2639,"2":3411} wins by jobs used {}
 wins that go round the idea: 0

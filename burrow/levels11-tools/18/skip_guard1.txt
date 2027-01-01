@@ -1,39 +1,18 @@
---- tray guard1 seed 2 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 1.0
-games by home count {"0":4002,"1":379,"2":619} wins by jobs used {}
+--- tray guard1 seed 2 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 0.4
+games by home count {"0":4841,"1":159} wins by jobs used {}
 wins that go round the idea: 0
---- tray guard1 seed 2 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 2.1
-games by home count {"0":8319,"1":611,"2":1070} wins by jobs used {}
+--- tray guard1 seed 2 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 0.9
+games by home count {"0":9666,"1":334} wins by jobs used {}
 wins that go round the idea: 0
---- tray guard1 seed 2 games 15000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 3.9
-games by home count {"0":12408,"1":1110,"2":1482} wins by jobs used {}
+--- tray guard1 seed 2 games 15000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 1.3
+games by home count {"0":14666,"1":334} wins by jobs used {}
 wins that go round the idea: 0
---- tray guard1 seed 2 games 20000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 5.5
-games by home count {"0":17001,"1":1517,"2":1482} wins by jobs used {}
+--- tray guard1 seed 2 games 20000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 1.8
+games by home count {"0":19229,"1":771} wins by jobs used {}
 wins that go round the idea: 0
---- tray guard1 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 6.4
-games by home count {"0":21471,"1":1923,"2":1606} wins by jobs used {}
+--- tray guard1 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 2.3
+games by home count {"0":24050,"1":950} wins by jobs used {}
 wins that go round the idea: 0
---- tray guard1 seed 2 games 30000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 7.3
-games by home count {"0":26302,"1":2092,"2":1606} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 35000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 8.7
-games by home count {"0":30435,"1":2536,"2":2029} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 40000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 9.5
-games by home count {"0":35253,"1":2718,"2":2029} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 45000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 10.6
-games by home count {"0":40065,"1":2732,"2":2203} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 50000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 12.1
-games by home count {"0":44116,"1":3103,"2":2781} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 55000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 13.0
-games by home count {"0":49116,"1":3103,"2":2781} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 60000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 13.7
-games by home count {"0":53915,"1":3138,"2":2947} wins by jobs used {}
-wins that go round the idea: 0
---- tray guard1 seed 2 games 60000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 13.7
-games by home count {"0":53915,"1":3138,"2":2947} wins by jobs used {}
+--- tray guard1 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 2.3
+games by home count {"0":24050,"1":950} wins by jobs used {}
 wins that go round the idea: 0

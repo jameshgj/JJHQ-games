@@ -13,6 +13,8 @@ So: the stair can only be built by whoever went down on the left, the plug only 
 - Measuring helper: sweep (sweep.txt, replays rp.txt), points a to e (ae18_*.txt, misc.txt, shelfb.txt, first_w.txt),
   solver (solve.txt), own search (skip_*.txt: 60,000 a tray, no win with a job less, no win round the idea), fuzz 4 x 1000,
   0 failed. NOT FAIR found: a Build given on the shelf loses lemmings (shelfb.txt; a roof 20 above the shelf cures it).
+- Measuring helper, round 2 (new ground): sweep, a to e at 30 and 60, solver, searches (full 40,000, one job less 25,000
+  each: no win with a job less, none round the idea), fuzz 4 x 1000 (0 failed), falls (169.5 longest). Nothing found NOT FAIR.
 ## In hand
 - The shape: gen18.py, blueprint, mask, sketch; a first demo.
 ## Next
