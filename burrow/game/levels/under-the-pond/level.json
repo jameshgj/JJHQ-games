@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 17",
+    "name": "Under the Pond",
+    "title": "Critter Escape: Under the Pond",
+    "label": "Under the Pond: a cutaway of snow over soil with small lemmings",
+    "start": "The door is across the pond, and the ice hangs too low for steps. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Go down behind the burrow, where there is no ice above, and then under the pond.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 1,
+    "dig": 0,
+    "tunnel": 2,
+    "slant": 1,
+    "climb": 0,
+    "glide": 0,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.2,
+    "x": 146,
+    "y": 440,
+    "dir": 1
+  },
+  "door": {
+    "x": 442,
+    "y": 514
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 472,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 146,
+    "y": 440,
+    "flip": false
+  }
+}
