@@ -1,0 +1,70 @@
+# Five of part A's scripts (a_scripts.txt) run again by the worker chat on 1 Jan 2027, plain node, commit 1d9b303. Each block is what the script printed.
+
+===== node t16.js
+casual 12 seeds heavy@29.6+leader@47.5 heavy@29.3 heavy@29.3+leader@41.8 heavy@29.6+leader@47.2 heavy@29.6+leader@47.4 heavy@29.2 leader@41.5+leader@47.4 leader@41.6+leader@47.4 heavy@29.5+leader@47.2 - heavy@29.4 heavy@29.3+leader@47.3
+still v 0.77 - | - | -
+still v 0.6 - | leader@47.4 | -
+still v 0.45 - | leader@47.7 | heavy@29.8
+(exit 0)
+
+===== node t6.js
+60 0.0 gone | 1.0 1,false,heavy,,0 y599 | 4.8 2,true,heavy,,0 y-46 | 5.9 2,false,overtake,0,0 y-66 | 8.4 2,false,overtake,1,0 y341 | 9.6 2,false,overtake,2,0 y250 | 10.1 2,false,overtake,3,0 y182 | 10.7 2,false,overtake,3,1 y103 | 11.2 gone { heavy1: 2, scout1: 2, heavy2: 1 }
+60 overtake {"sent":8,"shots":3,"noShot":5,"leaveIn":[[3,241,229,0],[21,84,394,0]],"maxOn":0}
+60 diver {"sent":8,"shots":9,"noShot":2,"leaveIn":[[3,195,183,0],[21,210,64,0]],"maxOn":0}
+60 pass {"sent":8,"shots":10,"noShot":2,"leaveIn":[[3,239,312,0],[3,207,287,0],[3,252,287,0],[21,221,155,0],[21,211,140,0],[21,240,142,0]],"maxOn":0}
+60 snake {"sent":8,"shots":23,"noShot":2,"leaveIn":[[3,173,298,0],[3,243,265,0],[3,222,236,0],[3,157,211,0],[3,163,188,0],[21,227,150,0],[21,210,129,0],[21,182,110,0],[21,229,96,0],[21,285,84,0]],"maxOn":0}
+60 pass2 {"sent":8,"shots":11,"noShot":2,"leaveIn":[[3,214,312,0],[3,212,277,0],[21,206,154,0],[21,219,135,0]],"maxOn":0}
+60 ambush {"sent":8,"shots":18,"noShot":2,"leaveIn":[[3,195,187,0],[3,156,187,0],[3,233,187,0],[21,234,99,0],[21,203,97,0],[21,266,101,0]],"maxOn":0}
+20 0.1 gone | 1.0 1,false,heavy,,0 y597 | 4.8 2,true,heavy,,0 y-48 | 5.9 2,false,overtake,0,0 y-66 | 8.5 2,false,overtake,1,0 y354 | 9.8 2,false,overtake,2,0 y259 | 10.3 2,false,overtake,3,0 y186 | 10.9 2,false,overtake,3,1 y99 | 11.4 gone { heavy1: 2, scout1: 2, heavy2: 1 }
+20 overtake {"sent":8,"shots":3,"noShot":5,"leaveIn":[[3,239,221,0],[21,88,370,0]],"maxOn":0}
+20 diver {"sent":8,"shots":10,"noShot":2,"leaveIn":[[3,195,185,0],[21,207,67,0]],"maxOn":0}
+20 pass {"sent":8,"shots":11,"noShot":2,"leaveIn":[[3,240,321,0],[3,207,295,0],[3,253,295,0],[21,221,155,0],[21,211,140,0],[21,240,142,0]],"maxOn":0}
+20 snake {"sent":8,"shots":24,"noShot":2,"leaveIn":[[3,173,306,0],[3,244,272,0],[3,222,242,0],[3,156,217,0],[3,163,193,0],[21,226,150,0],[21,207,129,0],[21,182,109,0],[21,232,96,0],[21,286,84,0]],"maxOn":0}
+20 pass2 {"sent":8,"shots":11,"noShot":2,"leaveIn":[[3,214,321,0],[3,212,285,0],[21,206,154,0],[21,219,135,0]],"maxOn":0}
+20 ambush {"sent":8,"shots":18,"noShot":2,"leaveIn":[[3,195,191,0],[3,155,191,0],[3,234,191,0],[21,234,99,0],[21,203,97,0],[21,266,101,0]],"maxOn":0}
+(exit 0)
+
+===== node t9.js
+v 0.86 shots a flight 55 bolt hits 17 rams 7 play 
+v 0.77 shots a flight 55.5 bolt hits 17 rams 7 play 
+v 0.65 shots a flight 34 bolt hits 15 rams 7 play 
+v 0.5 shots a flight 28 bolt hits 14 rams 7 play 
+v 0.4 shots a flight 28 bolt hits 16 rams 6 play 
+(exit 0)
+
+===== node t12.js
+19.333333333333517 leader born 17.200000000000305 flight of 3 cap H q0 8 place 0
+(exit 0)
+
+===== node t7.js
+60 v 0.86 heavy:1 [250,-15,-4]  flip1:1 [251,-16,11]  flip2:1 [251,-15,0]
+60 v 0.77 heavy:1 [250,1,-4]  flip1:1 [251,1,11]  flip2:1 [251,0,0]
+60 v 0.7 heavy:0 [250,16,-4]  flip1:0 [251,16,11]  flip2:0 [251,15,0]
+60 v 0.62 heavy:0 [250,37,-4]  flip1:0 [251,36,11]  flip2:0 [251,34,0]
+60 v 0.5 heavy:0 [250,76,-4]  flip1:0 [251,74,11]  flip2:0 null
+60 v 0.4 heavy:0 [250,119,-4]  flip1:0 [251,115,11]  flip2:0 null
+30 v 0.86 heavy:1 [251,-15,-5]  flip1:1 [253,-15,10]  flip2:1 [253,-15,0]
+30 v 0.77 heavy:1 [251,1,-5]  flip1:1 [253,0,10]  flip2:1 [253,0,0]
+30 v 0.7 heavy:1 [251,16,-5]  flip1:0 [253,16,10]  flip2:0 [253,15,0]
+30 v 0.62 heavy:0 [251,37,-5]  flip1:0 [253,36,10]  flip2:0 [253,34,0]
+30 v 0.5 heavy:0 [251,76,-5]  flip1:0 [253,74,10]  flip2:0 null
+30 v 0.4 heavy:0 [251,119,-5]  flip1:0 [253,115,10]  flip2:0 null
+20 v 0.86 heavy:1 [259,-15,-5]  flip1:1 [261,-15,10]  flip2:1 [261,-15,0]
+20 v 0.77 heavy:1 [259,1,-5]  flip1:1 [261,0,10]  flip2:1 [261,0,0]
+20 v 0.7 heavy:1 [259,16,-5]  flip1:1 [261,16,10]  flip2:1 [261,15,0]
+20 v 0.62 heavy:0 [259,37,-5]  flip1:0 [261,36,10]  flip2:0 [261,34,0]
+20 v 0.5 heavy:0 [259,76,-5]  flip1:0 [261,74,10]  flip2:0 null
+20 v 0.4 heavy:0 [259,119,-5]  flip1:0 [261,115,10]  flip2:0 null
+(exit 0)
+
+===== the worker's own probe (not one of part A's scripts): why t6.js counts craft as gone inside the picture ("leaveIn") at starts 3 and 21
+# With the guns held off, as t6.js holds them, the still ship is lost nose-first on a standing rock there, and the end card empties the lists: no craft fades.
+# At starts 14 and 30 with the guns held off, none goes inside the picture.  With the guns firing, the ones that go are shot down.
+guns held off, as in t6.js | start 3 | craft gone inside the picture: 8 first at 5.67 | loop ended at 5.67 mode end alive false | You flew nose-first into the standing rock.
+guns held off, as in t6.js | start 14 | craft gone inside the picture: 0 first at null | loop ended at 22.52 mode play alive false | You flew nose-first into the standing rock.
+guns held off, as in t6.js | start 21 | craft gone inside the picture: 41 first at 22.85 | loop ended at 22.85 mode end alive false | You flew nose-first into the standing rock.
+guns held off, as in t6.js | start 30 | craft gone inside the picture: 0 first at null | loop ended at 38.52 mode play alive true | 
+guns firing | start 3 | craft gone inside the picture: 8 first at 5.67 | loop ended at 5.67 mode end alive false | You flew nose-first into the standing rock.
+guns firing | start 14 | craft gone inside the picture: 10 first at 15.25 | loop ended at 22.52 mode play alive true | 
+guns firing | start 21 | craft gone inside the picture: 41 first at 22.85 | loop ended at 22.85 mode end alive false | You flew nose-first into the standing rock.
+guns firing | start 30 | craft gone inside the picture: 10 first at 31.3 | loop ended at 38.52 mode play alive true | 

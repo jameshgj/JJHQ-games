@@ -1,0 +1,4 @@
+FAIL TB9 393x852 heavy: three announced passes (down, up from behind with a flip, down), two scouts beside it on the first {"marks":[{"edge":"top","t":0.02,"q":17},{"edge":"bottom","t":4.8,"u":21}],"apps":[{"t":1.02,"pass":1,"X":339,"Y":1,"edge":"top"},{"t":6.1,"pass":2,"X":328,"Y":839,"edge":"bottom"}],"scouts":2,"flip":true,"fired":3,"gone":true,"secs":11.2}
+# TB9heavy 393x852: 4 s
+PASS TF7 - no page error and no console error over the whole run {"errors":0,"first":[]}
+# 1 passed, 1 failed, 0 skipped
