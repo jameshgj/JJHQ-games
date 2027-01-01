@@ -42,7 +42,7 @@ without them: no result changed. The ground is final and I did not touch it.
   Level 8, 11 on Level 9, listed by `handoff/critter-escape-pictures-8-9-fit.py`).
 
 ## What did not read right, and what I did about it
-I rendered each level in full three times, and small or cropped some fifteen times. In the order of the faults:
+I rendered each level in full three times (and once more in the plain standard), and small or cropped sixteen times. The faults:
 1. **Level 9's pools were nearly black** (the tool puts dark ice behind water cut in ice). `--murk 0.7`: the water is cloudy where it is cut, light near
    the surface and dark at the bottom, with slanting light, ripples and a waterline. My first try, a plain cloudy green, looked like a chalkboard.
 2. **The deadly drops looked like safe caves.** My own fade was too weak on Level 8 (the first checker and the Level 7 chat both measured it).
@@ -104,7 +104,8 @@ What is still not quite right, and left:
 - The `add_repo` tool is not in this chat's tools. The repository was already attached with push access, so I cloned it as told and went on.
 - Commit messages carry no link to this chat, and no pull request was opened: the repository is public, and `WORKERS.md` says the lead fetches the branch.
 - "At most 400 KB" read as 400,000 bytes, as the Level 6 chat did.
-- The pictures in the level folders are the ones that pass the brief's list, not the plain standard, although the brief says "do not invent another". Outside the
-  pools, the drops, Level 9's door, its scratch and Level 8's door cave they are the standard's picture. The plain standard lies complete beside them.
+- The pictures in the level folders are the ones that pass the brief's list, not the plain standard, although the brief says "do not invent another". They ARE the
+  standard's pictures outside the drops, the pools, the two doors' caves and a few small spots of light in Level 9's caves: measured against the plain standard
+  renders, the rest differs by 0.15 (Level 8) and 0.31 (Level 9) of 255 on average. The plain standard lies complete beside them.
 - I worked with a patched copy of the render tool outside the game folder; the tool itself is not my file and is untouched.
 - Files beyond the brief's list, all in my own folders: the comparison sheet, the page shots, the plain standard pictures, the patches and the fit script.
