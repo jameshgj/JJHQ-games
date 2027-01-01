@@ -1260,7 +1260,7 @@ const standTop=(x,s)=>blockTop(x,s,false,ROCKS.stand)+relief(x,s);
 // half the ship's width on the picture when its middle is at x, y
 function topHalf(O,x,y){ const z=topZ(y),X=camPt(x,y,z).X;let m=0;for(const p of O)m=Math.max(m,Math.abs(camPt(x+p[1],y+p[2],z+p[3]).X-X));return m; }
 // the limits of the box (TF3) for a ship seen at Y
-function topBoxX(O,X,Y){ const q=topRay(X,Y),m=TOP.side*W+topHalf(O,q[0],q[1]);return [m,W-m]; }
+function topBoxX(O,X,Y){ const q=topRay(X,Y),m=(TOP.side+.001)*W+topHalf(O,q[0],q[1]);return [m,W-m]; }
 const topBoxY=()=>[TOP.top*H,H-TOP.foot*W/390];
 // may rock put the ship there?  Whole, inside the sides of the picture, and not below the box
 function topIn(O,x,y){ const X=camPt(x,y,topZ(y)),m=TOP.side*W+topHalf(O,x,y);return X.X>=m-.5&&X.X<=W-m+.5&&X.Y<=topBoxY()[1]+.5; }
@@ -1307,7 +1307,9 @@ function topMove(dt,O){ const h=G.hero,tp=G.tp;let [x,y]=topHold(O);
   if(!h.alive){h.x=x;h.y=y;h.z=topZ(y);return;}
   const px=h.pxX||0,py=h.pxY||0;h.pxX=h.pxY=0;const at=camPt(x,y,topZ(y));let X=at.X,Y=at.Y,into=0,hit=null;
   // the box (TF3): the thumb cannot take the ship out of it; rock can, and then it is eased back in, 4 px a frame at 60
-  const ease=Math.min(G.room,Math.min(4,240*dt)*W/390),in1=(v,d,a,b)=>clamp(v+d,v<a?Math.min(a,v+ease):a,v>b?Math.max(b,v-ease):b),by=topBoxY(),ty=in1(Y,py,by[0],by[1]),bx=topBoxX(O,X,ty),tx=in1(X,px,bx[0],bx[1]);
+  const ease=Math.min(G.room,Math.min(4,240*dt)*W/390),in1=(v,d,a,b)=>clamp(v+d,v<a?Math.min(a,v+ease):a,v>b?Math.max(b,v-ease):b),by=topBoxY(),ty=in1(Y,py,by[0],by[1]),bx=topBoxX(O,X,ty),was=topBoxX(O,X,Y);
+  // the ship grows on the picture as it comes down: a side limit that it was inside holds it on the row where the step ends, at once (only a ship that rock put outside is eased back)
+  const tx=X>=was[0]-.6&&X<=was[1]+.6?clamp(X+px,bx[0],bx[1]):in1(X,px,bx[0],bx[1]);
   const dX=tx-X,dY=ty-Y,n=Math.min(400,Math.ceil(Math.max(Math.abs(dX),Math.abs(dY))/3));
   // (the wall ahead slides a ship whose thumb is moving it up or down; a still one only topHold moves, and gently)
   if(Math.abs(dX)>1e-6||Math.abs(dY)>1e-6){ for(let i=0;i<n;i++){
