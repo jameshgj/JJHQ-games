@@ -9,7 +9,7 @@ const [mode, games = '2000', seed = '1'] = process.argv.slice(2);
 const rnd = R.createRandom(+seed * 7919 + mode.charCodeAt(0));
 const YF = level.door.y, count = {};
 const int = (n) => Math.floor(rnd() * n), pick = (a) => a[int(a.length)];
-let best = 0;
+let best = 0, deep = 0;               // deep: games in which eight or more came down to the last room
 for (let g = 0; g < +games; g++) {
   const s = R.createGame(level, cells), plan = [], told = [];
   const pool = ['build', 'build', 'dig', 'dig', 'slant', 'tunnel', ...(mode === 'B' ? ['guard'] : [])];
@@ -41,6 +41,7 @@ for (let g = 0; g < +games; g++) {
     R.step(s, F);
   }
   count[s.home] = (count[s.home] ?? 0) + 1;
+  if (s.home + s.lems.filter((b) => b.alive && b.y > YF - 40).length >= 8) deep++;
   if (s.home > 1 || s.home > best) { best = Math.max(best, s.home); console.log('home ' + s.home + ' lost ' + s.lost + ' game ' + g + ': ' + told.join(', ')); }
 }
-console.log('mode ' + mode + ', seed ' + seed + ', games ' + games + ', by number home: ' + Object.entries(count).map((e) => e.join(':')).join(' '));
+console.log('mode ' + mode + ', seed ' + seed + ', games ' + games + ', eight or more in the last room in ' + deep + ', by number home: ' + Object.entries(count).map((e) => e.join(':')).join(' '));

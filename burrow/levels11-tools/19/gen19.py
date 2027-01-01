@@ -29,7 +29,8 @@ P = dict(
                           # bite; a thicker one is met by the ice beside the snow, and the Slant is lost), its left end, its mouth
     way=36,               # how high it is
     md=64, mw=12,         # the drop at its mouth, and how wide
-    door=84, dx0=36, slab=12,
+    door=80, dx0=52, dx1=100, slab=12,   # the door and its niche; from the niche to the mouth the way is low: a spare Build there would turn
+                          # the band back from the door, towards the hollow
     HX=336, HW=80, hd=60, # the hollow
     every=1.5, first=0.6, top=196,
     guard=1, dig=2, tunnel=2, slant=1, glide=1, build=2,
@@ -68,7 +69,7 @@ shapes = [
     poly("ice", [[E + 2, S2 + thick - 12], [E - 50, S2 + thick - 16], [GO + 12, F0 - 78], [GO - 16, F0 - 62], [GO - 16, F0 + 8], [E + 2, F0 + 8]], False),
     poly("air", [[E + 4, S2 + thick], [E - 44, S2 + thick], [GO + 24, F0 - 62], [GO, F0 - 50], [GO, F0], [E + 4, F0]], False),
     poly("air", [[cx0, S1 - up - ch + 12], [cx0 + 14, S1 - up - ch], [cx1 - 10, S1 - up - ch], [cx1, S1 - up - ch + 10], [cx1, S1 - up], [cx0, S1 - up]], False),
-    poly("air", [[dx0, YC + slab + 12], [dx0 + 14, YC + slab], [XM, YC + slab], [XM, YF], [dx0, YF]], False),
+    poly("air", [[dx0, YF - 40], [dx0 + 14, YF - 53], [dx1 - 14, YF - 53], [dx1, YF - 40], [dx1, YF], [dx0, YF]], False),
     # the rock on the right, down to the bed of the picture
     poly("stone", [[X + 2, top + 34], [X + 44, top + 14], [480, top + 22], [480, 1040], [E + 30, 1040], [E + 44, C + 210], [E - 20, C + 110], [E - 8, C + 24], [E + n1 + 5, C - h1 + 9], [X + 6, yt + 8], [X + 6, yt - 20], [X + 2, yt - 40]], False),
 
@@ -119,10 +120,14 @@ shapes = [
     rect("ice", XM + mw, F0 + 8, XM + mw + 12, YF - gap),
     rect("air", XM, YC - 1, XM + mw, YF),
     rect("stone", dx0 - 12, YF, HX, YF + 14),
-    poly("stone", [[dx0 - 12, YF + 14], [dx0 - 12, YC + slab + 22], [dx0 - 4, YC + slab + 2], [dx0 + 8, YC + slab + 2], [dx0 + 8, YF + 14]]),
-    rect("air", dx0 + 8, YF - 32, XM + mw, YF),
+    rect("stone", dx0 - 12, YF - 34, dx0, YF),
+    rect("stone", dx1, YF - gap - 12, XM, YF - gap),
+    rect("air", dx0, YF - 32, dx1, YF),
+    rect("air", dx1 - 1, YF - gap, XM + mw, YF),
+    rough("stone", dx1, XM, YF - gap),
     rect("stone", XM + mw, YF - gap - 12, HX + HW + 12, YF - gap),
     rect("stone", HX - 12, YF, HX + HW + 12, YH + 14),
+    rect("stone", HX + HW, YF - gap - 12, HX + HW + 12, YH + 14),
     rect("air", XM + mw, YF - gap, HX + HW, YF),
     rect("air", HX, YF - gap, HX + HW, YH),
     rough("stone", XM + mw, HX + HW, YF - gap),
@@ -145,8 +150,8 @@ bp = {
         {"text": "Slant down through the snow in the gallery's floor.", "at": [(Z0 + Z1) // 2, F0 - 40]},
         {"text": "The scout stands guard before the hollow.", "at": [XM + 70, YF - 36]},
         {"text": "Tunnel out of the pit. Everyone lands on the steps.", "at": [XS - 24, S1 + 50]},
-        {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 40, YF - 30]}],
-    "labels": {"stone": [440, YH + 40], "snow": [110, 440], "ice": [232, F0 + 34], "soil": [150, YF + 220]},
+        {"text": "They turn back to the door. Send the guard home last.", "at": [XM - 60, YF - 36]}],
+    "labels": {"stone": [440, YH + 40], "snow": [110, 440], "ice": [196, F0 - 66], "soil": [150, YF + 220]},
     "shapes": shapes,
 }
 os.makedirs(sys.argv[1], exist_ok=True)
