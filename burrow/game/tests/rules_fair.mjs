@@ -1896,6 +1896,46 @@ for (const dir of [1, -1]) {
       check(through(r, got) && got.y === 96, 'R3 heading ' + dir + ': a stair low over the ground: to the wall, and through, the stair whole: ' + told('', got));
     }
   }
+  // the level's side close behind the wall: no way through it, so it is refused as the edge, from the stair and on the way to
+  // it, and no twig is laid; a tunnel's reach and one more of wall is a wall like any other. Off a stair it is as it was
+  const atSide = (thick, crack) => (dir) => {
+    const s = empty(), w = s.level.size.w, x = dir > 0 ? w - thick - 128 - crack : thick + 128 + crack;
+    laid(s, x, dir);
+    const cols = [];
+    s.grid.stair.forEach((v, c) => { if (v) cols.push(c % w); });
+    const end = dir > 0 ? Math.max(...cols) : Math.min(...cols), face = dir > 0 ? w - thick : thick - 1;
+    box(s, dir > 0 ? face : 0, 0, dir > 0 ? w : face + 1, 100, 1);
+    return {s, x, end, empty: Math.abs(face - end) - 1};
+  };
+  for (const dir of [1, -1]) {
+    for (const [thick, takes] of [[6, false], [14, false], [24, false], [25, true], [40, true]]) for (const crack of [2, 9]) {
+      const bad = [];
+      for (const d of [-20, 10, 60, 110, 124]) {
+        const {s, x} = atSide(thick, crack)(dir), b = put(s, x - dir * 25, dir);
+        until(s, () => (b.x - x) * dir >= d, 20);
+        const n = s.counts.tunnel, was = solidSum(s), ok = give(s, b, 'tunnel');
+        if (takes ? !ok || s.counts.tunnel !== n - 1 : ok || s.refusal.code !== 'edge' || s.counts.tunnel !== n || solidSum(s) !== was) bad.push(d + ':' + (ok ? 'taken' : s.refusal.code));
+      }
+      check(!bad.length, 'R3 heading ' + dir + ', a stair to a wall ' + thick + ' thick at the level\'s side, ' + crack + ' short of it: ' + (takes ? 'taken' : 'refused as the edge and kept') + ', wrong at ' + bad.join(' '));
+    }
+    const s = empty(), b = put(s, dir > 0 ? 270 : 50, dir), n = s.counts.tunnel;
+    box(s, dir > 0 ? 300 : 0, 0, dir > 0 ? 320 : 20, 100, 1);
+    check(give(s, b, 'tunnel') === true && s.counts.tunnel === n - 1, 'R3 heading ' + dir + ': off a stair a wall at the level\'s side is taken as it was');
+  }
+  {   // Level 9: a second Build and a Tunnel on it close the deadly shaft at the picture's edge, and nobody need stand guard
+    const {level, cells: map} = read('long-way-round');
+    for (const [x, y] of [[55.5, 369], [64.5, 360]]) {
+      const s = createGame({...level, jobs: {...level.jobs, tunnel: 9, build: 9}}, map);
+      while (!s.lems[0]) step(s, DT);
+      s.spawned = level.total; s.home = level.need;
+      const b = s.lems[0];
+      Object.assign(b, {x, y, dir: -1, turn: 0, land: 0});
+      give(s, b, 'build');
+      until(s, () => b.state !== 'build', 40);
+      const n = s.counts.tunnel, was = solidSum(s), ok = give(s, b, 'tunnel');
+      check(!ok && s.refusal.code === 'edge' && s.counts.tunnel === n && solidSum(s) === was, 'R3 Level 9, a stair built left over the shaft from ' + x + ': refused as the edge and kept, got ' + (ok ? 'taken' : s.refusal.code));
+    }
+  }
   // ice at hand, and only a lump of snow hanging in front of it, over the heads of those who walk beneath: refused as hard, not
   // spent on the lump. Off a stair it is taken, as it always was (snow in front of ice: something comes away)
   for (const dir of [1, -1]) for (const onStair of [true, false]) {
@@ -1954,7 +1994,7 @@ for (const dir of [1, -1]) {
   // real places on First Snow, Level 9 and Level 10: build from there, give a Tunnel at the top. Deadly: walking off that
   // stair's end was death.
   for (const [name, x, y, dir, deadly] of [['level1', 91.5, 593, 1, true], ['level1', 103.5, 691, 1, true], ['level1', 151.5, 539, -1, true],
-    ['level1', 244.5, 514, -1, true], ['long-way-round', 55.5, 369, -1, true], ['long-way-round', 64.5, 360, -1, true], ['long-way-round', 283.5, 343, -1, true],
+    ['level1', 244.5, 514, -1, true], ['long-way-round', 283.5, 343, -1, true],
     ['long-way-round', 295.5, 344, -1, true], ['home-before-dark', 178.5, 443, -1], ['home-before-dark', 151.5, 574, 1], ['home-before-dark', 241.5, 579, -1],
     ['home-before-dark', 373.5, 723, 1]]) {
     const {level, cells: map} = read(name);
