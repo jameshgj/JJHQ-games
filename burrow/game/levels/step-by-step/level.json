@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 13",
+    "name": "Step by Step",
+    "title": "Critter Escape: Step by Step",
+    "label": "Step by Step: a cutaway of snow over soil with small lemmings",
+    "start": "The door is high up on a rock, and a deep hole lies the other way. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "One stair is not high enough. Begin the next one near the top of the first.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 1,
+    "dig": 0,
+    "tunnel": 0,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 3
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.2,
+    "x": 250,
+    "y": 520,
+    "dir": 1
+  },
+  "door": {
+    "x": 36,
+    "y": 452
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 410,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 250,
+    "y": 520,
+    "flip": false
+  }
+}

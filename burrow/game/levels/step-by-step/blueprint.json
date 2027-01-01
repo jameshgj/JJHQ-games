@@ -1,0 +1,346 @@
+{
+ "name": "Step by Step",
+ "kicker": "Level 13",
+ "start": "The door is high up on a rock, and a deep hole lies the other way. Eight must get home. Try for all ten.",
+ "allHome": "All ten are home.",
+ "lostHint": "One stair is not high enough. Begin the next one near the top of the first.",
+ "total": 10,
+ "need": 8,
+ "jobs": {
+  "guard": 1,
+  "build": 3
+ },
+ "spawn": {
+  "x": 250,
+  "y": 520,
+  "dir": 1,
+  "first": 0.6,
+  "every": 1.2
+ },
+ "door": {
+  "x": 36,
+  "y": 452
+ },
+ "teaches": "A stair can be begun on top of another stair.",
+ "solution": [
+  {
+   "text": "Guard the deep hole at the end of the passage.",
+   "at": [
+    386,
+    502
+   ]
+  },
+  {
+   "text": "They turn back. Build as one comes out of the passage.",
+   "at": [
+    206,
+    500
+   ]
+  },
+  {
+   "text": "Build again when one is near the top of that stair.",
+   "at": [
+    150,
+    454
+   ]
+  },
+  {
+   "text": "Everyone climbs to the door. Send the guard home last.",
+   "at": [
+    96,
+    416
+   ]
+  }
+ ],
+ "labels": {
+  "stone": [
+   240,
+   1008
+  ],
+  "soil": [
+   250,
+   700
+  ],
+  "snow": [
+   330,
+   410
+  ]
+ },
+ "shapes": [
+  {
+   "mat": "snow",
+   "band": [
+    0,
+    480
+   ],
+   "top": 292,
+   "bottom": 760
+  },
+  {
+   "mat": "soil",
+   "band": [
+    0,
+    480
+   ],
+   "top": 650,
+   "bottom": 1040,
+   "wobble": [
+    7,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "band": [
+    0,
+    480
+   ],
+   "top": 975,
+   "bottom": 1040,
+   "wobble": [
+    8,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "stones": [
+    [
+     150,
+     746,
+     48,
+     30
+    ],
+    [
+     286,
+     810,
+     60,
+     38
+    ],
+    [
+     356,
+     710,
+     34,
+     24
+    ],
+    [
+     214,
+     892,
+     42,
+     26
+    ]
+   ]
+  },
+  {
+   "mat": "stone",
+   "poly": [
+    [
+     0,
+     510
+    ],
+    [
+     68,
+     510
+    ],
+    [
+     78,
+     572
+    ],
+    [
+     66,
+     616
+    ],
+    [
+     84,
+     670
+    ],
+    [
+     60,
+     734
+    ],
+    [
+     0,
+     756
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     14,
+     404
+    ],
+    [
+     34,
+     378
+    ],
+    [
+     230,
+     378
+    ],
+    [
+     248,
+     394
+    ],
+    [
+     252,
+     418
+    ],
+    [
+     252,
+     520
+    ],
+    [
+     14,
+     520
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "rect": [
+    222,
+    485,
+    470,
+    520
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    430,
+    485,
+    470,
+    810
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    70,
+    486,
+    252,
+    520
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    70,
+    520,
+    430,
+    554
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    252,
+    455,
+    470,
+    485
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "poly": [
+    [
+     0,
+     358
+    ],
+    [
+     74,
+     358
+    ],
+    [
+     74,
+     414
+    ],
+    [
+     66,
+     426
+    ],
+    [
+     0,
+     426
+    ]
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    70,
+    438,
+    96,
+    520
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    14,
+    426,
+    70,
+    520
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    14,
+    414,
+    50,
+    452
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "poly": [
+    [
+     0,
+     452
+    ],
+    [
+     44,
+     452
+    ],
+    [
+     60,
+     465
+    ],
+    [
+     60,
+     473
+    ],
+    [
+     70,
+     473
+    ],
+    [
+     70,
+     542
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "crisp": true
+  }
+ ],
+ "burrow": {
+  "x": 250,
+  "y": 520,
+  "flip": false
+ }
+}
