@@ -525,7 +525,7 @@ for (const dir of [1, -1]) {
     laid(s, 100, 1);
     const w = put(s, 70), before = stairCells(s), n = s.counts[job];
     until(s, () => w.x >= 150, 10);
-    check(w.y < 92 && give(s, w, job) === false && s.refusal.code === 'nothing' && s.counts[job] === n,
+    check(w.y < 92 && give(s, w, job) === false && s.refusal.code === (job === 'tunnel' ? 'noWall' : 'nothing') && s.counts[job] === n,
       'R2 ' + job + ' is refused high on a stair, y ' + w.y);
     run(s, 3);
     check(stairCells(s) === before, 'R2 ' + job + ' leaves the stair whole (' + before + ' -> ' + stairCells(s) + ')');
@@ -1518,8 +1518,8 @@ for (const dir of [1, -1]) {
     const n = s.counts[job], was = stairCells(s), before = JSON.stringify(w);
     s.job = job;
     const ok = give(s, w, job);
-    // heading down and back, a tunnel has only air in front of it: there the older line is the true one
-    const code = job === 'tunnel' && dir < 0 ? 'noWall' : 'nothing';
+    // refused on a stair over nothing, a Tunnel says R3's line, whichever way it heads (settled in TAPS 2.7)
+    const code = job === 'tunnel' ? 'noWall' : 'nothing';
     check(!ok && s.refusal.code === code && s.refusal.text === REFUSAL[code] && s.counts[job] === n && s.job === job &&
       JSON.stringify(w) === before, what + ': refused and kept, got ' + (ok ? 'taken' : s.refusal.code));
     until(s, () => f.x > 260 && f.state === 'walk', 30);
@@ -1890,13 +1890,13 @@ for (const dir of [1, -1]) {
     check(!bad.length, 'R3 heading ' + dir + ', ' + what + ': ' + bad.length + ' of ' + all.length + ' wrong, ' + bad.slice(0, 3).join(' | '));
   };
   const taken = (r, b) => { const got = bore(r, b); return through(r, got) || told('', got); };
-  // are there stair pieces in the very first bite of a tunnel begun by `b` as it stands (the 7 units ahead, over its feet)?
+  // are there stair pieces within `far` ahead of a tunnel begun by `b` as it stands, over its feet?
   const piecesAhead = (s, b, far) => cells(s, (i, j, c) => s.grid.stair[c] && i >= Math.floor(Math.min(b.x, b.x + b.dir * far)) &&
     i <= Math.floor(Math.max(b.x, b.x + b.dir * far)) && j >= b.y - 21 && j < b.y) > 0;
-  // refused as `code` and nothing changed; where that is "no wall", R1's line stands for stair pieces right ahead: on a stair
-  // in the very first bite, off one (as it was) within the second's work that a bite looks on to
+  // refused as `code` and nothing changed; where that is "no wall", R1's line stands for one on the ground with stair pieces
+  // alone within the second's work that a bite looks on to
   const kept = (code) => (r, b) => {
-    const was = asItWas(r.s, b), want = code === 'noWall' && piecesAhead(r.s, b, isStair(r.s, b.x, b.y + 0.5) ? 7.18 : 16.18) ? 'nothing' : code;
+    const was = asItWas(r.s, b), want = code === 'noWall' && !isStair(r.s, b.x, b.y + 0.5) && piecesAhead(r.s, b, 16.18) ? 'nothing' : code;
     const ok = give(r.s, b, 'tunnel');
     return !ok && r.s.refusal.code === want && asItWas(r.s, b) === was ? true : ok ? 'taken' : r.s.refusal.code + ' not ' + want;
   };
