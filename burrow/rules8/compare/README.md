@@ -1,19 +1,20 @@
-# burrow/rules8/compare: four rule sets side by side, on today's levels (31 Dec 2026, 18:05 to 19:20)
+# burrow/rules8/compare: rule sets side by side, on today's levels (31 Dec 2026, 18:05 to 19:20)
 
 Why this is here: row R8 was dropped at 12:52 and given to R8b while this chat worked on. When the chat saw that
 (18:05) it measured its own finished rules against R8b's with the probes its three checkers had written. The handoff
 note (`handoff/critter-escape-rules-8.md`, "Beside R8b") has the table and what it means. Nothing of the lead's or of
 R8b's was changed: everything ran in scratch copies on the worker's machine.
 
-## The four rule sets
-Each is a full copy of the game as it is on `studio` at 724ef67 (today's levels, the same in all four), with only
+## The rule sets
+Each is a full copy of the game as it is on `studio` at 724ef67 (today's levels, the same in all of them), with only
 `engine/rules.js` (and for `r8b` and `mine` the two test files) swapped:
 
 | name | rules |
 |---|---|
 | `morning` | `studio` at 1080068 (before any of today's rules changes) |
 | `now` | `studio` at 724ef67 (R8b's changes 1 to 3) |
-| `r8b` | `work/critter-escape-rules-8b` at 0cf4507 (R8b's five changes) |
+| `r8b` | `work/critter-escape-rules-8b` at 0cf4507, 17:26 (R8b's five changes) |
+| `r8b2` | the same branch at fc99fb9, 18:56 (two more: from a stair no Tunnel into a wall with the level's side within 24 behind it; the words of a refusal on a stair). Its whole game folder was taken from that branch. Run on it: the ten solutions, the stair table, the first finder's probe, the Level 8 try, `B.mjs`, `fol.mjs`, `P.mjs`, `M.mjs`, its own `rules_fair` (753 passed). Not run on it: the sweeps, the cross-runs of `rules_fair`, the fuzz and the count inside the engine. |
 | `mine` | this branch (`burrow/game/`) |
 
 They stood in `/home/claude/work/out/rules8/cmp/<name>/critter`. To make them again:
@@ -47,9 +48,10 @@ commands below say `SET=`. `probes/lib.mjs` and `probes/third/rc/lib.mjs` hold t
 - One job's checks on the other's rules: `results/fair_mine_on_now.txt`, `fair_mine_on_r8b.txt`, `fair_r8b_on_mine.txt`,
   `fair_now_on_mine.txt` (only failures are printed), grouped in `results/fair_groups_*.txt`. Many of this chat's
   checks look at things only its own rules have (`b.aim.sill`, the exact words of a line): a failure there is a
-  difference, not a fault. `tests/probe_P.mjs` in each copy was this chat's test file with one line added that prints
-  the outcome of section P (a guard or builder in the way): R8b's rules: 8 given back, 12 bored 400 cells or more, no
-  sliver.
+  difference, not a fault. `probe_P.py` makes a copy of this chat's test file with one line added that prints the
+  OUTCOME of its section P (a guard or builder in the way of a lemming walking up a stair to tunnel, 20 made cases):
+  `results/probe_P_<name>.txt`. R8b's rules (17:26): 8 given back, 12 bored 400 cells or more, no sliver; mine: 20
+  given back; this morning's and `studio`'s: 20 refused.
 - This chat's fuzz check on R8b's rules, seed 17, 1000 games a level: `results/fuzz_mycheck_on_r8b/`. It fails 0, 2, 3
   and 29 games (stand-guard, long-way-round, home-before-dark, two-ways-down), all "a spent Dig, Tunnel or Slant removed
   no ground", and every one is the CHECK's fault on those rules: it knows a job given back by the words "given back",

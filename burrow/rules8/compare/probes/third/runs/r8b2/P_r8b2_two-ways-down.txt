@@ -1,0 +1,5 @@
+two-ways-down tries 500 seed 9
+this morning {"stopped by edge 190+":55,"refused nothing":95,"refused hard":48,"bored 400+":19,"refused noWall":251,"refused edge":16,"stopped by hard 190+":10,"stopped by hard <190":2,"SLIVER":4}
+snap3        {"stopped by edge 190+":77,"refused noWall":299,"refused hard":50,"bored 400+":25,"refused edge":28,"stopped by hard 190+":13,"refused nothing":7,"stopped by hard <190":1}
+refused by getsIn alone; forced result {}
+   stopped by hard <190 1

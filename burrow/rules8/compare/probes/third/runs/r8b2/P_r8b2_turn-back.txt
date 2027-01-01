@@ -1,0 +1,4 @@
+turn-back tries 500 seed 9
+this morning {"bored 400+":7,"refused noWall":235,"stopped by edge 190+":136,"refused nothing":70,"refused hard":12,"refused edge":13,"stopped by hard 190+":16,"SLIVER":11}
+snap3        {"bored 400+":12,"refused noWall":278,"stopped by edge 190+":158,"refused edge":19,"refused hard":11,"stopped by hard 190+":19,"refused nothing":3}
+refused by getsIn alone; forced result {}

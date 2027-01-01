@@ -1,0 +1,4 @@
+up-and-over tries 500 seed 9
+this morning {"refused nothing":101,"refused noWall":337,"refused edge":23,"stopped by edge 190+":20,"refused hard":18,"SLIVER":1}
+snap3        {"refused noWall":404,"refused edge":43,"stopped by edge 190+":27,"refused hard":17,"refused nothing":9}
+refused by getsIn alone; forced result {}

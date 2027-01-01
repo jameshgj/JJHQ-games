@@ -1,0 +1,11 @@
+7.90 demo dig1 to lemming 0 at 225.7,299.0
+12.97 moved tunnel to lemming 1 at 225.5,356 taken, state tunnel tunnels left 1
+13.00 lemming 1 is now tunnel at 225.8,356.0, ground gone since the give 14, tunnels left 1
+20.27 demo dig2 to lemming 3 at 114.9,443.0
+28.50 lemming 1 is now walk at 365.5,356.0, ground gone since the give 4025, tunnels left 1
+28.87 lemming 1 is now fall at 374.1,360.5, ground gone since the give 4025, tunnels left 1
+29.23 lemming 1 is now walk at 374.1,415.0, ground gone since the give 4025, tunnels left 1
+29.53 lemming 1 is now fall at 376.1,418.0, ground gone since the give 4025, tunnels left 1
+31.20 LOST fall at 376,664
+31.20 lemming 1 is now dead at 376.1,664.0, ground gone since the give 4025, tunnels left 1
+end: t 57.3 home 0 lost 1 stuck true counts {"guard":0,"dig":2,"tunnel":1,"slant":0,"climb":0,"glide":2,"build":0}

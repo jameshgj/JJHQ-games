@@ -23,52 +23,61 @@ what was changed after 17:05, and my `rules_fair.mjs` would pass on them all the
 I made four copies of the game as it is on `studio` at 724ef67 (today's levels), differing only in the rules: this
 morning's, `studio` now (R8b's 1 to 3), R8b's tip (its five changes), mine. A Sonnet helper and I ran the probes my three
 checkers had written on all four. Nothing of yours or R8b's was touched. Scripts, outputs and how to run them on any
-other `rules.js`: `burrow/rules8/compare/` (its `README.md`).
+other `rules.js`: `burrow/rules8/compare/` (its `README.md`). "`studio` now" is 724ef67 throughout.
 
-| today's levels | this morning | `studio` now | R8b tip | mine |
-|---|---|---|---|---|
-| The ten solutions | ten home | the same | the same | the same (all times equal; Level 10 now 103.204) |
-| Stair table, 970 places: full tunnel | 119 | 125 | 970 | 970 |
-| the same: spent on a sliver | 6 | 0 | 0 | 0 |
-| the same: followers through, of 120 | 15 | 25 | 120 | 120 |
-| First finder's probe, 201 tries: right / refused / sliver | 26 / 161 / 14 | 40 / 161 / 0 | 201 / 0 / 0 | 201 / 0 / 0 |
-| Real levels, 7,100 random tries: spent on a sliver | 33 | 4 | 0 | 0 |
-| the same: bored 400 cells or more | 128 | 133 | 168 | 157 |
-| the same: refused | 5,572 | 5,571 | 5,305 | 5,435 |
-| Stairs of First Snow, 700 gives: bored through / refused with a wall in reach | 170 / 3 | 170 / 3 | 172 / 0 | 172 / 1 |
-| Stairs of Level 9, 700 gives: the same | 83 / 11 | 84 / 11 | 94 / 2 | 84 / 11 |
-| Stairs of Level 10, 700 gives: the same | 58 / 40 | 60 / 40 | 98 / 2 | 73 / 27 |
-| 12,000 made rooms: wall opened | 5,867 | 6,683 | 9,865 | 8,201 |
-| the same: spent on a sliver | 631 | 83 | 30 | 50 |
-| the same: only a lump before the wall cut | 41 | 88 | 49 | 177 |
-| the same: refused | 5,208 | 5,036 | 1,973 | 3,417 |
-| Jobs spent for nothing, 3,000 fuzz games (Levels 8, 9, 10, seed 17), counted inside the engine | not run | 69 | 0 | not run this way (see below) |
-| `rules.js`, lines | 1,084 | 1,121 | 1,218 | 1,263 |
+R8b's branch moved twice while I measured (18:51: from a stair, no Tunnel into a wall with the level's side within 24
+behind it; 18:56: the words of a refusal on a stair). I ran the probes again on the new tip, fc99fb9; it has a column of
+its own. That chat is alive and may push again: I stop here.
+
+| today's levels | this morning | `studio` now | R8b at 17:26 (0cf4507) | R8b at 18:56 (fc99fb9) | mine |
+|---|---|---|---|---|---|
+| The ten solutions | ten home | the same | the same | the same | the same (all times equal; Level 10 now 103.204) |
+| Stair table, 970 places: full tunnel | 119 | 125 | 970 | 970 | 970 |
+| the same: spent on a sliver | 6 | 0 | 0 | 0 | 0 |
+| the same: followers through, of 120 | 15 | 25 | 120 | 120 | 120 |
+| First finder's probe, 201 tries: right / refused / sliver | 26 / 161 / 14 | 40 / 161 / 0 | 201 / 0 / 0 | 201 / 0 / 0 | 201 / 0 / 0 |
+| Real levels, 7,100 random tries: spent on a sliver | 33 | 4 | 0 | 0 | 0 |
+| the same: bored 400 cells or more | 128 | 133 | 168 | 168 | 157 |
+| the same: refused | 5,572 | 5,571 | 5,305 | 5,388 | 5,435 |
+| Stairs of First Snow, 700 gives: bored through / refused with a wall in reach | 170 / 3 | 170 / 3 | 172 / 0 | 172 / 0 | 172 / 1 |
+| Stairs of Level 9, 700 gives: the same | 83 / 11 | 84 / 11 | 94 / 2 | 89 / 7 | 84 / 11 |
+| Stairs of Level 10, 700 gives: the same | 58 / 40 | 60 / 40 | 98 / 2 | 63 / 37 | 73 / 27 |
+| 12,000 made rooms: wall opened | 5,867 | 6,683 | 9,865 | 9,865 | 8,201 |
+| the same: spent on a sliver | 631 | 83 | 30 | 30 | 50 |
+| the same: only a lump before the wall cut | 41 | 88 | 49 | 49 | 177 |
+| the same: refused | 5,208 | 5,036 | 1,973 | 1,973 | 3,417 |
+| Jobs spent for nothing, 3,000 fuzz games (Levels 8, 9, 10, seed 17), counted inside the engine | not run | 69 | 0 | not run | not run this way (see below) |
+| `rules.js`, lines | 1,084 | 1,121 | 1,218 | 1,222 | 1,263 |
 
 (The situations of the random probes are played with the rules under test, so "this morning" moves by a try or two from
 column to column; the figures given are from the R8b runs. "Refused with a wall in reach" is the first checker's own
 walk-ahead test. Followers on the real levels, 30 tunnels a level with five walkers each: nobody falls into a gap or
-dies under any of the three new rule sets; those who do not get through went home by the door first, but for 2 on
-`studio` now, Level 10, that turned on the ground before the tunnel.)
+dies under any of the new rule sets; those who do not get through went home by the door first, but for 2 on `studio`
+now, Level 10, that turned on the ground before the tunnel. On the tip of 18:56 the sweeps, the cross-runs of
+`rules_fair` and the count of jobs spent for nothing were not run again; its own `rules_fair` gives 753 passed.)
 
 ### What it says
 - R8b's rules do on a stair all that mine do (stair table, finder's probe, followers), take no sliver on the real
-  levels, and beyond that open more walls and refuse less than mine, on the real levels and in made rooms. Its
-  `rules.js` grew by 134 lines, the brink mend included; mine by 179 without one. On today's Level 10 mine still refuses
-  27 of 700 gives with a wall in reach; R8b's 2.
-- Why mine is behind, as far as I looked: I kept this morning's floor test on plain ground (solid exactly 10 below the
+  levels, and in made rooms open more walls, refuse less and leave fewer slivers than mine. Its `rules.js` grew by 138
+  lines, the brink mend included; mine by 179 without one. And it is built on today's `studio`; mine is not.
+- On the stairs of the real levels the two are close since R8b's change of 18:51. Before it R8b's bored 98 of 700 on
+  Level 10 and refused 2 with a wall in reach; now 63 and 37, mine 73 and 27. Its 37: 35 are refused with the edge
+  line, at Level 10's left wall (20) and right wall (15), where the level's side is within 24 behind the wall: R8b's
+  own choice after its Opus check; the other 2 are refused for ice. Of my 27, 21 are at that left wall (x 10 to 25),
+  refused as "No wall ahead to tunnel." because under my floor test a tunnel there ends as a sliver.
+- Where mine is behind, as far as I looked: I kept this morning's floor test on plain ground (solid exactly 10 below the
   feet) and then had to refuse every wall at which a tunnel could not get going under that test. R8b's floor (anything
-  solid within 10) makes those tunnels real. Of my 27 on Level 10, 21 are at the left wall (x 10 to 25), the one my
-  checkers and I called "rightly refused" below: right only under my floor test; under R8b's the same probe bores 98
-  through on Level 10 where mine bores 73, and leaves 2 refused. My reason for keeping the old test was the Level 8 row
-  (point 1 below); seen against these numbers it was the wrong trade.
+  solid within 10) makes those tunnels real: hence the made rooms. My reason for keeping the old test was the Level 8
+  row (point 1 below); seen against these numbers it was the wrong trade.
 - So: keep R8b's line. Take none of my rules.
-- R8b's last change but one (a job that took nothing is given back) is worth having: on the rules on `studio` now, 69
-  jobs are spent for nothing in those 3,000 games (Level 8 49, Level 9 14, Level 10 6); with R8b's tip none (74 are
-  given back having taken nothing). Counted by a probe inside the engine (`compare/oracle_patch.py`), not by a fuzz check.
-  For my own rules the like count is my fuzz check's: 0 failed games in the 22 final runs.
+- R8b's change f17f8c4 (a job that took nothing is given back) is worth having: on the rules on `studio` now, 69 jobs
+  are spent for nothing in those 3,000 games (Level 8 49, Level 9 14, Level 10 6); with R8b's rules of 17:26 none (74
+  are given back having taken nothing). Counted by a probe inside the engine (`compare/oracle_patch.py`), not by a
+  fuzz check. For my own rules the like count is my fuzz check's: 0 failed games in the 22 final runs.
 
 ### What my probes show in R8b's rules that you may want to look at (none is a reason to hold them back)
+Points 1 to 3 hold for both of R8b's tips (run on each; of point 1 the one try on each, the sweep on the first only);
+4 to 6 were run on the tip of 17:26 only; 7 is new at 18:51.
 1. Level 8, a tunnel that runs on. This is on `studio` now. With the new floor test a Tunnel goes on over a thin floor
    where it used to stop: `node burrow/rules8/l8try.mjs <game folder> 227 357` (today's Level 8): this morning the
    tunnel runs from x 226 to 266 (1,033 cells) and nobody is lost; now it runs to x 365 (4,025 cells), comes out over
@@ -97,8 +106,15 @@ dies under any of the three new rule sets; those who do not get through went hom
    4,000 games there (Level 8 29, Level 10 3, Level 9 2, Stand Guard 0), every one for that reason: the engine count
    above finds 0 spent for nothing, and one game was followed by hand (`long-way-round` 1700287, lemming 8: the tunnel
    count goes from 0 to 1 at 23.27 s).
+7. Since 18:51 a Tunnel from a stair into a wall with the level's side within 24 behind it is refused with the edge
+   line. On Level 10 that is the left wall and the right wall: 35 of 700 random gives on its stairs (20 at the left
+   wall, 15 at the right), where the rules of 17:26 bored 98 through in all and those of 18:56 bore 63. In the 7,100
+   real tries it turns 3 tunnels that this morning bored 249 to 323 cells to the level's edge into refusals (Level 10
+   at 21,558 and 21,551 heading left; Level 9 at 418,467 heading right). The ten solutions still give ten home at the
+   same times. Whether a player at Level 10's side walls should get the edge line or a tunnel is R8b's call and yours;
+   I only give the count.
 
-### One job's checks on the other's rules (for what it is worth)
+### One job's checks on the other's rules (for what it is worth; R8b at 17:26)
 My 2,087 on R8b's rules: 1,500 pass. The 587 that fail are in my sections O (walls that lean, 249), U (thin walls,
 160), W (60), P (32), L (24), Q (20), H (16), B (12), C and D (6), M (6), X (2); most of them test what only my rules
 do (the narrow floor, `b.aim.sill`, the words of a line, stair pieces held back): differences, not faults. Section P by
@@ -273,7 +289,8 @@ All on the final rules unless said, and all on this morning's levels: "this morn
   No fuzz there, no other sweep, no packed page.
 - The comparison in "Beside R8b" was run by a Sonnet helper and by me with the checkers' scripts; no Opus helper checked
   it. Its numbers are copied from the output files in `burrow/rules8/compare/`; the reading of them is mine.
-- R8b's rules were measured at its tip 0cf4507; if that branch has moved since, the figures are for the older tip.
+- R8b's rules were measured at two tips, 0cf4507 (17:26) and fc99fb9 (18:56); the table says which. If that branch has
+  moved again, the figures are for those two.
 - The page. The last piece is drawn by the page from the rules' `step` event like any twig; nobody has looked at it.
 - `scenarios.mjs`, `messy_taps.mjs`, `phone_qa.mjs`: not run (the tests chat is changing them).
 - Sweeps of the six levels without a Tunnel (their jobs go through `cut()` and `jobOver()` too; the sims and the fuzz

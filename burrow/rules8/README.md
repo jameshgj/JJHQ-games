@@ -19,10 +19,11 @@ it names (this morning's game, the game as merged) and put their paths into its 
   checks fail on this morning's rules: 930).
 
 ## compare/ (added last, 31 Dec 18:05 to 19:20)
-The row was dropped at 12:52 and given to job R8b while this chat worked on. `compare/` holds the side-by-side of four
-rule sets on today's levels (this morning's, `studio` at 724ef67, R8b's tip 0cf4507, this branch), run with the
-checkers' probes: its own `README.md` says what was run and how to run it on any other `rules.js`. The outcome is in
-the handoff note, "Beside R8b": R8b's rules are the better mend; nothing of this branch's game files is for merging.
+The row was dropped at 12:52 and given to job R8b while this chat worked on. `compare/` holds the side-by-side of the
+rule sets on today's levels (this morning's, `studio` at 724ef67, R8b's branch at 0cf4507 and again at fc99fb9, this
+branch), run with the checkers' probes: its own `README.md` says what was run and how to run it on any other
+`rules.js`. The outcome is in the handoff note, "Beside R8b": R8b's rules are the better mend; nothing of this branch's
+game files is for merging.
 
 ## Scripts at the top of this folder
 The lead's:
