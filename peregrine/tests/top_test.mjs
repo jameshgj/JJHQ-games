@@ -180,7 +180,7 @@ async TO3(){ await view(390,844);await load();await p.evaluate(overlaps);await p
       for(;i<480&&h.alive;i++){h.pxX+=sd*3;__simSkip(1/60-1e-9);if(G.hull<was){times.push(+G.t.toFixed(3));was=G.hull;}}const gaps=times.slice(1).map((t,k)=>+(t-times[k]).toFixed(2));out.push({sd,gaps,lost:!h.alive,why:G.why||'',hullAtStart:G.hullMax});G.spd=1;}return out;});
   say('TO3 a thumb that keeps pushing: one hull point a second at most; with the hull gone the ship is lost and the card will say why',many.every(r=>r.gaps.length===3&&r.gaps.every(g=>g>=.99&&g<1.2)&&r.lost&&/^Hull gone: you pushed it into .+\./.test(r.why)),many);
   // b: a still thumb beside a wall, carried through bends: pushed by the least, never damaged (nose-first into a face is another matter)
-  const w=await p.evaluate(()=>{const G=__game,h=G.hero,runs=[];for(const from of [700,1500,2150,2950,3750,4500,5750,6500])for(const u of [.2,.8]){ __flyTop(0,'still');G.scroll=G.s0+from;G.hero.fire=1e9;for(const k of __terrain.STACKS)if(k[11])k[5]=1;G.tp.u=u;__simSkip(1/60-1e-9);let moved=0,worst=0,inRock=0,was=G.tp.u;
+  const w=await p.evaluate(()=>{const G=__game,h=G.hero,runs=[];for(const from of [700,1500,2150,2950,3750,4500,5750,6500])for(const u of [.2,.8]){ __flyTop(0,'still');G.scroll=G.s0+from;G.hero.fire=1e9;__terrain.ROCKS.stand.clear();G.tp.u=u;__simSkip(1/60-1e-9);let moved=0,worst=0,inRock=0,was=G.tp.u;
         for(let i=0;i<180&&h.alive;i++){__simSkip(1/60-1e-9);if(!h.alive)break;const d=Math.abs(G.tp.u-was)*390;moved+=d;worst=Math.max(worst,d);was=G.tp.u;if(__over())inRock++;}
         runs.push({from,u,movedPx:+moved.toFixed(1),mostInAFrame:+worst.toFixed(1),hits:G.nHits,inRock,lost:!h.alive,why:h.alive?'':G.why}); }return runs;});
   const pushed=w.filter(r=>r.movedPx>3&&!r.lost);
@@ -312,7 +312,7 @@ async FB(){ await view(390,844);await load(SMALL,true);await p.addScriptTag({con
     for(const [who,seed,v] of runs){ __flyTop(0,'still',seed);const step=__thumb(who,seed);if(v)G.tp.v=v;G.hullMax=G.hull=999;const o={who,seed,v:v||null,strikes:0,behind:0,near:[],over:0};const seen=new Set();
       for(let i=0;i<60*70&&G.mode==='play';i++){ G.hull=999;G.shield=G.shieldMax;step(1/60);
         // a still ship is still but for a standing rock, which it steps round and comes back
-        if(v){const q=__topSee(),k=q.rock,to=k&&k.y-q.ship.y<220&&k.y-q.ship.y>-40?k.u+(k.u>0?-1:1)*(k.half+12):0;G.hero.pxX+=Math.max(-8,Math.min(8,(to-q.ship.u)*q.ppm.x));}
+        if(v){const q=__topSee(),k=q.rock,to=k&&k.y-q.ship.y<320&&k.y-q.ship.y>-40?k.u+(k.u>q.mid?-1:1)*(k.half+13):0;G.hero.pxX+=Math.max(-10,Math.min(10,(to-q.ship.u)*q.ppm.x));}
         // who is close, and has not flipped, as this step begins
         const h=G.hero,up=G.tf.filter(e=>!e.away&&e.move==='overtake'&&e.phase<2&&Math.abs(e.x-h.x)<24&&Math.abs(e.y-h.y)<24),was=G.nHits,flying=G.tf.length;
         __simSkip(1/60-1e-9);for(const e of up){seen.add(e);if(Math.abs(e.h)>=12)o.over++;}
@@ -333,6 +333,18 @@ async HV(){ await view(390,844);await load(SMALL,true);
     return out;});
   say('HV the heavy fires back wherever TB6 allows (150 m/s for 1.55 s: 233 m from its nose to the ship), from its nose, no bolt at the ship in under 1.5 s, the loop in the picture',
     r.every(o=>o.room!==null&&(o.room>=234?o.fired>0:true)&&(!o.fired||o.soonest>=1.5&&o.offNose<=3)&&o.topPx>=10),r); },
+// fix round 2, 4: a ship high in its box is fired at as much as one at home.  Guns off, the ship kept whole and still (but for stepping round a standing rock), the whole level: bolts fired
+async FV(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    for(const v of [.86,.77,.65,.5,.4]){ let n=0;for(const seed of [1,2]){ __flyTop(0,'still',seed);G.tp.v=v;G.hullMax=G.hull=999;
+        // the standing rocks are taken away, as far as the ship is concerned
+        __terrain.ROCKS.stand.clear();const seen=new Set();
+        for(let i=0;i<60*70&&G.mode==='play'&&G.hero.alive;i++){ G.hero.fire=1e9;G.hull=999;G.shield=G.shieldMax;
+          __simSkip(1/60-1e-9);for(const b of G.tb)seen.add(b); }
+        n+=seen.size;if(!G.hero.alive||G.t<60)return {lost:v,why:G.why,t:G.t}; }
+      out.push({v,bolts:n/2}); }
+    return out;});
+  const n=Array.isArray(r)?r.map(o=>o.bolts):[];say('FV the bolts fired in a flight at 86, 77, 65, 50 and 40% down differ by no more than a fifth',n.length===5&&Math.min(...n)>=.8*Math.max(...n),r); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');

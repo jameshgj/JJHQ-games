@@ -1240,7 +1240,7 @@ function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
 // The thumb owns the ship's place on the picture (G.tp, as shares of the picture's width and height); where that is in the world is cast through the camera every frame, never the other way round.
 // down: degrees the camera looks down.  fov: top to bottom.  up, back: metres from the home point.  top, foot: the box the ship's centre stays in (share of the height; CSS px above the bottom at 390 wide).
 // side: share of the width kept clear beside the ship.  gap: metres of air kept between hull and rock.  press: px of thumb travel into rock that are forgiven.  az, near: the ground's fan.  shot, reach: seconds between pairs, metres a bolt goes.
-const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.126,reach:760},TOPV={top:1};
+const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.132,reach:760},TOPV={top:1};
 // where the home point sits, as a share of the picture's height down from the top (.775)
 const TOPHOME=.5+.5*Math.tan(Math.atan2(TOP.up,TOP.back)-TOP.down*.0174533)/Math.tan(TOP.fov*.0087266);
 const topZ=(y=0)=>baseAt(TS()+y)+TOP.high;             // the surface the ship flies on, y metres ahead of the home point: that far over the floor's smoothed line, wherever in the box it is
@@ -1490,7 +1490,8 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
   const volley=[];
   for(let i=G.tf.length-1;i>=0;i--){ const e=G.tf[i];if(e.away){ if(G.t>=e.back)e.back2(); continue; }
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);fly(e,dt);const y=e.y,p=camPt(e.x,y,topZ(y)+e.h),on=p.X>0&&p.X<W&&p.Y>0&&p.Y<H&&e.h<TOP.up-20;if(on)e.seen+=dt;
-    if(e.fires.length&&y<e.fires[0]){e.fires.shift();if(on&&!e.brk)volley.push(e);}
+    // (the later volleys are timed from the ship's row and come a little sooner: counted from the home point, one fired at a ship high in its box would be inside TB6's 1.55 s and be held)
+    if(e.fires.length&&y-(e.shots?Math.max(0,h.y):0)<e.fires[0]+(e.shots?20:0)){e.fires.shift();e.shots=(e.shots||0)+1;if(on&&!e.brk)volley.push(e);}
     if(e.hurt!==1&&e.hp<=e.max*.5&&e.role==='heavy')e.hurt=1;if(e.hurt===1&&rnd()<dt*30)spark(e.x+R(-6,6),y+R(-4,4),topZ(y)+e.h+2,R(-8,8),R(-SCROLL,-60),R(0,12),R(.4,.9),.4,1,.5,.2,2.2);
     // flown into
     if(h.alive&&Math.abs(e.h)<CR.near&&!(e.move==='overtake'&&e.phase<2)){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(e.charge){rammed(e,h);continue;} if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
@@ -1502,7 +1503,7 @@ function heavyLane(sc){ const me=shipU(),at=u=>Math.min(...[-45,-20,0,25].map(y=
   const a=clamp(me+23,-30,30),b=clamp(me-23,-30,30);return at(a)>=at(b)?a:b; }
 // the heavy's second and last pass (it comes as move 'heavy' once; after this one it leaves like any craft): out of the picture, then up from behind, announced a second before it is there
 function heavyAgain(e){ e.away=true;e.pass=2;e.back=G.t+1.1;const u=heavyLane(e.sc);announce('bottom',{u},1.15);
-  e.back2=()=>{ const y=-66,s=TS()+y;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x:laneX(y)+u,u,side:u<0?-1:1,move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,over:0,fires:[],levelled:false}); }; }
+  e.back2=()=>{ const y=-66,s=TS()+y;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x:laneX(y)+u,u,side:u<0?-1:1,move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,over:0,shots:0,fires:[],levelled:false}); }; }
 
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
