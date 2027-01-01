@@ -128,13 +128,15 @@ export async function boxIn(p, note = async () => {}) {
 
 // Soft Landing: gliders for nine only, so one is lost and nine get home (S4)
 export const nine = (p) => solve(p, 'soft-landing', {only: ['g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8'], stop: 'G.lems.filter((b) => b.glide).length >= 9'});
-// Stand Guard: the solution until eight are home, then the second guard on the leading one of the last two: the other is
-// penned behind it. The pass mark is reached and the game is stuck, so the stuck card has "Finish here" (S1, S3).
+// Stand Guard: the solution until the eighth is at the door, then the second guard on the leading one of the last two: the
+// other is penned behind it. The pass mark is reached and the game is stuck, so the stuck card has "Finish here" (S1, S3).
+// The moment is the eighth's arrival, not its count: since 2.7 the eighth waves longer (E1) and is counted home about 2 s
+// after it reached the door, and by then the ninth is going in too and only one is left walking.
 export async function stuckPassed(p) {
-  await solve(p, 'stand-guard', {stop: 'G.home >= 8'});
+  await solve(p, 'stand-guard', {stop: 'G.home + L.filter((b) => b.state === "exit").length >= 8'});
   const S = await C.snap(p), door = C.LEVEL['stand-guard'].door;
   const w = S.lems.filter((b) => b.state === 'walk').sort((a, b) => Math.hypot(a.x - door.x, (a.y - door.y) * 3) - Math.hypot(b.x - door.x, (b.y - door.y) * 3));
-  if (S.over || w.length < 2) throw new Gone('wanted two walkers left with eight home (' + brief(S) + ', ' + w.length + ' walking)');
+  if (S.over || w.length < 2) throw new Gone('wanted two walkers left with eight home or at the door (' + brief(S) + ', ' + w.length + ' walking)');
   if (!(await giveJob(p, 'guard', w[0].id))) throw new Gone('the second guard was not taken (' + brief(await C.snap(p)) + ')');
   await when(p, 'G.stuck', 90, 'passed and stuck', 0.25);
   await C.step(p, 0.3);

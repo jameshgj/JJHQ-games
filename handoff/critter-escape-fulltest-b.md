@@ -1,5 +1,5 @@
 # Critter Escape: full test, list B
-NOT READY: the runs are in progress (started 31 Dec, 20:14 Pacific).
+NOT READY: a second full run and the reading of the sheets are in progress (31 Dec, 20:50 Pacific).
 
 List B of `burrow/game/tests/FULL_RUN.md`: the scenarios at 360x640 without home, and the clips.
 Branch `work/critter-escape-fulltest-b`, cut from `studio` at 1ff8490 (the game is that of 9e6e55c, the lead's PACK).
@@ -9,10 +9,15 @@ queue names. `W=--with26`. Machine: a fresh two-core cloud machine, nothing else
 ## Done
 - 20:13 machine set up with `toolkit/setup.sh --no-blender --no-assets`: READY in 62 s (589 rules checks, packed check 62 ok).
 - 20:14 packed; the page is the right one (see above).
-- 20:14 command 1 started: all scenarios at 360x640, `--with26`.
+- 20:14 to 20:38 command 1, all scenarios at 360x640: 993 checks, 990 pass, 3 fail (P1, P1b, S3), 1391 s.
+- 20:38 to 20:41 commands 2 and 3, the clips: 16 sheets; two broke (`c24_4_cards`, `a7_1_all_games_three_places`).
+- All five stop at ONE place, the tests' own set-up `stuckPassed` (`tests/lib/messy_play.mjs`). Judged from its trace: the test's
+  fault (it waits for the eighth to be COUNTED home; since 2.7 the eighth waves longer and the ninth is at the door by
+  then). Mended (two lines); P1, P1b and S3 alone: 16 of 16; both clips whole.
+- 20:50 a second full run started with the mended file.
 
 ## Not done
-- Commands 2 and 3 (the clips), the reading of every sheet, the judging of every flag, the independent check.
+- The second full run, the reading of every sheet, the independent check.
 
 ## Checked (what, how, by whom, the numbers)
 Nothing yet.
