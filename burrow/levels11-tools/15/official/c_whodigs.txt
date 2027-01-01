@@ -1,6 +1,6 @@
-dt 0.0333 returner 1 digs: 280 plays, home {"7":20,"10":260}  below 10: 20 e.g. 318/97:7 321/97:7 324/97:7 327/97:7 330/97:7 333/97:7
+dt 0.0333 returner 1 digs: 260 plays (20 more where no frame fell on the place), home {"10":260}
 dt 0.0333 returner 2 digs: 280 plays, home {"8":20,"9":260}  below 9: 20 e.g. 318/103:8 318/100:8 318/97:8 321/103:8 321/100:8 321/97:8
-dt 0.0333 returner 3 digs: 280 plays, home {"7":20,"8":260}  below 8: 20 e.g. 318/97:7 321/97:7 324/97:7 327/97:7 330/97:7 333/97:7
+dt 0.0333 returner 3 digs: 260 plays (20 more where no frame fell on the place), home {"8":260}
 dt 0.0333 returner 4 digs: 280 plays, home {"7":280}
 dt 0.0333 nobody digs: 20 plays, home {"7":20}, came back 3
 dt 0.0167 returner 1 digs: 280 plays, home {"10":280}
@@ -9,7 +9,7 @@ dt 0.0167 returner 3 digs: 280 plays, home {"8":280}
 dt 0.0167 returner 4 digs: 280 plays, home {"7":280}
 dt 0.0167 nobody digs: 20 plays, home {"7":20}, came back 3
 dt 0.0417 returner 1 digs: 280 plays, home {"10":280}
-dt 0.0417 returner 2 digs: 280 plays, home {"6":3,"7":3,"8":5,"9":269}  below 9: 11 e.g. 324/97:6 327/97:6 330/97:6 351/97:7 354/97:7 357/97:7
-dt 0.0417 returner 3 digs: 280 plays, home {"6":3,"7":4,"8":273}  below 8: 7 e.g. 318/97:6 327/97:6 336/97:6 342/97:7 351/97:7 360/97:7
+dt 0.0417 returner 2 digs: 274 plays (6 more where no frame fell on the place), home {"8":5,"9":269}  below 9: 5 e.g. 363/97:8 366/97:8 369/97:8 372/97:8 375/97:8
+dt 0.0417 returner 3 digs: 273 plays (7 more where no frame fell on the place), home {"8":273}
 dt 0.0417 returner 4 digs: 280 plays, home {"6":3,"7":277}  below 7: 3 e.g. 321/97:6 324/97:6 336/97:6
 dt 0.0417 nobody digs: 20 plays, home {"6":8,"7":12}, came back 4 or 3
