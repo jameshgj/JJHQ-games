@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+@font-face{font-family:InterL;font-weight:700;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf)}
+/* copied from burrow/game/index.html */
+:root{--ink:#ffffff;--tray:rgba(16,13,10,.86);--accent:#F4C152;--body:InterL,Inter,system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0;background:#0c1622;color:var(--ink);font-family:var(--body)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#tray{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:92px;padding:8px 6px 16px;background:var(--tray);border-top:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.job{position:relative;height:68px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+.job b{font-size:10.5px;font-weight:700;line-height:12px}
+.job .pic{position:relative;width:var(--p);height:var(--p);margin-top:-2px;background:url(jobs8.png) 0 0/calc(var(--p)*8) var(--p) no-repeat;flex:none}
+.job .pic svg{position:absolute;right:-5px;bottom:-1px;width:17px;height:17px;padding:2px;box-sizing:border-box;border-radius:9px;background:rgba(16,13,10,.86);color:var(--accent)}
+.job i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:#f3ede4;color:#17120c;font-size:11px;font-weight:700;font-style:normal;line-height:18px;text-align:center}
+.job.none{opacity:.42}
+/* the three versions */
+#tray{--p:42px}
+.A #tray{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;--p:40px}
+.A.w360 #tray{--p:36px}
+.A .job i{right:-1px}
+.A .job .pic svg{right:-2px;width:15px;height:15px}
+.B #tray{grid-template-columns:repeat(4,minmax(0,1fr));--p:48px}
+.B .job b{font-size:12px;line-height:14px}
+.C #tray{height:130px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:50px;gap:5px;--p:34px}
+.C .job{height:50px;flex-direction:row;justify-content:flex-start;gap:3px;padding-left:2px}
+.C .job .pic svg{right:-2px;width:15px;height:15px}
+.C .job .pic{margin-top:0}
+.C .job b{font-size:11.5px;line-height:14px}
+/* the strip of the level */
+#stage{position:relative;width:100%;height:230px;overflow:hidden}
+#level{position:absolute;left:0}
+.c{position:absolute;background-repeat:no-repeat}
+</style></head><body><div id="stage"><img id="level" src="file:///home/claude/studio/burrow/game/levels/hold-the-line/start.jpg"><div id="tray"></div></div>
+<script>
+const q = new URLSearchParams(location.search), V = q.get('v'), W = +q.get('w');
+document.body.className = V + ' w' + W;
+const A = 'file:///home/claude/studio/burrow/game/assets/';
+// the level: W/480 px per unit; the floor (y 437) sits 24 px above the 92 px bar
+const s = W / 480, T = 437 - (230 - 92 - 24) / s, img = document.getElementById('level');
+img.style.width = W + 'px'; img.style.top = (-T * s) + 'px';
+// four walkers: [sheet, walk frame, x in level units]
+for (const [sheet, f, x] of [['lem', 0, 112], ['lem_4', 2, 166], ['lem_7', 5, 226], ['lem', 3, 282]]) {
+  const d = document.createElement('div'), cw = 55 * s, ch = 68.75 * s;
+  d.className = 'c';
+  Object.assign(d.style, {left: (x * s - cw / 2) + 'px', top: ((437 - T) * s - .86 * ch) + 'px', width: cw + 'px', height: ch + 'px',
+    backgroundImage: 'url(' + A + sheet + '.webp)', backgroundSize: (cw * 8) + 'px ' + (ch * 5) + 'px', backgroundPosition: (-cw * (f % 8)) + 'px ' + (-ch * Math.floor(f / 8)) + 'px'});
+  stage.insertBefore(d, tray);
+}
+// names and arrows as JOB_LOOK in engine/view.js, with Thump added
+const LOOK = [['guard', 'Guard', ''], ['dig', 'Dig', 'M12 5v13M6.5 12.5L12 18l5.5-5.5'], ['tunnel', 'Tunnel', 'M5 12h13M12.5 6.5L18 12l-5.5 5.5'],
+  ['slant', 'Slant', 'M7 7l10 10M17 9.5V17H9.5'], ['climb', 'Climb', 'M12 19V6M6.5 11.5L12 6l5.5 5.5'], ['glide', 'Glide', ''], ['build', 'Build', ''], ['thump', 'Thump', '']];
+const COUNTS = {guard: 2, climb: 1, thump: 2, build: 1};
+LOOK.forEach(([key, name, arrow], k) => {
+  const n = COUNTS[key] || 0;
+  if (V === 'B' && !n) return;
+  const b = document.createElement('button');
+  b.className = 'job' + (n ? '' : ' none'); b.dataset.job = key;
+  b.innerHTML = '<span class="pic" style="background-position:calc(var(--p)*' + (-k) + ') 0">' + (arrow ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + arrow + '"/></svg>' : '') + '</span><b>' + name + '</b><i>' + n + '</i>';
+  tray.appendChild(b);
+});
+</script></body></html>
