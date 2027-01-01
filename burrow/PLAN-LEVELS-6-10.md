@@ -680,3 +680,20 @@ worker owns.
   before the pack (one merge, one more round of proofs), else into the next version, written in TAPS as open.
   The builder of A and B has been told that both cores are free and to run its remaining proofs two at a time, the
   sweeps of the five levels that give Build first.
+- 18:52, THE PICTURE OF LEVEL 7 JOINED (row P7 done; chat on Opus, 11:25 to 18:27, five full renders, each of the last
+  three curing something a checker or a fresh viewer had named). In `levels/hold-the-line/`: `start.jpg` 396 KB,
+  `door.webp`, three fields in `level.json`; the ground untouched; misalignment 2.12 units at worst (limit 3);
+  `sim` ten home in 44.753 s as before; `check_packed` 62; won by real taps in its own page test. It is the standard
+  look plus two things the standard drew badly on this level: the deadly shaft fades to black toward its foot
+  (`--deep`), and water walled in ice is a blue-green that reads as water (`--murk 0.7`; the same water the chat for
+  Levels 8 and 9 arrived at: the picture chats read each other's notes). The coordinator looked at
+  `levels-6-to-9-side-by-side.jpg` and the page shots: one world; D taken (its plain-standard twin S stays on the
+  branch). The shafts of 7, 8 and 9 differ a little in how dark they get; their chat's last render draws them as
+  Level 7's.
+  FROM ITS NOTE, A FAULT IN THE PAGE, MENDED: the steps were drawn before the door, so an open door's picture hid
+  any step laid in front of it (on Level 7 the bridge's last step, in every win). One line of `engine/view.js` moved:
+  the steps are drawn after the door. Its small points left: the open door's warm light spills a little over the ice
+  wall; the low roof trims the top of the door's stone arch.
+  THE RENDER TOOL: three chats have now added to it (`--shade`, `--lining` joined; Level 7's `--deep`, `--murk`,
+  `--tile-from`; the 8 and 9 chat's `--fine`, `--door-wall`; Level 10's `--pit`). Their patches are kept in
+  `handoff/`; making ONE tool of them is a job for after this build (before levels 11 to 20 need it).
