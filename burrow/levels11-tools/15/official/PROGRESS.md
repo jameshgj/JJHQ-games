@@ -1,4 +1,4 @@
 # progress
-done: sweep, a, b, c, e (every.mjs)
-in hand: d (wrongidea, nopit)
-next: solver, fuzz, sims, RESULTS
+done: sweep, a-e, solver (WIN WITHOUT DIG found, see replay_nodig.mjs)
+in hand: window of that win
+next: fuzz, sims, RESULTS

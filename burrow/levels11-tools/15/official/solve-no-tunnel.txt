@@ -1,0 +1,23 @@
+search: 20000 sims, 67 per second
+waiting-pit: need 8 of 10, seed 1
+1. DESIGNER: DOES NOT PASS, home 7 of 10, lost 0, game time 600.0 s (tunnel refused)
+   jobs used/given: dig 1/1, build 2/2
+   every tap late: 0.5 s FAILS, home 7; 1 s FAILS, home 0
+   no single reaction time up to 1.5 s makes it win either.
+2. NO INPUT: home 0, lost 3, level lost or ended at 12.0 s
+3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)
+   the undelayed solution does not win, so these mean little
+   build1 (build)    xxxxxx  longest winning none
+   dig (dig)         xxxxxx  longest winning none
+   build2 (build)    xxxxxx  longest winning none
+   tunnel (tunnel)   xxxxxx  longest winning none
+   tightest: build1, safe window under 0.25 s; tightest for all 10: build1, under 0.25 s
+4. SLOPPY PLAYER (200 runs each): D=0.5 s passed 0%, all home 0%, mean home 7.00; D=1 s passed 0%, all home 0%, mean home 6.16; D=2 s passed 1%, all home 0%, mean home 2.56
+5. OTHER WINS (20000 sims, demo.js not used): 2 distinct job sets win (490 winning runs)
+   sets, cheapest first: build x2 | dig + build x2
+   cheapest plan (2 jobs, home 8, ends 57.4 s; job #lemming @seconds):
+     build #0 @8.83, build #3 @21.47
+   fewer jobs than the designer's ?: cannot tell
+   most home by any searched plan: 8 (searched plans give jobs only, no guard is sent walking)
+   Finding nothing does not prove there is nothing.
+6. SUMMARY: cheapest known win 2 jobs (build x2); tightest tap build1 under 0.25 s; passed at D=1: 0%, all home 0%
