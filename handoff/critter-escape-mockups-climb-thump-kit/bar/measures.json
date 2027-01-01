@@ -1,0 +1,246 @@
+{
+ "A": {
+  "360": {
+   "button_w": 40.9,
+   "button_h": 68,
+   "bar_h": 92,
+   "picture": 36,
+   "tray_scrollWidth": 360,
+   "tray_clientWidth": 360,
+   "labels_scroll_client": {
+    "guard": [
+     31,
+     31
+    ],
+    "dig": [
+     17,
+     17
+    ],
+    "tunnel": [
+     35,
+     35
+    ],
+    "slant": [
+     26,
+     26
+    ],
+    "climb": [
+     30,
+     30
+    ],
+    "glide": [
+     26,
+     26
+    ],
+    "build": [
+     26,
+     26
+    ],
+    "thump": [
+     36,
+     36
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  },
+  "390": {
+   "button_w": 44.6,
+   "button_h": 68,
+   "bar_h": 92,
+   "picture": 40,
+   "tray_scrollWidth": 390,
+   "tray_clientWidth": 390,
+   "labels_scroll_client": {
+    "guard": [
+     31,
+     31
+    ],
+    "dig": [
+     17,
+     17
+    ],
+    "tunnel": [
+     35,
+     35
+    ],
+    "slant": [
+     26,
+     26
+    ],
+    "climb": [
+     30,
+     30
+    ],
+    "glide": [
+     26,
+     26
+    ],
+    "build": [
+     26,
+     26
+    ],
+    "thump": [
+     36,
+     36
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  }
+ },
+ "B": {
+  "360": {
+   "button_w": 83.3,
+   "button_h": 68,
+   "bar_h": 92,
+   "picture": 48,
+   "tray_scrollWidth": 360,
+   "tray_clientWidth": 360,
+   "labels_scroll_client": {
+    "guard": [
+     36,
+     36
+    ],
+    "climb": [
+     34,
+     34
+    ],
+    "build": [
+     29,
+     29
+    ],
+    "thump": [
+     41,
+     41
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  },
+  "390": {
+   "button_w": 90.8,
+   "button_h": 68,
+   "bar_h": 92,
+   "picture": 48,
+   "tray_scrollWidth": 390,
+   "tray_clientWidth": 390,
+   "labels_scroll_client": {
+    "guard": [
+     36,
+     36
+    ],
+    "climb": [
+     34,
+     34
+    ],
+    "build": [
+     29,
+     29
+    ],
+    "thump": [
+     41,
+     41
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  }
+ },
+ "C": {
+  "360": {
+   "button_w": 83.3,
+   "button_h": 50,
+   "bar_h": 130,
+   "picture": 34,
+   "tray_scrollWidth": 360,
+   "tray_clientWidth": 360,
+   "labels_scroll_client": {
+    "guard": [
+     34,
+     34
+    ],
+    "dig": [
+     19,
+     19
+    ],
+    "tunnel": [
+     38,
+     38
+    ],
+    "slant": [
+     29,
+     29
+    ],
+    "climb": [
+     32,
+     32
+    ],
+    "glide": [
+     29,
+     29
+    ],
+    "build": [
+     28,
+     28
+    ],
+    "thump": [
+     40,
+     40
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  },
+  "390": {
+   "button_w": 90.8,
+   "button_h": 50,
+   "bar_h": 130,
+   "picture": 34,
+   "tray_scrollWidth": 390,
+   "tray_clientWidth": 390,
+   "labels_scroll_client": {
+    "guard": [
+     34,
+     34
+    ],
+    "dig": [
+     19,
+     19
+    ],
+    "tunnel": [
+     38,
+     38
+    ],
+    "slant": [
+     29,
+     29
+    ],
+    "climb": [
+     32,
+     32
+    ],
+    "glide": [
+     29,
+     29
+    ],
+    "build": [
+     28,
+     28
+    ],
+    "thump": [
+     40,
+     40
+    ]
+   },
+   "font_ok": true,
+   "cut": [],
+   "touching": []
+  }
+ }
+}

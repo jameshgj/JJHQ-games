@@ -76,3 +76,21 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   each paw does not come out right at the second try. Then an Opus check of the pictures and of the research note's
   links, then the coordinator's eye, then James. Lesson for briefs: say the ORDER, and name the heart of the job.
 - 31 Dec, 21:34: job N1 added to the queue (the hourly task takes it at 22:02): one rules.js with both of today's lines of rules work, proved; the helper 2f's scripts are now in `burrow/rules2f/` for it. It does not touch the delivered build.
+- 31 Dec, 22:37: STEP M1b DONE (Sonnet helper, high, 265,873 tokens, 64 minutes): mock-ups `mocks/54_climb.jpg`,
+  `55_thump.jpg`, `56_job_bar_eight.jpg` are in, with 35 real renders (23 frames in coat asnow, six each in rusty
+  and winter; about 43 s a frame on one thread). Climb: A "Paw over paw", B "Hug and hop", C "Twig picks" (the twig
+  in each paw came out at the first try), and "cannot grip ice". Thump: A "Count and stamp" (walks on under 3, 2, 1),
+  B "Stamp now", C "Drum roll" (the bowl grows in three bites), and "ice stays whole". The bar: eight in a row, only
+  the level's jobs, two rows of four; its Thump tile is now cut from a real Thump frame. Composites, said on no
+  picture but here: the backgrounds are level pictures, the bowls are painted by `ground.py` (a copy of the page's
+  dug-ground look), crumbs, count chips and letters are drawn on, and the ice under snow is laid in from another level.
+  THE COORDINATOR LOOKED AT ALL THREE, whole: every critter is the game's critter, the three versions of each job
+  differ at a glance, nothing is cut off. Weak, and left for a mock-up: the drum roll reads as kicking in stills; the
+  twigs are thin at game size; both pictures are tall and need a scroll on a phone.
+  Cost to put in the game, by the helper's count: each Climb look 3 new cells and 1 or 2 for the ice; each Thump 3 or 4
+  with the shake; a sheet has 6 free cells, so Climb A with Thump A fits only if today's `climb` cell is reused:
+  otherwise a sixth row in all nine sheets. The poses are in `handoff/critter-escape-mockups-climb-thump-kit/m1b/`
+  (`poses.diff` against the kit: new poses, a wrist or ankle placed exactly, the two-twig prop, shorter scarf tails).
+  STILL DUE before a fact card is written: the research note's links opened by a reader who did not write it (the
+  first chat could not open four pages). NOT YET SHOWN TO JAMES: they go to him in one message, with the bar and the
+  question of the weasel (`mocks/45`), once the ten-level build is on his private page.

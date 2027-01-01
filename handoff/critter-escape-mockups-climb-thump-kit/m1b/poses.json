@@ -1,0 +1,103 @@
+{
+ "ca1": {
+  "wall": 11.2,
+  "lip": null
+ },
+ "ca2": {
+  "wall": 11.2,
+  "lip": null
+ },
+ "ca3": {
+  "wall": 9.0,
+  "lip": 11.0
+ },
+ "cb1": {
+  "wall": 10.4,
+  "lip": null
+ },
+ "cb2": {
+  "wall": 10.4,
+  "lip": null
+ },
+ "cb3": {
+  "wall": 10.4,
+  "lip": null
+ },
+ "cc1": {
+  "wall": 13.4,
+  "lip": null
+ },
+ "cc2": {
+  "wall": 13.4,
+  "lip": null
+ },
+ "cc3": {
+  "wall": 11.0,
+  "lip": 10.0
+ },
+ "ci1": {
+  "wall": 11.4,
+  "lip": null
+ },
+ "ci2": {
+  "wall": 12.5,
+  "lip": null
+ },
+ "ta1": {
+  "wall": null,
+  "lip": null
+ },
+ "ta1b": {
+  "wall": null,
+  "lip": null
+ },
+ "ta1c": {
+  "wall": null,
+  "lip": null
+ },
+ "ta2": {
+  "wall": null,
+  "lip": null
+ },
+ "ta3": {
+  "wall": null,
+  "lip": null
+ },
+ "tb1": {
+  "wall": null,
+  "lip": null
+ },
+ "tb2": {
+  "wall": null,
+  "lip": null
+ },
+ "tb3": {
+  "wall": null,
+  "lip": null
+ },
+ "tc1": {
+  "wall": null,
+  "lip": null
+ },
+ "tc2": {
+  "wall": null,
+  "lip": null
+ },
+ "tc3": {
+  "wall": null,
+  "lip": null
+ },
+ "ts": {
+  "wall": null,
+  "lip": null
+ },
+ "best": {
+  "A": "ca1",
+  "B": "cb1",
+  "C": "cc2",
+  "ThumpA": "ta3",
+  "ThumpB": "tb3",
+  "ThumpC": "tc3"
+ },
+ "coat": "asnow"
+}

@@ -1,0 +1,110 @@
+--- kit/lemkin2.py
++++ critterkit/lemkin2.py
+@@ -122,6 +122,55 @@
+     if P["prop"] is None: P.update(curlL=0.6, curlR=0.6, smile=1.0)
+     return P
+ CYCLES = {"walk": walk_pose, "digc": dig_cycle, "tunnel": tunnel_cycle, "buildc": build_cycle}
++# ---------------------------------------------------------------- mock-up poses for two new jobs, Climb and Thump (not in the game)
++# wall: how far the wall's face stands in front of the feet point; lip: how high its top is above the feet point (generator units; Lem ignores both)
++def _p(name, **kw): POSES[name] = kw
++_UP = (0.5, 0.87)
++# Climb A "Paw over paw": upright against the wall, one paw high and one low, then the mirror, then pulling over the lip
++_C = dict(poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8), curlL=1.0, curlR=1.0, footL=(0.8, 0.6), footR=(0.8, 0.6), smile=0.5)
++_p("ca1", **_C, yaw=8, lean=-12, head=(-16, 22, 0), root=(2.0, 0.8), wrR=(9.4, 18.6, 3.0), wrL=(9.2, 9.0, 2.5), anL=(7.4, 5.2, 0.6), anR=(6.8, 1.4, 0.8), wall=11.2, lip=None)
++_p("ca2", **_C, yaw=8, lean=-12, head=(-22, 6, 0), root=(2.0, 0.8), wrL=(7.6, 23.6, 2.5), wrR=(9.6, 9.4, 3.6), anR=(7.4, 5.2, 0.8), anL=(6.8, 1.4, 0.6), wall=11.2, lip=None)
++_p("ca3", **dict(_C, curlL=0.35, curlR=0.35), yaw=12, lean=22, head=(-12, 24, 0), root=(2.4, 1.6), wrR=(11.0, 11.6, 3.0), wrL=(12.8, 11.8, 2.0), palmR=(0, -1, 0), palmL=(0, -1, 0),
++   anR=(7.2, 7.4, 1.6), anL=(5.4, 1.6, 0.6), mouth=0.35, brow=-0.3, wall=9.0, lip=11.0)
++# Climb B "Hug and hop": hugs the wall with all four, bunches up like an inchworm, shoots up a body's length
++_p("cb1", yaw=10, lean=6, head=(0, 52, -14), root=(2.6, 0.8), wrR=(9.0, 8.4, 4.4), wrL=(8.4, 22.4, 3.0), poleL=(-0.2, -0.2, 1), poleR=(-0.2, -0.2, 1), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.15, curlR=0.15,
++   anL=(7.6, 5.0, 2.6), anR=(6.8, 1.6, 2.6), footL=(0.5, 0.87), footR=(0.5, 0.87), shut=True, smile=1.0, brow=0.6, wall=10.4, lip=None)
++_p("cb2", yaw=8, lean=28, stretch=0.80, head=(-26, 22, 0), root=(0.6, 2.2), wrR=(9.2, 11.4, 3.0), wrL=(10.2, 12.0, 2.5), curlL=1.2, curlR=1.2,
++   anL=(7.8, 6.6, 1.2), anR=(7.4, 5.8, 1.4), footL=(0.8, 0.6), footR=(0.8, 0.6), lid=0.45, brow=-0.4, smile=0.6, wall=10.4, lip=None)
++_p("cb3", yaw=8, lean=-3, stretch=1.35, head=(-30, 14, 0), root=(1.2, 4.6), wrR=(5.6, 27.0, 3.0), wrL=(8.4, 27.4, 2.5), poleL=(-0.4, -0.4, 1), poleR=(-0.4, -0.4, 1), curlL=0.1, curlR=0.1,
++   anL=(0.4, 2.6, 0.5), anR=(-1.6, 3.2, 0.5), footL=(0.05, -1.0), footR=(-0.35, -0.94), mouth=0.65, smile=1.0, brow=0.8, lid=0.70, wall=10.4, lip=None)
++# Climb C "Twig picks": a short twig in each paw, stuck into the snow like ice tools; hangs back from the wall, feet braced on it
++_T = dict(curlL=1.5, curlR=1.5, footL=(0.87, 0.5), footR=(0.87, 0.5), prop="picks", poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8))
++_p("cc1", **_T, yaw=10, lean=-18, head=(-18, 24, 0), root=(4.6, 0.8), wrR=(2.4, 23.4, 4.0), wrL=(9.0, 13.0, 2.5), anL=(9.6, 5.0, 0.8), anR=(9.4, 1.4, 1.0),
++   mouth=0.4, brow=-0.5, smile=0.6, pickR=("rel", 4.6, 3.4), pickL=("abs", 14.4, 16.8), wall=13.4, lip=None)
++_p("cc2", **_T, yaw=10, lean=-18, head=(-20, 14, 0), root=(4.6, 0.8), wrR=(8.2, 19.8, 3.4), wrL=(9.0, 9.8, 2.5), anR=(9.6, 5.0, 1.0), anL=(9.4, 1.4, 0.8),
++   lid=0.5, brow=-0.4, smile=0.5, pickR=("abs", 14.4, 25.0), pickL=("abs", 14.4, 13.4), wall=13.4, lip=None)
++_p("cc3", **_T, yaw=12, lean=16, head=(-14, 24, 0), root=(3.6, 1.6), wrR=(11.0, 14.6, 3.0), wrL=(14.4, 14.8, 2.0), anR=(8.4, 7.2, 1.6), anL=(6.6, 1.6, 0.6),
++   mouth=0.3, brow=-0.4, smile=0.6, pickR=("abs", 14.0, 9.5), pickL=("abs", 17.5, 9.5), wall=11.0, lip=10.0)
++# ice: pawing at it from the ground; then slid back, sitting, puzzled
++_p("ci1", yaw=14, lean=2, head=(-24, 26, 6), root=(0.6, 0.2), wrR=(9.4, 17.4, 3.4), wrL=(10.0, 9.8, 2.5), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.25, curlR=0.25,
++   legL=(2.2, 1.05, 0.3), legR=(-0.6, 1.05, 0.3), mouth=0.25, smile=-0.4, brow=0.9, lid=0.66, wall=11.4, lip=None)
++_p("ci2", scarf_drop=1.6, yaw=30, lean=-18, head=(-16, 30, 22), root=(-0.4, 0.2), armR=(0.6, -5.4, 3.6), armL=(2.6, -4.8, 2.6), anL=(7.6, 2.7, 2.0), anR=(6.4, 2.5, 2.8), footL=(0.6, 0.8), footR=(0.6, 0.8),
++   curlL=0.4, curlR=0.4, mouth=0.3, smile=-0.6, brow=1.0, lid=0.70, squint=0.05, wall=12.5, lip=None)
++# Thump A "Count and stamp": walking under the count, the jump, the two-footed stamp
++for _n, _phi in (("ta1", 0.0), ("ta1b", 0.375), ("ta1c", 0.5)): POSES[_n] = walk_pose(_phi)
++_p("ta2", yaw=30, lean=6, stretch=1.07, head=(-8, 20, 0), root=(0.0, 8.0), armL=(1.6, 5.4, 4.2), armR=(0.4, 5.6, 4.4), reachL=1.4, reachR=1.4, poleL=(-0.2, -0.6, 1.0), poleR=(-0.2, -0.6, 1.0), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.1, curlR=0.1,
++   legL=(3.6, 9.6, 1.2), legR=(2.6, 8.8, 1.2), footL=(0.93, -0.36), footR=(0.88, -0.47), lid=0.70, brow=0.8, squint=0.2, mouth=0.75, smile=1.0)
++_p("ta3", scarf_drop=0.7, yaw=28, lean=20, stretch=0.80, head=(6, 18, 0), root=(0.0, -0.3), armL=(-2.4, -2.4, 5.6), armR=(-3.6, -2.0, 5.6), curlL=1.4, curlR=1.4,
++   legL=(3.0, 1.05, 1.6), legR=(-1.2, 1.05, 1.6), lid=0.30, squint=0.7, brow=-0.8, mouth=0.4, smile=0.3)
++# Thump B "Stamp now": stops, turns to you, crouches, leaps with its knees up, stamps wide
++_p("tb1", scarf_drop=0.7, yaw=82, lean=14, stretch=0.80, head=(6, 0, 0), root=(0, -0.6), armL=(-2.0, -3.6, 4.6), armR=(-2.0, -3.6, 4.6), curlL=1.5, curlR=1.5, legL=(0.6, 1.05, 2.4), legR=(0.6, 1.05, 2.4), lid=0.36, brow=-0.9, squint=0.5, smile=0.4)
++_p("tb2", yaw=78, lean=-6, stretch=1.05, head=(-6, 0, 0), root=(0, 8.5), armL=(0.4, 6.0, 3.2), armR=(0.4, 6.0, 3.2), reachL=1.6, reachR=1.6, poleL=(-0.2, -0.4, 1.0), poleR=(-0.2, -0.4, 1.0), curlL=1.5, curlR=1.5,
++   legL=(4.6, 10.4, 2.2), legR=(4.6, 10.4, 2.2), footL=(0.5, 0.87), footR=(0.5, 0.87), mouth=0.85, smile=1.0, brow=0.9, lid=0.70)
++_p("tb3", scarf_drop=0.9, yaw=84, lean=4, stretch=0.86, head=(0, 0, 0), root=(0, 0.1), armL=(0.8, -1.4, 5.8), armR=(0.8, -1.4, 5.8), poleL=(-0.2, -1, 0.2), poleR=(-0.2, -1, 0.2), palmL=(0, -1, 0), palmR=(0, -1, 0), curlL=0.1, curlR=0.1,
++   legL=(0.6, 1.05, 4.4), legR=(0.6, 1.05, 4.4), lid=0.45, brow=-0.9, squint=0.4, mouth=0.75, smile=0.1)
++# Thump C "Drum roll": sits back and drums its hind feet, paws beating the air; ts: shakes its head afterwards
++_D = dict(scarf_drop=2.1, tails=0.5, curlL=1.3, curlR=1.3, mouth=0.35, smile=0.9, brow=-0.3, lid=0.52, squint=0.35)
++_p("tc1", **_D, yaw=16, lean=-22, head=(-9, 34, 0), root=(-1.6, 1.0), wrR=(6.4, 13.4, 3.4), wrL=(8.6, 7.0, 2.0), anR=(8.6, 6.4, 2.0), anL=(3.4, 1.1, 0.4), footR=(0.55, 0.84))
++_p("tc2", **_D, yaw=16, lean=-16, head=(-9, 34, -6), root=(-1.2, 0.8), wrR=(7.6, 6.6, 3.6), wrL=(8.4, 14.6, 2.0), anR=(6.6, 1.2, 2.0), anL=(9.2, 6.6, 0.6), footL=(0.55, 0.84), footR=(0.97, -0.22))
++_p("tc3", **dict(_D, curlL=0.2, curlR=0.2, mouth=0.65, smile=1.0, lid=0.64), yaw=20, lean=-28, head=(-13, 32, 6), root=(-1.8, 2.8), wrR=(3.6, 16.0, 6.0), wrL=(6.0, 17.0, 5.0),
++   anR=(8.2, 6.6, 2.2), anL=(8.8, 4.0, 0.6), footR=(0.55, 0.84), footL=(0.75, 0.66))
++_p("ts", yaw=52, lean=5, head=(4, 22, 24), root=(0, -0.2), armL=(1.2, -6.0, 2.6), armR=(1.2, -6.0, 2.6), legL=(0.8, 1.05, 1.0), legR=(0.5, 1.05, 1.0), shut=True, mouth=0.3, smile=-0.2, brow=0.7, wind=(0.5, 0.0, 0.4))
+ # SPECIES=weasel builds the least weasel in its white winter coat on the same skeleton: a long tube of a body, a small flat head no thicker than its neck,
+ # round ears low on the sides, black bead eyes, short legs, short close fur.  From photographs: it really does stand upright like this to look about.
+ SPECIES = os.environ.get("SPECIES", "lemming"); WZ = SPECIES == "weasel"; WHITE = np.array([0.975, 0.97, 0.945]); EARPINK = np.array([0.80, 0.60, 0.56])
+@@ -276,11 +325,16 @@
+         for s, key in ((1, "L"), (-1, "R")):
+             S = tw(0.6, ((0.80 if WZ else 0.86) - 0.05 * c) * tl, shx * s); t = P["arm" + key]; pl = P["pole" + key]
+             rc_ = 1.0 + P.get("reach" + key, P.get("reach", 0.0)) * max(c - 1.0, 0.0)          # poses where the rounder head would hide the hands reach further past 1.0
++            if "wr" + key in P:                                                # a wrist at (x, y) as seen from the side, `out` to the side of the shoulder
++                x_, y_, out = P["wr" + key]; d_ = np.array([x_ - S[0], y_ - S[1], L[2] * s * out]); rc_ = max(1.0, float(np.linalg.norm(d_)) / (0.97 * (self.al[0] + self.al[1]))); t = (d_ @ F / rc_, d_ @ U / rc_, d_ @ L * s / rc_)
+             E, W = ik2(S, S + (F * t[0] + U * t[1] + L * (t[2] * s)) * rc_, self.al[0] * rc_, self.al[1] * rc_, F * pl[0] + U * pl[1] + L * s * pl[2])
+             self.arm[key] = (S, E, W, s); g = 3 if s > 0 else 4; ar = self.ar
+             parts.append((g, lambda p, S=S, E=E: cap(p, S, E, ar[0], ar[1]), 1.1)); parts.append((g, lambda p, E=E, W=W: cap(p, E, W, ar[1], ar[2]), 0.6))
+             H = tw(0.3, 0.3, hipx * s); t = P["leg" + key]; gp = np.asarray(origin, float) + fwd * P["root"][0] + left * s * hipx
+-            Kn, A = ik2(H, gp + fwd * t[0] + up * t[1] + left * s * t[2], legl, legl, F)
++            ta_ = gp + fwd * t[0] + up * t[1] + left * s * t[2]; ll_ = legl
++            if "an" + key in P:                                                # an ankle at (x, y) likewise; the leg lengthens to reach it
++                x_, y_, out = P["an" + key]; ta_ = np.array([x_, y_, gp[2] + left[2] * s * out]); ll_ = legl * max(1.0, float(np.linalg.norm(ta_ - H)) / (1.94 * legl))
++            Kn, A = ik2(H, ta_, ll_, ll_, F)
+             self.leg[key] = (H, Kn, A, s); g = 5 if s > 0 else 6
+             lr = self.lr; parts.append((g, lambda p, H=H, Kn=Kn: cap(p, H, Kn, lr[0], lr[1]), 1.2)); parts.append((g, lambda p, Kn=Kn, A=A: cap(p, Kn, A, lr[1], lr[2]), 0.8))
+         self.parts = parts
+@@ -624,8 +678,22 @@
+         mid = 0.5 * (L.arm["L"][2] + L.arm["R"][2]) + L.TF[0] * 1.6 + L.up * 0.2; ax = unit(L.left + L.fwd * 0.25 + L.up * 0.08)
+         bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.62, depth=17.0, location=tuple(B(mid))); o = bpy.context.active_object; o.rotation_euler = Vector(B(ax)).to_track_quat('Z', 'Y').to_euler()
+         bpy.ops.object.shade_smooth(); o.data.materials.append(tm)
++    if L.P["prop"] == "picks":                                                 # one short twig through each paw, its tip sunk in the wall like an ice tool
++        tm, nodes, links = new_mat("pick" + tag); tb = nodes["Principled BSDF"]; setin(tb, ["Base Color"], (0.13, 0.075, 0.04, 1)); setin(tb, ["Roughness"], 0.8)
++        def stick(a_, b_, r0, r1):
++            bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=r0, radius2=r1, depth=float(np.linalg.norm(b_ - a_)), location=tuple(B(0.5 * (a_ + b_)))); o = bpy.context.active_object
++            o.rotation_euler = Vector(B(unit(b_ - a_))).to_track_quat('Z', 'Y').to_euler(); bpy.ops.object.shade_smooth(); o.data.materials.append(tm)
++        for key in ("L", "R"):
++            for a_, b_, r0, r1 in pick_sticks(L, key): stick(a_, b_, r0, r1)
+     return L
+ 
++def pick_sticks(L, key):
++    """the pieces of one pick, as (from, to, radius, radius): handle below the fist, shaft to the tip, and a side sprig so it reads as a twig"""
++    S, E, W, s = L.arm[key]; g = W + unit(W - E) * 1.15 * L.hs; kind, x, y = L.P["pick" + key]
++    tip = np.array([x, y, g[2] * 0.85]) if kind == "abs" else g + np.array([x, y, 0.0])
++    u = unit(tip - g); butt = g - u * 3.4; bend = 0.5 * (g + tip) + np.array([0.0, 0.35, 0.0]); side = unit(np.array([-u[1], u[0], 0.0])); fork = g + (bend - g) * 0.75
++    return [(butt, g, 0.58, 0.66), (g, bend, 0.66, 0.56), (bend, tip, 0.56, 0.24), (fork, fork + side * 2.0 + u * 1.0, 0.36, 0.12)]
++
+ # ================================================================= scenes
+ sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 0.005
+ cam = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co
+--- kit/wool.py
++++ critterkit/wool.py
+@@ -105,7 +105,7 @@
+     flut = 1.0 if L.P["root"][0] == 0 and L.P["yaw"] == 24 else 0.0; scarf_covers = []
+     short = min(1.0, (0.9 * L.tl / L.P.get("stretch", 1.0) + 5.5 - 0.9 * L.c) / 11.35) ** 1.5      # a rounder, lower body gets shorter tails, clear of the ground
+     for a0, length, lean, extra in ((-0.30, 7.4, -0.10, 0.45), (-0.95, 5.8, -0.28, 0.0)):
+-        key = int(length); length = length * short * (0.70 if L.P["prop"] in ("twig", "crumbs") else 1.0)      # shorter while it works, clear of paws and twig
++        key = int(length); length = length * short * L.P.get("tails", 1.0) * (0.70 if L.P["prop"] in ("twig", "crumbs") else 1.0)      # shorter while it works, clear of paws and twig
+         m = 24; t = np.linspace(0, 1, m); a = a0 + lean * t; yy = np.interp((a0 % (2 * math.pi)), ang2, np.append(y, y[0])) - length * t
+         d = F * np.cos(a)[:, None] + Lt * np.sin(a)[:, None]; side = -F * np.sin(a)[:, None] + Lt * np.cos(a)[:, None]
+         base = L.P0 + Up * yy[:, None]; rr = np.zeros(m); edge = [-1.3, 0, 1.3]
