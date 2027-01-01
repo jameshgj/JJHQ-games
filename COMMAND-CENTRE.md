@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 17 · 2026-12-31 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 18 · 2027-01-01 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -197,6 +197,23 @@ How the studio applies it (the coordinator, 31 Dec):
 - `toolkit/TOOLS.md` lists every tool with its version, its use and how to get it back; `toolkit/setup.sh` makes a new machine ready in one step. Both are updated the day anything is installed.
 - Work is pushed the same day, and before any heavy job starts: a cloud machine is throwaway.
 - A copy of the studio branch is kept on James's MacBook in `~/claude-tools` once he has let a chat into that folder.
+- ONE HEAVY RUN AT A TIME ON THE MACBOOK (version 18; proposed by the Peregrine chat after an evening at a load of 10 to 15
+  with several chats' runs on it, when timing checks failed that pass alone). Before a heavy run on the Mac read
+  `~/claude-tools/BUSY.md`. If it names a run that has not ended, wait or use the cloud. Otherwise write one line there
+  (which chat, what, until about when), and take the line out when the run ends or is stopped. Final tests run alone.
+  Stop your own runs there by their process id, never by a pattern, and look for a browser a stopped test left behind.
+- LESSONS OF 31 DEC THAT HOLD FOR ANY GAME (version 18; the first four from the Peregrine chat's board note):
+  a Mac run is a real-chip run only when the test's own browser switches ask for the chip: check them before writing
+  where a test ran; test the SECOND play on a page, not only the first (a fight went dead on every flight after the
+  first, and every single-flight check passed); settle a level's shape before independent suites are written, or plan
+  a second fitting of each; a tester that needs many browser runs belongs on its own machine, not behind a builder's
+  long run; Playwright's WebKit gives a Safari-engine check, WebGL2 included, on the cloud machines
+  (`toolkit/setup.sh --webkit`); a worker chat that starts several helpers at once can spend a job's budget before its
+  main work begins, so a brief names the heart of the job and the ORDER of its steps; a job that stops at its budget
+  one step short is finished by queueing that one step with its own brief; a helper's chain of long runs is written as
+  ONE detached script, because a server restart ends the helper and with it every step it had not yet started; and
+  after a restart nothing wakes a lead chat until its next scheduled check, so a short own check stays set whenever a
+  helper's report is awaited.
 - Small jobs stay as helpers in the lead chat; heavy or independent ones (renders, the full test run, long mock-up renders) go to their own chats.
 
 ## FEWER APPROVAL CLICKS (James's sheet, sent to the Critter Escape chat on 31 Dec 2026, 09:56 Pacific)
@@ -244,6 +261,7 @@ Raise the version number when a rule or the way of working changes, and add a li
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 18, 2027-01-01, Critter Escape chat, from the Peregrine chat's board note of 31 Dec and the night's own lessons: one heavy run at a time on the MacBook, by a line in `~/claude-tools/BUSY.md`; lessons that hold for any game (section "HOW TO RUN BIG JOBS", the coordinator's notes under the sheet).
 - Version 17, 2026-12-31, Critter Escape chat, from James: his sheet "FEWER APPROVAL CLICKS" added word for word: one standing hourly task per game works through `<game folder>/QUEUE.md`; no more one-time chats; batches that must start together are put to him for one approval.
 - Version 16, 2026-12-31, Critter Escape chat, from James: his sheet "HOW TO RUN BIG JOBS" added word for word: heavy or independent jobs run in separate chats on their own branches with a handoff note; TOOLS.md and one setup script; same-day pushes; a copy on his MacBook.
 - Version 15, 2026-12-30, Critter Escape chat, from James: "Yes stop asking for build cost". No more asking him for a yes on a build's token cost; costs are still kept down and written in the plan log.
