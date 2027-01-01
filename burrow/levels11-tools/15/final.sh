@@ -18,4 +18,4 @@ two() { note "lane 2 starts"; cd $T
   for xd in 135.5 125 115 105 97; do echo "== pit at $xd"; O2=1 O="{\"xd\":$xd}" nice -n 5 node every.mjs tunnel 1 1/60; done > $O/e_tunnel_pits.txt 2>&1
   for xb in 319 360 377; do for j in dig tunnel build; do echo "== first stair at $xb: $j"; O="{\"xb1\":$xb}" nice -n 5 node every.mjs $j 2 1/30; done; done > $O/e_first_stair.txt 2>&1; note "pits and first stairs done"
   (node wrongidea.mjs 1 1/30; node wrongidea.mjs 1 1/60; node ends.mjs | tail -1; node gaps.mjs 1.45 1; python3 bed.py; cd $C; node tests/sim.mjs waiting-pit; node tests/sim.mjs waiting-pit --idle; node tests/sim.mjs waiting-pit --to-end) > $O/small.txt 2>&1; note "lane 2 ends"; }
-case "$1" in one) one;; two) two;; *) : > $O/progress.log; sha256sum $L/mask.bin $L/level.json $L/demo.js > $O/proved_files.txt; setsid nohup bash $0 one >/dev/null 2>&1 & setsid nohup bash $0 two >/dev/null 2>&1 & ;; esac
+case "$1" in one) one;; two) two;; *) : > $O/progress.log; sha256sum $L/mask.bin $L/level.json $L/demo.js > $O/proved_files.txt; setsid nohup bash $T/final.sh one >/dev/null 2>&1 & setsid nohup bash $T/final.sh two >/dev/null 2>&1 & ;; esac
