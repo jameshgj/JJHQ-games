@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 14",
+    "name": "The Scout",
+    "title": "Critter Escape: The Scout",
+    "label": "The Scout: a cutaway of snow over soil with small lemmings",
+    "start": "The drop is too far to fall. One can go ahead. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Send one down first, and let it make the landing ready.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 2,
+    "dig": 0,
+    "tunnel": 1,
+    "slant": 0,
+    "climb": 0,
+    "glide": 1,
+    "build": 1
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 86,
+    "y": 389,
+    "dir": 1
+  },
+  "door": {
+    "x": 78,
+    "y": 560
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 518,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 86,
+    "y": 389,
+    "flip": false
+  }
+}
