@@ -1,0 +1,29 @@
+FAIL TF4 393x852 left limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+FAIL TF4 393x852 right limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+FAIL TF4 393x852 top limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+FAIL TF4 393x852 bottom limit of the box, after dragging far past: the first pixel back moves the ship (1 px, then 10 for 10) {"one":1,"ten":10}
+FAIL TF4 393x852 left wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":17.6,"pointsInRock":0,"one":1,"ten":10}
+FAIL TF4 393x852 right wall: the ship stops at the rock, and the first pixel back moves it {"stoppedShortOfTheSideBy_pct":8.4,"pointsInRock":0,"one":1,"ten":10}
+# TF4: 41 s
+FAIL TH4 393x852 the pause panel shows no VIEW or GUNS row {"rows":0,"panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+FAIL TH4 393x852 the title and the help lines say this version is flown by dragging, from above {"title":"TEST FLIGHT · LEVEL ONE PEREGRINE Fly up a canyon on the Moon, seen from above and behind. Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Shoot down their scouts, dodge","panel":"PAUSED Drag anywhere: the ship moves as your thumb does. The guns fire by themselves. Push into rock and a wing pays for it. Fly nose-first into rock and the ship is lost. RESUME SOUND: ON START AGAIN"}
+FAIL TH4 393x852 still no such row after START AGAIN {"rows":0}
+# TH4: 6 s
+FAIL TF6 393x852 pointercancel on a resting finger: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+FAIL TF6 393x852 pointercancel itself does not move the ship {"moved":0}
+FAIL TF6 393x852 pointercancel in the middle of a fast drag: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+FAIL TF6 393x852 pointercancel with two fingers down: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+FAIL TF6 393x852 a drag that runs off the left edge and ends there: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[20,20],"moved":[20,20],"paused":false}
+FAIL TF4 393x852 off the left edge: the ship is at its limit, on the picture, not beyond {"left":15.7}
+FAIL TF6 393x852 a drag that ends below the bottom of the picture: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,-20],"moved":[-20,-20],"paused":false}
+FAIL TF3 393x852 off the bottom: the ship stays in its box {"y":739.1,"limit":739.1}
+FAIL TF6 393x852 a drag that ends far off the top right corner: the ship stays, the next finger moves nothing on the way down and then steers 1 for 1 {"jump":0,"asked":[-20,20],"moved":[-20,20],"paused":false}
+FAIL TF3 393x852 off the top right: the ship stays in its box {"y":323.8,"right":362.7}
+FAIL TF7 393x852 a touch lost while on the pause button does not pause {"paused":false}
+FAIL TF7 393x852 a touch lost while on START AGAIN presses nothing {"paused":true,"t":[35.533,35.533]}
+FAIL TF7 393x852 a touch lost while on RESUME presses nothing {"paused":true,"t":[35.533,35.533]}
+FAIL TF7 393x852 after all the lost touches the pause and RESUME buttons still work {"paused":false}
+# Mlost: 40 s
+FAIL TF7 - no page error and no console error over the whole run {"errors":0,"first":[]}
+# 0 passed, 24 failed, 0 skipped
+# impossible numbers: 24 lines failed as they should, 0 lines still passed

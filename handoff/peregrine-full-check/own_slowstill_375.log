@@ -1,0 +1,7 @@
+# slowstill 375x667
+2900 0.3 0.5 steps a second 60 {"from":[113,333],"to":[144,338],"farthestPx":31.38,"stepsThatMoved":18,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[104,328],"overlaps":0}
+2900 0.3 0.5 steps a second 30 {"from":[113,333],"to":[144,338],"farthestPx":31.38,"stepsThatMoved":10,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[104,328],"overlaps":0}
+2900 0.3 0.5 steps a second 20 {"from":[113,333],"to":[144,338],"farthestPx":31.38,"stepsThatMoved":7,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[104,328],"overlaps":0}
+5750 0.7 0.6 steps a second 60 {"from":[262,400],"to":[239,403],"farthestPx":24.01,"stepsThatMoved":15,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[70,325],"overlaps":0}
+5750 0.7 0.6 steps a second 30 {"from":[262,400],"to":[239,403],"farthestPx":24.01,"stepsThatMoved":10,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[70,325],"overlaps":0}
+5750 0.7 0.6 steps a second 20 {"from":[262,400],"to":[239,403],"farthestPx":24.01,"stepsThatMoved":8,"ofThoseNotAtALimit":0,"worstGapPx":0,"endBox":[70,325],"overlaps":0}

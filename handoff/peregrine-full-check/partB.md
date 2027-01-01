@@ -1,5 +1,7 @@
 # Part B: the careless thumb (done)
 
+The tester's own record (the Sonnet helper). What the worker chat made of it, and the runs it added afterwards, are in the note `handoff/peregrine-full-check.md`.
+
 Commit under test: `1d9b303`. No game code and no other test was changed. Machine: 2 cores, software drawing; "held to 30" really drew 17 to 21 frames a second, "held to 20" 19 to 21. Steps 1 to 4 are all done.
 
 ## Runs (all from the clone's root; switches: PAGE CHROME ONLY SIZES SEED IMPOSSIBLE=1, fuzz also SESSIONS ACTIONS ONE)
@@ -35,7 +37,7 @@ Fuzz: all 20 failing lines are TF3. 8 are the "behind the pause panel" line (fau
 
 ## Failing lines judged check faults (all mended)
 
-- `top_messy_test` TF2 held to 30 and 20 (6 lines, "a still thumb ... keeps its place"): every step in which the ship moved was at a box limit (rock pushing); 60, 30 and 20 steps a second end at the same pixel (2900 m: 23.54 px; 5750 m: 12.58 px). Probe `slowstill`. Now only travel away from a limit counts.
+- `top_messy_test` TF2 held to 30 and 20 (4 lines: both rates at both sizes; "a still thumb ... keeps its place"): every step in which the ship moved was at a box limit (rock pushing); 60, 30 and 20 steps a second end at the same pixel (2900 m: 23.54 px; 5750 m: 12.58 px). Probe `slowstill`. Now only travel away from a limit counts.
 - `top_messy_test` TF1 held to 20 (1 line, 19.2 px behind once): not reproduced in 8 drags read both ways (probe `lag`: 0 px). The recorder ran on the machine's own frames, not the game's held ones, so a finger event could land between the game's step and the read. `top_messy_lib.mjs`: under a held rate it now reads straight after the game's frame.
 - Brought-in checks: none failed because a hook or a number had moved.
 

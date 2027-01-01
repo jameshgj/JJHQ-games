@@ -1,0 +1,17 @@
+FAIL TF7 393x852 enemies on, seed 101: 60 of 60 actions, no page error {"actions":60,"errors":[]}
+FAIL TF1 393x852 enemies on, seed 101: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":378,"nanFrames":0,"jumpFrames":0,"worstStillPx":6.8}
+FAIL TF3 393x852 enemies on, seed 101: the ship stays in its box and on the picture {"outOfBox":0,"kinds":{"side":0,"below":0,"above":0,"afterNewSize":0,"longestRun":0,"worstSideNoNewSize":99},"offPicture":0,"leastSidePct":4.03}
+FAIL TF3 393x852 enemies on, seed 101: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+FAIL TF5 393x852 enemies on, seed 101: never overlapping rock {"framesInRock":0}
+FAIL TB7 393x852 enemies on, seed 101: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10) {"craft":11,"bolts":4,"own":30,"marks":0,"caps":0,"waiting":0}
+FAIL TF7 393x852 enemies on, seed 101: the game can always be brought back to play by the buttons on the screen {"checks":1,"recovered":1}
+# session 101 393x852: 24 s
+FAIL TF7 393x852 enemies off, seed 1101: 60 of 60 actions, no page error {"actions":60,"errors":[]}
+FAIL TF1 393x852 enemies off, seed 1101: no NaN in the ship's place; with a still finger it never moves more than 12 px in a frame {"frames":375,"nanFrames":0,"jumpFrames":0,"worstStillPx":0.3}
+FAIL TF3 393x852 enemies off, seed 1101: the ship stays in its box and on the picture {"outOfBox":0,"kinds":{"side":0,"below":0,"above":0,"afterNewSize":0,"longestRun":0,"worstSideNoNewSize":99},"offPicture":0,"leastSidePct":4.05}
+FAIL TF3 393x852 enemies off, seed 1101: also behind the pause panel (a new size pauses the game) the ship is in its box {"pausedFramesOutside":0}
+FAIL TF5 393x852 enemies off, seed 1101: never overlapping rock {"framesInRock":0}
+FAIL TB7 393x852 enemies off, seed 1101: counts stay bounded (craft 25, enemy bolts 10, own bolts 120, marks 8, capsules 12, waiting 10); no craft or enemy bolt at all {"craft":0,"bolts":0,"own":30,"marks":0,"caps":0,"waiting":0}
+FAIL TF7 393x852 enemies off, seed 1101: the game can always be brought back to play by the buttons on the screen {"checks":1,"recovered":1}
+# session 1101 393x852: 17 s
+# 0 passed, 14 failed, 0 skipped

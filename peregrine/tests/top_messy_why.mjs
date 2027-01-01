@@ -1,5 +1,5 @@
 // Probes behind the failing lines of top_messy_test.mjs and top_messy_battle.mjs: the numbers, nothing judged.
-//   PROBE=heavy|lane|slowstill|lag|side|loop|kill  node peregrine/tests/top_messy_why.mjs      (PAGE, CHROME, SIZES as in the tests)
+//   PROBE=heavy|lane|slowstill|lag|side|size  node peregrine/tests/top_messy_why.mjs      (PAGE, CHROME, SIZES as in the tests)
 import {launch,open,wait,here,SMALL} from './top_messy_lib.mjs';import fs from 'fs';import path from 'path';
 const SIZES=(process.env.SIZES||'393x852').split(',').map(s=>s.split('x').map(Number)),b=await launch(),say=(...a)=>console.log(...a.map(x=>typeof x==='string'?x:JSON.stringify(x)));
 const THUMBS=fs.readFileSync(path.join(here,'top_thumbs.js'),'utf8');

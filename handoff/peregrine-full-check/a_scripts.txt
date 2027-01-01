@@ -1,0 +1,322 @@
+# Part A: the scripts behind the "measured" lines of opus.md
+
+Written by the Opus helper in a scratch folder on the worker's machine, which is thrown away. They are kept here as text so that a
+measurement can be made again. They run the game's own code in plain node (22) with the graphics, the sound and the page stubbed: no browser.
+
+To run one again, in an empty folder:
+  1. copy the folder peregrine/game of the commit under test (1d9b303) into it, as game/ ;
+  2. make the two relief files: the green channel of game/assets/tileA_b.jpg and tileB_b.jpg (1024 x 1024) as raw bytes, named tileA.g and tileB.g
+     (python3, Pillow:  open(out,'wb').write(Image.open(jpg).convert('RGB').split()[1].tobytes()) );
+  3. cut the files below out of this text (each starts at its "===== name" line), then:  node t16.js
+Three scripts need another copy of game.js beside them:
+  old.js   game.js as it is at 2199ac8 (t8.js: the chase game, old against new);
+  fix.js   game.js with one word changed on line 1483: e.move==='heavy'&&e.pass<3 becomes e.role==='heavy'&&e.pass<3 (t6f.js: the heavy's third pass then comes);
+  loop.js  game.js with LOOP={at:335 changed to at:460 on line 1396 (t7f.js, t13.js: the flip begun further ahead).
+Which script is behind which line is at the end of the helper's report to the worker, copied under "Scripts and numbers" in ../peregrine-full-check.md.
+
+===== h.js
+const fs=require('fs'),S=__dirname,A=S+'/game/assets/';
+module.exports=async function(o={}){
+ const mk=()=>{const f=function(){};return new Proxy(f,{get:(t,k)=>k in t&&k!=='name'&&k!=='length'?t[k]:k===Symbol.toPrimitive?()=>0:k==='querySelectorAll'?()=>[]:k==='style'?(t.style={}):k==='classList'?{add(){},remove(){},toggle(){},contains(){return false}}:k==='getContext'?()=>cx:k==='dataset'?{}:k==='parentNode'?mk():mk(),set:(t,k,v)=>{t[k]=v;return true;},apply:()=>mk()});};
+ const cx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:50}):k==='getImageData'?()=>({data:cur}):k==='canvas'?{width:390,height:844}:()=>mk(),set:(t,k,v)=>{t[k]=v;return true;}});
+ let cur=null;const els={},L={};
+ global.window=global;global.innerWidth=o.w||390;global.innerHeight=o.h||844;global.devicePixelRatio=1;global.location={hash:o.hash||'',reload(){}};
+ const on=(t,f)=>{(L[t]=L[t]||[]).push(f);};global.addEventListener=on;global.removeEventListener=()=>{};
+ global.document={hidden:false,getElementById:i=>els[i]||(els[i]=mk()),querySelector:s=>els[s]||(els[s]=mk()),querySelectorAll:()=>[],createElement:t=>{if(t==='canvas')return {width:0,height:0,getContext:()=>cx,style:{}};return mk();},addEventListener:on,body:mk(),documentElement:mk()};
+ Object.defineProperty(global,'navigator',{value:{userAgent:'',vibrate(){}} ,configurable:true});
+ global.localStorage={getItem:()=>null,setItem(){}};let raf=null;global.requestAnimationFrame=f=>{raf=f;return 1;};
+ global.fetch=async u=>({json:async()=>JSON.parse(fs.readFileSync(S+'/game/'+u)),arrayBuffer:async()=>{const b=fs.readFileSync(S+'/game/'+u);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);}});
+ global.Image=class{set src(u){this._=u;const m=/tile([AB])_b/.exec(u);if(m){const g=fs.readFileSync(S+'/tile'+m[1]+'.g'),n=Math.sqrt(g.length);this.width=this.height=n;const c=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++)c[i*4+1]=g[i];cur=c;}setTimeout(()=>this.onload&&this.onload(),0);}get src(){return this._;}};
+ for(const s of ['Snd','Music'])global[s]=mk();
+ const es=fs.readFileSync(S+'/game/engine.js','utf8'),grab=n=>{const a=es.indexOf('  function '+n+'(');const l=es.slice(a);return l;};
+ const mm=es.slice(es.indexOf('  function meshMat('),es.indexOf('// a point on the craft -> the world'));
+ const mf=new Function('D2R','cv','return (()=>{'+mm+'\nreturn {meshMat,meshAt};})()')(Math.PI/180);
+ const T={patch:0,track:0,rocks:0,glow:0,rib:0};
+ const E=Object.assign(mk(),{});const mesh={};
+ const base={stages:{},dbg:mk(),resize(){},glow(){T.glow++;},rib(){T.rib++;},setTrack(){T.track++;},patchTrack(){T.patch++;},setRocks(l){T.rocks++;},meshAt:mf.meshAt,mesh,setCuts(){},project:()=>[0,0,1],cam:{},ground:{},rocks:{},quality:{},begin(){},frame(){},gl:mk(),
+  async load(c){for(const n of c.meshes){const j=JSON.parse(fs.readFileSync(A+n+'.json')),f=fs.readFileSync(A+n+'.bin'),b=f.buffer.slice(f.byteOffset,f.byteOffset+f.length);
+   if(j.rock)mesh[n]={n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,foot:j.foot||null,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1]),mid:new Uint16Array(b,j.v*16+j.lods[1][0]*2,j.lods[1][1])};else mesh[n]={n:j.i,r:j.r,pts:new Int16Array(b,0,j.v*8),engines:j.engines};}}};
+ const EE=new Proxy(base,{get:(t,k)=>k in t?t[k]:mk()});
+ // real pacer
+ new Function('window',es)(global);const F=global.Flight;global.Flight={create:()=>EE,pacer:F.pacer};
+ let src=fs.readFileSync(o.src||S+'/game/game.js','utf8');const i=src.lastIndexOf('})();');src=src.slice(0,i)+';window.__ev=s=>eval(s);\n'+src.slice(i);
+ if(o.patch)src=o.patch(src);
+ (0,eval)(src);
+ for(let i=0;i<4000&&!global.__ready;i++)await new Promise(r=>setTimeout(r,5));
+ if(!global.__ready)throw new Error('not ready '+String(document.querySelector('#title .sub').textContent));
+ return {G:global.__game,ev:global.__ev,T,L,els,frame:t=>raf(t)};
+};
+
+
+===== t0.js
+require('./h.js')().then(({G,ev,T})=>{let t=performance.now();const r=__flyTop(0,'casual',11);console.log('start',performance.now()-t);t=performance.now();__simSkip(63.5);console.log(performance.now()-t,G.mode,G.t,__tally(),T);process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t1.js
+const [w,h]=(process.argv[2]||'390x844').split('x').map(Number);
+require('./h.js')({w,h}).then(({G,ev,T})=>{
+ const camPt=ev('camPt'),topZ=ev('topZ'),TS=ev('TS'),meshAt=ev('E').meshAt,laneLeft=ev('laneLeft'),dSc=ev('drawnSc');
+ console.log('W,H',ev('W'),ev('H'),'top edge y',ev('topRay(W/2,0)[1]').toFixed(0),'bottom',ev('topRay(W/2,H)[1]').toFixed(0));
+ for(const fps of [60,30,20]){ const dt=1/fps;
+  const R={noseMax:0,noseN:0,noseWorst:null,spawnIn:[],goneIn:[],long:[],heavyPass:0,heavyGone:null,nb:0,minT:9,minLane:99,laneNow:99,laneLow:0,maxB:0,passV:{},seenMax:0,ow:0};
+  for(const [thumb,seed] of [['still',1],['casual',2],['weave',3]]){
+  __flyTop(0,thumb,seed);const seen=new Map(),bs=new Map();
+  for(let t=0;t<62&&G.mode==='play';t+=dt){ G.hull=4;G.shield=5;
+   for(const e of G.tf){e.max=1e9;e.hp=1e9;}                               // nothing dies: every move flown to its end
+   const before=new Map(G.tf.map(e=>[e,[e.x,e.s,e.h,e.away]]));
+   __simSkip(dt*.5,dt);
+   if(!G.hero.alive){console.log("LOST",thumb,G.t.toFixed(1),G.why);R.lost=(R.lost||0)+1;break;}
+   for(const e of G.tf){ if(e.away)continue;const y=e.s-TS(),p=camPt(e.x,y,topZ(y)+e.h),inn=p.X>0&&p.X<W_()&&p.Y>0&&p.Y<H_();
+     if(!seen.has(e)||seen.get(e).away){ const q=seen.get(e);seen.set(e,{t0:G.t,move:e.move});if(inn)R.spawnIn.push([e.role,e.move,p.X|0,p.Y|0]); }
+     const o=seen.get(e);if(inn){o.on=(o.on||0)+dt;}o.last=[p.X|0,p.Y|0,+e.h.toFixed(0),e.move,e.brk?1:0,y|0];
+     if(e.role==='heavy')R.heavyPass=Math.max(R.heavyPass,e.pass);if(e.role==="heavy"&&fps===60&&thumb==="still")R.hv=[G.t.toFixed(1),e.pass,e.move,p.X|0,p.Y|0];
+     const b=before.get(e);if(b&&!b[3]){const v=[e.x-b[0],e.s-b[1],e.h-b[2]],l=Math.hypot(...v)||1,n0=meshAt({x:0,y:0,z:0,roll:e.roll,pitch:e.pitch,yaw:e.yaw,scale:1},0,1,0),c=(n0[0]*v[0]+n0[1]*v[1]+n0[2]*v[2])/l,a=Math.acos(Math.min(1,Math.max(-1,c)))*57.3;if(a>5&&inn)R.noseN++;if(inn&&a>R.noseMax){R.noseMax=a;R.noseWorst=[e.role,e.move,e.phase,y|0];}} }
+   for(const e of before.keys())if(!G.tf.includes(e)||e.away){const o=seen.get(e);if(o){o.away=true;R.seenMax=Math.max(R.seenMax,o.on||0);const [X,Y]=o.last;if(X>0&&X<W_()&&Y>0&&Y<H_())R.goneIn.push([e.role,...o.last]);if((o.on||0)>8)R.long.push([e.role,e.move,o.on]);}}
+   R.maxB=Math.max(R.maxB,G.tb.length);const hy=G.hero.y;
+   for(const b of G.tb){ if(!bs.has(b)){bs.set(b,{t:G.t-dt,y:hy,by:b.y});R.nb++;const k=b.role;const ll=laneLeft(G.tb);R.minLane=Math.min(R.minLane,ll);}
+     const o=bs.get(b);if(!o.n&&b.y<=o.y+7){o.n=1;R.noseT=Math.min(R.noseT||9,G.t-o.t);}if(!o.d&&b.y<=o.y){o.d=1;R.minT=Math.min(R.minT,G.t-o.t);const l=laneLeft(G.tb.filter(q=>Math.abs(q.y-hy)<20));R.laneNow=Math.min(R.laneNow,l);if(l<26)R.laneLow++;} } } }
+  R.goneN=R.goneIn.length;R.goneIn=R.goneIn.slice(0,6);R.spawnN=R.spawnIn.length;R.spawnIn=R.spawnIn.slice(0,5);R.long=R.long.slice(0,4);console.log(fps,JSON.stringify(R)); }
+ function W_(){return ev('W');}function H_(){return ev('H');}
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t2.js
+const [w,h]=(process.argv[2]||'390x844').split('x').map(Number),peace=process.argv[3]==='peace';
+require('./h.js')({w,h}).then(({G,ev,T})=>{ __peace(peace);const W=ev('W'),H=ev('H');
+ let t0=performance.now();
+ for(const mode of (process.argv[4]||'60').split(',')){ let n=0,lost=[],maxJ=0,jAt=null,ov=0,creep=0,noseLost=0,h0=0;
+  for(const fx of [.12,.25,.38,.5,.62,.75,.88])for(const fy of [.38,.55,.77,.86]){ if(mode!=='mix'&&fy===.55)continue;
+   __flyTop(0,'still',5);G.tp.u=fx;G.tp.v=fy;G.placed=1;n++;let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(99);let pu,pv;let f=0;
+   while(G.mode==='play'&&G.t<62.3){ const dt=mode==='mix'?(rnd()<.1?.05:rnd()<.3?1/30:1/60):1/+mode;G.hull=4;if(!peace)G.shield=5;for(const k in G.parts)G.parts[k]=0;
+    const hits0=G.nHits;__simSkip(dt*.5,dt);if(!G.hero.alive){lost.push([fx,fy,+G.t.toFixed(1),G.why]);break;}
+    const u=G.tp.u*W,v=G.tp.v*H;if(f>30&&pu!==undefined){const j=Math.hypot(u-pu,v-pv)*390/W;if(j>maxJ){maxJ=j;jAt=[fx,fy,+G.t.toFixed(2)];}if(j>0&&j<.05)creep++;}pu=u;pv=v;f++; }
+   ov+=G.overlaps; }
+  console.log(mode,'flights',n,'lost',lost.length,JSON.stringify(lost.slice(0,6)),'maxStep px',maxJ.toFixed(1),jAt,'overlaps',ov,'tinymoves',creep,((performance.now()-t0)/1000).toFixed(0)+'s'); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t3.js
+require('./h.js')({w:390,h:844}).then(async({G,ev,T,frame,L})=>{
+ const crypto=require('crypto'),hash=()=>{const o={};for(const n of ['H','Hr','lit','lit2','sky','data'])o[n]=Buffer.from(ev('TRK')[n].buffer.slice(0));const R=ev('ROCKS');o.list=JSON.stringify(R.list.map(b=>[b.kit,b.x,b.s,b.z0,b.z,b.top,b.Z&&[...b.Z].slice(0,40)]));o.near=JSON.stringify([...R.near].map(([j,a])=>[j,a.map(b=>b.s+':'+b.x)]).sort((a,b)=>a[0]-b[0]));o.stand=JSON.stringify([...R.stand].map(([j,a])=>[j,a.map(b=>b.s+':'+b.x)]).sort((a,b)=>a[0]-b[0]));return o;};
+ __flyTop(0,'still',1);const A=hash();const sizes=()=>{const o={};for(const k in G)if(Array.isArray(G[k]))o[k]=G[k].length;o.wallC=G.wallC&&G.wallC.size;o.STACKS=ev('STACKS').length;o.UNDO=ev('UNDO').length;o.PATCH=ev('PATCH').length;o.list=ev('ROCKS').list.length;return o;};
+ const s0=JSON.stringify(sizes());const lens=Object.values(L).reduce((n,a)=>n+a.length,0);let bad=0,times=[];
+ for(let i=0;i<20;i++){ const kind=i%4;__flyTop(0,'casual',i+1);const T_=kind===0?4.4+i*.06:kind===1?9.1:kind===2?26+i*.3:62;
+  for(let t=0;t<T_&&G.mode==='play';t+=1/60){if(kind!==2){G.hull=4;G.shield=5;}__simSkip(.01);}
+  if(i===2)G.paused=true;const at=[G.mode,+G.t.toFixed(1),G.tf.length,G.tb.length,ev('UNDO').length,ev('PATCH').length];
+  const t0=performance.now();ev('start')('top');times.push(+(performance.now()-t0).toFixed(1));const B=hash();const df=Object.keys(A).filter(k=>Buffer.isBuffer(A[k])?!A[k].equals(B[k]):A[k]!==B[k]);const s1=JSON.stringify(sizes());
+  if(df.length||s1!==s0){bad++;let n={};for(const k of df)if(Buffer.isBuffer(A[k])){let c=0,m=0;const x=new (ev('TRK')[k].constructor)(A[k].buffer,A[k].byteOffset,ev('TRK')[k].length),y=ev('TRK')[k];for(let j=0;j<x.length;j++)if(x[j]!==y[j]){c++;m=Math.max(m,Math.abs(x[j]-y[j]));}n[k]=[c,m];}console.log(i,at,'diff',df,JSON.stringify(n),s1===s0?'':s1);} }
+ console.log('restarts 20 bad',bad,'ms',times.join(' '),'setTrack calls',T.track,'listeners',lens,Object.values(L).reduce((n,a)=>n+a.length,0));console.log(s0);
+ // wall lookahead on the first frame, and what is left at the end card
+ __flyTop(0,'still',1);let t=performance.now();__simSkip(.01);console.log('first frame ms',(performance.now()-t).toFixed(1));
+ __flyTop(0,'casual',3);__peace(false);while(G.mode==='play')__simSkip(.01);console.log('end card',G.mode,G.hero.alive,JSON.stringify(sizes()),G.stat,'red',G.red);
+ // the chase game after the flight from above: same as fresh?
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t4.js
+require('./h.js')({w:390,h:844}).then(async({G,ev,T,frame,L})=>{
+ const snap=()=>new Map(ev('ROCKS').list.map(b=>[b,[b.x,b.s,b.z0,b.z,b.top,b.rel,...(b.Z||[])]]));__flyTop(0,'still',1);__simSkip(.01);const A=snap();
+ for(let i=0;i<20;i++){for(let t=0;t<1.0;t+=1/60)__simSkip(.01);__flyTop(i%3?12:4.4,'still',1);G.hull=4;ev('start')('top');__simSkip(.01);const B=snap();let lazy=0,n=0,m=0,ks=new Set(),order=[...A.keys()].every((b,j)=>b===ev('ROCKS').list[j]);for(const [b,v] of A){const q=B.get(b);if(q&&q.length!==v.length)lazy++;if(!q){n++;continue;}v.forEach((x,k)=>{if(k<q.length&&x!==q[k]&&!(x!==x)){m=Math.max(m,Math.abs(x-q[k]));ks.add(Math.min(k,6));n++;}});}if(i<4||i>17)console.log(i,'differing',n,'max',m,'fields',[...ks],'order same',order,B.size,"lazy",lazy);}
+ // frame cost and topStrike calls
+ let c=0;process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t5.js
+// cost of topStrike: calls a frame, share of time
+require('./h.js')({w:390,h:844,patch:s=>s.replace('function topStrike(b){ ','function topStrike(b){ window.__n=(window.__n||0)+1;window.__m=(window.__m||0)+G.tf.length;').replace('function topBattle(dt){ ','function topBattle(dt){ window.__tb=(window.__tb||0)+1;')}).then(async({G,ev,T,frame,L})=>{
+ const topFn=ev('updateTop');
+ for(const at of [10,19.5,24,43,49]){ __flyTop(0,'casual',4);let mx=0,mm=0,tt=0,k=0,worst=0,foes=0;
+  while(G.t<at+3&&G.mode==='play'){G.hull=4;G.shield=5;G.rapid=true;for(const e of G.tf){e.max=e.hp=1e9;}window.__n=window.__m=0;const a=performance.now();__simSkip(.01);const d=performance.now()-a;if(G.t>at){mx=Math.max(mx,__n);mm=Math.max(mm,__m);tt+=d;k++;worst=Math.max(worst,d);foes=Math.max(foes,G.tf.length);}}
+  console.log('t',at,'foes',foes,'strike calls/frame max',mx,'foe tests/frame max',mm,'step ms mean',(tt/k).toFixed(2),'worst',worst.toFixed(1),'alive',G.hero.alive); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t6.js
+// the heavy: every position by pass, and flips: do they fire?  Where crafts leave
+const [w,h]=(process.argv[2]||'390x844').split('x').map(Number);
+require('./h.js')({w,h}).then(({G,ev})=>{const camPt=ev('camPt'),topZ=ev('topZ'),TS=ev('TS'),W=ev('W'),H=ev('H');
+ for(const fps of [60,20]){__flyTop(0,'still',1);__peace(true);let heavy=null,log=[],lastk='',fired={},firedBy=new Map();const gone={};
+ for(let r=0;r<1;r++){ __send({move:'heavy'});}
+ while(G.t<30&&G.mode==='play'){G.hull=4;G.shield=5;const was=new Map(G.tf.map(e=>[e,1]));for(const e of G.tf)e.hp=e.max;const nb=new Set(G.tb);__simSkip(.001,1/fps);
+  const e=G.tf.find(e=>e.role==='heavy');if(e){const k=[e.pass,e.away,e.move,e.phase,e.brk].join();if(k!==lastk){lastk=k;log.push(G.t.toFixed(1)+' '+k+' y'+(e.y|0));}}else if(lastk!=='gone'){lastk='gone';log.push(G.t.toFixed(1)+' gone');}
+  for(const b of G.tb)if(!nb.has(b))fired[b.role+(e&&e.pass)]=(fired[b.role+(e&&e.pass)]||0)+1; }
+ console.log(fps,log.join(' | '),fired);
+ // one of each move, sent at several places of the level
+ const st={};for(const start of [3,14,21,30,36,41,46,52]){for(const o of [{move:'overtake',lead:'leader'},{move:'diver',lead:'scout',fire:[470,360]},{move:'pass',form:'V',n:3,q:14,gap:10,lead:'leader',fire:[460,340],who:[0]},{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2]},{move:'pass',form:'astern',n:2,q:40,to:6,lead:'leader',fire:[440,330],who:[0]},{move:'ambush',form:'line',n:3,q:0,gap:16.4,fire:[430]}]){
+   __flyTop(0,'still',1);ev('G').t=start;G.scroll=G.s0+start*125;G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.placed=1;const tag=o.move+(o.to?'2':''),q=st[tag]=st[tag]||{sent:0,shots:0,noShot:0,leaveIn:[],maxOn:0};ev('flight')(o);q.sent++;let s=0;const pos=new Map();
+   while(G.t<start+8.5&&G.mode==='play'){G.hull=4;G.shield=5;G.hero.fire=9;const nb=new Set(G.tb);const b4=G.tf.slice();const lp=new Map(b4.map(e=>[e,pos.get(e)]));__simSkip(.001,1/fps);for(const b of G.tb)if(!nb.has(b))s++;
+     for(const e of G.tf){const y=e.s-TS(),p=camPt(e.x,y,topZ(y)+e.h);pos.set(e,[p.X|0,p.Y|0,e.h|0,y|0]);}
+     for(const e of b4)if(!G.tf.includes(e)){const p=pos.get(e);const y=e.s-TS(),n=camPt(e.x,y,topZ(y)+e.h);if(n.X>0&&n.X<W&&n.Y>0&&n.Y<H&&Math.abs(e.y-G.hero.y)>25)q.leaveIn.push([start,n.X|0,n.Y|0,e.h|0]);} }
+   q.shots+=s;if(!s)q.noShot++; }}
+ for(const k in st)console.log(fps,k,JSON.stringify(st[k]).slice(0,420)); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t6f.js
+// the heavy: every position by pass, and flips: do they fire?  Where crafts leave
+const [w,h]=(process.argv[2]||'390x844').split('x').map(Number);
+require('./h.js')({w,h,src:__dirname+'/fix.js'}).then(({G,ev})=>{const camPt=ev('camPt'),topZ=ev('topZ'),TS=ev('TS'),W=ev('W'),H=ev('H');
+ for(const fps of [60,20]){__flyTop(0,'still',1);__peace(true);let heavy=null,log=[],lastk='',fired={},firedBy=new Map();const gone={};
+ for(let r=0;r<1;r++){ __send({move:'heavy'});}
+ while(G.t<30&&G.mode==='play'){G.hull=4;G.shield=5;const was=new Map(G.tf.map(e=>[e,1]));for(const e of G.tf)e.hp=e.max;const nb=new Set(G.tb);__simSkip(.001,1/fps);
+  const e=G.tf.find(e=>e.role==='heavy');if(e){const k=[e.pass,e.away,e.move,e.phase,e.brk].join();if(k!==lastk){lastk=k;log.push(G.t.toFixed(1)+' '+k+' y'+(e.y|0));}}else if(lastk!=='gone'){lastk='gone';log.push(G.t.toFixed(1)+' gone');}
+  for(const b of G.tb)if(!nb.has(b))fired[b.role+(e&&e.pass)]=(fired[b.role+(e&&e.pass)]||0)+1; }
+ console.log(fps,log.join(' | '),fired);
+ process.exit();
+ // one of each move, sent at several places of the level
+ const st={};for(const start of [3,14,21,30,36,41,46,52]){for(const o of [{move:'overtake',lead:'leader'},{move:'diver',lead:'scout',fire:[470,360]},{move:'pass',form:'V',n:3,q:14,gap:10,lead:'leader',fire:[460,340],who:[0]},{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2]},{move:'pass',form:'astern',n:2,q:40,to:6,lead:'leader',fire:[440,330],who:[0]},{move:'ambush',form:'line',n:3,q:0,gap:16.4,fire:[430]}]){
+   __flyTop(0,'still',1);ev('G').t=start;G.scroll=G.s0+start*125;G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.placed=1;const tag=o.move+(o.to?'2':''),q=st[tag]=st[tag]||{sent:0,shots:0,noShot:0,leaveIn:[],maxOn:0};ev('flight')(o);q.sent++;let s=0;const pos=new Map();
+   while(G.t<start+8.5&&G.mode==='play'){G.hull=4;G.shield=5;G.hero.fire=9;const nb=new Set(G.tb);const b4=G.tf.slice();const lp=new Map(b4.map(e=>[e,pos.get(e)]));__simSkip(.001,1/fps);for(const b of G.tb)if(!nb.has(b))s++;
+     for(const e of G.tf){const y=e.s-TS(),p=camPt(e.x,y,topZ(y)+e.h);pos.set(e,[p.X|0,p.Y|0,e.h|0,y|0]);}
+     for(const e of b4)if(!G.tf.includes(e)){const p=pos.get(e);const y=e.s-TS(),n=camPt(e.x,y,topZ(y)+e.h);if(n.X>0&&n.X<W&&n.Y>0&&n.Y<H&&Math.abs(e.y-G.hero.y)>25)q.leaveIn.push([start,n.X|0,n.Y|0,e.h|0]);} }
+   q.shots+=s;if(!s)q.noShot++; }}
+ for(const k in st)console.log(fps,k,JSON.stringify(st[k]).slice(0,420)); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t7.js
+// the two flips and the heavy's flip of the real level: does the craft fire, by how far up the picture the ship is
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const TS=ev('TS');
+ const o0={};
+ for(const fps of [60,30,20])for(const v of [.86,.77,.70,.62,.5,.4]){const row=[];
+  for(const [name,start,role] of [['heavy',23,'heavy'],['flip1',40.1,'leader'],['flip2',45.7,'leader']]){
+   __flyTop(0,'still',1);G.t=start;G.scroll=G.s0+start*125;G.ti=ev('LEVEL_ONE').findIndex(e=>e[0]>=start);if(name==='heavy'){G.ti=99;__send({move:'heavy'});}else{const i=G.ti;ev('LEVEL_ONE')[i][1]();G.ti=99;}
+   G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.tp.v=v;G.placed=1;let s=0,info=null,hy;
+   while(G.t<start+12&&G.mode==='play'){G.hull=4;G.shield=5;for(const e of G.tf)e.hp=e.max;const nb=new Set(G.tb);__simSkip(.001,1/fps);
+    const e=G.tf.find(e=>e.role===role&&e.move==='overtake');if(e&&e.phase===2&&!info)info=[e.y|0,G.hero.y|0,e.yaw|0];if(e)for(const b of G.tb)if(!nb.has(b)&&b.role===role)s++;}
+   row.push(name+':'+s+' '+JSON.stringify(info)+(G.hero.alive?'':' DEAD '+G.why)); }
+  console.log(fps,'v',v,row.join('  ')); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t7f.js
+// the two flips and the heavy's flip of the real level: does the craft fire, by how far up the picture the ship is
+require('./h.js')({w:390,h:844,src:__dirname+'/loop.js'}).then(({G,ev})=>{const TS=ev('TS');
+ const o0={};
+ for(const fps of [60])for(const v of [.86,.77,.70,.62,.5,.4]){const row=[];
+  for(const [name,start,role] of [['heavy',23,'heavy'],['flip1',40.1,'leader'],['flip2',45.7,'leader']]){
+   __flyTop(0,'still',1);G.t=start;G.scroll=G.s0+start*125;G.ti=ev('LEVEL_ONE').findIndex(e=>e[0]>=start);if(name==='heavy'){G.ti=99;__send({move:'heavy'});}else{const i=G.ti;ev('LEVEL_ONE')[i][1]();G.ti=99;}
+   G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.tp.v=v;G.placed=1;let s=0,info=null,hy;
+   while(G.t<start+12&&G.mode==='play'){G.hull=4;G.shield=5;for(const e of G.tf)e.hp=e.max;const nb=new Set(G.tb);__simSkip(.001,1/fps);
+    const e=G.tf.find(e=>e.role===role&&e.move==='overtake');if(e&&e.phase===2&&!info)info=[e.y|0,G.hero.y|0,e.yaw|0];if(e)for(const b of G.tb)if(!nb.has(b)&&b.role===role)s++;}
+   row.push(name+':'+s+' '+JSON.stringify(info)+(G.hero.alive?'':' DEAD '+G.why)); }
+  console.log(fps,'v',v,row.join('  ')); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t8.js
+// the parked chase game, old code against new: every number of the flight and every glow and rib of its picture
+const old=process.argv[2]==='old',first=process.argv[3]==='topfirst';
+require('./h.js')({w:390,h:844,hash:'#chase',src:old?__dirname+'/old.js':undefined}).then(({G,ev})=>{const cr=require('crypto'),H=cr.createHash('sha1'),E=ev('E');let gl=0;
+ E.glow=(...a)=>{gl++;H.update(a.map(x=>+(+x).toPrecision(9)).join());};E.rib=(...a)=>{gl++;H.update(a.map(x=>+(+x).toPrecision(9)).join());};
+ if(first){for(const t of [9,26]){__flyTop(0,'casual',3);for(let i=0;i<t*60;i++){G.hull=4;__simSkip(.001);}}__draw();gl=0;}
+ H.update('x');const H2=()=>H.copy().digest('hex').slice(0,10);if(first){}
+ const h2=cr.createHash('sha1');E.glow=(...a)=>{gl++;h2.update(a.map(x=>+(+x).toPrecision(9)).join());};E.rib=E.glow;
+ const out=[];for(const seed of [11,5]){__fly(0,true,seed);let f=0;while(G.mode==='play'&&G.t<70){__simSkip(.001);f++;if(f%10===0)__draw();h2.update([G.scroll,G.score,G.hull,G.shield,G.pow,G.hero.x,G.hero.z,G.hero.roll,G.fo.length,G.sh.length,G.sp.length,G.fl.length].map(x=>+(+x).toPrecision(9)).join());}out.push([seed,f,G.mode,G.score,G.hull,h2.copy().digest('hex').slice(0,12)]);}
+ console.log(process.argv.slice(2).join(' '),JSON.stringify(out),'glows+ribs',gl);process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t9.js
+// how much of the enemy's fire reaches a ship, by how far up the box it sits (nobody dies, the ship is unhurt, guns off)
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{
+ for(const v of [.86,.77,.65,.5,.4]){let s=0,hits=0,ram=0;const sd=[];for(const seed of [1,2]){__flyTop(0,'still',seed);G.tp.v=v;G.placed=1;const sv=ev('STACKS');
+   while(G.t<54&&G.mode==='play'){G.hull=4;G.shield=5;G.hero.fire=9;G.sh.length=0;for(const k of sv)if(k[11]&&!k[5]&&k[0]-ev("TS")()<300&&k[0]>ev("TS")()){k[5]=1;ev("patchStack")(k);}const nb=new Set(G.tb);const h0=G.nHits;__simSkip(.001,1/60);if(G.nHits>h0){/into/.test(G.dmg&&G.dmg.why||'')?ram++:hits++;}for(const b of G.tb)if(!nb.has(b))s++;}}
+  console.log('v',v,'shots a flight',s/2,'bolt hits',hits/2,'rams',ram/2,G.mode,G.why); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t10.js
+// a wild thumb at mixed frame rates; turning the phone; step cost; where each craft first shows
+require('./h.js')({w:390,h:844}).then(({G,ev,L})=>{__peace(true);
+ const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;const why={};let ov=0,ms=[],behind=0,n=0;
+ for(let seed=1;seed<=14;seed++){const r=rng(seed*7919);__flyTop(0,'still',seed);G.hull=4;
+  while(G.mode==='play'&&G.t<62.3){const q=r(),dt=q<.1?.05:q<.35?1/30:1/60;G.hull=4;for(const k in G.parts)G.parts[k]=0;const h=G.hero;if(r()<.12){h.pxX=(r()-.5)*900;h.pxY=(r()-.5)*900;}else if(r()<.4){h.pxX=(r()-.5)*40;h.pxY=(r()-.5)*40;}
+   const a=performance.now();__simSkip(.001,dt);ms.push(performance.now()-a);if(!h.alive){why[G.why]=(why[G.why]||0)+1;break;}} ov+=G.overlaps;n++;}
+ ms.sort((a,b)=>a-b);console.log('wild flights',n,'lost',why,'overlaps',ov,'step ms median',ms[ms.length>>1].toFixed(2),'p99',ms[ms.length*.99|0].toFixed(1),'max',ms[ms.length-1].toFixed(1));
+ // turned phone: at 20 moments, upright to lying and back
+ let lost=0,k=0,out=0;for(let t=2;t<60;t+=2.9){for(const u of [.15,.5,.85]){global.innerWidth=390;global.innerHeight=844;__layout();__flyTop(0,'still',2);G.tp.u=u;G.placed=1;G.auto=true;while(G.t<t&&G.mode==='play'){G.hull=4;__simSkip(.001,1/60);}
+   for(const [w,h] of [[844,390],[390,844]]){global.innerWidth=w;global.innerHeight=h;for(const f of L.resize)f();if(!G.paused)out++;G.paused=false;for(let i=0;i<30;i++){G.hull=4;__simSkip(.001,1/60);}k++;if(!G.hero.alive){lost++;break;}}}}
+ console.log('turns',k,'lost',lost,'not paused',out);
+ __peace(false);const first=[];for(const seed of [1,4]){__flyTop(0,'casual',seed);const seen=new Set();while(G.t<54&&G.mode==='play'){G.hull=4;G.shield=5;__simSkip(.001,1/30);for(const e of G.tf)if(e.seen&&!seen.has(e)){seen.add(e);const y=e.s-ev('TS')(),p=ev('camPt')(e.x,y,ev('topZ')(y)+e.h);if(p.Y>60&&p.Y<790)first.push([+G.t.toFixed(1),e.role,e.move,p.X|0,p.Y|0]);}}}
+ console.log('first seen away from the top or bottom edge',JSON.stringify(first));
+ // enemy bolt against a parked ship at three rates
+ for(const fps of [60,30,20]){let hit=0,tot=0;__flyTop(0,'still',2);while(G.t<9)__simSkip(.001,1/60);__peace(true);const t0=G.t;for(let i=0;i<120&&G.mode==='play';i++){G.tf.length=G.tb.length=0;G.hull=4;G.shield=5;G.inv=0;G.scroll=G.s0+9*125;G.t=9;const h=G.hero,u=h.x-ev('laneX')(h.y)+(i/119-.5)*14;G.tb.push({u,y:h.y+60+i*.13,vu:0,vy:-218,t:0,role:'scout',aim:[u,h.y],x:0});const n0=G.nHits;for(let f=0;f<fps*.6;f++)__simSkip(.001,1/fps);if(G.nHits>n0+1)console.log('double',i);hit+=G.nHits-n0;tot++;}console.log('bolts across the ship',fps,hit+'/'+tot);}
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t10a.js
+// a wild thumb at mixed frame rates; turning the phone; step cost; where each craft first shows
+require('./h.js')({w:390,h:844}).then(({G,ev,L})=>{__peace(true);
+ const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;const why={};let ov=0,ms=[],behind=0,n=0;
+ for(let seed=1;seed<=14;seed++){const r=rng(seed*7919);__flyTop(0,'still',seed);G.hull=4;
+  while(G.mode==='play'&&G.t<62.3){const q=r(),dt=q<.1?.05:q<.35?1/30:1/60;G.hull=4;for(const k in G.parts)G.parts[k]=0;const h=G.hero;if(r()<.12){h.pxX=(r()-.5)*900;h.pxY=(r()-.5)*900;}else if(r()<.4){h.pxX=(r()-.5)*40;h.pxY=(r()-.5)*40;}
+   const o0=G.overlaps,X=[h.x,h.y,G.t];const pp=[h.pxX|0,h.pxY|0];const a=performance.now();__simSkip(.001,dt);ms.push(performance.now()-a);if(G.overlaps>o0){const O=ev('topHull')(),s=ev('TS')()+h.y;const bad=O.filter(p=>ev('floorH')(h.x+p[1],s+p[2])>ev('topZ')(h.y)+p[3]-.3).map(p=>[p[0],+(ev('floorH')(h.x+p[1],s+p[2])-ev('topZ')(h.y)-p[3]).toFixed(1),ev('rockName')(h.x+p[1],s+p[2])]);console.log('overlap seed',seed,'t',G.t.toFixed(2),'dt',dt,'thumb',pp,'moved',(h.x-X[0]).toFixed(1),(h.y-X[1]).toFixed(1),'s',s|0,JSON.stringify(bad),'hard',G.hard,'inBox',ev('topBoxY')().map(v=>v|0),(G.tp.v*844)|0);}if(!h.alive){why[G.why]=(why[G.why]||0)+1;break;}} ov+=G.overlaps;n++;}
+ ms.sort((a,b)=>a-b);console.log('wild flights',n,'lost',why,'overlaps',ov,'step ms median',ms[ms.length>>1].toFixed(2),'p99',ms[ms.length*.99|0].toFixed(1),'max',ms[ms.length-1].toFixed(1));
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t10c.js
+// a wild thumb at mixed frame rates; turning the phone; step cost; where each craft first shows
+require('./h.js')({w:390,h:844}).then(({G,ev,L})=>{__peace(true);
+ __peace(false);const first=[];for(const seed of [1,4]){__flyTop(0,'casual',seed);const seen=new Set();while(G.t<54&&G.mode==='play'){G.hull=4;G.shield=5;__simSkip(.001,1/30);for(const e of G.tf)if(e.seen&&!seen.has(e)){seen.add(e);const y=e.s-ev('TS')(),p=ev('camPt')(e.x,y,ev('topZ')(y)+e.h);if(p.Y>60&&p.Y<790)first.push([+G.t.toFixed(1),e.role,e.move,p.X|0,p.Y|0]);}}}
+ console.log('first seen away from the top or bottom edge',JSON.stringify(first));
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t10d.js
+// a wild thumb at mixed frame rates; turning the phone; step cost; where each craft first shows
+require('./h.js')({w:390,h:844}).then(({G,ev,L})=>{__peace(true);
+ // enemy bolt against a parked ship at three rates
+ for(const fps of [60,30,20]){let hit=0,tot=0;__flyTop(0,'still',2);while(G.t<9)__simSkip(.001,1/60);__peace(true);const t0=G.t;for(let i=0;i<120&&G.mode==='play';i++){G.tf.length=G.tb.length=0;G.hull=4;G.shield=5;G.inv=0;G.scroll=G.s0+9*125;G.t=9;const h=G.hero,u=h.x-ev('laneX')(h.y)+(i/119-.5)*14;G.tb.push({u,y:h.y+60+i*.13,vu:0,vy:-218,t:0,role:'scout',aim:[u,h.y],x:0});const n0=G.nHits;for(let f=0;f<fps*.6;f++)__simSkip(.001,1/fps);if(G.nHits>n0+1)console.log('double',i);hit+=G.nHits-n0;tot++;}console.log('bolts across the ship',fps,hit+'/'+tot);}
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t11.js
+// craft inside rock while in the picture; craft wing into craft; slowest steps
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const TS=ev('TS'),floorH=ev('floorH'),topZ=ev('topZ'),camPt=ev('camPt'),name=ev('rockName'),slow=[];
+ for(const [thumb,seed] of [['still',1],['casual',2],['casual',5]]){__flyTop(0,thumb,seed);const inR=new Map();
+  while(G.t<54&&G.mode==='play'){G.hull=4;G.shield=5;const a=performance.now();const t=G.t;__simSkip(.001,1/60);slow.push([+(performance.now()-a).toFixed(1),+t.toFixed(2)]);
+   for(const e of G.tf){if(e.away)continue;const y=e.s-TS(),z=topZ(y)+e.h,p=camPt(e.x,y,z);if(p.X<0||p.X>390||p.Y<0||p.Y>844)continue;const d=floorH(e.x,e.s)-z;if(d>1){const q=inR.get(e)||{t:+G.t.toFixed(1),r:e.role,m:e.move,brk:e.brk,n:0,deep:0,at:name(e.x,e.s),X:p.X|0,Y:p.Y|0,s:e.s|0};q.n++;q.deep=Math.max(q.deep,+d.toFixed(0));inR.set(e,q);}}}
+  console.log(thumb,seed,'craft whose middle was inside rock, in the picture:',inR.size);for(const q of inR.values())console.log('  ',JSON.stringify(q)); }
+ slow.sort((a,b)=>b[0]-a[0]);console.log('slowest steps [ms, t]',JSON.stringify(slow.slice(0,8)));
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t12.js
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const TS=ev('TS'),f=ev('floorH'),tz=ev('topZ'),cp=ev('camPt'),of=ev('LEVEL_ONE').map(e=>e[0]);__flyTop(0,'still',1);const born=new Map();let d=0;
+while(G.t<24){G.hull=4;G.shield=5;__simSkip(.001,1/60);for(const e of G.tf){if(!born.has(e))born.set(e,G.t);const y=e.s-TS();if(!d&&G.t>19&&f(e.x,e.s)-tz(y)-e.h>1&&!e.brk){d=1;console.log(G.t,e.role,'born',born.get(e),'flight of',e.fl.all.length,'cap',e.fl.cap,'q0',e.q0,'place',e.i);}}}
+for(const at of [335,460]){}process.exit();});
+
+
+===== t13.js
+require('./h.js')({w:390,h:844,src:__dirname+'/'+process.argv[2]}).then(({G,ev})=>{const cp=ev('camPt'),tz=ev('topZ');for(const st of [40.2,45.8]){__flyTop(0,'still',1);G.t=st;G.scroll=G.s0+st*125;G.ti=99;G.placed=1;G.tc.on=0;ev('topCam')(0);G.wallC.clear();ev('flight')({move:'overtake',lead:'leader'});let lo=1e9,x0=1e9,x1=-1e9;while(G.t<st+7&&G.mode==='play'){G.hull=4;G.shield=5;G.hero.fire=9;G.sh.length=0;__simSkip(.001,1/60);const e=G.tf[0];if(e&&e.phase){e.hp=9;const p=cp(e.x,e.y,tz(e.y)+e.h);if(!e.brk){lo=Math.min(lo,p.Y);x0=Math.min(x0,p.X);x1=Math.max(x1,p.X);}}}console.log(process.argv[2],st,'highest Y',lo|0,'X',x0|0,x1|0);}process.exit();});
+
+
+===== t14.js
+// overtake: does it come up beside the ship, or into it?  by the ship's place, at the two level times and the heavy's second pass
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const cA=ev('canyonAt'),TS=ev('TS'),lx=ev('laneX');
+ for(const [name,st] of [['heavy',23],['flip1',40.2],['flip2',45.8]]){const out=[];for(const v of [.86,.77,.62,.5,.4])for(const u of [.25,.5,.75]){
+  __flyTop(0,'still',1);G.t=st;G.scroll=G.s0+st*125;G.ti=99;G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.tp.u=u;G.tp.v=v;G.placed=1;__simSkip(.001,1/60);
+  if(name==='heavy')__send({move:'heavy'});else ev('flight')({move:'overtake',lead:'leader'});
+  let r='ok',mn=1e9,at='';while(G.t<st+9.5&&G.mode==='play'){G.hull=4;G.shield=5;G.hero.fire=9;G.inv=0;__simSkip(.001,1/60);G.sh.length=0;const e=G.tf.find(e=>e.move==='overtake');if(e&&e.phase===0){const d=Math.abs(e.x-G.hero.x);if(Math.abs(e.y-G.hero.y)<15){mn=Math.min(mn,d);at='room '+(cA(e.s).w).toFixed(0);}}if(G.dmg&&/flew into/.test(G.dmg.why||'')&&(e&&e.phase===0||!e&&G.t<st+3)){r='RAM';break;}if(e&&e.phase===1)break;}
+  if(r==='RAM'||mn<16)out.push([v,u,r,mn.toFixed(0),at].join('/')); }
+ console.log(name,'of 15 places, close or rammed:',out.length,out.join('  ')); }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t15.js
+// the mark against the lane really flown (at the ship's row), metres and px
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const cA=ev('canyonAt'),lx=ev('laneX'),mX=ev('markX'),cp=ev('camPt'),tz=ev('topZ');
+ for(const [name,st] of [['heavy',23],['flip1',40.2],['flip2',45.8]])for(const u of [.25,.5,.75]){
+  __flyTop(0,'still',1);G.t=st;G.scroll=G.s0+st*125;G.ti=99;G.tc.on=0;ev('topCam')(0);G.wallC.clear();G.tp.u=u;G.placed=1;__simSkip(.001,1/60);if(name==='heavy')__send({move:'heavy'});else ev('flight')({move:'overtake',lead:'leader'});
+  let mk=null,mkpx,ship,done=0;while(G.t<st+9.5&&G.mode==='play'&&!done){G.hull=4;G.shield=5;G.hero.fire=9;G.inv=9;__simSkip(.001,1/60);G.sh.length=0;const m=G.tm.find(m=>m.edge==='bottom');if(m&&mk===null){mk=m.u;mkpx=cp(mX(m),m.y,tz(m.y)).X;ship=G.hero.x-lx(G.hero.y);}const e=G.tf.find(e=>e.move==='overtake'&&e.phase===0);if(e&&e.y>=G.hero.y){done=1;console.log(name,'u',u,'mark lane',mk.toFixed(1),'(px '+(mkpx|0)+')','ship lane',ship.toFixed(1),'craft passes at lane',(e.x-lx(e.y)).toFixed(1),'(px '+(cp(e.x,e.y,tz(e.y)).X|0)+')','ship px',(G.tp.u*390)|0,'gap m',Math.abs(e.x-G.hero.x).toFixed(1));}} }
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
+
+===== t16.js
+// whole level, ship kept whole: is the ship struck from behind by an overtaking craft (phase 0)?
+require('./h.js')({w:390,h:844}).then(({G,ev})=>{const run=(th,seed,u,v)=>{__flyTop(0,th,seed);if(u){G.tp.u=u;G.tp.v=v;G.placed=1;}const R=[];while(G.t<49&&G.mode==='play'){G.hull=4;G.shield=5;const o=G.tf.filter(e=>e.move==='overtake'&&e.phase===0),h0=G.nHits;__simSkip(.001,1/60);if(G.nHits>h0&&/flew into/.test(G.dmg&&G.dmg.why))for(const e of o)if(Math.abs(e.x-G.hero.x)<14&&Math.abs(e.s-ev('TS')()-G.hero.y)<18)R.push(e.role+'@'+G.t.toFixed(1));}return R;};
+ const c=[];for(let s=1;s<=12;s++)c.push(run('casual',s).join('+')||'-');console.log('casual 12 seeds',c.join(' '));
+ for(const v of [.77,.6,.45]){const r=[];for(const u of [.3,.5,.7])r.push(run('still',1,u,v).join('+')||'-');console.log('still v',v,r.join(' | '));}
+ process.exit();}).catch(e=>{console.log(e.stack.slice(0,1500));process.exit(1);});
+
