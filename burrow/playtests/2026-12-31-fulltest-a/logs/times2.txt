@@ -1,0 +1,4 @@
+20:57:04 build 0720bc7a38a778c4dd559cf63dd48e13df960e04011c010a2c4a5f19936f428a, messy_play.mjs f4cf535b646073d4  (load 0.58 1.34 1.33)
+20:57:04 start: scenarios in full, second time  (load 0.58 1.34 1.33)
+21:29:11 end, exit 0  (load 1.26 1.36 1.49)
+21:29:11 all done  (load 1.26 1.36 1.49)

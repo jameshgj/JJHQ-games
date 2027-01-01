@@ -1,0 +1,46 @@
+PASS J6   at 1x, another job taken in hand (J3): one watch second moves the game 1 s
+PASS J6   at 1x, a tap on empty ground with a job in hand: one watch second moves the game 1 s
+PASS J6   at 1x, a button with none left: one watch second moves the game 1 s
+PASS J6   at 1x, a job given to a chosen lemming (L4): one watch second moves the game 1 s
+PASS LD1  a loading sign with words within 2 s on fast 3G
+NOTE LD1: playable after 9.1 s on fast 3G (served without compression)
+PASS LD1  and it stays until the level can be played
+PASS LD1  then it goes
+PASS J6   no slow time in play: no G.slowOn, no G.slowed, no #slowSwitch, no words about it
+PASS J6   nor on the pause bar
+PASS J6   at 1x, just after a job button tap: one watch second moves the game 1 s
+PASS J6   at 1x, just after a tap on the lit button again: one watch second moves the game 1 s
+PASS J6   at 1x, just after choosing a lemming: one watch second moves the game 1 s
+PASS J6   at 2x, just after a job button tap: one watch second moves the game 2 s
+PASS J6   at 2x, just after a tap on the lit button again: one watch second moves the game 2 s
+PASS J6   at 2x, just after choosing a lemming: one watch second moves the game 2 s
+PASS J6   at 4x, just after a job button tap: one watch second moves the game 4 s
+PASS J6   at 4x, just after a tap on the lit button again: one watch second moves the game 4 s
+PASS J6   at 4x, just after choosing a lemming: one watch second moves the game 4 s
+PASS J6   real time: the clock runs as fast just after a job button tap as just before it
+PASS A5   tapping the speed button while watching leaves the demo at its own pace
+PASS P3   not before 8 s without a touch
+NOTE P3: the clock started 2.4 s after Play; the speed line is looked for 9.5 s after that
+PASS P3   after 8 s untouched, lemmings out, 1x: the line says it
+PASS P3   and the speed button pulses
+PASS P3   only once in a visit
+PASS P3   not said above 1x
+PASS P3   a touch starts the 8 s again (nothing 10 s after Play, 5 s after a tap)
+PASS P3   and it is said once 8 s have passed since that touch
+PASS P3   not said a second time on the next level of the same visit
+PASS A5   the demo plays at its own pace with the button set to 4x before it starts
+PASS P4   360x640 turn-back (12 s of play): a second after Pause no lemming is hidden under the bar
+PASS P4   360x640 dig-down (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS P4   390x844 soft-landing (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS P4   360x640 level1 (dragged up under the bar): a second after Pause no lemming is hidden under the bar
+PASS Z1   for real (no ?qa=1): after Play the look plays for a while, then G.intro is null
+PASS Z1   for real: the clock stays at 0 until it is over, then runs
+NOTE LD6r: Level 1 on 1.6 Mbit/s, 150 ms, html/js/json gzipped: playable after 5.10 s on a first visit, 0.36 s on a second
+PASS LD6  on a fast 3G line (1.6 Mbit/s, 150 ms; text gzipped as the site does) Level 1 can be played within 6 s of a first visit
+PASS LD6  and within 1 s of a second visit
+PASS E2   as the home count ticks its counter bumps to about 1.15 of its size (greatest 1.08 to 1.22)
+PASS E2   and it has its old size again half a second later
+
+390x844  /home/claude/work/out/messy/full26/pack  with home=1
+39 checks, 39 pass, 0 fail; rules touched: A5 E2 J6 LD1 LD6 P3 P4 Z1
+failing rules: none; took 180 s
