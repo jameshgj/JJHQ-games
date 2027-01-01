@@ -158,9 +158,9 @@ not run.
 
 ## What has never been run
 
-- Anything here on a 2.6 page: the 49 scenarios for 2.6 and the `--with26` paths of the older scenarios, of random play and
-  of phone_qa have never met a page that has 2.6, and `--http` has only been tried on the 2.5 build. Expect faults in the
-  tests on the first 2.6 run and judge them as above.
+- (Written before the evening of 31 Dec; "Known before you start" above is newer and wins where they differ.) Since
+  then the 49 scenarios for 2.6 and the `--with26` paths of the older ones have run in full at 390x844 with home and at
+  360x640 without. Still never run with `--with26`: random play at 20 a level; random play at 360x640; `phone_qa` at 360.
 - The scenarios in full at 360x640, with or without home, and at 390x844 without home, since the tests were brought to
   2.5 and 2.6. Only the scenarios new at 2.5 were run at 360x640 without home, once (`--only Z1,E1,C1,R1,A2,J6,P4`): 163
   checks, 162 pass, the one failure the known E1 (390 s).

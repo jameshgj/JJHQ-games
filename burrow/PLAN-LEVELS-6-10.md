@@ -730,3 +730,19 @@ worker owns.
   decision of 19:16 stands (it came 18 minutes after it, and a merge would mean one more round of sweeps and a second
   check before the pack): its last four are the first job of the next version, already proved on its branch
   `work/critter-escape-rules-8b`; its note is in `handoff/`.
+- 20:10, PACK: THE TEN-LEVEL BUILD IS FINISHED AND GOES TO THE FULL TEST (row PACK done; rows FA to FD start now).
+  Helper 2f (Sonnet, 250,531 tokens) reported at 19:58: A (the wave goes to the lemming that makes the pass mark) and B
+  (ice or stone under a stair stays ice or stone) are in `engine/rules.js`; `rules_fair` 589 of 589; ten sims ten
+  home at unchanged times; twenty sweeps with no new lost or stuck row (only Level 9 moved: six Slant rows, five from
+  stuck to refused); taps by the stair that lost somebody on Levels 9 and 10: 163 and 212 before, 0 after, and no ice
+  cut in any; fuzz 228 of 20,000 (226 the known "a spent job removed no ground" with two workers; five stair-piece
+  games that fail the same way on the rules as found); all ten solver reports from the final rules. Its browser step
+  was taken over by the coordinator so that two browser runs did not spoil each other.
+  The pack `out/preview_final` (44 files, 8.9 MB; `index.html` sha256 0720bc7a38a778c4…): `rules_fair` 589;
+  `check_packed` 62 of 62; scenarios E1, E2, R1, R2, R3 at 390x844 with home and 2.6: 45 checks, 45 pass (the wave at
+  the door is green in the browser); the Safari-engine pass `webkit_pass.py`: 82 ok, 0 failed, the same game state as
+  Chrome at all five moments (sheet and log in `burrow/playtests/2026-12-31-webkit/final-build*`); the real viewer:
+  ready, no errors, and after a tap on Play the close-up of a critter in its woollies, waving. The coordinator looked
+  at the viewer shot and the WebKit sheet (Level 7 in play on its new picture; the end card with ten coats).
+  NOT in this build, by the decision of 19:16: the rules chat's last four changes (proved on its branch).
+  The full-test sheet (`tests/FULL_RUN.md`) now says all ten pictures are in and what has been run since it was written.

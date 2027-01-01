@@ -1,0 +1,116 @@
+info  WebKit 26.6, iPhone 15 profile {'width': 393, 'height': 659}, packed folder /home/claude/work/out/preview_final, pictures in /home/claude/work/out/preview_final.webkit
+
+--- A: load and the ten levels
+ok    Dig Down: start card over its picture (loading.level here, canvas 786x1318, 145 colours in it)
+ok    after loading: console and page errors: none
+ok    Dig Down: home 10 of 10, lost 0, card watched
+ok    starts clean: Stand Guard
+ok    Stand Guard: home 10 of 10, lost 0, card watched
+ok    starts clean: Soft Landing
+ok    Soft Landing: home 10 of 10, lost 0, card watched
+ok    starts clean: Turn Back
+ok    Turn Back: home 10 of 10, lost 0, card watched
+ok    starts clean: First Snow
+ok    First Snow: home 10 of 10, lost 0, card watched
+ok    starts clean: Up and Over
+ok    Up and Over: home 10 of 10, lost 0, card watched
+ok    starts clean: Hold the Line
+ok    Hold the Line: home 10 of 10, lost 0, card watched
+ok    starts clean: Two Ways Down
+ok    Two Ways Down: home 10 of 10, lost 0, card watched
+ok    starts clean: The Long Way Round
+ok    The Long Way Round: home 10 of 10, lost 0, card watched
+ok    starts clean: Home Before Dark
+ok    Home Before Dark: home 10 of 10, lost 0, card watched
+ok    starts clean: Dig Down
+ok    ten levels in the order of A6: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark
+ok    the next level's pictures are fetched behind the game (9 of 9)
+ok    after ten levels: console and page errors: none
+
+--- A: the opening
+ok    opening on Play: G.intro ['close', 'out', None], game clock held until the end: True
+ok    close-up: cell 366 CSS px wide, zoom 3.20, drawn from the close-up sheet: True
+ok    it blinks and waves in two pictures: cells [13, 15, 32, 33]
+ok    after the opening: console and page errors: none
+ok    steadied blink picture (coat 5, the canvas blend modes): worst difference of 255 outside 0, inside 0
+ok    steadied wave picture (coat 5, the canvas blend modes): worst difference of 255 outside 0, inside 0
+
+--- A: the end card
+ok    jump for joy drawn at the door: stages ['in', 'jump', 'wave']
+ok    end card of a passed level: a row of 10 for 10 home, 326x67 px, painted
+ok    the ones in the row wave
+ok    after the end card: console and page errors: none
+
+--- A: switching
+ok    five switches and the way round end clean on the first level
+ok    after five switches, Dig Down: home 10 of 10, lost 0, card watched
+ok    12 quick taps land on Soft Landing
+ok    one press does one thing: pause toggles once, seven job buttons [True, False, 7]
+ok    after switching: console and page errors: none
+
+--- B: real time, real touch
+ok    before any touch: no audio context, nothing sounding {'n': 0, 'on': False, 'sounds': 0}
+ok    a real touch on Play: audio context running after 292 ms, 1 made, the level started, first sound "play", audioSession not there
+ok    there is signal in the audio graph: peak RMS 0.090
+ok    20 s of real play at 1x: 11.3 frames a second, median gap 86 ms, 95th 105 ms, longest 139 ms (canvas 786x1318)
+info  the game clock moved 11.3 s in 20.0 s of real time (a frame counts at most 50 ms, so under 20 frames a second the game runs slow); card at the end: None
+ok    sound button: off (aria-pressed false, kept "0", RMS 0.0000 in play)
+ok    sound button: on again (aria-pressed true, RMS 0.079 in play)
+ok    page hidden (faked): audio suspended; shown again: running
+ok    real time: console and page errors: none
+
+--- C: what the page relies on
+info  user agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1
+ok    navigator.audioSession: this WebKit LACKS it; fall-back in the page: yes; used at index.html:2115,2115,2218,2218
+ok    AudioContext: this WebKit has it; fall-back in the page: yes; used at index.html:1295
+ok    webkitAudioContext: this WebKit LACKS it; fall-back in the page: yes; used at index.html:1295
+ok    StereoPanner: this WebKit has it; fall-back in the page: yes; used at index.html:1589,1590
+ok    DynamicsCompressor: this WebKit has it; fall-back in the page: no; used at index.html:1270
+ok    audio suspend/resume: this WebKit has it; fall-back in the page: yes; used at index.html:1808
+ok    canvas.toBlob: this WebKit has it; fall-back in the page: no; the page does not call it
+ok    visualViewport: this WebKit has it; fall-back in the page: no; the page does not call it
+ok    pointer events: this WebKit has it; fall-back in the page: no; used at index.html:3977,3990,4013,4018
+ok    setPointerCapture: this WebKit has it; fall-back in the page: yes; used at index.html:3980
+ok    ctx.roundRect: this WebKit has it; fall-back in the page: yes; used at index.html:2374
+ok    ctx.ellipse: this WebKit has it; fall-back in the page: no; used at index.html:2390,3455,3530,3718
+ok    Path2D: this WebKit has it; fall-back in the page: no; used at index.html:2240,2240
+ok    imageSmoothingQuality: this WebKit has it; fall-back in the page: yes; used at index.html:2350,3192,3471,3483
+ok    canvas blend modes: this WebKit has it; fall-back in the page: no; used at index.html:2351,3435,3438,4251
+ok    Object.hasOwn (Safari 15.4): this WebKit has it; fall-back in the page: no; the page does not call it
+ok    document.fonts events: this WebKit has it; fall-back in the page: yes; used at index.html:4034
+ok    matchMedia: this WebKit has it; fall-back in the page: no; used at index.html:2277
+ok    import(): this WebKit has it; fall-back in the page: yes; used at index.html:4163
+ok    img.decode(): this WebKit has it; fall-back in the page: yes; used at index.html:4235,4287
+ok    element.checkVisibility: this WebKit has it; fall-back in the page: no; the page does not call it
+ok    CSS gap and inset: this WebKit has it; fall-back in the page: no; used at index.html:20,24,142
+ok    CSS text-wrap balance/pretty: this WebKit has it; fall-back in the page: yes; used at index.html:52,78,99,116
+ok    CSS touch-action: none: this WebKit has it; fall-back in the page: no; used at index.html:23
+ok    CSS user-select (or -webkit-): this WebKit has it; fall-back in the page: yes; used at index.html:23,23
+ok    localStorage: this WebKit has it; fall-back in the page: yes; used at index.html:2101,2208
+ok    WebP with alpha draws: 22 pictures decoded and read back, each sheet has clear and solid pixels
+info  lem.webp 2048x1600: clear 2772805, part 76799, solid 427196 pixels
+info  hero_1.webp 2560x800: clear 1679537, part 28970, solid 339493 pixels
+ok    capability probe: console and page errors: none
+
+--- D: WebKit and Chrome
+info  WebKit 26.6, Chrome 159.0.8154.112, iPhone 15 profile
+ok    Level 1 start card: nothing cut off or wrapped differently in WebKit
+info  Level 1 start card: same game state in both: True; boxes over 1 px apart (WebKit less Chrome): ['#cHome dx,dy,dw,dh [0.8, 0, -1.3, 0]']; cut off in Chrome: none
+ok    close-up 0.3 s after Play: nothing cut off or wrapped differently in WebKit
+info  close-up 0.3 s after Play: same game state in both: True; boxes over 1 px apart (WebKit less Chrome): ['#cHome dx,dy,dw,dh [0.8, 0, -1.3, 0]']; cut off in Chrome: none
+ok    Level 1 in play at 6 s: nothing cut off or wrapped differently in WebKit
+info  Level 1 in play at 6 s: same game state in both: True; boxes over 1 px apart (WebKit less Chrome): ['#cHome dx,dy,dw,dh [0.8, 0, -1.3, 0]']; cut off in Chrome: none
+ok    Level 7 in play at 10 s: nothing cut off or wrapped differently in WebKit
+info  Level 7 in play at 10 s: same game state in both: True; boxes over 1 px apart (WebKit less Chrome): ['#cHome dx,dy,dw,dh [0.8, 0, -1.3, 0]']; cut off in Chrome: none
+info  passed level, end card in webkit: screenshot gave no answer, asked again (Page.screenshot: Timeout 45000ms exceeded.)
+ok    passed level, end card: nothing cut off or wrapped differently in WebKit
+info  passed level, end card: same game state in both: True; boxes over 1 px apart (WebKit less Chrome): ['#cHome dx,dy,dw,dh [0.7, 0, -1.3, 0]']; cut off in Chrome: none
+ok    5 pairs of pictures saved in /home/claude/work/out/preview_final.webkit
+info  Level 1 start card: mean difference 2.2 of 255, 1.4% of pixels over 24 apart; mean colour WebKit [73.2, 67.8, 62.1] Chrome [72.9, 67.5, 61.7]; edge strength 7.4 vs 6.9
+info  close-up 0.3 s after Play: mean difference 1.9 of 255, 0.9% of pixels over 24 apart; mean colour WebKit [139.1, 147.2, 156.8] Chrome [138.5, 146.6, 156.2]; edge strength 3.9 vs 3.7
+info  Level 1 in play at 6 s: mean difference 2.3 of 255, 1.4% of pixels over 24 apart; mean colour WebKit [128.4, 132.4, 136.0] Chrome [128.0, 132.0, 135.7]; edge strength 6.0 vs 5.9
+info  Level 7 in play at 10 s: mean difference 2.3 of 255, 1.4% of pixels over 24 apart; mean colour WebKit [142.2, 145.5, 147.9] Chrome [141.7, 145.0, 147.4]; edge strength 6.0 vs 5.9
+info  passed level, end card: mean difference 2.1 of 255, 1.2% of pixels over 24 apart; mean colour WebKit [62.4, 52.7, 42.2] Chrome [62.2, 52.3, 41.7]; edge strength 7.3 vs 6.9
+info  sheet: /home/claude/work/out/preview_final.webkit/webkit_vs_chrome.jpg (2392x3117)
+
+82 ok, 0 failed
