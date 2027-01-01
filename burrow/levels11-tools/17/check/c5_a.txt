@@ -1,0 +1,10 @@
+stage B {"slant":{"refused":81,"ten":27,"nine":0,"eight":0,"bad":0},"tunnel":{"refused":104,"ten":4,"nine":0,"eight":0,"bad":0},"build":{"refused":107,"ten":1,"nine":0,"eight":0,"bad":0}} 1s
+  cannot be won any more: 0 
+stage C {"slant":{"refused":85,"ten":75,"nine":0,"eight":0,"bad":0},"tunnel":{"refused":122,"ten":38,"nine":0,"eight":0,"bad":0},"build":{"refused":150,"ten":10,"nine":0,"eight":0,"bad":0}} 5s
+  one tunnel > by y: opens y 514..536 (12), stops y 451..510 (23)
+  cannot be won any more: 0 
+stage D {"slant":{"refused":128,"ten":128,"nine":0,"eight":0,"bad":3},"tunnel":{"refused":191,"ten":68,"nine":0,"eight":0,"bad":0},"build":{"refused":192,"ten":64,"nine":0,"eight":0,"bad":3}} 17s
+  one tunnel > by y: opens y 451..536 (64)
+  cannot be won any more: 6 slant x78 y534 > t+3.1 best 1 ; build x136 y444 < t+7.8 best 5 ; build x134 y447 < t+7.9 best 5 ; build x129 y452 < t+8.1 best 5 ; slant x178 y534 > t+16.0 best 1 ; slant x182 y534 > t+16.1 best 1
+stage E {"slant":{"refused":157,"ten":43,"nine":0,"eight":17,"bad":17},"tunnel":{"refused":187,"ten":47,"nine":0,"eight":0,"bad":0},"build":{"refused":119,"ten":108,"nine":3,"eight":0,"bad":4}} 69s
+  cannot be won any more: 21 slant x127 y534 > t+0.0 best 7 ; slant x120 y534 > t+0.0 best 7 ; slant x123 y534 > t+0.1 best 7 ; slant x130 y534 > t+0.1 best 7 ; slant x134 y534 > t+0.3 best 7 ; slant x138 y534 > t+0.5 best 6 ; slant x142 y534 > t+0.6 best 6 ; slant x146 y534 > t+0.8 best 6 ; slant x150 y534 > t+1.0 best 6 ; slant x154 y534 > t+1.1 best 6 ; slant x158 y534 > t+1.3 best 6 ; slant x162 y534 > t+1.5 best 6 ; slant x166 y534 > t+1.6 best 6 ; slant x170 y534 > t+1.8 best 6 ; slant x174 y534 > t+2.0 best 6 ; slant x178 y534 > t+2.1 best 6 ; slant x182 y534 > t+2.3 best 6 ; build x346 y529 > t+4.9 best 1 ; build x367 y523 > t+7.1 best 1 ; build x386 y517 > t+10.9 best 1 ; build x406 y511 > t+11.7 best 1

@@ -64,3 +64,30 @@ stairs begun elsewhere than 303; the builder's own fuzz, sweep and solver; TAPS.
 Note on claim 5: the first sweep (`c5_a.txt`) lists 27 rows as lost. Its rescuer was too simple: it never used the spare Tunnel once the cave was open, nor the
 spare Slant. Re-tested with a better one (`c5b.mjs`, `c10.mjs`, `c11.mjs`): every Slant inside the tunnel (x 56 to 198) gives ten, every Build in the mouth ten;
 only the second Build on the stair (fault 2) stays lost.
+
+# Round 2: the changed ground (copy in `ground2/`, mask a2d607f97921, level d52b7d80c35a; the same as the live folder when I finished)
+Every command below starts with `LEVEL_DIR=$PWD/ground2/`. Round 1's commands read the LIVE folder, so they no longer show round 1's faults (I kept no copy of the old ground).
+| no | verdict | numbers |
+|---|---|---|
+| 1 | PASS (was MISS) | every tap 0, 0.3, 0.6, 1, 1.3 s late: 10 home at 1/30, 1/60, 1/120. 1.6 s late: 0. Each tap late by its own random 0 to 1.3 s: 150 of 150 games ten. `node r2.mjs late` |
+| fault 2 | GONE | a second Build on the stair, standing and being built, each unit and both ways, first stairs begun at 291, 297, 304, 310, 318, 327, 335, 345, 355, 363, 371: 2705 taken, all ten home; 82 refused. `node r2.mjs stair2` |
+| 2 | PASS | flood fill at row 478: gap left of the stone and air over the pond closed, no way to the door. 5000 random games, 698 never dug round: 0 home. Highest twigs now end at x 199 (pond at 334; round 1: 347), so the lowered-floor line is shut. `GY=478 node c2_flood.mjs`, `GY=478 node rnd.mjs skip 5000 301` |
+| 3 | PASS | Guard on 1st, 2nd, 3rd: 10, 9, 8 home at 63 of 63 places each; other jobs on the first pass 188 of 188 refused each. `node c3.mjs` |
+| 4 | PASS | first loss 8.47 s (8.48 at 1/60, 1/120) |
+| 5 | PASS (was MISS) | 3639 single jobs, Slant begun at 140 (four stages) and 108 (two): 2562 refused and kept, 1077 taken, all still won. Two rows my rescuer missed (Slant on the slope at 78,502 and 55,526 while the tunnel is dug) give ten by a Tunnel from the new pit's wall: `node r2_d.mjs 78 502`. `node r2.mjs c5 BCDE 140` |
+| 6 | PASS | 2500 random games: losses only at x 335 (pond) and 375 (balcony's end), no deadly fall. `GY=478 node rnd.mjs all 2500 402` |
+| taps | PASS | ten new ones: nine give ten home, the Guard on the 2nd gives nine. `node r2taps.mjs` |
+
+Two wrong jobs in a row (`node r2.mjs pairs 300 91`): 272 of 300 still pass (266 with ten). The 28 my rescuer could not save (it is not exhaustive):
+| kind | games | could a player see it coming? |
+|---|---|---|
+| both Tunnels spent, the wall still stands | 9 | yes, the tray shows none left |
+| both Builds spent before the balcony | 6 | yes |
+| both Slants spent on the slab | 1 | yes |
+| a Slant wasted and a Build in the slope's mouth | 7 | partly: the twigs lie in view, that the band walks over the hole on them is a surprise |
+| a Slant inside a Tunnel's bore (a pit): getting out takes one Tunnel more than is left | 4 | not before, plainly once it happens: the band paces in the pit |
+| a Build at the tunnel's mouth (198,526), then a wasted Tunnel: 7 home | 1 | not looked into |
+
+Better or worse? Nothing got worse that I could find. Better: the balcony forgives more (eight home with the Build until +8.25 s at the worst Slant place, +10.5 s at 140, where +7.5 s gave seven before); ten still
+needs it between +3.5 and +6.75 s. The floor is now visibly ice from x 178, so "Ice and stone cannot be dug." is true there; only on the snow from about 154 to 178 is it still the roof. Still open, game-wide: "All ten are home." at eight.
+Not checked in round 2: the page, a phone, the drawn door; sweeps at 1/60 and 1/120 (only claims 1 and 4); Slant places other than 140 and 108 for claim 5; stage E with 108; three wrong jobs in a row; whether the 28 are truly lost.

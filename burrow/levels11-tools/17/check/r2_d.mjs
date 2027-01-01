@@ -1,0 +1,8 @@
+// node r2_d.mjs X Y : stage D (tunnel being dug), a Slant on the right-walker at X,Y ; what stands in the way afterwards?
+import {R, clone, until, play, policy, pos} from './pol.mjs';
+import {stages} from './c5.mjs';
+const [X, Y] = process.argv.slice(2).map(Number), s = clone(stages(310, 140).D[0]), P = policy({bx: 1e9}); let b;
+while (!(b = s.lems.find((b) => b.state === 'walk' && !b.aim && b.turn <= 0 && b.dir > 0 && Math.abs(b.x - X) < 1.2 && Math.abs(b.y - Y) < 1.5)) && s.time < 60) { P(s); R.step(s, 1 / 30); }
+const tn = s.lems.find((q) => q.state === 'tunnel'); console.log('t', s.time.toFixed(1), 'tunneller at', tn && tn.x.toFixed(0) + ',' + tn.y.toFixed(0), 'Slant', R.give(s, b, 'slant'), 'on', b.x.toFixed(0), b.y);
+until(s, () => b.state !== 'slant' && (!tn || tn.state !== 'tunnel'), 40); console.log('both over t', s.time.toFixed(1), '| slant ended', b.x.toFixed(0), b.y.toFixed(0), b.state, '| tunneller', tn.x.toFixed(0), tn.y.toFixed(0), tn.state, '| left', s.counts.slant, s.counts.tunnel, s.counts.build, 'lost', s.lost);
+const r = {}; for (const lo of [516, 535, 544]) for (const mx of [30, 60, 90, 110, 125, 140, 160]) { const c = clone(s); let w, g = false; const t0 = c.time; while (c.time - t0 < 45 && !g) { w = c.lems.find((q) => q.alive && q.state === 'walk' && !q.aim && q.turn <= 0 && q.dir > 0 && q.y > lo && q.x >= mx && q.x < 204); if (w) g = R.give(c, w, 'tunnel'); R.step(c, 1 / 30); } const at = w && g ? w.x.toFixed(0) + ',' + w.y.toFixed(0) : '-'; (r[g ? play(c, policy({bx: 300})) + ' home' : 'no one/refused'] ||= []).push(mx + '/' + lo + '@' + at); } console.log(JSON.stringify(r).slice(0, 700)); const z = clone(s); until(z, () => false, 20); console.log('20 s later:', pos(z), z.stuck);

@@ -1,0 +1,6 @@
+slant 140 stage B {"slant":{"refused":81,"won":27,"bad":0},"tunnel":{"refused":104,"won":4,"bad":0},"build":{"refused":107,"won":1,"bad":0}} won by {"policy":32} bad: none
+slant 140 stage C {"slant":{"refused":85,"won":77,"bad":0},"tunnel":{"refused":123,"won":39,"bad":0},"build":{"refused":151,"won":11,"bad":0}} won by {"policy":127} bad: none
+slant 140 stage D {"slant":{"refused":128,"won":132,"bad":2},"tunnel":{"refused":197,"won":65,"bad":0},"build":{"refused":192,"won":70,"bad":0}} won by {"policy":266,"slant":3} bad: slant@78,502>t26.2=0 slant@55,526>t27.3=1
+slant 140 stage E {"slant":{"refused":165,"won":80,"bad":0},"tunnel":{"refused":189,"won":56,"bad":0},"build":{"refused":124,"won":121,"bad":0}} won by {"policy":222,"tunnel":13,"spare":22} bad: none
+slant 108 stage C {"slant":{"refused":85,"won":87,"bad":0},"tunnel":{"refused":136,"won":36,"bad":0},"build":{"refused":167,"won":5,"bad":0}} won by {"policy":128} bad: none
+slant 108 stage D {"slant":{"refused":124,"won":140,"bad":0},"tunnel":{"refused":211,"won":53,"bad":0},"build":{"refused":193,"won":71,"bad":0}} won by {"policy":264} bad: none

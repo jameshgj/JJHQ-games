@@ -1,0 +1,3 @@
+skip seed 101 {"games":6000,"round":5101,"homeMax":0,"wins":0,"crossed":0,"builds":0,"taken":{"slant":8604,"tunnel":4498,"build":2432,"guard":843},"refused":{"tunnel":47579,"slant":39431,"build":50577}} 52s
+losses: pond x335:2889
+odd: []

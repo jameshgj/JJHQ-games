@@ -1,0 +1,3 @@
+all seed 402 {"games":2500,"round":2170,"homeMax":10,"wins":46,"crossed":0,"builds":0,"taken":{"slant":4714,"tunnel":4874,"build":4580,"guard":369},"refused":{"slant":16696,"tunnel":26716,"build":34520},"far":199} 72s
+losses: pond x335:2834  lake x375:2016
+odd: []
