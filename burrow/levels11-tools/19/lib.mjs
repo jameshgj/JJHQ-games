@@ -9,8 +9,8 @@ export const cells = new Uint8Array(fs.readFileSync(DIR + '/mask.bin'));
 export const demo = (await import(pathToFileURL(DIR + '/demo.js').href)).default;
 export const F = 1 / 30;
 // Plays the demo with some taps left out (skip), others put in by `extra(s, info)` (called before every frame). Guards are
-// released when only guards are left. Ends when over, hopeless (unless toEnd), stuck for good, or at `end` seconds.
-export function play({skip = [], extra = null, end = 400, script = demo, toEnd = false, dt = F, log = null, lv = level, keep = false} = {}) {
+// released when only guards are left. `patient`: the game's "stuck" is noted, and play goes on. Ends when over, hopeless (unless toEnd), stuck for good, or at `end` seconds.
+export function play({skip = [], extra = null, end = 400, script = demo, toEnd = false, patient = false, dt = F, log = null, lv = level, keep = false} = {}) {
   const s = R.createGame(lv, cells);
   const info = {deaths: [], given: [], refused: [], sent: new Set(), stuckAt: null, t0: null, maxFall: 0};
   s.emit = (type, d) => {
@@ -32,7 +32,8 @@ export function play({skip = [], extra = null, end = 400, script = demo, toEnd =
     });
     if (s.guardsOnly && !keep) for (const b of s.lems) if (b.alive && b.state === 'guard') { R.release(s, b); tell('release (only guards)', b, true); }
     R.step(s, dt);
-    if (s.stuck) {
+    if (s.stuck && patient) info.stuckAt ??= +s.time.toFixed(1);
+    else if (s.stuck) {
       const g = s.lems.filter((b) => b.alive && b.state === 'guard');
       info.stuckAt ??= +s.time.toFixed(1);
       if (!g.length || keep) break;

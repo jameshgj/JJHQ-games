@@ -14,7 +14,8 @@ P = dict(
     mouth=8,              # the first bit of the run, where the roof is `up` higher
     PL=180, PR=230,       # the snow patch where a Dig is taken
     D0=29, sl=1.06,       # how deep the stone lies at PL, and how fast it falls away (1 or more: a Tunnel back to the left is refused)
-    plate=6,              # the ice over the snow between the patch and the step; a Tunnel out of the shallowest pit passes under it
+    plate=3,              # a glaze of ice over the snow between the patch and the step: no Dig is taken there, and a Tunnel out of any
+                          # pit 24 deep or more passes under it (the shallowest is 29)
     XS=264, hs=118,       # the step: its face, and how far down the lower run lies. The wall of snow between the patch and the face is
                           # thick enough for a second pit (the way back when the first lemming digs); the stone meets the face's foot
     dropw=12,             # the open bit under the step, before the low roof begins again

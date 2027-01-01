@@ -14,7 +14,7 @@ if (on('c0')) runs('Dig given to the FIRST lemming, before a scout is ahead', ra
 if (on('c')) for (let k = 1; k <= 4; k++) runs('c) Dig given to lemming ' + k + ' (the scout is 0), walking right', range(176, 234, 1), (x, rec) => play({skip: ['dig'], extra: once('dig', (b) => b.id === k && walk(b) && Math.abs(b.y - S1) < 8 && b.x >= x, rec)}));
 if (on('build')) {
   runs('Build given to the scout coming back down the slope', range(429, 336, -1), (x, rec) => play({skip: ['build'], extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir < 0 && b.x <= x, rec)}));
-  runs('Build given to the scout going up the slope', range(338, 429, 1), (x, rec) => play({skip: ['build'], end: 60, extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir > 0 && b.x < 210 && b.x >= x, rec)}));
+  runs('Build given to the scout going up the slope', range(338, 429, 1), (x, rec) => play({skip: ['build'], end: 60, extra: once('build', (b) => b.glide && walk(b) && b.y > 480 && b.dir > 0 && b.x >= x, rec)}));
 }
 for (const job of ['slant', 'dig2']) if (on(job)) {
   const j = job === 'dig2' ? 'dig' : 'slant';
