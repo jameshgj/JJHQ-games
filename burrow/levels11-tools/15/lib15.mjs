@@ -16,13 +16,14 @@ export function clone(s) {
 }
 export const walker = (b) => b.alive && b.state === 'walk' && !b.aim;
 export const on = (b, y, r = 9) => Math.abs(b.y - y) < r;
+const floor1 = (x) => { const q = G.plate; for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q[q.length - 1][1]; };
 // where a lemming is, in words
 export function zone(s, b) {
   const {H, S, L2, T, PL, PR, P, W1, w1, HX, FX, W2, w2, L, CM, RS, SX} = G;
   if (R.isStair(s, b.x, b.y + 0.5) && b.y < S + 2 && b.x > P) return 'on the first stair';
   if (R.isStair(s, b.x, b.y + 0.5) && b.y > S + 60) return 'on the second stair';
   if (R.isStair(s, b.x, b.y + 0.5)) return 'on another stair';
-  if (b.x < P && b.y > H + 8 && !(b.x > RS && b.y < H + (S - 8 - H) * (b.x - RS) / (P - RS) + 9)) return b.x < PR + 2 ? 'pit' : b.y > H + 20 ? 'tunnel or hollow' : 'hill';
+  if (b.x < P && b.y > H + 8 && !(b.x > RS && b.y < floor1(b.x) + 9)) return b.x < PR + 2 ? 'pit' : b.y > H + 20 ? 'tunnel or hollow' : 'hill';
   if (b.y < H + 1.5) return b.x < L ? 'shaft' : b.x < PL ? 'hill, stone by the lip' : b.x < PR ? 'hill, snow patch' : b.x < SX ? 'hill, ice left of the burrow' : 'hill, burrow to chute';
   if (b.x < P) return 'first chute';
   if (b.y < S + 2) return b.x < W1 ? 'shore' : 'far bank';

@@ -7,12 +7,14 @@ Read: `/home/claude/studio/burrow/PLAN-LEVELS-11-20-briefs.md`, section "## Step
 "## Step 2b"; the rules `/home/claude/work/critter/engine/rules.js` (and `TAPS.md` beside the engine folder where you need the words). The level: `/home/claude/work/critter/levels/waiting-pit/`
 (`level.json`, `mask.bin`, `demo.js`, `sketch.png`). Its blueprint has a `geometry` entry with the places' numbers.
 
-FIRST, before you read anything about how it is solved: open `/home/claude/work/out/L15/look/plain.jpg` (the level with no marks on it) and the tray (Dig 1, Tunnel 1, Build 2; ten
-lemmings; eight must get home; a lemming falls 150 units a second and dies of a fall of 175; stairs are 120 across and 36 up). Write down, as a first-time player who has
-finished Levels 1 to 14: what would I try first, second, third? Then play those tries in the engine and write what happens. Is each failure plain? Would an adult find the
-idea? Is anything in the picture misleading?
+The idea, so that you can attack it: lemming 0 builds a stair over the water; the three behind it are turned back (a builder at work is a wall) towards the deadly shaft; the
+first of them digs in the patch of snow that lies on a sloping stone, its pit holds the others; lemming 0 goes on, drops down the hole and builds over the gap in the
+cellar; a Tunnel to the right out of the pit opens into the hollow under the ice chute, whose way out is under the chute's foot, and the rest walk home. A blind first look
+by somebody else is in `check/first-look.md`: play its first, second and third try in the engine and say in two lines each what the player then sees.
+Places (level units, y down): hill floor 330: shaft x 14 to 54, bare stone to 96, snow patch 96 to 136, ice, burrow 198; first chute 221 to 318; shore 318 to 378, floor 400;
+water to 423; hole 445 to 462; second chute from the right wall down to the cellar floor 575; gap x 270 to 232, 28 deep; door 122.
 
-THEN the claims, each tried with SCRIPTS OF YOUR OWN on `engine/rules.js` (do not use or trust `/home/claude/work/out/L15/tools/*.mjs`; you may read them at the end to compare):
+THE CLAIMS, each tried with SCRIPTS OF YOUR OWN on `engine/rules.js` (do not use or trust `/home/claude/work/out/L15/tools/*.mjs`; you may read them at the end to compare):
 1. The idea cannot be skipped: no play that passes (8 or more home) without a pit dug in the snow patch (x 96 to 136 on the hill, y 330). Attack it: random search,
    aimed search (a Build as a wall for ten seconds, as a bridge over the shaft, on or under stairs; a later lemming as the builder; letting two drown; any use of the Tunnel
    outside the pit; builders at odd moments that hold or split the band), guard-like effects nobody thought of.
@@ -33,5 +35,6 @@ Judge every fault: how likely is it for a real player, how bad, and the smallest
 Work in `/home/claude/work/out/L15/tools/check/` only; keep `check/PROGRESS.md`. Two cores, another helper is running long things: ONE heavy process at a time, `nice -n 5`, detached if over a
 minute, looked at no more often than every 5 minutes. Save with `cd /home/claude/work/out/L15/tools && COAUTHOR="Claude Opus 5.6" ./save.sh "check: what was finished"` after each big step (never git push
 yourself). Public repository: nothing personal, no link to a chat. Publish nothing, message nobody. Never claim a check you did not run.
-Write `check/REPORT.md` (at most 160 lines): your first-time player's page; each claim PASS, PASS with advice or MISS, with your numbers; every fault with a replay command and its weight;
-what you did not check. Report back in under 300 words, faults first. Budget: about 120,000 tokens; stop starting new things after that.
+Write `check/REPORT.md` (at most 160 lines): the three tries of the first look; each claim PASS, PASS with advice or MISS, with your numbers; every fault with a replay command and its weight;
+what you did not check. Report back in under 300 words, faults first. Be thrifty: write few, good scripts, save their output, read only the lines you need. Budget: about
+110,000 tokens in all; stop starting new things after that and report what you have.

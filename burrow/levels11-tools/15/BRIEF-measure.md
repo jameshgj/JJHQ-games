@@ -5,9 +5,10 @@ Critter Escape is a phone game (lemmings that are walked home by giving them job
 2. `/home/claude/studio/burrow/PLAN-LEVELS-6-10-briefs.md`, only the paragraph that begins "The judge is" (in "## Step 2") and points a to e (in "## Step 2b").
 3. `/home/claude/studio/handoff/critter-escape-level-15.md` (the idea) and the picture `/home/claude/work/critter/levels/waiting-pit/sketch.png`.
 4. `/home/claude/work/out/L15/tools/`: `lib15.mjs` (an able player who goes by the idea, `zone()` names places), `every.mjs` (one tap anywhere), `whodigs.mjs`
-   (point c), `ends.mjs`, `gaps.mjs`, `wrongidea.mjs`, `bed.py`, `watch.mjs`. Read their headers; use them; write new ones beside them only where something is missing.
+   (point c), `ends.mjs`, `gaps.mjs`, `wrongidea.mjs`, `nopit.mjs`, `bed.py`, `watch.mjs`. Read their headers; use them; write new ones beside them only where something is missing.
 Places (level units, y down): hill floor 330 (shaft x 14 to 54, bare stone to 96, SNOW PATCH 96 to 136, ice to the chute, burrow and spawn 198), first
-chute down to the shore (floor 395, x 318 to 378), water 378 to 423, hole 445 to 462, landing 505, second chute, cellar floor 570 (x 330 to 270), gap 270 to 232, door 122.
+chute down to the shore (floor 400, x 318 to 378), water 378 to 423, hole 445 to 462, second chute from the right wall (502) down to the cellar floor 575 (x 330 to
+270), gap 270 to 232, door 122.
 The idea: lemming 0 builds over the water; the three behind it turn back towards the deadly shaft; the first of them digs in the snow patch, its pit holds the others;
 lemming 0 builds over the gap; a Tunnel out of the pit frees them. Tray: Dig 1, Tunnel 1, Build 2.
 
@@ -19,8 +20,7 @@ time: run ONE heavy thing at a time, detached (`setsid nohup nice -n 5 ... > log
 public. Publish nothing, message nobody, install nothing. Never claim a check you did not run. Write plain short sentences; numbers in tables.
 
 ## The steps, in this order
-1. THE SWEEP. It is already running: `official/sweep.txt` and `official/sweep.json` (`node tests/sweep.mjs --level waiting-pit --all --spare --json ...`, run from
-   `/home/claude/work/critter`). When it has ended: a table job by job with the rows by outcome (all, pass, refused, not reached, stuck, lost, timed out, demo could not
+1. THE SWEEP. From `/home/claude/work/critter`: `node tests/sweep.mjs --level waiting-pit --all --spare --json <your folder>/sweep.json > <your folder>/sweep.txt` (some minutes). Then: a table job by job with the rows by outcome (all, pass, refused, not reached, stuck, lost, timed out, demo could not
    go on), and then EVERY stuck or lost row, grouped where neighbours are alike: job, where (words and x), direction, early or turn, what happened (homes, deaths),
    and why in one line. Say which of these a player could take for a sensible place. Do not judge them fair or unfair; describe.
 2. POINTS a TO e, numbers from scripts:
@@ -43,4 +43,5 @@ public. Publish nothing, message nobody, install nothing. Never claim a check yo
    game's seed and replay it (`--replay SEED`) and say what it is.
 5. `node tests/sim.mjs waiting-pit`, `--idle`, `--to-end`; the demo at four frame times with `lib15.mjs` or `watch.mjs`: ten home each time?
 6. Write `official/RESULTS.md`: all of the above in tables, at most 150 lines, first line: what is clean and what is not.
+Be thrifty: run things, save the output, read only the lines you need; your whole job should fit in about 80,000 tokens.
 Report back to me in under 250 words: the table of the sweep, b, c, the solver's answer on "no win without the Dig", the fuzz, and anything that surprised you.

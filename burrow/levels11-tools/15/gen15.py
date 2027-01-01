@@ -9,13 +9,13 @@
 # Why the stone slopes: a Tunnel given in the pit to a lemming facing the shaft has to be refused. Under a slope of one
 # row per column, going down to the right, the stone one column left of any pit stands higher than that pit's floor.
 import json, math, sys, os
-P_ = dict(H=330, hs=65, ls=110, ts=65, PL=96, PR=136, D0=28, SX=198, CM=214, RS=221, P=318, foot=8, drop=8, W1=378, w1=45, HX=445, RW=462,
-          FX=330, W2=270, w2=38, gap=28, DX=122, every=1.45, first=0.6, L=54, x0=14, shaft=260, lint=20, cc=29, foot1=28, foot2=27, roofS=72, roofT=72, bulge=5, hx=214,
+P_ = dict(H=330, hs=70, ls=102, ts=73, PL=96, PR=136, D0=28, SX=198, CM=214, RS=221, P=318, foot=8, drop=9, lip=16, W1=378, w1=45, HX=445, RW=462,
+          FX=330, W2=270, w2=38, gap=28, DX=122, every=1.45, first=0.6, L=54, x0=14, shaft=320, lint=20, cc=27.5, foot1=28, foot2=27, roofS=72, roofT=72, bulge=5, hx=214,
           build=2, tunnel=1, dig=1)
 for a in sys.argv[2:]:
     k, v = a.split('='); P_[k] = float(v) if '.' in v else int(v)
 globals().update(P_)
-S = H + hs; L2 = S + ls; T = L2 + ts           # L2: the landing under the hole, where the second chute begins
+S = H + hs; L2 = S + ls; T = L2 + ts           # L2: the second chute's height at the right wall, under the hole
 def rect(m, *r): return {"mat": m, "rect": list(r), "crisp": True}
 def poly(m, pts, crisp=True):
     s = {"mat": m, "poly": [list(p) for p in pts]}
@@ -27,16 +27,17 @@ for x in range(PL, bedx + 1):
     bed += [(x, y), (x + 1, y)]
     y += 2 if (x - PL) % 11 == 10 else 1
 bedx, bedy = bed[-1]
-plate = [(CM - 4, H), (RS, H), (P - 8, S - foot - 8), (P, S - foot)]                    # top of the ice floor of the chute
-under = [(P, S - foot + 4), (P - 8, S - foot - 3), (RS + 4, H + 7), (CM - 4, H + 6)]    # and its underside
-def ramp2(x): return L2 + (T - L2) * (HX - 4 - x) / (HX - 4 - FX)
+LX, LY = P - 2 - lip // 2, S - foot - lip          # the top of the lip: from here two units up for one along
+plate = [(CM - 4, H), (RS, H), (LX, LY), (P - 2, S - foot), (P, S - foot)]               # top of the ice floor of the chute
+under = [(P, S - foot + 3), (P - 2, S - foot + 3), (LX - 1, LY + 5), (RS + 4, H + 7), (CM - 4, H + 6)]    # and its underside
+def ramp2(x): return L2 + (T - L2) * (RW - x) / (RW - FX)
 def over(line, up=15):                            # a band of snow lying on a ceiling line, its upper edge a little uneven
     return line + [(x, y - up - 2 * math.sin(x * 0.21)) for x, y in reversed(line)]
-def ramp1(x): return H + (S - foot - 8 - H) * (x - RS) / (P - 8 - RS)
+def ramp1(x): return H + (LY - H) * (x - RS) / (LX - RS)
 roof1 = [(CM - 1, H - lint), (RS + 1, H - lint), (RS + 20, ramp1(RS + 20) - cc), (RS + 38, ramp1(RS + 38) - cc + 1.5), (RS + 56, ramp1(RS + 56) - cc),
-         (RS + 72, ramp1(RS + 72) - cc + 1.5), (P - 8, S - foot - 8 - cc + 1), (P, S - foot1 - 1.5), (P + 5, S - foot1)]
-roof2 = [(HX + 1, L2 - lint), (HX - 11, L2 - lint), (HX - 30, ramp2(HX - 30) - cc), (HX - 52, ramp2(HX - 52) - cc + 1.5), (HX - 74, ramp2(HX - 74) - cc),
-         (HX - 94, ramp2(HX - 94) - cc + 1.5), (FX, T - foot2)]
+         (RS + 72, ramp1(RS + 72) - cc + 1.5), (LX + 1, LY - cc + 1), (P, S - foot1 - 1), (P + 5, S - foot1)]
+roof2 = [(HX, ramp2(HX) - cc), (HX - 20, ramp2(HX - 20) - cc), (HX - 42, ramp2(HX - 42) - cc + 1.5), (HX - 64, ramp2(HX - 64) - cc),
+         (HX - 88, ramp2(HX - 88) - cc + 1.5), (FX, T - foot2)]
 shapes = [
     {"mat": "snow", "band": [0, 480], "top": 215, "bottom": 740},
     {"mat": "soil", "band": [0, 480], "top": 680, "bottom": 1040, "wobble": [7, 0]},
@@ -49,15 +50,15 @@ shapes = [
     rect("air", x0, H - 4, L, H + shaft),
     rect("ice", L, H + 24, L + 14, H + shaft),
     # the stone: bare at the lip, then it dives under the snow patch, and comes out again as the floor of the hollow
-    poly("stone", [(L, H), (PL, H)] + bed + [(bedx + 20, bedy + 12), (hx, H + hs + 20), (P, S + drop), (P, S + 26), (hx - 20, S + 36), (bedx - 12, bedy + 24), (L + 14, H + 60), (L, H + 40)]),
+    poly("stone", [(L, H), (PL, H)] + bed + [(bedx + 20, bedy + 12), (hx, S + 20), (P - 8, S + drop), (P, S + drop), (P, S + 26), (hx - 20, S + 36), (bedx - 12, bedy + 24), (L + 14, H + 60), (L, H + 40)]),
     # the snow the pit and the tunnel go through, left exactly as drawn: no bump of stone in it, no dip on top
-    poly("snow", [(PL, H)] + bed + [(bedx + 20, bedy + 12), (hx, H + hs + 20), (hx, H)]),
+    poly("snow", [(PL, H)] + bed + [(bedx + 20, bedy + 12), (hx, S + 20), (hx, H)]),
     rect("air", L, H - 40, CM - 4, H),
     # the hollow under the ice
-    poly("air", [(hx, H + 8), (RS + 4, H + 7), (P - 8, S - foot - 3), (P, S - foot + 4), (P, S + drop), (hx, S + 20)]),
+    poly("air", [(hx, H + 8), (RS + 4, H + 7), (LX - 1, LY + 5), (P - 2, S - foot + 3), (P, S - foot + 3), (P, S + drop), (P - 8, S + drop), (hx, S + 20)]),
     # the chute: its ceiling of snow, air, then its ice floor; low enough that a Build begun in it finds no room (and is kept)
     poly("snow", over(roof1)),
-    poly("air", roof1 + [(P + 5, S), (P, S), (P, S - foot), (P - 8, S - foot - 8), (RS, H), (CM - 1, H)]),
+    poly("air", roof1 + [(P + 5, S), (P, S), (P, S - foot), (P - 2, S - foot), (LX, LY), (RS, H), (CM - 1, H)]),
     rect("ice", PR, H, CM, H + 6),
     poly("ice", plate + under),
     # the shore, the first water, its far bank
@@ -68,12 +69,11 @@ shapes = [
     rect("water", W1, S + 6, W1 + w1, S + 26),
     rect("ice", W1, S + 2, W1 + 5, S + 26),
     rect("ice", W1 + w1, S, HX, S + 20),
-    # the hole, the landing under it, and the second chute down to the cellar: low again, so that no Build is begun in it
-    rect("air", HX, S - 6, RW, L2),
-    poly("snow", over(roof2[1:])),
-    rect("ice", HX - 11, L2 - lint - 16, HX, L2 - lint),         # of ice: a Tunnel tapped under it is refused, not spent on a crumb
-    poly("air", roof2 + [(FX, T), (HX - 4, L2), (HX + 1, L2)]),
-    poly("ice", [(RW + 4, L2), (HX - 4, L2), (FX, T), (W2, T), (W2, T + 14), (FX - 4, T + 14), (HX - 8, L2 + 14), (RW + 4, L2 + 14)]),
+    # the hole, and under it the second chute down to the cellar: low again, so that no Build is begun in it
+    rect("air", HX, S - 6, RW, ramp2(HX)),
+    poly("snow", over(roof2)),
+    poly("air", [(HX + 1, ramp2(HX) - cc - 4)] + roof2 + [(FX, T), (RW, L2), (RW, ramp2(HX) - cc - 4)]),
+    poly("ice", [(RW + 4, L2), (RW, L2), (FX, T), (W2, T), (W2, T + 14), (FX - 4, T + 14), (RW - 4, L2 + 16), (RW + 4, L2 + 14)]),
     rect("ice", RW, S - roofS, RW + 12, L2 + 14),
     # a bulge of ice over the hole: a stair stops short of it, so there is always room to drop past the stair's end
     poly("ice", [(RW - 7, S - roofS + 2), (RW + 1, S - roofS + 2), (RW + 1, S - 35), (RW - bulge, S - 37), (RW - bulge, S - 58)]),
@@ -99,7 +99,7 @@ bp = {
         {"text": "Tunnel out of the pit. Under the ice, over both stairs, and home.", "at": [PR + 30, H + 46]}],
     "labels": {"water": [W1 + 22, S + 54], "stone": [172, H + 122], "snow": [60, 668], "ice": [396, T + 26]},
     "burrow": {"x": SX, "y": H, "flip": False}, "shapes": shapes,
-    "geometry": dict(H=H, S=S, L2=L2, T=T, PL=PL, PR=PR, P=P, W1=W1, w1=w1, HX=HX, RW=RW, FX=FX, W2=W2, w2=w2, DX=DX, L=L, CM=CM, RS=RS, SX=SX)}      # for the scripts beside this file; the tools do not read it
+    "geometry": dict(H=H, S=S, L2=L2, T=T, PL=PL, PR=PR, P=P, W1=W1, w1=w1, HX=HX, RW=RW, FX=FX, W2=W2, w2=w2, DX=DX, L=L, CM=CM, RS=RS, SX=SX, plate=plate[1:])}      # for the scripts beside this file; the tools do not read it
 os.makedirs(sys.argv[1], exist_ok=True)
 json.dump(bp, open(os.path.join(sys.argv[1], 'blueprint.json'), 'w'), indent=1)
 print('H', H, 'S', S, 'T', T, 'stone at PR side', round(bedy - H, 1), 'below the snow')

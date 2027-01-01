@@ -7,9 +7,9 @@ const on = (b, y) => b.state === 'walk' && Math.abs(b.y - y) < 8;
 const inPit = (b) => b.state === 'walk' && b.y > 350 && b.y < 392 && b.x < 138;
 
 export default [
-  {key: 'build1', job: 'build', when: (b) => b.id === 0 && on(b, 395) && b.dir > 0 && b.x >= 340 && b.x < 352},
+  {key: 'build1', job: 'build', when: (b) => b.id === 0 && on(b, 400) && b.dir > 0 && b.x >= 340 && b.x < 352},
   {key: 'dig', job: 'dig', when: (b) => on(b, 330) && b.dir < 0 && b.x <= 118 && b.x > 100},
-  {key: 'build2', job: 'build', when: (b) => on(b, 570) && b.dir < 0 && b.x <= 312 && b.x > 290},
+  {key: 'build2', job: 'build', when: (b) => on(b, 575) && b.dir < 0 && b.x <= 312 && b.x > 290},
   // once the builder is home; tapped as the lemming turns to face away from the shaft
   {key: 'tunnel', job: 'tunnel', when: (b, state) => state.home > 0 && inPit(b) && b.dir > 0 && b.turn > 0.05}
 ];
