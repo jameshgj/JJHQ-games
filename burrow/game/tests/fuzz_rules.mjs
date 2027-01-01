@@ -135,14 +135,14 @@ function ahead(level, job, b, dt) {
 
 const inBoxes = (boxes, i, j) => boxes.some(([x0, y0, x1, y1]) => i >= Math.floor(x0) && i <= Math.floor(x1) && j >= Math.floor(y0) && j <= Math.floor(y1));
 
-// Is there ground in those boxes that a job could cut: no stair piece, and no ice or stone but under twigs?
+// Is there ground in those boxes that a job could cut: no stair piece, and no ice or stone, under twigs or not?
 function cuttableIn(state, boxes) {
   const {w, h} = state.level.size, {solid, stair, hard, wood} = state.grid;
   return boxes.some(([x0, y0, x1, y1]) => {
     for (let j = Math.max(0, Math.floor(y0)); j <= Math.min(h - 1, Math.floor(y1)); j++)
       for (let i = Math.max(0, Math.floor(x0)); i <= Math.min(w - 1, Math.floor(x1)); i++) {
         const c = j * w + i;
-        if (solid[c] && !stair[c] && !(hard[c] && !wood[c])) return true;
+        if (solid[c] && !stair[c] && !hard[c]) return true;
       }
     return false;
   });
