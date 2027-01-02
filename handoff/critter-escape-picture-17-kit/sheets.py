@@ -57,7 +57,7 @@ if 'main' in which:
     y3=y2+H+60
     img=Image.new('RGB',(W,y3+water.height+24),BG); d=ImageDraw.Draw(img)
     d.text((20,16),'Under the Pond (Level 17): the path-traced picture',font=TITLE,fill=INK)
-    d.text((20,58),f'start.jpg 1075 × 2329, progressive JPEG, quality {q}, {jb:,} bytes. door.webp 430 × 214, {db:,} bytes. Worst misalignment with the ground {worst:.2f} level units.',font=SUB,fill=INK)
+    d.text((20,58),f'start.jpg 1075 × 2329, progressive JPEG, quality {q}, {jb:,} bytes. door.webp 430 × 214, {db:,} bytes. Worst misalignment with the ground {worst:.2f} level units; the lake’s water line 3.2.',font=SUB,fill=INK)
     d.text((X[0],y1-22),'Phone size (390 wide)',font=HEAD,fill=INK); img.paste(ph,(X[0],y1))
     d.text((X[1],y1-22),'The same, its ground laid over at half strength',font=HEAD,fill=INK); img.paste(over,(X[1],y1))
     text(d,X[1],y1+H+8,'Red: snow and soil. Blue: ice and stone (cannot be dug). Green: water. Open parts untinted.',SMALL,390,17)

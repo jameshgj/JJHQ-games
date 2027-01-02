@@ -1,5 +1,5 @@
 # The scripts behind picture 17
-As they were used. `facts.py <level folder's name>` works for any level (it reads `/home/claude/work/critter/levels/`); the others have this level's name, its places and the folder
+As they were used. `facts.py <level folder's name>` works for any level with a `blueprint.json` (it reads `/home/claude/work/critter/levels/`; First Snow has none); the others have this level's name, its places and the folder
 `/home/claude/work/out/pic17` written in.
 
 | script | what it does |
