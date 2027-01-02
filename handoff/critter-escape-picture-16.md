@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 16 (`over-the-ice`)
-READY: picture D fits the ground (2.12 units at worst, limit 3), the newest page plays the level on it with all ten home, and an Opus helper that made none of it passed it (1 Jan, 18:25 Pacific).
+READY: picture D fits the ground (2.12 units at worst, limit 3), the newest page plays the level on it with all ten home, and an Opus helper that made none of it passed it (1 Jan, 18:20 Pacific).
 
 ## For the lead, first
 - **Picture D is in the level folder:** your standard look with `--fine`, and two numbers changed for this level: `--shade 36` instead of 32, and `--camy 254.4` instead of the tool's own 254.5. Tool unchanged, nothing set by hand.
@@ -61,7 +61,7 @@ through the white wall above it. The second also named the pit and what the Guar
 - **The door** (checker, on the page's own canvas): the page begins to trim a critter at 69% of its size and takes 3 to 7% of it, over 1 unit for one frame (Level 7, worked out: 75%, 11 to 14%). No seam and no jump as it opens; the tile's border is 2.3 of 255 off at worst.
 - **D against S** (checker and me): different in six strips at the back of the floors and nowhere else; no sun on a back wall, no new scratch.
 - **Bands** (checker): none in sky or snow, also with the contrast raised three times. **One world** (checker, against Levels 7, 9, 10, 11): snow and ice the same to the eye and by measure, cave walls paler as said above.
-- **Sheets, this note, the kit** (checker): it found one script missing from the kit, one wrong sentence here and some kinder than the facts; all mended since. I then ran the kit's `rerun.sh` from the clone: the same `start.jpg`, `door.webp`, `level.json` and main sheet, byte for byte.
+- **Sheets, this note, the kit** (checker): it found one script missing from the kit, one wrong sentence here and some kinder than the facts; all mended since. I then ran the kit's `rerun.sh` from the clone: the same `start.jpg` and main sheet, byte for byte (`door.webp` and `level.json` come from the render itself).
 
 ## Not checked
 - A real phone, sound, the Safari engine. Picture D rendered a second time. The mended kit and this last version of the note, by anyone but me.
