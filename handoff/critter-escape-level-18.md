@@ -1,5 +1,5 @@
 # Critter Escape: Level 18, "Both Sides" (`both-sides`), queue job L18
-NOT READY (everything is done and passed but the last two search runs, which are finishing; they only repeat a proof on a smaller tray)
+READY (ten home in 72 s; no win without a glider down each side, the stair and the tunnel; the independent check said MISS to round 2 and PASS to the final ground)
 
 **The tray is not quite the table's: Guard 3 (spare 1), Glide 2, Tunnel 1, Build 1.** The table gives Guard 2. Why: with two Guards the
 independent check said MISS. A left Guard tapped too early, or one that landed on a scout where two lemmings overlap, ended the level. With one
@@ -14,7 +14,8 @@ harder, set `"guard"` to 2 in `gen18.py`, `blueprint.json` and `level.json`: the
   lemmings (drawn 34 high) still fit under the roof. Without them a stray stair on a shelf carries walkers over a guard and off the edge.
 - From the lower side a snow plug on an ice kerb 8 high refuses the Tunnel; from the side whose floor is level with the plug it is cut, and
   the band steps up the 8.
-- `spawn.every` 1.5 is the only interval at which nobody overtakes on the way back, for any place of the first guard (`pace.mjs`).
+- Lemmings walk at different paces. Of 0.9, 1.0, 1.2, 1.35 and 1.5 for `spawn.every`, only 1.5 keeps the order on the way back wherever the first guard
+  stands on this shelf (`pace.mjs`): "the first one coming back" stays the first.
 
 ## Done
 Everything is in `burrow/game/levels/both-sides/` (the level) and `burrow/levels11-tools/18/` (scripts, tables, briefs; `gen18.py` writes
@@ -42,8 +43,8 @@ spare Guard, are round 3.
 - The path-traced picture (job X18).
 
 ## Checked (what, how, by whom, the numbers)
-S = the Sonnet helper that measured, W = the worker chat's own scripts, C = the independent checker (Opus; built nothing; its own scripts, `check/`).
-All on the final ground unless a line says otherwise.
+S = the Sonnet helper that measured rounds 1 and 2 (its tables: `round1/`, `round2/`); its scripts were run again by the worker chat on the final ground.
+W = the worker chat's own scripts. C = the independent checker (Opus; built nothing; its own scripts, `check/`). Every number is from the final ground unless a line says otherwise.
 
 **The sweep** (`sweep.mjs --all --spare`; W; `sweep.txt`):
 
@@ -58,8 +59,8 @@ All on the final ground unless a line says otherwise.
 
 The sweep gives a job to the FIRST walker that reaches a place, and here that is a scout nearly everywhere. So it says little about the two Guards;
 point c below measures them on the right lemming. Every row still stuck or lost, and why:
-- First Glide, 70 stuck, nobody lost: 12 where the solution's own tap still wins; 58 given to somebody who never goes down the right side, so that all ten
-  gather safely in the pit and the level is begun again.
+- First Glide, 70 stuck, nobody lost: 12 where the solution's own tap still wins; 58 given to somebody who does not go down the right side: no right scout,
+  and the level is begun again.
 - Right Guard, 38 stuck, nobody lost: on the first scout himself. Way back: another Guard behind him, then send him walking (60 of 60). 5 lost: on him
   when he is already down on the ledge, with the right edge left open. Plain, and the spare Guard at the edge answers it.
 - Left Guard, 18 stuck, nobody lost: on the left scout himself. The same way back (100 of 100; C 176 of 176). 95 lost: the Guard spent
@@ -86,19 +87,21 @@ one over a bare edge, because the seed went to somebody else. C: 653 stray Guard
 | slip | what a player does | tries that pass |
 |---|---|---|
 | left Guard too early, in the middle of the band | the third Guard on the first one that then comes to the left edge | 144 of 144 (143 with ten) |
-| left Guard lands on the left scout | another Guard behind him, send him walking: he turns at it and goes over his edge | 100 of 100, all ten |
-| right Guard lands on the right scout | the same on that side | 60 of 60, all ten |
+| left Guard lands on the left scout | another Guard behind him, send him walking: he turns at it and goes over his edge | 100 of 100, all ten (C: 176 of 176) |
+| right Guard lands on the right scout | the same on that side | 60 of 60, all ten (C, with sloppier timing: 75 of 90; the rest had let the band go over the edge first) |
 | both Guards up before the left scout has gone | send the left one as the next comes, Glide to that one, third Guard to the one after | 72 of 72 (67 with ten) |
-| both Guards first of all | the same, then the last one up goes down the right | 216 of 216 (192 with ten) |
+| both Guards first of all | the same, then the last one up goes down the right | 216 of 216 (192 with ten; C: all of 300 sloppy tries 8 or more) |
 
 **The Build.** On the slope, going down, every half unit from x 30 to 145 brings ten home, at 20, 30, 50 and 60 frames a second and on the first, second and
 fourth pass; from there to the foot, and everywhere going up, it is refused and kept. 753 Builds played out: nobody lost, longest fall survived 168.5 (the limit
 is 175). C: 2,168 games at 20 to 120, nobody dead or trapped. Given nothing for 150 s, the scout still paces.
 **Skipping the idea.** `solve.mjs` (8,000 games) finds no win at all; it never sends a guard walking, so that proves little here. Own search with releases
-(`skip.mjs`, S): 40,000 games with the full tray, 1,170 wins, every one with both Glides down the two sides, the stair in the crevasse and the plug cut from the hall.
-(The trays with one job less are still running.) C's own search: 8,000 games, 4,827 wins, none skips a part.
+(`skip.mjs`, S's script): 40,000 games with the full tray, 1,170 wins, every one with both Glides down the two sides, the stair in the crevasse and the plug cut from the hall.
+With less in the tray, 25,000 games each, there is no win: one Glide (most home 1), no Tunnel (2), no Build (2), one Guard (1).
+C's own search: 8,000 games, 4,827 wins, none skips a part.
 **Fuzz.** 1,000 games each on seeds 13, 59, 17 and 71: 0 failed.
-**The independent check** (C, two rounds). Round 1: MISS (three faults, above). Round 2, on the final ground: **PASS**: the early left Guard and the Guard on a scout
+**The independent check** (C, two rounds). Round 1, on the ground of round 2: MISS. Its three faults: a left Guard too early
+kills up to six; the left scout and the next one overlap near the left edge, and a Guard on the wrong one ends the level; the Build and the Tunnel had one chance each. Round 2, on the final ground: **PASS**: the early left Guard and the Guard on a scout
 "answered", the wasted Build "cured", the Tunnel's one pass "open, and I accept it", nothing new broken.
 **First-time play** (C, from the picture and the tray). Most likely first: a Guard at each edge. All ten are held, nobody is lost, and nothing happens: the player sees that somebody must
 go down first. Ten can still get home from there. Next: one scout does it all. Down the left, he builds the stair, the whole band comes down, and all ten stand before the plug:

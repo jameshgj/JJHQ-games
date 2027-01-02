@@ -29,3 +29,10 @@ the likeliest wasted tap was a Build given before the left scout had turned. Bot
 - a step in the pit, so that the fall from the end of the highest stair is safe; a longer hall (the Tunnel can be given for 7.8 s).
 Done by the worker chat on the new ground: build2.mjs, shelf2.mjs, edge.mjs, pit2.mjs, first.mjs. In hand: the whole measuring again
 (Sonnet), and the independent check (Opus).
+
+## Round 3 (1 Jan, about 16:00 to 17:30): after the independent check's MISS
+An ice rim at the crevasse's foot (the scout paces until he is given the Build), one spare Guard (every Guard slip has a way back), a left drop of 180. Proved
+again on the final ground: pace3, fall3, back, first, shelf2, edge, pit2, the sweep, ae18, the solver, skip (five trays), the fuzz (four seeds), a look in the
+real page. The independent check, round 2: PASS. Everything is in `handoff/critter-escape-level-18.md`.
+
+DONE
