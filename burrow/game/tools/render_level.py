@@ -38,6 +38,7 @@ ap.add_argument("--check-only", action="store_true", help="measure the alignment
 ap.add_argument("--tiles", action="store_true", help="after a full picture, render the door's surroundings ajar and open into the level's door.webp and set doorPicture, doorway and wayIn in level.json")
 ap.add_argument("--tiles-only", action="store_true", help="make the door tiles again against the picture already at --out, without rendering it again")
 ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts open to the sky count as caves), let the sun's own light fall only on floors and no further than this many level units behind the cut face (32 keeps it off the back wall, which stands 36 to 44 back); 0 leaves the light as it falls")
+ap.add_argument("--shade-door", type=float, default=0.0, help="with --shade: on the floor of the door's own room the sun may fall this far back instead (36, the most the back wall allows), narrowing to --shade between 50 and 130 level units from the door: for a level whose low caves want little sun (14), where the door would otherwise seem to hang in the wall above the lit snow; 0 treats the door's floor like every other")
 ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
 ap.add_argument("--deep-by", type=float, default=0.0, help="with --deep: the drop is as dark as it gets this many level units below its top, instead of 41 short of its whole length, for a drop whose lower half lies in earth: there the snow above stays pale, and the drop looks like two things (175, the fall that kills); 0 leaves it")
 ap.add_argument("--deep", action="store_true", help="a drop longer than a lemming survives gets darker the further down it goes (cool in snow, warm in earth), with no loose stones on its floor, no straw or roots hanging into it and, with --shade, no sun there")
@@ -736,15 +737,27 @@ if A.shade > 0:
     rj, ri = np.mgrid[0:GH, 0:GW]
     on_top_ = np.zeros_like(cave)                                                    # with --pit: light that comes down on the snow's own surface, at a pit's corner
     flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
-    for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
+    reach_ = None; late_ = np.zeros_like(cave)
+    if A.shade_door > A.shade:                                                       # how far back the sun may fall at each point: further in the door's own room, column by column from the door out to the first wall
+        reach_ = np.full((GH, GW), A.shade, np.float32); dj_, di_ = int((bpj["door"]["y"] - 8) * 2), int(bpj["door"]["x"] * 2)
+        for way_ in (1, -1):
+            i = di_
+            while 0 <= i < GW and cave[dj_, i] and abs(i - di_) < 260:
+                t_ = b_ = dj_
+                while t_ > 0 and cave[t_ - 1, i]: t_ -= 1
+                while b_ < GH - 1 and cave[b_ + 1, i]: b_ += 1
+                reach_[t_:b_ + 13, i] = A.shade + (A.shade_door - A.shade) * (1 - smooth(50.0, 130.0, abs(i - di_) * 0.5)); i += way_
+    for back_ in np.arange(0.5, max(A.shade, A.shade_door) - SHADE_Z + 0.01, 0.5):
         gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
         if A.door_wall > 0 and back_ + SHADE_Z > A.door_wall:                        # light that strikes the wall brought forward falls on the door, not on the snow beside it
             wall_ = flying & cave[gj, gi] & (NOOK[gj, gi] > 0.5)
             landed |= wall_ & (np.abs(gi * 0.5 - bpj["door"]["x"]) < 13.0); flying &= ~wall_
+        if reach_ is not None: far_ = flying & (back_ + SHADE_Z > reach_[gj, gi] + 0.01); late_ |= far_; flying &= ~far_
         hit = flying & ~cave[gj, gi]
         landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
         if A.pit: on_top_ |= hit & (gj * 0.5 < SY[gi] + 4.0)
         flying &= ~hit
+    flying |= late_
     del rj, ri, gj, gi
     if A.deep and not A.deep_floor: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
     if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short

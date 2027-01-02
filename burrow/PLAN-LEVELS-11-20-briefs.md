@@ -341,6 +341,11 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   1 Jan, 19:50): a pit open to the sky wants `--pit` (and `--pit-gloom 1` if a cave opens off it); a deadly drop with
   work to do at its foot wants `--deep --deep-floor`; bedrock beside the play area wants `--mesh 0.5` with `--no-check`
   (5.6 GB: nothing heavy beside it). All three options are in the tool on `studio` now.
+  And `handoff/critter-escape-picture-15.md`, "For the chats that render the levels still to come" (on `studio` since
+  1 Jan, 20:55): white floor tops hide a low gap or a step of ice just behind them: try `--shade 14`, and if the door
+  then hangs, `--shade-door 36` (in the tool on `studio` now); a place can be drawn clearer without touching the tool
+  by rendering from a private copy of the level with a changed `blueprint.json` and the real `mask.bin`; a patch of the
+  tool leaves the usage line at its top alone.
 - ONLY FOR LEVEL 12 (`blue-ice`): this level is won or lost by READING THE PICTURE, so its picture carries the puzzle.
   The ground: a block of blue ice with three floors of rooms; five real openings of white snow (three lids in floors,
   two walls) and three decoys (A: a lid in the top ice beside the burrow, x 54 to 80, over a sealed room; B: a white

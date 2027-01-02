@@ -429,3 +429,14 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   trace, mends the demo where it is the demo's (reports where it is the level's or the page's), and runs the rest at
   both sizes, one level per call because the machine keeps restarting (the cloud environment restarted at 19:34 with a
   helper at work and left that helper silent; the lead stopped it and ran three levels itself).
+- 1 Jan, 20:47: THE PICTURE OF LEVEL 15 is in (X15, READY at 20:26 after four hours and two independent checks). Three
+  finished pictures came back; the lead looked at the one in the folder at phone size and at the sheet that sets the
+  three side by side, and took E: the way out of the hollow under the chute's foot is drawn a little wider than the
+  ground (6.2 to 6.4 units to be seen instead of about 1), the sun reaches 14 units into the caves and 36 at the door
+  (new option `--shade-door`, applied to the tool on `studio`; the tool parses). Fit 2.12 units at worst; ten home in
+  80.4 s. KNOWN AND ACCEPTED: fresh viewers still take the hollow for closed at phone size (72 of 100 in E, 80 in the
+  standard look): the gap above the shore is 5 units high, 4 pixels on a phone, and a critter is drawn 32 tall. That is
+  the ground's, not the picture's. The lead's call: the level stays as it is for this release: the Tunnel out of the
+  pit can only go that way, nobody is hurt by trying, and the band is then seen walking out. For a later pass: open
+  the mouth of the hollow in the ground (it then needs its proof and its picture again). Seven pictures of ten are in
+  (11 to 17).

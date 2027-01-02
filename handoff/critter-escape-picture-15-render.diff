@@ -1,0 +1,31 @@
+diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
+index 7cf2401..e082099 100644
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -40,2 +40,3 @@ ap.add_argument("--tiles-only", action="store_true", help="make the door tiles a
+ ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts open to the sky count as caves), let the sun's own light fall only on floors and no further than this many level units behind the cut face (32 keeps it off the back wall, which stands 36 to 44 back); 0 leaves the light as it falls")
++ap.add_argument("--shade-door", type=float, default=0.0, help="with --shade: on the floor of the door's own room the sun may fall this far back instead (36, the most the back wall allows), narrowing to --shade between 50 and 130 level units from the door: for a level whose low caves want little sun (14), where the door would otherwise seem to hang in the wall above the lit snow; 0 treats the door's floor like every other")
+ ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
+@@ -738,3 +739,13 @@ if A.shade > 0:
+     flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
+-    for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
++    reach_ = None; late_ = np.zeros_like(cave)
++    if A.shade_door > A.shade:                                                       # how far back the sun may fall at each point: further in the door's own room, column by column from the door out to the first wall
++        reach_ = np.full((GH, GW), A.shade, np.float32); dj_, di_ = int((bpj["door"]["y"] - 8) * 2), int(bpj["door"]["x"] * 2)
++        for way_ in (1, -1):
++            i = di_
++            while 0 <= i < GW and cave[dj_, i] and abs(i - di_) < 260:
++                t_ = b_ = dj_
++                while t_ > 0 and cave[t_ - 1, i]: t_ -= 1
++                while b_ < GH - 1 and cave[b_ + 1, i]: b_ += 1
++                reach_[t_:b_ + 13, i] = A.shade + (A.shade_door - A.shade) * (1 - smooth(50.0, 130.0, abs(i - di_) * 0.5)); i += way_
++    for back_ in np.arange(0.5, max(A.shade, A.shade_door) - SHADE_Z + 0.01, 0.5):
+         gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
+@@ -743,2 +754,3 @@ if A.shade > 0:
+             landed |= wall_ & (np.abs(gi * 0.5 - bpj["door"]["x"]) < 13.0); flying &= ~wall_
++        if reach_ is not None: far_ = flying & (back_ + SHADE_Z > reach_[gj, gi] + 0.01); late_ |= far_; flying &= ~far_
+         hit = flying & ~cave[gj, gi]
+@@ -747,2 +759,3 @@ if A.shade > 0:
+         flying &= ~hit
++    flying |= late_
+     del rj, ri, gj, gi
