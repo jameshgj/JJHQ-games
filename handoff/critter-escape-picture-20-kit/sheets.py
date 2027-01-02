@@ -36,7 +36,7 @@ def label(d,x,y,t,w,f=HEAD): assert d.textlength(t,font=f)<=w,t; d.text((x,y),t,
 FOUR=[(NAME,'Level 20, Last Light'),('hold-the-line','Level 7, Hold the Line'),('long-way-round','Level 9, The Long Way Round'),('home-before-dark','Level 10, Home Before Dark')]
 
 if 'main' in which:
-    D=pic(); lv=json.load(open(f'{L}/{NAME}/level.json')); al=json.load(open(f'{R}/full/D_align.json'))
+    D=pic(); lv=json.load(open(f'{L}/{NAME}/level.json')); al=json.load(open(f'{R}/full/D2_align.json'))
     worst=max(al[k]['worst'] for k in al if k!='pixels that disagree')
     door=Image.open(f'{L}/{NAME}/door.webp').convert('RGBA')
     jb=os.path.getsize(f'{L}/{NAME}/start.jpg'); db=os.path.getsize(f'{L}/{NAME}/door.webp'); q=json.load(open(f'{R}/full/encode.json'))['quality']
@@ -75,32 +75,32 @@ if 'main' in which:
     save(img,NAME+'.jpg')
 
 if 'compare' in which:
-    D=pic(); A=Image.open(f'{R}/prev/A_plain_deep.png').convert('RGB')
+    # what the tool draws as it is, the first full picture (175, the foot black), and the picture in the folder
+    D=pic(); A=Image.open(f'{R}/prev/A_plain_deep.png').convert('RGB'); D1=Image.open(f'{R}/D1/start.jpg').convert('RGB')
     sk=Image.open(f'{L}/{NAME}/sketch.png').convert('RGB').crop((24,300,744,1860))
-    ph=phone(D); H=ph.height
-    X=[20,430,840]; y1=100; y2=y1+H+70; S=3; W=1250; G=12
-    def close(im,box): return crop(im,*box).resize(((box[2]-box[0])*S,(box[3]-box[1])*S),Image.LANCZOS)
-    def door(n):
-        im=Image.open(f'{R}/prev/{n}.png').convert('RGB'); assert abs(im.width/170-im.height/110)<0.05,im.size
-        return im.resize((170*S,110*S),Image.LANCZOS)
-    rows=[[("The cleft's top",[(close(A,(30,170,130,300)),'As the tool is: a false bank of snow'),(close(D,(30,170,130,300)),"With Level 10's --pit")]),
-           ('The second shaft',[(close(A,(150,340,235,560)),'As the tool is: a black stripe'),(close(D,(150,340,235,560)),'The corner rule: no stripe')])],
-          [('The door',[(door('door32'),'--shade 32: 6 units of shade under the door'),(door('door36'),'--shade 36: 3 units, as on Level 10')])]]
+    ph=phone(D); H=ph.height; G=12; y1=100; X=[20,430,840,1250]
+    def close(im,box,S): return crop(im,*box).resize((round((box[2]-box[0])*S),round((box[3]-box[1])*S)),Image.LANCZOS)
+    top,foot,mid,drop=(30,170,130,300),(30,400,165,540),(150,340,235,560),(290,560,480,835)
+    rows=[[("The cleft's top",[(close(A,top,2.24),"The brief's options alone: a false bank of snow in the mouth"),(close(D,top,2.24),"With Level 10's --pit")]),
+           ('The second shaft, where nobody dies',[(close(A,mid,2.24),"The brief's options alone: a black stripe"),(close(D,mid,2.24),'The corner rule: none')]),
+           ("The cleft's foot, where the scout lands and builds",[(close(A,foot,2.24),"The brief's options alone: black"),(close(D,foot,2.24),"With Level 14's --deep-floor")])],
+          [('The deadly drop beside the door',[(close(A,drop,2.24),"The brief's options alone: pale snow over a dark box, black foot, 6 units of shade under the door"),(close(D1,drop,2.24),'The first full picture: --deep-by 175, --shade 36'),(close(D,drop,2.24),'Taken: dark by 140, its floor lit, no flake of sun on its wall')])]]
     tmp=ImageDraw.Draw(Image.new('RGB',(10,10)))
     def rowh(r): return 30+max(im.height+6+17*len(wrap(tmp,c,SMALL,im.width)) for _,pr in r for im,c in pr)+28
+    W=1660; y2=y1+H+44
     img=Image.new('RGB',(W,y2+sum(map(rowh,rows))),BG); d=ImageDraw.Draw(img)
-    label(d,20,16,'Last Light: the tool as it is, and the picture',W-40,TITLE)
-    for i,(im,t) in enumerate([(phone(A),'The tool as it is on studio (half-size preview)'),(ph,'In the level folder'),(sk.resize((390,round(390*sk.height/sk.width)),Image.LANCZOS),"The level's sketch")]):
-        label(d,X[i],y1-24,t,390); img.paste(im,(X[i],y1))
+    label(d,20,16,'Last Light: how the picture came about',W-40,TITLE)
+    for i,(im,t) in enumerate([(phone(A),"The brief's options alone (half-size preview)"),(phone(D1),'The first full picture (not taken)'),(ph,'In the level folder'),(sk.resize((390,round(390*sk.height/sk.width)),Image.LANCZOS),"The level's sketch")]):
+        label(d,X[i],y1-24,t,390); img.paste(im.crop((0,0,390,min(im.height,H))),(X[i],y1))
     yy=y2
     for r in rows:
         xx=20
         for title,pr in r:
-            label(d,xx,yy,title,sum(im.width for im,c in pr)+G)
+            label(d,xx,yy,title,sum(im.width for im,c in pr)+G*(len(pr)-1)+20)
             for im,c in pr:
-                assert xx+im.width<=W-10
-                img.paste(im,(xx,yy+26)); text(d,xx,yy+26+im.height+6,c,SMALL,im.width,17); xx+=im.width+G
-            xx+=50
+                assert xx+im.width<=W-10,(title,xx,im.width)
+                img.paste(im,(xx,yy+26)); text(d,xx,yy+26+im.height+5,c,SMALL,im.width,17); xx+=im.width+G
+            xx+=26
         yy+=rowh(r)
     save(img,NAME+'-compare.jpg')
 

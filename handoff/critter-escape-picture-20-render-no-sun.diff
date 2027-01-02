@@ -1,0 +1,12 @@
+diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
+index 1e88b28..212f2cf 100644
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -45,2 +45,3 @@ ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption
+ ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
++ap.add_argument("--no-sun", help="X0,Y0,X1,Y1 with --shade: the sun stays out of this box of the open too (level units), where the lit strip of a floor would hide a low step that matters")
+ ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or stone: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark back wall and reads as a black box. 0 leaves the water clear")
+@@ -754,2 +755,3 @@ if A.shade > 0:
+     if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short
++    if A.no_sun: x0_, y0_, x1_, y1_ = [int(float(v) * 2) for v in A.no_sun.split(",")]; landed[y0_:y1_, x0_:x1_] = False
+     patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there

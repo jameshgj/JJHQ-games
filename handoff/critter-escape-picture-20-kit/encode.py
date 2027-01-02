@@ -1,7 +1,7 @@
 import io, json, os
 from PIL import Image
 R='/home/claude/work/out/pic20'; F='/home/claude/work/critter/levels/last-light'
-im=Image.open(R+'/full/D.png').convert('RGB'); rendered=im.size
+im=Image.open(R+'/full/D2.png').convert('RGB'); rendered=im.size
 if im.size==(1075,2328):
     # the render border dropped the TOP row: repeat it, and move doorPicture down by one row
     full=Image.new('RGB',(1075,2329)); full.paste(im,(0,1)); full.paste(im.crop((0,0,1075,1)),(0,0)); im=full

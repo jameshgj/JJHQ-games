@@ -1,25 +1,8 @@
 diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
-index 7161ff1..8bbbb14 100644
+index 7cf2401..1e88b28 100644
 --- a/burrow/game/tools/render_level.py
 +++ b/burrow/game/tools/render_level.py
-@@ -5,3 +5,3 @@
-             [--door closed|ajar|open] [--view x,y,w,h] [--mesh 1.0] [--camy Y] [--no-check] [--check-only] [--shade D] [--lining T]
--            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z]
-+            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z] [--pit]
- 
-@@ -45,2 +45,3 @@ ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption
- ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
-+ap.add_argument("--pit", action="store_true", help="with --shade: a pit open to the sky gets the same rule for the sun that comes in over its edge, above the snow's surface, which otherwise lights the top of its back wall so that it reads as a bank of snow hanging in the pit; its back wall is not darkened as a big cavern's is, and no dry stalks stand in the air over it")
- ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or stone: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark back wall and reads as a black box. 0 leaves the water clear")
-@@ -168,2 +169,7 @@ RL2 = gaussian_filter(maximum_filter(S2, size=81), 8.0)
- HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
-+if A.pit:                                                                            # --pit: a pit open to the sky is no cavern, so its back wall is not darkened like one
-+    _cave = air2 & ~water & ~sky; _open = np.zeros((GH, GW), np.float32)
-+    for i in np.where(open_top)[0]:                                                  # from the snow's surface down to the first floor under the open sky
-+        j0 = int(np.argmax(_cave[:, i])); _open[j0:j0 + int(np.argmin(np.append(_cave[j0:, i], False))), i] = 1.0
-+    HOLLOW = (HOLLOW * (1 - gaussian_filter(_open, 8.0))).astype(np.float32)
- # --door-wall: the low part of the cave round the door, from the door out to where the roof is 48 units up or more
-@@ -199,7 +205,11 @@ if A.deep:
+@@ -208,7 +208,11 @@ if A.deep:
              if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
 -    _shaft, _n = label(_q); _whole = {}
 +    _shaft, _n = label(_q); _whole = {}; _end = {}
@@ -34,52 +17,3 @@ index 7161ff1..8bbbb14 100644
 +        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], _end[k_]))
 +    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, _end[_shaft[j0, i]], np.arange(j1 - j0) * 0.5)
      if _q.any():                                        # sideways: the wobbly edges, walls and floor take the value of the nearest cell of the drop
-@@ -668,3 +678,5 @@ for _ in range(90):
-     x = rng.uniform(-200, LW + 200); z = rng.uniform(1.5, 420); y0_ = float(surf(np.array([np.clip(x, 0.3, LW - 0.3)]), np.array([z]))[0]); az = rng.uniform(0, 6.283); lean = rng.uniform(0.05, 0.5)
--    gp.append(strand((x, y0_ + 1.0, z), (math.cos(az) * lean + 0.15, -1.0, math.sin(az) * lean), rng.uniform(8, 30), (0.05, 0.07, 0))); gr.append(taper_r(rng.uniform(0.3, 0.55), 0.25))
-+    st_ = strand((x, y0_ + 1.0, z), (math.cos(az) * lean + 0.15, -1.0, math.sin(az) * lean), rng.uniform(8, 30), (0.05, 0.07, 0)); rt_ = taper_r(rng.uniform(0.3, 0.55), 0.25)
-+    if A.pit and z < 46.0 and 0 <= x < LW and air2[int((y0_ + 6.0) * 2), int(x * 2)]: continue                # --pit: in front of a pit's back wall there is no snow for it to stand in
-+    gp.append(st_); gr.append(rt_)
- if gp: curves_obj("grass", np.array(gp), np.array(gr), straw.m)
-@@ -724,2 +736,3 @@ if A.shade > 0:
-     rj, ri = np.mgrid[0:GH, 0:GW]
-+    on_top_ = np.zeros_like(cave)                                                    # with --pit: light that comes down on the snow's own surface, at a pit's corner
-     flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
-@@ -732,2 +745,3 @@ if A.shade > 0:
-         landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
-+        if A.pit: on_top_ |= hit & (gj * 0.5 < SY[gi] + 4.0)
-         flying &= ~hit
-@@ -746,2 +760,3 @@ if A.shade > 0:
-     if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
-+    landed |= on_top_
-     core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
-@@ -749,2 +764,24 @@ if A.shade > 0:
-     shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky & ~earth_            # 3 units into the ground all round, so that no sun slips past its edge
-+    left_ = 0                                                                        # how many cells the sheet reaches out to the left of the level
-+    if A.pit:
-+        # --pit: above the snow's surface there is no sheet, so the sun comes in over the edge of a pit open to the sky and lights the top
-+        # of its back wall (57 units of it). Here the light through each point above the surface is followed back as above, as far as the
-+        # furthest back wall (45 units): if it gets into a pit (4 units below the surface) and does not come down on its floor within D
-+        # units, the sheet stops it too. Light that stays above the snow, or comes down on it, passes, so the snowfield keeps its sun.
-+        left_ = 64                                                                   # on its way to the back wall the light goes up to 29 units to the right
-+        sky_, cave_ = [np.pad(m_, ((0, 0), (left_, 0)), mode='edge') for m_ in (sky, cave)]
-+        rj, ri = np.mgrid[0:GH, 0:GW + left_]
-+        pit_ = cave_ & (np.arange(GH, dtype=np.float32)[:, None] * 0.5 + 0.25 > np.pad(SY, (left_, 0), mode='edge')[None, :] + 4.0)
-+        flying = sky_.copy(); inside_ = np.zeros_like(sky_); down_ = np.zeros_like(sky_)
-+        for back_ in np.arange(0.5, 45.0 - SHADE_Z + 0.01, 0.5):
-+            gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW + left_ - 1)
-+            inside_ |= flying & pit_[gj, gi]
-+            hit = flying & ~cave_[gj, gi] & ~sky_[gj, gi]
-+            if back_ <= A.shade - SHADE_Z: down_ |= hit & inside_ & (cave_[np.maximum(gj - 2, 0), gi] | cave_[np.maximum(gj - 4, 0), gi] | cave_[np.maximum(gj - 6, 0), gi])
-+            flying &= ~hit
-+        del rj, ri, gj, gi
-+        down_ = binary_opening(down_, structure=np.ones((1, 18), bool))                # a run under 9 units is a bump in a wall, as above
-+        over_ = binary_dilation(binary_closing(inside_ & ~down_, structure=np.ones((3, 3), bool), iterations=2), iterations=2) & sky_
-+        shade_ = np.pad(shade_, ((0, 0), (left_, 0))) | over_
-+        print("sun shade: %.0f square units more above the surface, over pits open to the sky" % (over_.sum() * 0.25))
-     Vp, Fp = [], []
-@@ -753,3 +790,3 @@ if A.shade > 0:
-         for i0, i1 in zip(np.where(step_ == 1)[0], np.where(step_ == -1)[0]):
--            k0 = len(Vp); Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5 + 0.5, SHADE_Z), (i0 * 0.5, row_ * 0.5 + 0.5, SHADE_Z)]; Fp.append((k0, k0 + 1, k0 + 2, k0 + 3))
-+            k0 = len(Vp); i0 -= left_; i1 -= left_; Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5 + 0.5, SHADE_Z), (i0 * 0.5, row_ * 0.5 + 0.5, SHADE_Z)]; Fp.append((k0, k0 + 1, k0 + 2, k0 + 3))
-     if Fp:
