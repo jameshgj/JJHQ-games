@@ -421,3 +421,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   `git apply --3way` merged it cleanly and the tool parses. THE MERGED TOOL HAS NOT RENDERED ANYTHING YET: the first
   chat to use it renders a small preview first. Fit 1.80 units; ten home in 74.8 s. Six pictures of ten are in
   (11, 12, 13, 14, 16, 17).
+- 1 Jan, 19:54: THE EARLY PAGE TEST FOUND SOMETHING. On a flat pack of all twenty: scenarios at 390x844 with home, the
+  ten new levels: 584 of 584. The wins by real touches on the wall clock at 390: ten home on 11, 12, 13, 14, 15 and 18;
+  FAIL on 16 Over the Ice (eight home, nobody lost, two never got home, the game never ended) and 17 Under the Pond
+  (nine home, one lost); 19 and 20 not yet run, nothing yet at 360. Both levels win with ten in the rules alone, so
+  the likely cause is a solution that leaves a real touch too little time; a Sonnet helper finds the cause from the
+  trace, mends the demo where it is the demo's (reports where it is the level's or the page's), and runs the rest at
+  both sizes, one level per call because the machine keeps restarting (the cloud environment restarted at 19:34 with a
+  helper at work and left that helper silent; the lead stopped it and ran three levels itself).
