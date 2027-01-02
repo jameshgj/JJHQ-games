@@ -1,0 +1,54 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 20",
+    "name": "Last Light",
+    "title": "Critter Escape: Last Light",
+    "label": "Last Light: a cutaway of snow over soil with small lemmings",
+    "start": "All six jobs, and none to spare. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Count the drops before you place a guard.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 2,
+    "dig": 1,
+    "tunnel": 2,
+    "slant": 1,
+    "climb": 0,
+    "glide": 1,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 410,
+    "y": 319,
+    "dir": -1
+  },
+  "door": {
+    "x": 358,
+    "y": 812
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 770,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 410,
+    "y": 319,
+    "flip": true
+  }
+}

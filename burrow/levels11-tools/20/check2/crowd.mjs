@@ -1,0 +1,6 @@
+// How close together do they come down the slope? When the foremost in the last room is at x 190, 150, 110, 70: how many are within 3, 6, 12, 24 units behind it. usage: node crowd.mjs
+import * as L from './lib2.mjs';
+const rnd = L.createRandom(3), u = (a, b) => a + (b - a) * rnd(), sum = {}; const N = 60;
+for (let i = 0; i < N; i++) { const s0 = L.mk(), list = L.orders({P: {dx: u(297, 252), b1: u(48, 92), b2: u(161, 196), g1x: u(284, 404), slx: u(269, 241)}, guard2: null, release1: null, release2: null}); const got = {};
+  L.carry(s0, list, {maxT: 200, quietFor: 0.1, on: (s) => { const f = s.lems.filter((b) => L.live(b) && b.y > 810 && b.y < 813 && b.x > 50 && b.dir < 0).sort((a, b) => a.x - b.x); if (!f.length || s.lems.some((b) => b.y > 822)) return; for (const m of [190, 150, 110, 70]) if (!got[m] && f[0].x <= m) { got[m] = 1; const o = (sum[m] ||= {n: 0, 3: 0, 6: 0, 12: 0, 24: 0}); o.n++; for (const d of [3, 6, 12, 24]) o[d] += f.filter((b) => b !== f[0] && b.x - f[0].x <= d).length; } }}); }
+for (const [m, o] of Object.entries(sum)) console.log('foremost at x', m, '(' + o.n + ' plays): others behind it within 3:', (o[3] / o.n).toFixed(1), ' 6:', (o[6] / o.n).toFixed(1), ' 12:', (o[12] / o.n).toFixed(1), ' 24:', (o[24] / o.n).toFixed(1));

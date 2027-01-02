@@ -1,0 +1,4 @@
+// A Guard given in its first second on the run's floor, beside the burrow's step: who can still move?
+import * as L from './lib2.mjs';
+for (const gid of [0, 1, 2]) { const row = []; for (let gx = 409; gx > 380; gx -= 1) { const s = L.mk(); let g = null; while (s.time < 40) { const b = s.lems[gid]; if (b && !g && L.walking(b) && b.x <= gx) { L.give(s, b, 'guard'); g = b; } L.step(s, 1 / 30); } const before = s.lems.map((b) => b.x), lo = before.slice(), hi = before.slice(); for (let i = 0; i < 300; i++) { L.step(s, 1 / 30); s.lems.forEach((b, k) => { lo[k] = Math.min(lo[k], b.x); hi[k] = Math.max(hi[k], b.x); }); }
+  const held = s.lems.filter((b) => L.live(b) && b !== g && b.id > gid); const still = held.filter((b) => hi[b.id] - lo[b.id] < 2).length; row.push(g.x.toFixed(1) + ':' + still + '/' + held.length); } console.log('Guard to number', gid + 1, '| x : held ones that cannot move 2 units in 10 s / held'); console.log('   ' + row.join(' ')); }

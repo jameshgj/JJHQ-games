@@ -1,0 +1,5 @@
+// One Guard only, and one Build only, looked at where it matters: what can be done from the place each leaves the band in? Every place, every walker, releases too.
+import * as L from './lib.mjs'; import {explore, summary} from './explore.mjs';
+const rep = (t, root, depth = 2) => { console.log('== ' + t + ', tray ' + JSON.stringify(Object.fromEntries(Object.entries(root.counts).filter((e) => e[1])))); summary(explore(root, {depth, q: 5, again: 1, width: 60, perKey: 15, maxMs: 1.2e5, label: '  '}), console.log, 4); };
+{ const r = L.carry(L.createGame(L.level, L.cells), L.scoutFirst({guardIce: false}), {stopWhen: (s) => s.lems.some((b) => b.id > 0 && b.y > 595)}).state; r.counts.guard = 0; rep('one Guard, spent up in the run; the band comes to the ice room', r); }
+{ const s0 = L.createGame(L.level, L.cells); s0.counts.build = 1; const r = L.carry(s0, L.scoutFirst(), {stopWhen: (s) => s.lems[0]?.x > 185 && s.lems[0].x < 215 && s.lems[0].y > 480}).state; rep('one Build, spent on the first kerb; the scout stands before the second', r, 3); }

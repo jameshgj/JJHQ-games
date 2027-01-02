@@ -1,0 +1,10 @@
+the demo as a plan: 10 home
+no Dig                                     plays 4002 | most home 0 | wins (8 or more) 0 
+one Tunnel only                            plays 4002 | most home 0 | wins (8 or more) 0 
+one Tunnel only, the hollow kept shut      plays 4002 | most home 1 | wins (8 or more) 0 
+no Slant                                   plays 4002 | most home 1 | wins (8 or more) 0 
+a Guard first: number 1 at 330             plays 4002 | most home 0 | wins (8 or more) 0 
+a Guard first: number 2 at 330             plays 4002 | most home 1 | wins (8 or more) 0 
+a Guard first: number 2 at 245             plays 4002 | most home 1 | wins (8 or more) 0 
+a Guard first: number 2 at 150             plays 4002 | most home 1 | wins (8 or more) 0 
+a Guard first: number 3 at 300             plays 4002 | most home 1 | wins (8 or more) 0 

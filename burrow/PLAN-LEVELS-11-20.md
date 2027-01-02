@@ -320,3 +320,15 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   with one new number in the tool (`--deep-by 175`: black by the depth that kills). The lead looked at both side by
   side at phone size and took the second; the tool on `studio` has the option now, and "Step X" points the later
   picture chats to that chat's advice. Fit 1.80 units at worst; `check_packed` on the fifteen levels that exist: 87 ok.
+- 1 Jan, 16:58: LEVEL 20 (Last Light) joined, READY at 16:54 after five hours; its picture chat (X20) started. Eight of
+  ten levels are in. The season's last level: the tray is the table's (Guard 2, Dig 1, Tunnel 2, Slant 1, Glide 1,
+  Build 2), all nine jobs used, no spare; the first level that runs from right to left. Nobody needs a guard at the
+  top: a Dig opens a hollow under a patch of snow and the band waits in it; one scout with the glider opens everything
+  from below (a stair up over an ice kerb, a tunnel from the ledge, a stair that catches the rest); both Guards are for
+  the two places that cannot do without one, the deep drop and the well. The habit "a Guard first" fails: the band is
+  held, and then either dies at the long drop when that Guard is sent walking (245, open, plain) or sits in the well
+  for want of a Guard. Sweep 1,720 rows; every Build on the rocks is right or refused; a wrong Guard has no answer, by
+  design; fuzz 0 failed on four seeds; two Opus checks each said NOT FAIR at first, and what they found was mended and
+  their scripts replayed on the final ground. Ten home in 123.8 s here.
+  For the rules list: a Guard given in the 0.2 s a lemming crouches after landing stands exactly where the others come
+  down, and those that land a hair beyond it walk on.
