@@ -4,19 +4,29 @@ The one-page version is `BRIEF.md` in this folder. Read that first.
 
 Last updated: 2027-01-01, 15:05 (Pacific)
 
-## Now (1 Jan, 15:05 Pacific)
+## Now (1 Jan, 19:10 Pacific)
 
 - THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md` (its dated log at the foot is the record):
   levels 11 to 20 on the six jobs the game has. Told to James: all twenty, tested, on his private page by Saturday
   2 Jan at night (the lead expects the morning); the live site on his yes, asked when the build is in his hands.
   Climb and Thump are the next update. The weasel and the 3D chase game are PARKED by James (1 Jan, 11:07).
-- LEVELS: 11 (with its picture), 13 and 17 are in `game/levels/`, proved and independently checked; their pictures
-  (X13, X17) are rendering in worker chats. 14, 15, 16, 18, 19, 20 are in worker chats. 12 is in a second round in the
-  lead's chat (decoys; its first round is kept as the fallback).
-- THE PAGE for twenty levels (T1 to T4 of `game/TAPS.md`) and its tests are in `game/`, green on the ten levels.
-  Step H (the stuck card: S1, G4, G5 of 2.8) is with a helper in the lead's chat.
+- LEVELS: all ten new levels are in `game/levels/`, each proved fair and independently checked (the table of the briefs
+  has each tray AS BUILT). Level 12 (Blue Ice) went through a second round (three decoys) and a second check, which
+  moved its tray to four Tunnels; its proof with four stands so far and its last run, the solver, is finishing with a
+  helper; its row L12 is still `taken` until then. Level 18 (Both Sides) took three rounds and has a spare Guard.
+- PICTURES: 11, 13, 16 and 17 are in. 12, 14, 15, 18, 19 and 20 are made or rendering in their own chats, most of them
+  in their independent checks. The lead looks at each one at phone size and at full size before it is joined.
+- THE PAGE for twenty levels (T1 to T4 of `game/TAPS.md`) and STEP H, the stuck card that tells the truth (S1, G4, G5
+  of 2.8; `engine/whatif.js`), are in `game/` and tested on the ten old levels: `tests/retest.sh`, 11 of 11 steps.
+  An early page test of the ten new levels (flat pictures where the real one is not in) is running on the lead's
+  machine with a helper: no failure in the first 387 checks.
+- NEXT: when the last picture is in, the lead packs all twenty, checks the pack and looks at it in the viewer, writes
+  `done` on P20 and runs the queue task nine times (F1 to F9, the full test in nine chats). Then: judge, mend, retest,
+  the private page, one message to James.
 - `QUEUE.md` is OPEN, the hourly task on. James's "Yes" of 11:25 covers running the task once per job for the level
-  chats, the picture chats and the full-test chats (rows F1 to F9, which wait for P20, the lead's pack of all twenty).
+  chats, the picture chats and the full-test chats.
+- The lead's machine SLEEPS a few minutes after the lead's turn ends when no helper is at work in the chat: a long run
+  there needs a helper that stays with it (found at 18:36 and 19:06 on 1 Jan, when detached runs were cut).
 - The build on his page is still the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
 
 ## The ten-level build (1 Jan, 03:25 Pacific)
