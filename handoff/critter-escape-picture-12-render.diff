@@ -1,0 +1,13 @@
+diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
+index 7161ff1..cbbaa8e 100644
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -47,2 +47,3 @@ ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or
+ ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
++ap.add_argument("--blue", action="store_true", help="where ice is cut through, it is blue right up to its edges. Without it the outer 2 to 4 level units of the cut are pale, as if frosted, and along a floor of ice that pale strip can be taken for snow, which a lemming can dig; the ice inside caves keeps its pale edges, which set it off from the wall behind")
+ ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
+@@ -443,3 +444,3 @@ T.bump([(T.noise(6.0, 2.0), 0.25, 0.25)], sb)
+ # refrozen meltwater ice: lemmings cannot dig it
+-cloud = T.sstep(0.35, 0.75, T.noise(0.035, 2.0)); ic = T.mix(cloud, (0.07, 0.21, 0.33), (0.19, 0.39, 0.53)); ic = T.mix(T.sstep(0.9, 0.0, iced), ic, (0.50, 0.70, 0.82))
++cloud = T.sstep(0.35, 0.75, T.noise(0.035, 2.0)); ic = T.mix(cloud, (0.07, 0.21, 0.33), (0.19, 0.39, 0.53)); ic = T.mix(T.math('MULTIPLY', T.sstep(0.9, 0.0, iced), cav) if A.blue else T.sstep(0.9, 0.0, iced), ic, (0.50, 0.70, 0.82))
+ veil = T.sstep(0.62, 0.80, T.noise(0.9, 3.0, T.mapped((0.05, 0.05, 0.012), (0.5, 0.3, 0.2)))); ic = T.mix(T.math('MULTIPLY', veil, 0.55), ic, (0.80, 0.90, 0.95))
