@@ -328,6 +328,11 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   `python3 handoff/critter-escape-picture-17-kit/facts.py <level>` says what lies behind each water and cave before you
   choose options; `--fine` judges a cave as a whole; check that your PNG has 2329 rows; the tool's measure of the fit
   does not see water lines.
+  And `handoff/critter-escape-picture-16.md`, "For the chats that render the levels still to come" (on `studio` since
+  1 Jan, 18:40): `python3 handoff/critter-escape-picture-16-kit/rows.py <level>` says before the render whether the
+  picture comes out one row short and which `--camy` cures it (`the-scout` 300.40, `both-sides` 229.40); a door that
+  seems to hang over a snow floor wants `--shade 36`; `--deep` goes by length, not by danger: leave it out where
+  nobody dies of a fall.
 - ONLY FOR LEVEL 12 (`blue-ice`): this level is won or lost by READING THE PICTURE, so its picture carries the puzzle.
   The ground: a block of blue ice with three floors of rooms; five real openings of white snow (three lids in floors,
   two walls) and three decoys (A: a lid in the top ice beside the burrow, x 54 to 80, over a sealed room; B: a white

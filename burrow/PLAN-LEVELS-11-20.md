@@ -380,3 +380,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   List F5 of the full test now also runs `rules_fair` and `whatif`. Not done: the ten new levels (the full test), a
   real phone. An early page test of the ten new levels on flat pictures is running on the lead's machine
   (`out/smoke20`): pack of twenty and `check_packed` passed at 18:08.
+- 1 Jan, 18:38: THE PICTURE OF LEVEL 16 is in (X16, READY at 18:20; 1,302 s of rendering; the tool unchanged). Its D has
+  `--shade 36` in place of 32, so that the door stands on lit snow and does not seem to hang (its cold checker's worst
+  flaw at 32), and `--fine`; the picture with 32 is kept beside it. The lead looked at it at phone size and at full
+  size and took D: snow, ice (lighter, with a white rim) and the shaded caves read apart, the door stands on its floor.
+  Fit 2.12 units at worst; ten home in 50.4 s. Four pictures of ten are in (11, 13, 16, 17).
+  THE MACHINE of the lead's chat restarted at 18:36 (the whole machine this time, not only the server): Level 12's
+  solver run and the early page test of the new levels were cut and are running again (the page test in two halves
+  side by side; 357 checks had passed and none failed when it was cut).
