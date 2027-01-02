@@ -30,6 +30,11 @@ lines = R['lines']
 REAL = [n for n in list(LIDS) + list(WALLS) if 'real' in n]
 DECOY = [n for n in list(LIDS) + list(WALLS) if 'decoy' in n]
 m = R['rooms']
+Z = json.load(open(A.numbers)).get('S')      # the version the unchanged tool gives, for one line of comparison
+inside = [o['inside']['L'] for o in R['openings'].values()]
+NOTE = 'A column of pixels counts as pale when one of its three rows is nearly white (L over 80) or nearly without colour: here those are cracks, bubbles and the lightest patches of the ice, just over the mark (L 80 to 84), and one glint at x 32 on the top, where the burrow is drawn.'
+if Z: NOTE += ' In version S (the tool unchanged) row 2 is L %.0f to %.0f, as white as the snow (L %.0f to %.0f), and %.0f%% of the columns are pale.' % (
+    min(l['rows'][1]['L'] for l in Z['lines']), max(l['rows'][1]['L'] for l in Z['lines']), min(inside), max(inside), 100 * sum(l['pale_share'] for l in Z['lines']) / len(Z['lines']))
 rows = [('1. The walking lines: where a critter stands, the floor looks like blue ice (every stretch)', [line_item(l) for l in lines]),
         ('2. The five real openings: white snow, the only white a critter can reach', [open_item(n) for n in REAL]),
         ('3. The three decoys, at the same scale: the same white, leading nowhere', [open_item(n) for n in DECOY]),
@@ -44,6 +49,9 @@ def layout(draw=None):
     for head, items in rows:
         if draw: text(draw[1], 20, y, head, W - 40, 19, 'Bold')
         y += 36; x = 20; tall = 0
+        if head.startswith('1.'):
+            if draw: text(draw[1], 20, y - 6, NOTE, W - 40, 14)
+            y += text_height(probe, NOTE, W - 40, 14) + 8
         for im, cap in items:
             colw = max(im.width, 250)
             assert colw <= W - 40, (cap, colw)
