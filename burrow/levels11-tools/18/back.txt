@@ -1,0 +1,7 @@
+1. left Guard too early, no third Guard: 72 tries, 33 pass; by number home 10: 15, 9: 9, 8: 9, 7: 11, 6: 7, 5: 9, 3: 12
+   not passed, e.g. right guard 380, left guard 371, third at 185: 3 | right guard 380, left guard 365, third at 185: 3 | right guard 380, left guard 359, third at 185: 3 | right guard 380, left guard 353, third at 185: 3 | right guard 380, left guard 347, third at 185: 5 | right guard 380, left guard 341, third at 185: 5
+1. left Guard too early, then the third Guard at the left edge: 144 tries, 144 pass; by number home 10: 143, 9: 1
+2. left Guard on the left scout, then a Guard behind it and the scout sent on: 100 tries, 100 pass; by number home 10: 100
+3. right Guard on the right scout, then a Guard behind it and the scout sent on: 60 tries, 60 pass; by number home 10: 60
+4. both Guards before the left scout has gone: 72 tries, 72 pass; by number home 10: 67, 9: 5
+5. both Guards first of all, then left side as in 4 and the left guard last down the right: 216 tries, 216 pass; by number home 10: 192, 9: 24

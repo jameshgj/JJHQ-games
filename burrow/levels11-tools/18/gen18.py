@@ -18,7 +18,7 @@ P = dict(
     R=422, RW=460,        # the shaft: the shelf's right lip, and its far wall (38 wide: a stair gets 12 high at most under the lip)
     D1=180,               # the left drop at the lip: over 175 by 4.5 at least; the lowest stair that the slope allows makes it about 171
     slope=0.64, toe=152, step=4,      # the ice slope up from the crevasse's foot to its far wall: going up it a Build is refused
-    rim=12, rx0=158, rx1=166,        # the ice rim at the crevasse's foot: whoever walks there is turned back (so the scout paces until it is
+    rim=16, rx0=158, rx1=166,        # the ice rim at the crevasse's foot: whoever walks there is turned back (so the scout paces until it is
                           # given the Build), but every stair begun on the slope comes down on top of it or over it
     cor=24, rec=12,       # the snow cornice at the left lip, and how far the ice under it stands back
     roof=20,              # the roof over the pit, above the crevasse's foot: a Build in the last 5 units is refused, and no stair goes on

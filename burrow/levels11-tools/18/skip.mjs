@@ -6,8 +6,8 @@ const lv = structuredClone(level);
 const less = {full: null, guard1: ['guard', 1], glide1: ['glide', 1], tunnel0: ['tunnel', 0], build0: ['build', 0]}[tray];
 if (less) lv.jobs[less[0]] = less[1];
 const rnd = R.createRandom(+seed * 7919 + 13), ri = (n) => Math.floor(rnd() * n), U = (a, b) => a + rnd() * (b - a);
-const slope = (x) => (x >= 152 ? F : Math.round(425 + (x - 30) * 0.64));        // the crevasse's floor
-const FLOORS = [[T, 158, 421, .46], [null, 31, 156, .2], [B, 241, 458, .21], [A, 158, 209, .05], [553, 158, 181, .03], [535, 415, 458, .05]];
+const slope = (x) => (x >= 152 ? F : Math.round(F - 82 + (x - 30) * 0.64));        // the crevasse's floor
+const FLOORS = [[T, 158, 421, .46], [null, 31, 156, .2], [B, 241, 458, .21], [A, 158, 209, .05], [F + 46, 167, 181, .03], [T + 208, 415, 458, .05]];
 const newId = () => rnd() < 0.65 ? -1 : ri(10);
 function place() {
   let r = rnd(), f = FLOORS[0]; for (const e of FLOORS) { if (r < e[3]) { f = e; break; } r -= e[3]; }
