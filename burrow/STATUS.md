@@ -18,15 +18,18 @@ Last updated: 2027-01-01, 15:05 (Pacific)
   in their independent checks. The lead looks at each one at phone size and at full size before it is joined.
 - THE PAGE for twenty levels (T1 to T4 of `game/TAPS.md`) and STEP H, the stuck card that tells the truth (S1, G4, G5
   of 2.8; `engine/whatif.js`), are in `game/` and tested on the ten old levels: `tests/retest.sh`, 11 of 11 steps.
-  An early page test of the ten new levels (flat pictures where the real one is not in) is running on the lead's
-  machine with a helper: no failure in the first 387 checks.
+  Level 12 was joined as proved at 19:38 and six pictures are in (11, 12, 13, 14, 16, 17) since 19:50.
 - NEXT: when the last picture is in, the lead packs all twenty, checks the pack and looks at it in the viewer, writes
   `done` on P20 and runs the queue task nine times (F1 to F9, the full test in nine chats). Then: judge, mend, retest,
   the private page, one message to James.
 - `QUEUE.md` is OPEN, the hourly task on. James's "Yes" of 11:25 covers running the task once per job for the level
   chats, the picture chats and the full-test chats.
-- The lead's machine SLEEPS a few minutes after the lead's turn ends when no helper is at work in the chat: a long run
-  there needs a helper that stays with it (found at 18:36 and 19:06 on 1 Jan, when detached runs were cut).
+- The lead's machine has RESTARTED about every half hour since 18:06 on 1 Jan (18:06, 18:36, 19:06, 19:34), once with
+  a helper at work; cause unknown. Only short runs there, one step per command, with a progress file; long runs go
+  to worker chats.
+- THE EARLY PAGE TEST of the ten new levels (19:50): scenarios 584 of 584; wins by real touches at 390: ten home on
+  11 to 15 and 18, FAIL on 16 (two never home) and 17 (one lost), 19 and 20 and the size 360 still to run. A helper is
+  finding the cause (`out/wins20/` on the lead's machine); see the plan log.
 - The build on his page is still the tested pack of 2.7 (`out/preview_final2` on the lead's machine), untouched.
 
 ## The ten-level build (1 Jan, 03:25 Pacific)
