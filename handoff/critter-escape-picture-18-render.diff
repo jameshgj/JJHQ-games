@@ -1,38 +1,20 @@
 diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
-index 7161ff1..a3e7c1c 100644
+index 7161ff1..4312695 100644
 --- a/burrow/game/tools/render_level.py
 +++ b/burrow/game/tools/render_level.py
-@@ -42,2 +42,4 @@ ap.add_argument("--lining", type=float, default=0.0, help="where air has been cu
- ap.add_argument("--deep-by", type=float, default=0.0, help="with --deep: the drop is as dark as it gets this many level units below its top, instead of 41 short of its whole length, for a drop whose lower half lies in earth: there the snow above stays pale, and the drop looks like two things (175, the fall that kills); 0 leaves it")
-+ap.add_argument("--deep-at", help="X0,X1[,X0,X1...] with --deep: the deadly drops are the open columns between these level x's and no others, and each drop darkens from one height, the median of its columns' tops. For a drop on to a slope: there only some columns are longer than 200 units, and the dark would end at an upright edge in the open")
-+ap.add_argument("--no-sun", help="X0,Y0,X1,Y1 with --shade: keeps the sun out of this box of the open too (level units), where the lit strip of a floor would hide a low step that matters")
- ap.add_argument("--deep", action="store_true", help="a drop longer than a lemming survives gets darker the further down it goes (cool in snow, warm in earth), with no loose stones on its floor, no straw or roots hanging into it and, with --shade, no sun there")
-@@ -195,2 +197,3 @@ if A.deep:
-     DEEP = np.zeros((GH, GW), np.float32); _q = np.zeros((GH, GW), bool); _runs = []
-+    _at = [float(v) for v in (A.deep_at or "").split(",") if v]; _at = list(zip(_at[::2], _at[1::2]))
-     for i in range(GW):
-@@ -198,3 +201,3 @@ if A.deep:
+@@ -36,2 +36,4 @@ ap.add_argument("--mesh", type=float, default=1.0, help="spacing of the slab mes
+ ap.add_argument("--camy", type=float); ap.add_argument("--no-check", action="store_true")
++ap.add_argument("--deep-at", help="X0,X1[,X0,X1...] with --deep: the deadly drops are the open columns between these level x's, and no others. For a drop that ends on a slope: there only some of its columns are longer than 200 units, and the dark would begin at an upright edge in the open; and where a slit nobody falls down is long enough to be taken for one")
++ap.add_argument("--no-sun", help="X0,Y0,X1,Y1 with --shade: the sun stays out of this box of the open too (level units), where the lit strip of a floor would hide a low step that matters")
+ ap.add_argument("--check-only", action="store_true", help="measure the alignment without the beauty render")
+@@ -198,2 +200,6 @@ if A.deep:
          for j0, j1 in zip(np.where(_step == 1)[0], np.where(_step == -1)[0]):
--            if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
-+            if (j1 - j0) * 0.5 > (100.0 if _at else 200.0) and (not _at or any(a_ <= i * 0.5 < b_ for a_, b_ in _at)): _q[j0:j1, i] = True; _runs.append((i, j0, j1))
-     _shaft, _n = label(_q); _whole = {}
-@@ -203,6 +206,12 @@ if A.deep:
-         print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], A.deep_by or _whole[k_] - 41.0))
--    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, A.deep_by or _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
-+    _lid = {k_: float(np.median([j0 for i, j0, j1 in _runs if _shaft[j0, i] == k_])) for k_ in range(1, _n + 1)} if _at else {}
-+    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, A.deep_by or _whole[_shaft[j0, i]] - 41.0, (np.arange(j0, j1) - _lid.get(_shaft[j0, i], j0)) * 0.5)
-     if _q.any():                                        # sideways: the wobbly edges, walls and floor take the value of the nearest cell of the drop
--        _far = distance_transform_edt(~_q) * 0.5
--        DEEP = (nearest_fill(DEEP, _q) * (1 - smooth(8.0, 14.0, _far))).astype(np.float32)
-+        _near = _q
-+        if _at:                                         # --deep-at: where a drop opens into another room, its dark thins out over 40 units of the way through the open
-+            from skimage.graph import MCP_Geometric
-+            _way = MCP_Geometric(np.where(_cave, 1.0, -1.0)).find_costs(np.argwhere(_q))[0] * 0.5
-+            DEEP = nearest_fill(DEEP, _q) * np.where(_q, 1.0, 1 - smooth(8.0, 40.0, _way)); _near = _cave
-+        _far = distance_transform_edt(~_near) * 0.5
-+        DEEP = (nearest_fill(DEEP, _near) * (1 - smooth(8.0, 14.0, _far))).astype(np.float32)
-         DEEP = np.clip(gaussian_filter(DEEP, 6.0), 0, 1).astype(np.float32)        # 3 units, so that no column streaks show
-@@ -734,2 +743,3 @@ if A.shade > 0:
-     del rj, ri, gj, gi
++            if A.deep_at:                               # --deep-at: told, not found
++                x_ = [float(v) for v in A.deep_at.split(",")]
++                if (j1 - j0) * 0.5 > 100.0 and any(a_ <= i * 0.5 < b_ for a_, b_ in zip(x_[::2], x_[1::2])): _q[j0:j1, i] = True; _runs.append((i, j0, j1))
++                continue
+             if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
+@@ -736,2 +742,3 @@ if A.shade > 0:
+     if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short
 +    if A.no_sun: x0_, y0_, x1_, y1_ = [int(float(v) * 2) for v in A.no_sun.split(",")]; landed[y0_:y1_, x0_:x1_] = False
-     if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
+     patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there
