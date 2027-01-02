@@ -1,0 +1,9 @@
+left, crevasse or stair, left, Ice and stone cannot be dug.: 56 taps, x 30..156
+left, crevasse or stair, right, Ice and stone cannot be dug.: 8 taps, x 30..166
+left, pit step, right, No wall ahead to tunnel.: 7 taps, x 168..182
+left, pit floor, right, Ice and stone cannot be dug.: 56 taps, x 182..210
+left, pit floor, left, Ice and stone cannot be dug.: 55 taps, x 183..210
+right, ledge, right, Ice and stone cannot be dug.: 17 taps, x 422..458
+right, ledge, left, No wall ahead to tunnel.: 23 taps, x 415..460
+right, hall, left, TAKEN: 78 taps, x 241..413
+right, hall, right, No wall ahead to tunnel.: 88 taps, x 240..432

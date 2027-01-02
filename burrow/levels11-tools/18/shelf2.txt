@@ -1,0 +1,4 @@
+{ 'refused: No room to build here.': 744 } {}
+more than one lost: 0
+right No room to build here. 728 places 240 to 421.75
+left No room to build here. 1060 places 157.05 to 421.8

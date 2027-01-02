@@ -14,7 +14,7 @@ function place() {
   const x = Math.round(U(f[1], f[2]));
   return {fl: f[0] ?? slope(x), x, dir: rnd() < 0.5 ? 1 : -1, t0: rnd() < 0.55 ? 0 : +U(0, 55).toFixed(2), id: newId()};
 }
-const relTap = () => ({job: 'rel', g: ri(2), c: ['t', 'stands', 'rest', 't'][ri(4)], t0: +U(2, 70).toFixed(2)});
+const relTap = () => ({job: 'rel', g: ri(Math.max(1, lv.jobs.guard)), c: ['t', 'stands', 'rest', 't'][ri(4)], t0: +U(2, 70).toFixed(2)});
 function randomTap(job) {
   if (job === 'rel') return relTap();
   // some taps go to "whoever is there at time t0", wherever that is
@@ -44,7 +44,7 @@ function fromDemo() {
 function mutate(p) {
   const q = p.map((e) => ({...e})), i = ri(q.length), e = q[i], r = rnd();
   if (r < 0.2) q[i] = randomTap(e.job);
-  else if (e.job === 'rel') { if (r < 0.75) e.t0 = Math.max(0, +(e.t0 + U(-6, 6)).toFixed(2)); else if (r < 0.87) e.c = ['t', 'stands', 'rest'][ri(3)]; else e.g = 1 - e.g; }
+  else if (e.job === 'rel') { if (r < 0.75) e.t0 = Math.max(0, +(e.t0 + U(-6, 6)).toFixed(2)); else if (r < 0.87) e.c = ['t', 'stands', 'rest'][ri(3)]; else e.g = ri(Math.max(1, lv.jobs.guard)); }
   else if (e.fl === null) { if (r < 0.7) e.t0 = Math.max(0, +(e.t0 + U(-4, 4)).toFixed(2)); else e.id = ri(10); }
   else if (r < 0.5) { e.x += Math.round(U(-30, 30)); if (e.x < 158 && e.fl > T + 40 && e.fl <= F) e.fl = slope(e.x); }
   else if (r < 0.7) e.t0 = Math.max(0, +(e.t0 + U(-6, 6)).toFixed(2));

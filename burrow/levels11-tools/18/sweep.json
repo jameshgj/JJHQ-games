@@ -5,29 +5,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 31,
-  "y": 425,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 18.9
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.7
+  "t": 18.8
  },
  {
   "level": "both-sides",
@@ -36,13 +21,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 40,
-  "y": 431,
+  "y": 434,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.5
+  "t": 18.6
  },
  {
   "level": "both-sides",
@@ -51,13 +36,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 44,
-  "y": 434,
+  "y": 437,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.3
+  "t": 18.4
  },
  {
   "level": "both-sides",
@@ -66,13 +51,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 49,
-  "y": 437,
+  "y": 440,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.1
+  "t": 18.2
  },
  {
   "level": "both-sides",
@@ -80,13 +65,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 55,
-  "y": 426,
+  "x": 50,
+  "y": 432,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.7,
+  "t": 38,
   "spare": "spare 0"
  },
  {
@@ -96,7 +81,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 55,
-  "y": 440,
+  "y": 443,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -110,13 +95,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 60,
-  "y": 426,
+  "x": 54,
+  "y": 429,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.5,
+  "t": 37.8,
   "spare": "spare 0"
  },
  {
@@ -126,7 +111,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 60,
-  "y": 444,
+  "y": 447,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -140,13 +125,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 63,
-  "y": 426,
+  "x": 60,
+  "y": 429,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.4,
+  "t": 37.5,
   "spare": "spare 0"
  },
  {
@@ -156,7 +141,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 64,
-  "y": 423,
+  "y": 449,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.6
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 65,
+  "y": 426,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -171,7 +171,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 65,
-  "y": 447,
+  "y": 450,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -185,38 +185,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
+  "x": 70,
+  "y": 453,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.3
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
   "x": 69,
-  "y": 449,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 17.3
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 70,
-  "y": 450,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 17.3
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 70,
-  "y": 423,
+  "y": 426,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -230,14 +215,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 75,
-  "y": 453,
-  "cls": "refused",
-  "reason": "It already has a glider.",
+  "x": 73,
+  "y": 426,
+  "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.1
+  "t": 37,
+  "spare": "spare 0"
  },
  {
   "level": "both-sides",
@@ -245,8 +230,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 75,
-  "y": 420,
+  "x": 74,
+  "y": 423,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -260,8 +245,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 79,
+  "x": 75,
   "y": 456,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 17.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 79,
+  "y": 459,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -275,8 +275,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 79,
-  "y": 420,
+  "x": 80,
+  "y": 423,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -290,14 +290,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 84,
-  "y": 460,
+  "x": 83,
+  "y": 461,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.7
+  "t": 16.8
  },
  {
   "level": "both-sides",
@@ -305,8 +305,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 84,
-  "y": 417,
+  "x": 85,
+  "y": 420,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -320,29 +320,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 87,
-  "y": 461,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16.6
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 90,
+  "x": 84,
   "y": 463,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.4
+  "t": 16.7
  },
  {
   "level": "both-sides",
@@ -350,8 +335,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 90,
-  "y": 417,
+  "x": 89,
+  "y": 420,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -365,8 +350,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
+  "x": 90,
+  "y": 466,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.5
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
   "x": 95,
-  "y": 414,
+  "y": 417,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -381,13 +381,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 95,
-  "y": 466,
+  "y": 469,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.2
+  "t": 16.3
  },
  {
   "level": "both-sides",
@@ -396,22 +396,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 100,
-  "y": 469,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 99,
-  "y": 414,
+  "y": 417,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -425,7 +410,52 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 103,
+  "x": 100,
+  "y": 472,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 101,
+  "y": 473,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 105,
+  "y": 475,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 105,
   "y": 414,
   "cls": "stuck",
   "home": 0,
@@ -440,44 +470,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 105,
-  "y": 411,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 35.6,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 105,
-  "y": 472,
+  "x": 109,
+  "y": 479,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.8
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 105,
-  "y": 473,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 15.8
+  "t": 15.7
  },
  {
   "level": "both-sides",
@@ -486,13 +486,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 109,
-  "y": 476,
-  "cls": "refused",
-  "reason": "It already has a glider.",
+  "y": 414,
+  "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.6
+  "t": 35.5,
+  "spare": "spare 0"
  },
  {
   "level": "both-sides",
@@ -500,13 +500,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 110,
-  "y": 411,
+  "x": 113,
+  "y": 414,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 35.4,
+  "t": 35.3,
   "spare": "spare 0"
  },
  {
@@ -516,7 +516,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 114,
-  "y": 408,
+  "y": 482,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.5
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 115,
+  "y": 411,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -530,14 +545,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 114,
-  "y": 479,
+  "x": 119,
+  "y": 485,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.4
+  "t": 15.3
  },
  {
   "level": "both-sides",
@@ -545,8 +560,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 119,
-  "y": 408,
+  "x": 120,
+  "y": 411,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -560,23 +575,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 119,
-  "y": 482,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 15.2
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 125,
-  "y": 405,
+  "x": 124,
+  "y": 408,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -591,13 +591,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 125,
-  "y": 485,
+  "y": 488,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15
+  "t": 15.1
  },
  {
   "level": "both-sides",
@@ -606,7 +606,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 130,
-  "y": 405,
+  "y": 491,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 129,
+  "y": 408,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -620,23 +635,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 130,
-  "y": 488,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 14.8
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 134,
-  "y": 402,
+  "x": 135,
+  "y": 405,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -651,28 +651,28 @@
   "mode": "turn",
   "dir": -1,
   "x": 135,
-  "y": 492,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 14.6
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 140,
   "y": 495,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.4
+  "t": 14.7
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 139,
+  "y": 497,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.5
  },
  {
   "level": "both-sides",
@@ -681,7 +681,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 140,
-  "y": 402,
+  "y": 498,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.5
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 140,
+  "y": 405,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -695,53 +710,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 142,
+  "x": 144,
   "y": 402,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 34.1,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 144,
-  "y": 497,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 14.2
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 144,
-  "y": 498,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 14.2
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 145,
-  "y": 399,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -755,14 +725,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 149,
+  "x": 144,
   "y": 501,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14
+  "t": 14.3
  },
  {
   "level": "both-sides",
@@ -771,7 +741,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 150,
-  "y": 399,
+  "y": 402,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -785,8 +755,53 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 154,
-  "y": 396,
+  "x": 149,
+  "y": 504,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 152,
+  "y": 506,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 14
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 152,
+  "y": 402,
+  "cls": "stuck",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 33.7,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 155,
+  "y": 399,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -801,7 +816,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 154,
-  "y": 507,
+  "y": 510,
+  "cls": "refused",
+  "reason": "It already has a glider.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 13.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": -1,
+  "x": 157,
+  "y": 510,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -816,22 +846,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 157,
-  "y": 507,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 13.7
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
-  "x": 157,
-  "y": 396,
+  "y": 399,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -921,13 +936,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 185,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36.8
+  "t": 36.9
  },
  {
   "level": "both-sides",
@@ -951,13 +966,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 189,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36.6
+  "t": 36.7
  },
  {
   "level": "both-sides",
@@ -981,13 +996,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 194,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36.4
+  "t": 36.5
  },
  {
   "level": "both-sides",
@@ -1026,13 +1041,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 200,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36.2
+  "t": 36.3
  },
  {
   "level": "both-sides",
@@ -1056,13 +1071,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 205,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 36
+  "t": 36.1
  },
  {
   "level": "both-sides",
@@ -1071,7 +1086,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 210,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1361,7 +1376,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 38.6,
+  "t": 38.7,
   "spare": "spare 0"
  },
  {
@@ -1371,28 +1386,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 30,
-  "y": 425,
+  "y": 428,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
-  "x": 31,
-  "y": 426,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.1
+  "t": 19
  },
  {
   "level": "both-sides",
@@ -1401,13 +1401,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.2
+  "t": 19.3
  },
  {
   "level": "both-sides",
@@ -1416,7 +1416,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 41,
-  "y": 432,
+  "y": 435,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1430,8 +1430,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 46,
-  "y": 429,
+  "x": 45,
+  "y": 432,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1445,8 +1445,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 50,
-  "y": 429,
+  "x": 51,
+  "y": 432,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1460,8 +1460,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 55,
-  "y": 426,
+  "x": 56,
+  "y": 429,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1475,8 +1475,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 61,
-  "y": 426,
+  "x": 60,
+  "y": 429,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1490,23 +1490,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 63,
-  "y": 423,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 40.3,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
   "x": 65,
-  "y": 423,
+  "y": 426,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1520,8 +1505,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 70,
-  "y": 423,
+  "x": 71,
+  "y": 426,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1535,8 +1520,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
+  "x": 73,
+  "y": 423,
+  "cls": "stuck",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 40.7,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": 1,
   "x": 75,
-  "y": 420,
+  "y": 423,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1550,8 +1550,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 81,
-  "y": 420,
+  "x": 80,
+  "y": 423,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1566,7 +1566,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 85,
-  "y": 417,
+  "y": 420,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1580,13 +1580,13 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 90,
-  "y": 417,
+  "x": 91,
+  "y": 420,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 41.4,
+  "t": 41.5,
   "spare": "spare 0"
  },
  {
@@ -1595,8 +1595,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 96,
-  "y": 414,
+  "x": 95,
+  "y": 417,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1610,8 +1610,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 101,
-  "y": 414,
+  "x": 100,
+  "y": 417,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1625,23 +1625,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 104,
-  "y": 411,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 42,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
-  "x": 105,
-  "y": 411,
+  "x": 106,
+  "y": 414,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1655,8 +1640,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 110,
-  "y": 411,
+  "x": 111,
+  "y": 414,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1670,8 +1655,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 116,
-  "y": 408,
+  "x": 114,
+  "y": 411,
+  "cls": "stuck",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 42.4,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": 1,
+  "x": 115,
+  "y": 411,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1686,7 +1686,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 120,
-  "y": 408,
+  "y": 411,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1700,8 +1700,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 125,
-  "y": 405,
+  "x": 126,
+  "y": 408,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1716,7 +1716,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 130,
-  "y": 405,
+  "y": 408,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1730,8 +1730,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 136,
-  "y": 402,
+  "x": 135,
+  "y": 405,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1745,13 +1745,28 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 140,
+  "x": 141,
+  "y": 405,
+  "cls": "stuck",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 43.6,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": 1,
+  "x": 146,
   "y": 402,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 43.5,
+  "t": 43.8,
   "spare": "spare 0"
  },
  {
@@ -1760,38 +1775,8 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 144,
-  "y": 399,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 43.7,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
-  "x": 145,
-  "y": 399,
-  "cls": "stuck",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 43.7,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "glide1",
-  "job": "glide",
-  "mode": "turn",
-  "dir": 1,
-  "x": 151,
-  "y": 399,
+  "x": 150,
+  "y": 402,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1805,8 +1790,23 @@
   "job": "glide",
   "mode": "turn",
   "dir": 1,
-  "x": 156,
-  "y": 396,
+  "x": 154,
+  "y": 399,
+  "cls": "stuck",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 44.1,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "glide1",
+  "job": "glide",
+  "mode": "turn",
+  "dir": 1,
+  "x": 155,
+  "y": 399,
   "cls": "stuck",
   "home": 0,
   "lost": 0,
@@ -1821,7 +1821,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 162,
-  "y": 396,
+  "y": 399,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1836,13 +1836,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 165,
-  "y": 396,
+  "y": 399,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.3
+  "t": 29.4
  },
  {
   "level": "both-sides",
@@ -1851,7 +1851,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 168,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1866,7 +1866,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 171,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1881,7 +1881,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 176,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1896,7 +1896,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 180,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1911,13 +1911,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 182,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.5
+  "t": 34.6
  },
  {
   "level": "both-sides",
@@ -1926,7 +1926,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 186,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1941,7 +1941,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 191,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1956,7 +1956,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 196,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1971,7 +1971,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 200,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -1986,7 +1986,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 205,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -2006,7 +2006,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.2,
+  "t": 29.3,
   "spare": "spare 0"
  },
  {
@@ -2322,7 +2322,7 @@
   "lost": 0,
   "deaths": "",
   "t": 1.1,
-  "spare": "spare 0"
+  "spare": "spare 1"
  },
  {
   "level": "both-sides",
@@ -2352,7 +2352,7 @@
   "lost": 0,
   "deaths": "",
   "t": 1.3,
-  "spare": "spare 0"
+  "spare": "spare 2"
  },
  {
   "level": "both-sides",
@@ -2367,7 +2367,7 @@
   "lost": 0,
   "deaths": "",
   "t": 1.5,
-  "spare": "spare 0"
+  "spare": "spare 3"
  },
  {
   "level": "both-sides",
@@ -2382,7 +2382,7 @@
   "lost": 0,
   "deaths": "",
   "t": 1.7,
-  "spare": "spare 0"
+  "spare": "spare 4"
  },
  {
   "level": "both-sides",
@@ -2397,7 +2397,7 @@
   "lost": 0,
   "deaths": "",
   "t": 1.9,
-  "spare": "spare 0"
+  "spare": "spare 5"
  },
  {
   "level": "both-sides",
@@ -2412,7 +2412,7 @@
   "lost": 0,
   "deaths": "",
   "t": 2.2,
-  "spare": "spare 0"
+  "spare": "spare 6"
  },
  {
   "level": "both-sides",
@@ -2427,7 +2427,7 @@
   "lost": 0,
   "deaths": "",
   "t": 2.4,
-  "spare": "spare 0"
+  "spare": "spare 6"
  },
  {
   "level": "both-sides",
@@ -2442,7 +2442,7 @@
   "lost": 0,
   "deaths": "",
   "t": 2.6,
-  "spare": "spare 0"
+  "spare": "spare 6"
  },
  {
   "level": "both-sides",
@@ -2457,7 +2457,7 @@
   "lost": 0,
   "deaths": "",
   "t": 2.8,
-  "spare": "spare 0"
+  "spare": "spare 6"
  },
  {
   "level": "both-sides",
@@ -2472,7 +2472,7 @@
   "lost": 0,
   "deaths": "",
   "t": 3,
-  "spare": "spare 0"
+  "spare": "spare 6"
  },
  {
   "level": "both-sides",
@@ -2487,7 +2487,7 @@
   "lost": 0,
   "deaths": "",
   "t": 3.3,
-  "spare": "spare 0"
+  "spare": "spare 5"
  },
  {
   "level": "both-sides",
@@ -2502,7 +2502,7 @@
   "lost": 0,
   "deaths": "",
   "t": 3.5,
-  "spare": "spare 0"
+  "spare": "spare 5"
  },
  {
   "level": "both-sides",
@@ -2517,7 +2517,7 @@
   "lost": 0,
   "deaths": "",
   "t": 3.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2532,7 +2532,7 @@
   "lost": 0,
   "deaths": "",
   "t": 3.9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2547,7 +2547,7 @@
   "lost": 0,
   "deaths": "",
   "t": 4.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2562,7 +2562,7 @@
   "lost": 0,
   "deaths": "",
   "t": 4.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2577,7 +2577,7 @@
   "lost": 0,
   "deaths": "",
   "t": 4.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2592,7 +2592,7 @@
   "lost": 0,
   "deaths": "",
   "t": 4.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2607,7 +2607,7 @@
   "lost": 0,
   "deaths": "",
   "t": 5.1,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2622,7 +2622,7 @@
   "lost": 0,
   "deaths": "",
   "t": 5.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2637,7 +2637,7 @@
   "lost": 0,
   "deaths": "",
   "t": 5.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2652,7 +2652,7 @@
   "lost": 0,
   "deaths": "",
   "t": 5.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2667,7 +2667,7 @@
   "lost": 0,
   "deaths": "",
   "t": 6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2682,7 +2682,7 @@
   "lost": 0,
   "deaths": "",
   "t": 6.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2697,7 +2697,7 @@
   "lost": 0,
   "deaths": "",
   "t": 6.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2712,7 +2712,7 @@
   "lost": 0,
   "deaths": "",
   "t": 6.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2727,7 +2727,7 @@
   "lost": 0,
   "deaths": "",
   "t": 6.9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2742,7 +2742,7 @@
   "lost": 0,
   "deaths": "",
   "t": 7.1,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2757,7 +2757,7 @@
   "lost": 0,
   "deaths": "",
   "t": 7.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2772,7 +2772,7 @@
   "lost": 0,
   "deaths": "",
   "t": 7.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2787,7 +2787,7 @@
   "lost": 0,
   "deaths": "",
   "t": 7.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2802,7 +2802,7 @@
   "lost": 0,
   "deaths": "",
   "t": 8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2817,7 +2817,7 @@
   "lost": 0,
   "deaths": "",
   "t": 8.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2832,7 +2832,7 @@
   "lost": 0,
   "deaths": "",
   "t": 8.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2847,7 +2847,7 @@
   "lost": 0,
   "deaths": "",
   "t": 8.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2856,13 +2856,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 422,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 422,535",
+  "deaths": "3 fall at 422,538",
   "t": 13.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2871,13 +2871,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 422,535",
-  "t": 13.3,
-  "spare": "spare 0"
+  "deaths": "3 fall at 422,538",
+  "t": 13.4,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2886,13 +2886,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 422,535",
-  "t": 13.5,
-  "spare": "spare 0"
+  "deaths": "3 fall at 422,538",
+  "t": 13.6,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2901,13 +2901,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 436,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 422,535",
+  "deaths": "3 fall at 422,538",
   "t": 13.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -2916,13 +2916,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 422,535",
+  "deaths": "3 fall at 422,538",
   "t": 14,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -3322,29 +3322,14 @@
   "job": "glide",
   "mode": "turn",
   "dir": -1,
-  "x": 435,
-  "y": 535,
-  "cls": "refused",
-  "reason": "It already has a glider.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16.1
- },
- {
-  "level": "both-sides",
-  "tap": "glide2",
-  "job": "glide",
-  "mode": "turn",
-  "dir": -1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.9
+  "t": 16
  },
  {
   "level": "both-sides",
@@ -3353,7 +3338,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -3368,7 +3353,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 449,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -3383,13 +3368,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.2
+  "t": 15.3
  },
  {
   "level": "both-sides",
@@ -3398,7 +3383,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 460,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -3417,7 +3402,7 @@
   "cls": "pass",
   "home": 9,
   "lost": 1,
-  "deaths": "1 fall at 157,507",
+  "deaths": "1 fall at 157,510",
   "t": 5.1
  },
  {
@@ -3431,7 +3416,7 @@
   "cls": "pass",
   "home": 8,
   "lost": 2,
-  "deaths": "2 fall at 157,507",
+  "deaths": "2 fall at 157,510",
   "t": 0.6
  },
  {
@@ -3445,7 +3430,7 @@
   "cls": "pass",
   "home": 9,
   "lost": 1,
-  "deaths": "1 fall at 157,507",
+  "deaths": "1 fall at 157,510",
   "t": 5.3
  },
  {
@@ -3459,7 +3444,7 @@
   "cls": "pass",
   "home": 8,
   "lost": 2,
-  "deaths": "2 fall at 157,507",
+  "deaths": "2 fall at 157,510",
   "t": 0.8
  },
  {
@@ -3473,7 +3458,7 @@
   "cls": "pass",
   "home": 9,
   "lost": 1,
-  "deaths": "1 fall at 157,507",
+  "deaths": "1 fall at 157,510",
   "t": 5.5
  },
  {
@@ -3487,7 +3472,7 @@
   "cls": "pass",
   "home": 8,
   "lost": 2,
-  "deaths": "2 fall at 157,507",
+  "deaths": "2 fall at 157,510",
   "t": 1
  },
  {
@@ -3501,7 +3486,7 @@
   "cls": "pass",
   "home": 9,
   "lost": 1,
-  "deaths": "1 fall at 157,507",
+  "deaths": "1 fall at 157,510",
   "t": 5.7
  },
  {
@@ -4134,7 +4119,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 422,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -4149,13 +4134,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.3
+  "t": 13.4
  },
  {
   "level": "both-sides",
@@ -4164,13 +4149,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.5
+  "t": 13.6
  },
  {
   "level": "both-sides",
@@ -4179,7 +4164,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 436,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -4194,7 +4179,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
@@ -4209,13 +4194,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.2
+  "t": 14.3
  },
  {
   "level": "both-sides",
@@ -4224,13 +4209,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 451,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.4
+  "t": 14.5
  },
  {
   "level": "both-sides",
@@ -4239,13 +4224,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "It already has a glider.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.6
+  "t": 14.7
  },
  {
   "level": "both-sides",
@@ -4253,12 +4238,12 @@
   "job": "guard",
   "mode": "turn",
   "dir": -1,
-  "x": 99,
-  "y": 469,
+  "x": 101,
+  "y": 473,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 18.1,
   "spare": "spare 0"
  },
@@ -4269,27 +4254,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 105,
-  "y": 472,
+  "y": 475,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 17.9,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "guard2",
-  "job": "guard",
-  "mode": "turn",
-  "dir": -1,
-  "x": 106,
-  "y": 473,
-  "cls": "lost",
-  "home": 0,
-  "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 17.9,
+  "deaths": "3 fall at 157,510",
+  "t": 18,
   "spare": "spare 0"
  },
  {
@@ -4299,12 +4269,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 109,
-  "y": 476,
+  "y": 479,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 17.7,
+  "deaths": "3 fall at 157,510",
+  "t": 17.8,
   "spare": "spare 0"
  },
  {
@@ -4314,11 +4284,11 @@
   "mode": "turn",
   "dir": -1,
   "x": 115,
-  "y": 479,
+  "y": 482,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 17.5,
   "spare": "spare 0"
  },
@@ -4329,11 +4299,11 @@
   "mode": "turn",
   "dir": -1,
   "x": 119,
-  "y": 482,
+  "y": 485,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 17.3,
   "spare": "spare 0"
  },
@@ -4344,12 +4314,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 125,
-  "y": 485,
+  "y": 488,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 17,
+  "deaths": "3 fall at 157,510",
+  "t": 17.1,
   "spare": "spare 0"
  },
  {
@@ -4359,12 +4329,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 129,
-  "y": 488,
+  "y": 491,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.8,
+  "deaths": "3 fall at 157,510",
+  "t": 16.9,
   "spare": "spare 0"
  },
  {
@@ -4374,12 +4344,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 135,
-  "y": 492,
+  "y": 495,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.6,
+  "deaths": "3 fall at 157,510",
+  "t": 16.7,
   "spare": "spare 0"
  },
  {
@@ -4389,12 +4359,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 139,
-  "y": 495,
+  "y": 497,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.4,
+  "deaths": "3 fall at 157,510",
+  "t": 16.5,
   "spare": "spare 0"
  },
  {
@@ -4403,13 +4373,13 @@
   "job": "guard",
   "mode": "turn",
   "dir": -1,
-  "x": 143,
-  "y": 497,
+  "x": 139,
+  "y": 498,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.2,
+  "deaths": "3 fall at 157,510",
+  "t": 16.5,
   "spare": "spare 0"
  },
  {
@@ -4419,11 +4389,11 @@
   "mode": "turn",
   "dir": -1,
   "x": 145,
-  "y": 498,
+  "y": 501,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 16.2,
   "spare": "spare 0"
  },
@@ -4434,11 +4404,11 @@
   "mode": "turn",
   "dir": -1,
   "x": 149,
-  "y": 501,
+  "y": 504,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 16,
   "spare": "spare 0"
  },
@@ -4448,13 +4418,28 @@
   "job": "guard",
   "mode": "turn",
   "dir": -1,
-  "x": 155,
-  "y": 507,
+  "x": 152,
+  "y": 506,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 15.7,
+  "deaths": "3 fall at 157,510",
+  "t": 15.9,
+  "spare": "spare 0"
+ },
+ {
+  "level": "both-sides",
+  "tap": "guard2",
+  "job": "guard",
+  "mode": "turn",
+  "dir": -1,
+  "x": 155,
+  "y": 510,
+  "cls": "lost",
+  "home": 0,
+  "lost": 3,
+  "deaths": "3 fall at 157,510",
+  "t": 15.8,
   "spare": "spare 0"
  },
  {
@@ -4464,11 +4449,11 @@
   "mode": "turn",
   "dir": -1,
   "x": 156,
-  "y": 507,
+  "y": 510,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 15.7,
   "spare": "spare 0"
  },
@@ -4753,9 +4738,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4768,9 +4753,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.1,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4783,9 +4768,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4798,9 +4783,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4813,7 +4798,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.6,
   "spare": "spare 0"
  },
@@ -4828,9 +4813,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4843,9 +4828,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4858,9 +4843,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4873,9 +4858,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4888,9 +4873,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4903,9 +4888,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4918,9 +4903,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4933,9 +4918,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4948,9 +4933,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4963,9 +4948,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4978,9 +4963,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -4993,9 +4978,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5004,13 +4989,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 414,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 17,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 17.1,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5019,13 +5004,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 420,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.8,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 16.9,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5034,13 +5019,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 16.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5049,13 +5034,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 429,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 16.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5064,13 +5049,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 435,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 16.1,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 16.2,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5079,13 +5064,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 15.9,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 16,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5094,13 +5079,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 15.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5109,13 +5094,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 449,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 15.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5124,13 +5109,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 15.2,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 15.3,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5139,7 +5124,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 460,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "That is the edge of the level.",
   "home": 0,
@@ -5158,7 +5143,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.3,
   "spare": "spare 0"
  },
@@ -5173,7 +5158,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 0.6,
   "spare": "spare 0"
  },
@@ -5188,9 +5173,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5203,7 +5188,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.6,
   "spare": "spare 0"
  },
@@ -5218,7 +5203,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 1,
   "spare": "spare 0"
  },
@@ -5233,9 +5218,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.8,
-  "spare": "spare 0"
+  "spare": "spare 2"
  },
  {
   "level": "both-sides",
@@ -5248,7 +5233,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 1.3,
   "spare": "spare 0"
  },
@@ -5263,9 +5248,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5278,9 +5263,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5293,7 +5278,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 1.7,
   "spare": "spare 0"
  },
@@ -5308,9 +5293,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5323,7 +5308,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 1.9,
   "spare": "spare 0"
  },
@@ -5338,9 +5323,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 9.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5353,7 +5338,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 2.2,
   "spare": "spare 0"
  },
@@ -5368,9 +5353,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5383,7 +5368,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 2.4,
   "spare": "spare 0"
  },
@@ -5398,9 +5383,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5413,9 +5398,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5428,7 +5413,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 2.8,
   "spare": "spare 0"
  },
@@ -5443,7 +5428,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 3,
   "spare": "spare 0"
  },
@@ -5458,7 +5443,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 3.3,
   "spare": "spare 0"
  },
@@ -5473,7 +5458,7 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 3.5,
   "spare": "spare 0"
  },
@@ -5488,9 +5473,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 3.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5503,9 +5488,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 3.9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5518,9 +5503,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 4.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5533,9 +5518,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 4.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5548,9 +5533,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 4.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5563,9 +5548,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 4.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5578,9 +5563,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 5.1,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5593,9 +5578,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 5.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5608,9 +5593,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 5.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5623,9 +5608,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 5.7,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5638,9 +5623,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5653,9 +5638,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5668,9 +5653,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5683,9 +5668,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5698,9 +5683,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 6.9,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5713,9 +5698,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.1,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5728,9 +5713,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5743,9 +5728,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.5,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5758,9 +5743,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 7.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5773,9 +5758,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5788,9 +5773,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.3,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5803,9 +5788,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5818,9 +5803,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.4,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5833,9 +5818,9 @@
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 8.6,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5844,13 +5829,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 422,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 13.2,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5859,13 +5844,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 13.3,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 13.4,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5874,13 +5859,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 13.5,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 13.6,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5889,13 +5874,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 436,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 13.8,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5904,13 +5889,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
+  "deaths": "3 fall at 157,510",
   "t": 14,
-  "spare": "spare 0"
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5919,13 +5904,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 14.2,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 14.3,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5934,13 +5919,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 451,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 14.4,
-  "spare": "spare 0"
+  "deaths": "3 fall at 157,510",
+  "t": 14.5,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5949,28 +5934,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "lost",
   "home": 0,
   "lost": 3,
-  "deaths": "3 fall at 157,507",
-  "t": 14.6,
-  "spare": "spare 0"
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 31,
-  "y": 425,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 21.1
+  "deaths": "3 fall at 157,510",
+  "t": 14.7,
+  "spare": "spare demo"
  },
  {
   "level": "both-sides",
@@ -5979,13 +5949,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 21
  },
  {
   "level": "both-sides",
@@ -5994,13 +5964,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 39,
-  "y": 431,
+  "y": 434,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
+  "t": 20.8
  },
  {
   "level": "both-sides",
@@ -6009,13 +5979,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 45,
-  "y": 434,
+  "y": 437,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.5
+  "t": 20.6
  },
  {
   "level": "both-sides",
@@ -6024,13 +5994,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 49,
-  "y": 437,
+  "y": 440,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.3
+  "t": 20.4
  },
  {
   "level": "both-sides",
@@ -6038,14 +6008,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 54,
-  "y": 426,
+  "x": 50,
+  "y": 432,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 39.8
+  "t": 40
  },
  {
   "level": "both-sides",
@@ -6054,7 +6024,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 55,
-  "y": 440,
+  "y": 443,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6068,14 +6038,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 59,
-  "y": 426,
+  "x": 55,
+  "y": 429,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 39.6
+  "t": 39.8
  },
  {
   "level": "both-sides",
@@ -6084,7 +6054,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 59,
-  "y": 444,
+  "y": 447,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6098,14 +6068,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 63,
-  "y": 426,
+  "x": 60,
+  "y": 429,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 39.5
+  "t": 39.6
  },
  {
   "level": "both-sides",
@@ -6114,7 +6084,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 64,
-  "y": 423,
+  "y": 449,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.7
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 65,
+  "y": 426,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6129,13 +6114,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 65,
-  "y": 447,
+  "y": 450,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.6
+  "t": 19.7
  },
  {
   "level": "both-sides",
@@ -6144,7 +6129,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 69,
-  "y": 449,
+  "y": 453,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6158,23 +6143,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 69,
-  "y": 450,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.4
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
   "x": 70,
-  "y": 423,
+  "y": 426,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6188,14 +6158,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 75,
-  "y": 453,
+  "x": 73,
+  "y": 426,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.2
+  "t": 39.1
  },
  {
   "level": "both-sides",
@@ -6204,7 +6174,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 75,
-  "y": 420,
+  "y": 423,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6218,14 +6188,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 79,
+  "x": 75,
   "y": 456,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19
+  "t": 19.3
  },
  {
   "level": "both-sides",
@@ -6233,8 +6203,23 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 80,
-  "y": 420,
+  "x": 79,
+  "y": 459,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 79,
+  "y": 423,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6248,14 +6233,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 85,
-  "y": 460,
+  "x": 82,
+  "y": 461,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.8
+  "t": 18.9
  },
  {
   "level": "both-sides",
@@ -6263,8 +6248,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 85,
-  "y": 417,
+  "x": 84,
+  "y": 420,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6278,14 +6263,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 86,
-  "y": 461,
+  "x": 85,
+  "y": 463,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.7
+  "t": 18.8
  },
  {
   "level": "both-sides",
@@ -6294,22 +6279,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 89,
-  "y": 463,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 18.6
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 90,
-  "y": 417,
+  "y": 420,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6323,8 +6293,23 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 95,
-  "y": 414,
+  "x": 89,
+  "y": 466,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.6
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 94,
+  "y": 417,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6339,13 +6324,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 95,
-  "y": 466,
+  "y": 469,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.3
+  "t": 18.4
  },
  {
   "level": "both-sides",
@@ -6354,22 +6339,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 99,
-  "y": 469,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 18.1
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 100,
-  "y": 414,
+  "y": 417,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6383,14 +6353,29 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 103,
-  "y": 414,
+  "x": 99,
+  "y": 472,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.9
+  "t": 18.2
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 101,
+  "y": 473,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18.1
  },
  {
   "level": "both-sides",
@@ -6399,7 +6384,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 105,
-  "y": 411,
+  "y": 475,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 18
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 105,
+  "y": 414,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6413,44 +6413,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 105,
-  "y": 472,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 17.9
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 106,
-  "y": 473,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 17.9
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
   "x": 109,
-  "y": 476,
+  "y": 479,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.7
+  "t": 17.8
  },
  {
   "level": "both-sides",
@@ -6459,7 +6429,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 110,
-  "y": 411,
+  "y": 414,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6473,14 +6443,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 114,
-  "y": 408,
+  "x": 112,
+  "y": 414,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.4
+  "t": 37.5
  },
  {
   "level": "both-sides",
@@ -6489,7 +6459,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 115,
-  "y": 479,
+  "y": 482,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6503,14 +6473,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 119,
-  "y": 408,
+  "x": 115,
+  "y": 411,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.2
+  "t": 37.4
  },
  {
   "level": "both-sides",
@@ -6519,7 +6489,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 119,
-  "y": 482,
+  "y": 485,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6533,8 +6503,23 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 124,
-  "y": 405,
+  "x": 120,
+  "y": 411,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 37.2
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 125,
+  "y": 408,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6549,13 +6534,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 125,
-  "y": 485,
+  "y": 488,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17
+  "t": 17.1
  },
  {
   "level": "both-sides",
@@ -6564,7 +6549,22 @@
   "mode": "turn",
   "dir": -1,
   "x": 129,
-  "y": 405,
+  "y": 491,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 130,
+  "y": 408,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6578,23 +6578,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 129,
-  "y": 488,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16.8
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 134,
-  "y": 402,
+  "x": 135,
+  "y": 405,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6609,13 +6594,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 135,
-  "y": 492,
+  "y": 495,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.6
+  "t": 16.7
  },
  {
   "level": "both-sides",
@@ -6624,13 +6609,28 @@
   "mode": "turn",
   "dir": -1,
   "x": 139,
-  "y": 495,
+  "y": 497,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.4
+  "t": 16.5
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 139,
+  "y": 498,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16.5
  },
  {
   "level": "both-sides",
@@ -6639,7 +6639,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 140,
-  "y": 402,
+  "y": 405,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6653,53 +6653,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 142,
+  "x": 144,
   "y": 402,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 36.3
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 143,
-  "y": 497,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16.2
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 145,
-  "y": 498,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 16.2
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": -1,
-  "x": 145,
-  "y": 399,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6713,14 +6668,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 149,
+  "x": 145,
   "y": 501,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16
+  "t": 16.2
  },
  {
   "level": "both-sides",
@@ -6728,8 +6683,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 150,
-  "y": 399,
+  "x": 149,
+  "y": 402,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6743,8 +6698,53 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": -1,
-  "x": 155,
-  "y": 396,
+  "x": 149,
+  "y": 504,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 16
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 152,
+  "y": 506,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 15.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 153,
+  "y": 402,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 35.9
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": -1,
+  "x": 154,
+  "y": 399,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6759,13 +6759,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 155,
-  "y": 507,
+  "y": 510,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.7
+  "t": 15.8
  },
  {
   "level": "both-sides",
@@ -6774,7 +6774,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 156,
-  "y": 507,
+  "y": 510,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6789,7 +6789,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 157,
-  "y": 396,
+  "y": 399,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6879,13 +6879,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 185,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 39.3
+  "t": 39.4
  },
  {
   "level": "both-sides",
@@ -6909,7 +6909,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 190,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -6939,7 +6939,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 195,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -7014,13 +7014,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 200,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 38.6
+  "t": 38.7
  },
  {
   "level": "both-sides",
@@ -7059,13 +7059,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 205,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 38.4
+  "t": 38.5
  },
  {
   "level": "both-sides",
@@ -7074,7 +7074,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 210,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -7239,7 +7239,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 244,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7268,12 +7268,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 250,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.8
+  "t": 25.9
  },
  {
   "level": "both-sides",
@@ -7312,12 +7312,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 255,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.6
+  "t": 25.7
  },
  {
   "level": "both-sides",
@@ -7326,12 +7326,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 259,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.4
+  "t": 25.5
  },
  {
   "level": "both-sides",
@@ -7400,7 +7400,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 265,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7429,12 +7429,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 270,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24.9
+  "t": 25
  },
  {
   "level": "both-sides",
@@ -7458,12 +7458,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 275,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24.7
+  "t": 24.8
  },
  {
   "level": "both-sides",
@@ -7472,12 +7472,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 279,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24.5
+  "t": 24.6
  },
  {
   "level": "both-sides",
@@ -7531,7 +7531,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 285,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7575,12 +7575,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 290,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24
+  "t": 24.1
  },
  {
   "level": "both-sides",
@@ -7604,12 +7604,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 294,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.8
+  "t": 23.9
  },
  {
   "level": "both-sides",
@@ -7633,12 +7633,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 300,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.6
+  "t": 23.7
  },
  {
   "level": "both-sides",
@@ -7647,7 +7647,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 305,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7661,12 +7661,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 310,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.1
+  "t": 23.2
  },
  {
   "level": "both-sides",
@@ -7675,12 +7675,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 314,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 22.9
+  "t": 23
  },
  {
   "level": "both-sides",
@@ -7689,12 +7689,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 320,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 22.7
+  "t": 22.8
  },
  {
   "level": "both-sides",
@@ -7703,7 +7703,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 325,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7717,7 +7717,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 329,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7731,12 +7731,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 334,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 22
+  "t": 22.1
  },
  {
   "level": "both-sides",
@@ -7745,12 +7745,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 340,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.8
+  "t": 21.9
  },
  {
   "level": "both-sides",
@@ -7759,7 +7759,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 345,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7773,7 +7773,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 349,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7787,12 +7787,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 355,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.1
+  "t": 21.2
  },
  {
   "level": "both-sides",
@@ -7801,12 +7801,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 360,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 21
  },
  {
   "level": "both-sides",
@@ -7815,7 +7815,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 365,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7829,7 +7829,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 369,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7843,12 +7843,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 375,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20.2
+  "t": 20.3
  },
  {
   "level": "both-sides",
@@ -7857,12 +7857,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 380,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 20
+  "t": 20.1
  },
  {
   "level": "both-sides",
@@ -7871,12 +7871,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 384,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.8
+  "t": 19.9
  },
  {
   "level": "both-sides",
@@ -7885,7 +7885,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 390,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7899,12 +7899,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 395,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -7913,12 +7913,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 400,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 19.1
+  "t": 19.2
  },
  {
   "level": "both-sides",
@@ -7927,12 +7927,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 404,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.9
+  "t": 19
  },
  {
   "level": "both-sides",
@@ -7941,7 +7941,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 410,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -7955,12 +7955,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 413,
-  "y": 607,
+  "y": 610,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 18.5
+  "t": 18.6
  },
  {
   "level": "both-sides",
@@ -7969,13 +7969,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 414,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17
+  "t": 17.1
  },
  {
   "level": "both-sides",
@@ -7984,13 +7984,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 420,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.8
+  "t": 16.9
  },
  {
   "level": "both-sides",
@@ -7999,7 +7999,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8014,7 +8014,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 429,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8029,13 +8029,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 435,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.1
+  "t": 16.2
  },
  {
   "level": "both-sides",
@@ -8044,13 +8044,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.9
+  "t": 16
  },
  {
   "level": "both-sides",
@@ -8059,7 +8059,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8074,7 +8074,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 449,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8089,13 +8089,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.2
+  "t": 15.3
  },
  {
   "level": "both-sides",
@@ -8104,7 +8104,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 460,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8119,9 +8119,9 @@
   "mode": "turn",
   "dir": 1,
   "x": 30,
-  "y": 425,
+  "y": 428,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
@@ -8133,29 +8133,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 31,
-  "y": 426,
-  "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 21.3
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.5
+  "t": 21.6
  },
  {
   "level": "both-sides",
@@ -8164,13 +8149,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 40,
-  "y": 432,
+  "y": 435,
   "cls": "refused",
-  "reason": "No wall ahead to tunnel.",
+  "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 21.7
+  "t": 21.8
  },
  {
   "level": "both-sides",
@@ -8178,8 +8163,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 46,
-  "y": 429,
+  "x": 45,
+  "y": 432,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8193,8 +8178,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 51,
-  "y": 429,
+  "x": 50,
+  "y": 432,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8208,8 +8193,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 56,
-  "y": 426,
+  "x": 55,
+  "y": 429,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8223,8 +8208,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 61,
-  "y": 426,
+  "x": 60,
+  "y": 429,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8238,23 +8223,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 64,
-  "y": 423,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 42.3
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
   "x": 65,
-  "y": 423,
+  "y": 426,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8268,8 +8238,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 70,
-  "y": 423,
+  "x": 71,
+  "y": 426,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8283,8 +8253,23 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 75,
-  "y": 420,
+  "x": 73,
+  "y": 423,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 42.7
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 76,
+  "y": 423,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8298,8 +8283,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 80,
-  "y": 420,
+  "x": 81,
+  "y": 423,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8313,8 +8298,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 85,
-  "y": 417,
+  "x": 86,
+  "y": 420,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8328,8 +8313,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 90,
-  "y": 417,
+  "x": 91,
+  "y": 420,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8343,8 +8328,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 95,
-  "y": 414,
+  "x": 96,
+  "y": 417,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8359,7 +8344,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 100,
-  "y": 414,
+  "y": 417,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8373,23 +8358,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 103,
-  "y": 411,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 43.9
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 106,
-  "y": 411,
+  "x": 105,
+  "y": 414,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8403,8 +8373,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 111,
-  "y": 411,
+  "x": 110,
+  "y": 414,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8418,8 +8388,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 116,
-  "y": 408,
+  "x": 114,
+  "y": 411,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8433,8 +8403,23 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 121,
-  "y": 408,
+  "x": 115,
+  "y": 411,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 44.4
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 120,
+  "y": 411,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8448,8 +8433,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 126,
-  "y": 405,
+  "x": 125,
+  "y": 408,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8463,8 +8448,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 131,
-  "y": 405,
+  "x": 130,
+  "y": 408,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8479,7 +8464,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 135,
-  "y": 402,
+  "y": 405,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8493,14 +8478,29 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 140,
+  "x": 141,
+  "y": 405,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 45.5
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 146,
   "y": 402,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.4
+  "t": 45.7
  },
  {
   "level": "both-sides",
@@ -8508,14 +8508,14 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 144,
-  "y": 399,
+  "x": 151,
+  "y": 402,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 45.6
+  "t": 45.9
  },
  {
   "level": "both-sides",
@@ -8523,38 +8523,8 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 145,
+  "x": 153,
   "y": 399,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 45.6
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 150,
-  "y": 399,
-  "cls": "refused",
-  "reason": "Ice and stone cannot be dug.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 45.8
- },
- {
-  "level": "both-sides",
-  "tap": "tunnel",
-  "job": "tunnel",
-  "mode": "turn",
-  "dir": 1,
-  "x": 155,
-  "y": 396,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8568,14 +8538,29 @@
   "job": "tunnel",
   "mode": "turn",
   "dir": 1,
-  "x": 161,
-  "y": 396,
+  "x": 156,
+  "y": 399,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 31.4
+  "t": 46.1
+ },
+ {
+  "level": "both-sides",
+  "tap": "tunnel",
+  "job": "tunnel",
+  "mode": "turn",
+  "dir": 1,
+  "x": 161,
+  "y": 399,
+  "cls": "refused",
+  "reason": "Ice and stone cannot be dug.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 31.5
  },
  {
   "level": "both-sides",
@@ -8584,13 +8569,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 165,
-  "y": 396,
+  "y": 399,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 31.6
+  "t": 31.7
  },
  {
   "level": "both-sides",
@@ -8599,7 +8584,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 168,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8614,7 +8599,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 171,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8629,7 +8614,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 175,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8644,13 +8629,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 181,
-  "y": 553,
+  "y": 556,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 35.6
+  "t": 35.7
  },
  {
   "level": "both-sides",
@@ -8659,7 +8644,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 183,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8674,13 +8659,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 186,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37
+  "t": 37.1
  },
  {
   "level": "both-sides",
@@ -8689,13 +8674,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 190,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.2
+  "t": 37.3
  },
  {
   "level": "both-sides",
@@ -8704,13 +8689,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 196,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.4
+  "t": 37.5
  },
  {
   "level": "both-sides",
@@ -8719,13 +8704,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 200,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 37.6
+  "t": 37.7
  },
  {
   "level": "both-sides",
@@ -8734,7 +8719,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 206,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -8824,13 +8809,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 240,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 26.3
+  "t": 26.4
  },
  {
   "level": "both-sides",
@@ -8869,7 +8854,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 246,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8899,7 +8884,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 250,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -8914,13 +8899,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 255,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 27.1
+  "t": 27.2
  },
  {
   "level": "both-sides",
@@ -8974,13 +8959,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 260,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 27.3
+  "t": 27.4
  },
  {
   "level": "both-sides",
@@ -9019,7 +9004,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 266,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9034,7 +9019,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 270,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9079,13 +9064,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 275,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 28
+  "t": 28.1
  },
  {
   "level": "both-sides",
@@ -9139,13 +9124,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 281,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 28.2
+  "t": 28.3
  },
  {
   "level": "both-sides",
@@ -9169,13 +9154,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 285,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 28.4
+  "t": 28.5
  },
  {
   "level": "both-sides",
@@ -9184,7 +9169,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 290,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9244,13 +9229,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 295,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 28.9
+  "t": 29
  },
  {
   "level": "both-sides",
@@ -9274,13 +9259,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 301,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.1
+  "t": 29.2
  },
  {
   "level": "both-sides",
@@ -9289,13 +9274,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 305,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.3
+  "t": 29.4
  },
  {
   "level": "both-sides",
@@ -9319,7 +9304,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 310,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9364,13 +9349,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 316,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.8
+  "t": 29.9
  },
  {
   "level": "both-sides",
@@ -9394,13 +9379,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 321,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30
+  "t": 30.1
  },
  {
   "level": "both-sides",
@@ -9409,13 +9394,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 325,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.2
+  "t": 30.3
  },
  {
   "level": "both-sides",
@@ -9454,7 +9439,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 330,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9484,13 +9469,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 336,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.7
+  "t": 30.8
  },
  {
   "level": "both-sides",
@@ -9499,13 +9484,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 340,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.9
+  "t": 31
  },
  {
   "level": "both-sides",
@@ -9529,13 +9514,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 345,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 31.1
+  "t": 31.2
  },
  {
   "level": "both-sides",
@@ -9574,7 +9559,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 350,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9604,13 +9589,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 356,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 31.6
+  "t": 31.7
  },
  {
   "level": "both-sides",
@@ -9619,13 +9604,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 360,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 31.8
+  "t": 31.9
  },
  {
   "level": "both-sides",
@@ -9649,13 +9634,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 365,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 32
+  "t": 32.1
  },
  {
   "level": "both-sides",
@@ -9694,7 +9679,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 371,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9724,7 +9709,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 375,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9739,13 +9724,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 380,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 32.7
+  "t": 32.8
  },
  {
   "level": "both-sides",
@@ -9784,13 +9769,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 385,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 32.9
+  "t": 33
  },
  {
   "level": "both-sides",
@@ -9814,7 +9799,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 391,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9829,7 +9814,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 395,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9859,13 +9844,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 400,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 33.6
+  "t": 33.7
  },
  {
   "level": "both-sides",
@@ -9904,13 +9889,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 406,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 33.8
+  "t": 33.9
  },
  {
   "level": "both-sides",
@@ -9934,13 +9919,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 410,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34
+  "t": 34.1
  },
  {
   "level": "both-sides",
@@ -9949,7 +9934,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 415,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
@@ -9994,13 +9979,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 420,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.5
+  "t": 34.6
  },
  {
   "level": "both-sides",
@@ -10009,7 +9994,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 422,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -10024,13 +10009,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.3
+  "t": 13.4
  },
  {
   "level": "both-sides",
@@ -10039,13 +10024,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 426,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.7
+  "t": 34.8
  },
  {
   "level": "both-sides",
@@ -10054,13 +10039,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 607,
+  "y": 610,
   "cls": "refused",
   "reason": "No wall ahead to tunnel.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 34.9
+  "t": 35
  },
  {
   "level": "both-sides",
@@ -10069,13 +10054,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 13.5
+  "t": 13.6
  },
  {
   "level": "both-sides",
@@ -10084,7 +10069,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 436,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -10099,7 +10084,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
@@ -10114,13 +10099,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.2
+  "t": 14.3
  },
  {
   "level": "both-sides",
@@ -10129,13 +10114,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 451,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.4
+  "t": 14.5
  },
  {
   "level": "both-sides",
@@ -10144,28 +10129,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "Ice and stone cannot be dug.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.6
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": -1,
-  "x": 31,
-  "y": 425,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 21.1
+  "t": 14.7
  },
  {
   "level": "both-sides",
@@ -10174,13 +10144,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.9
+  "t": 21
  },
  {
   "level": "both-sides",
@@ -10189,13 +10159,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 39,
-  "y": 431,
+  "y": 434,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.7
+  "t": 20.8
  },
  {
   "level": "both-sides",
@@ -10204,13 +10174,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 45,
-  "y": 434,
+  "y": 437,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.5
+  "t": 20.6
  },
  {
   "level": "both-sides",
@@ -10219,13 +10189,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 49,
-  "y": 437,
+  "y": 440,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 20.3
+  "t": 20.4
  },
  {
   "level": "both-sides",
@@ -10234,7 +10204,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 55,
-  "y": 440,
+  "y": 443,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10249,7 +10219,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 59,
-  "y": 444,
+  "y": 447,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10263,14 +10233,29 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 65,
-  "y": 447,
+  "x": 64,
+  "y": 449,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.6
+  "t": 19.7
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 65,
+  "y": 450,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.7
  },
  {
   "level": "both-sides",
@@ -10279,7 +10264,7 @@
   "mode": "turn",
   "dir": -1,
   "x": 69,
-  "y": 449,
+  "y": 453,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10293,8 +10278,8 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 69,
-  "y": 450,
+  "x": 72,
+  "y": 454,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10306,10 +10291,10 @@
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "turn",
+  "mode": "early",
   "dir": -1,
-  "x": 72,
-  "y": 451,
+  "x": 75,
+  "y": 456,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10321,301 +10306,316 @@
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
-  "dir": -1,
-  "x": 75,
-  "y": 453,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 19.2
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
   "x": 79,
-  "y": 456,
+  "y": 459,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19
+  "t": 30.4
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 85,
-  "y": 460,
-  "cls": "refused",
-  "reason": "No room to build here.",
-  "home": 0,
-  "lost": 0,
-  "deaths": "",
-  "t": 18.8
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "early",
-  "dir": -1,
-  "x": 86,
+  "x": 82,
   "y": 461,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.7
+  "t": 30.3
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 89,
+  "x": 85,
   "y": 463,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.6
+  "t": 30.2
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 95,
+  "x": 89,
   "y": 466,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.3
+  "t": 30
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 99,
+  "x": 95,
   "y": 469,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 18.1
+  "t": 29.8
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 105,
+  "x": 99,
   "y": 472,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.9
+  "t": 29.6
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 106,
+  "x": 101,
   "y": 473,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.9
+  "t": 29.5
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 109,
-  "y": 476,
+  "x": 105,
+  "y": 475,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.7
+  "t": 29.3
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 115,
+  "x": 109,
   "y": 479,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.5
+  "t": 29.1
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 119,
+  "x": 115,
   "y": 482,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17.3
+  "t": 28.9
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 125,
+  "x": 119,
   "y": 485,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 17
+  "t": 28.7
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 129,
+  "x": 125,
   "y": 488,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.8
+  "t": 28.5
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 135,
-  "y": 492,
+  "x": 129,
+  "y": 491,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.6
+  "t": 28.3
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 139,
+  "x": 135,
   "y": 495,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.4
+  "t": 28
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 143,
+  "x": 139,
   "y": 497,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.2
+  "t": 27.9
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 145,
+  "x": 139,
   "y": 498,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16.2
+  "t": 27.8
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 149,
+  "x": 145,
   "y": 501,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 16
+  "t": 27.6
  },
  {
   "level": "both-sides",
   "tap": "build",
   "job": "build",
-  "mode": "early",
+  "mode": "turn",
   "dir": -1,
-  "x": 155,
-  "y": 507,
+  "x": 149,
+  "y": 504,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 15.7
+  "t": 27.4
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 152,
+  "y": 506,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 27.3
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 155,
+  "y": 510,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 27.2
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": -1,
+  "x": 158,
+  "y": 510,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 26.9
  },
  {
   "level": "both-sides",
@@ -10624,7 +10624,7 @@
   "mode": "early",
   "dir": -1,
   "x": 156,
-  "y": 507,
+  "y": 510,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
@@ -10784,13 +10784,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 185,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.2
+  "t": 30.3
  },
  {
   "level": "both-sides",
@@ -10828,13 +10828,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 189,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30
+  "t": 30.1
  },
  {
   "level": "both-sides",
@@ -10872,13 +10872,13 @@
   "mode": "turn",
   "dir": -1,
   "x": 195,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 29.8
+  "t": 29.9
  },
  {
   "level": "both-sides",
@@ -10945,9 +10945,9 @@
   "mode": "turn",
   "dir": -1,
   "x": 200,
-  "y": 615,
+  "y": 618,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 29.6,
@@ -10989,12 +10989,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 205,
-  "y": 615,
+  "y": 618,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 29.3,
+  "t": 29.4,
   "spare": "no spare"
  },
  {
@@ -11004,12 +11004,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 209,
-  "y": 615,
+  "y": 618,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 29.1,
+  "t": 29.2,
   "spare": "no spare"
  },
  {
@@ -11048,12 +11048,12 @@
   "mode": "turn",
   "dir": -1,
   "x": 215,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 28.9,
+  "t": 29,
   "spare": "no spare"
  },
  {
@@ -11092,9 +11092,9 @@
   "mode": "turn",
   "dir": -1,
   "x": 218,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 28.8,
@@ -11195,14 +11195,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 239,
+  "x": 237,
   "y": 330,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -11285,14 +11285,14 @@
   "job": "build",
   "mode": "turn",
   "dir": -1,
-  "x": 253,
+  "x": 251,
   "y": 330,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -11525,12 +11525,12 @@
   "mode": "early",
   "dir": -1,
   "x": 400,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 19.1,
+  "t": 19.2,
   "spare": "no spare"
  },
  {
@@ -11540,12 +11540,12 @@
   "mode": "early",
   "dir": -1,
   "x": 404,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 18.9,
+  "t": 19,
   "spare": "no spare"
  },
  {
@@ -11555,9 +11555,9 @@
   "mode": "early",
   "dir": -1,
   "x": 410,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 18.7,
@@ -11570,12 +11570,12 @@
   "mode": "early",
   "dir": -1,
   "x": 413,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 18.5,
+  "t": 18.6,
   "spare": "no spare"
  },
  {
@@ -11585,12 +11585,12 @@
   "mode": "early",
   "dir": -1,
   "x": 414,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 17,
+  "t": 17.1,
   "spare": "no spare"
  },
  {
@@ -11600,12 +11600,12 @@
   "mode": "early",
   "dir": -1,
   "x": 420,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 16.8,
+  "t": 16.9,
   "spare": "no spare"
  },
  {
@@ -11615,9 +11615,9 @@
   "mode": "early",
   "dir": -1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 16.6,
@@ -11630,9 +11630,9 @@
   "mode": "early",
   "dir": -1,
   "x": 429,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 16.4,
@@ -11645,12 +11645,12 @@
   "mode": "early",
   "dir": -1,
   "x": 435,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 16.1,
+  "t": 16.2,
   "spare": "no spare"
  },
  {
@@ -11660,12 +11660,12 @@
   "mode": "early",
   "dir": -1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 15.9,
+  "t": 16,
   "spare": "no spare"
  },
  {
@@ -11675,9 +11675,9 @@
   "mode": "early",
   "dir": -1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 15.7,
@@ -11690,9 +11690,9 @@
   "mode": "early",
   "dir": -1,
   "x": 449,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 15.5,
@@ -11705,12 +11705,12 @@
   "mode": "early",
   "dir": -1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 15.2,
+  "t": 15.3,
   "spare": "no spare"
  },
  {
@@ -11720,9 +11720,9 @@
   "mode": "early",
   "dir": -1,
   "x": 460,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 14.9,
@@ -11735,7 +11735,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 30,
-  "y": 425,
+  "y": 428,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11748,27 +11748,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 31,
-  "y": 426,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 21.3
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
   "x": 35,
-  "y": 428,
+  "y": 431,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.5
+  "t": 21.6
  },
  {
   "level": "both-sides",
@@ -11777,12 +11763,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 40,
-  "y": 432,
+  "y": 435,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.7
+  "t": 21.8
  },
  {
   "level": "both-sides",
@@ -11791,12 +11777,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 45,
-  "y": 435,
+  "y": 438,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 21.9
+  "t": 22
  },
  {
   "level": "both-sides",
@@ -11805,7 +11791,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 50,
-  "y": 438,
+  "y": 441,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11819,7 +11805,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 55,
-  "y": 441,
+  "y": 444,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11833,12 +11819,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 60,
-  "y": 444,
+  "y": 447,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 22.6
+  "t": 22.7
  },
  {
   "level": "both-sides",
@@ -11846,8 +11832,8 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 65,
-  "y": 448,
+  "x": 64,
+  "y": 450,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11860,13 +11846,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 70,
-  "y": 450,
+  "x": 65,
+  "y": 451,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23
+  "t": 22.9
  },
  {
   "level": "both-sides",
@@ -11875,12 +11861,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 71,
-  "y": 451,
+  "y": 454,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23
+  "t": 23.1
  },
  {
   "level": "both-sides",
@@ -11889,12 +11875,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 75,
-  "y": 454,
+  "y": 457,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.2
+  "t": 23.3
  },
  {
   "level": "both-sides",
@@ -11903,7 +11889,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 81,
-  "y": 457,
+  "y": 460,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11916,8 +11902,8 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 85,
-  "y": 460,
+  "x": 84,
+  "y": 462,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -11930,13 +11916,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 87,
-  "y": 462,
+  "x": 85,
+  "y": 463,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.8
+  "t": 23.7
  },
  {
   "level": "both-sides",
@@ -11945,12 +11931,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 91,
-  "y": 464,
+  "y": 467,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 23.9
+  "t": 24
  },
  {
   "level": "both-sides",
@@ -11959,12 +11945,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 95,
-  "y": 467,
+  "y": 470,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24.1
+  "t": 24.2
  },
  {
   "level": "both-sides",
@@ -11973,12 +11959,26 @@
   "mode": "turn",
   "dir": 1,
   "x": 101,
-  "y": 470,
+  "y": 473,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 24.3
+  "t": 24.4
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 101,
+  "y": 474,
+  "cls": "all",
+  "home": 10,
+  "lost": 0,
+  "deaths": "",
+  "t": 24.4
  },
  {
   "level": "both-sides",
@@ -11987,21 +11987,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 105,
-  "y": 473,
-  "cls": "all",
-  "home": 10,
-  "lost": 0,
-  "deaths": "",
-  "t": 24.5
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 107,
-  "y": 474,
+  "y": 476,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -12015,7 +12001,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 111,
-  "y": 476,
+  "y": 479,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -12029,7 +12015,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 115,
-  "y": 479,
+  "y": 482,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -12043,12 +12029,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 121,
-  "y": 483,
+  "y": 486,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.2
+  "t": 25.3
  },
  {
   "level": "both-sides",
@@ -12057,12 +12043,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 125,
-  "y": 486,
+  "y": 489,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.4
+  "t": 25.5
  },
  {
   "level": "both-sides",
@@ -12071,12 +12057,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 131,
-  "y": 489,
+  "y": 492,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.6
+  "t": 25.7
  },
  {
   "level": "both-sides",
@@ -12085,12 +12071,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 135,
-  "y": 492,
+  "y": 495,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 25.8
+  "t": 25.9
  },
  {
   "level": "both-sides",
@@ -12098,8 +12084,8 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 141,
-  "y": 495,
+  "x": 139,
+  "y": 498,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -12112,13 +12098,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 144,
+  "x": 141,
   "y": 498,
   "cls": "all",
   "home": 10,
   "lost": 0,
   "deaths": "",
-  "t": 26.2
+  "t": 26.1
  },
  {
   "level": "both-sides",
@@ -12127,7 +12113,7 @@
   "mode": "turn",
   "dir": 1,
   "x": 145,
-  "y": 499,
+  "y": 502,
   "cls": "all",
   "home": 10,
   "lost": 0,
@@ -12141,12 +12127,28 @@
   "mode": "turn",
   "dir": 1,
   "x": 151,
-  "y": 502,
-  "cls": "all",
-  "home": 10,
+  "y": 505,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 26.5
+  "t": 26.6
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 152,
+  "y": 510,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 26.6
  },
  {
   "level": "both-sides",
@@ -12155,103 +12157,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 155,
-  "y": 507,
+  "y": 510,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 26.7
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 157,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 27.6,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 160,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 27.7,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 166,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 28,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 170,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 28.2,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 176,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 28.4,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 180,
-  "y": 553,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 28.6,
-  "spare": "no spare"
+  "t": 26.8
  },
  {
   "level": "both-sides",
@@ -12260,54 +12172,9 @@
   "mode": "turn",
   "dir": 1,
   "x": 182,
-  "y": 615,
+  "y": 618,
   "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 29.9,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 185,
-  "y": 615,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 30,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 191,
-  "y": 615,
-  "cls": "stuck",
-  "home": 2,
-  "lost": 0,
-  "deaths": "",
-  "t": 30.2,
-  "spare": "no spare"
- },
- {
-  "level": "both-sides",
-  "tap": "build",
-  "job": "build",
-  "mode": "turn",
-  "dir": 1,
-  "x": 195,
-  "y": 615,
-  "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 30.4,
@@ -12319,14 +12186,59 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 201,
-  "y": 615,
+  "x": 185,
+  "y": 618,
+  "cls": "stuck",
+  "home": 1,
+  "lost": 0,
+  "deaths": "",
+  "t": 30.7,
+  "spare": "no spare"
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 190,
+  "y": 618,
+  "cls": "stuck",
+  "home": 1,
+  "lost": 0,
+  "deaths": "",
+  "t": 30.9,
+  "spare": "no spare"
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 196,
+  "y": 618,
+  "cls": "stuck",
+  "home": 1,
+  "lost": 0,
+  "deaths": "",
+  "t": 31.2,
+  "spare": "no spare"
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "turn",
+  "dir": 1,
+  "x": 200,
+  "y": 618,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.7
+  "t": 31.4
  },
  {
   "level": "both-sides",
@@ -12335,13 +12247,13 @@
   "mode": "turn",
   "dir": 1,
   "x": 205,
-  "y": 615,
+  "y": 618,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 30.9
+  "t": 31.6
  },
  {
   "level": "both-sides",
@@ -12350,12 +12262,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 211,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 31.1,
+  "t": 31.8,
   "spare": "no spare"
  },
  {
@@ -12365,12 +12277,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 215,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 31.3,
+  "t": 32,
   "spare": "no spare"
  },
  {
@@ -12393,13 +12305,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 221,
-  "y": 607,
+  "x": 220,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 31.5,
+  "t": 32.3,
   "spare": "no spare"
  },
  {
@@ -12415,7 +12327,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -12439,12 +12351,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 225,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 31.7,
+  "t": 32.5,
   "spare": "no spare"
  },
  {
@@ -12499,12 +12411,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 231,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 32,
+  "t": 32.7,
   "spare": "no spare"
  },
  {
@@ -12514,12 +12426,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 235,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 32.2,
+  "t": 32.9,
   "spare": "no spare"
  },
  {
@@ -12544,12 +12456,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 240,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 32.4,
+  "t": 33.2,
   "spare": "no spare"
  },
  {
@@ -12618,13 +12530,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 245,
-  "y": 607,
+  "x": 246,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 32.6,
+  "t": 33.4,
   "spare": "no spare"
  },
  {
@@ -12633,14 +12545,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 253,
+  "x": 254,
   "y": 330,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -12663,13 +12575,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 250,
-  "y": 607,
+  "x": 251,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 32.8,
+  "t": 33.6,
   "spare": "no spare"
  },
  {
@@ -12679,12 +12591,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 255,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 33,
+  "t": 33.8,
   "spare": "no spare"
  },
  {
@@ -12754,12 +12666,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 260,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 33.2,
+  "t": 34.1,
   "spare": "no spare"
  },
  {
@@ -12768,6 +12680,21 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
+  "x": 267,
+  "y": 330,
+  "cls": "refused",
+  "reason": "No room to build here.",
+  "home": 0,
+  "lost": 0,
+  "deaths": "",
+  "t": 19.4
+ },
+ {
+  "level": "both-sides",
+  "tap": "build",
+  "job": "build",
+  "mode": "early",
+  "dir": 1,
   "x": 265,
   "y": 330,
   "cls": "refused",
@@ -12775,7 +12702,7 @@
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 1.7
  },
  {
   "level": "both-sides",
@@ -12783,13 +12710,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 265,
-  "y": 607,
+  "x": 266,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 33.5,
+  "t": 34.3,
   "spare": "no spare"
  },
  {
@@ -12799,12 +12726,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 270,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 33.7,
+  "t": 34.5,
   "spare": "no spare"
  },
  {
@@ -12829,12 +12756,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 275,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 33.9,
+  "t": 34.7,
   "spare": "no spare"
  },
  {
@@ -12889,12 +12816,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 280,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 34.1,
+  "t": 35,
   "spare": "no spare"
  },
  {
@@ -12903,14 +12830,14 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 287,
+  "x": 288,
   "y": 330,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 19.3
+  "t": 19.4
  },
  {
   "level": "both-sides",
@@ -12933,13 +12860,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 285,
-  "y": 607,
+  "x": 286,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 34.3,
+  "t": 35.2,
   "spare": "no spare"
  },
  {
@@ -12949,12 +12876,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 290,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 34.5,
+  "t": 35.4,
   "spare": "no spare"
  },
  {
@@ -13008,12 +12935,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 295,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 34.8,
+  "t": 35.6,
   "spare": "no spare"
  },
  {
@@ -13051,13 +12978,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 300,
-  "y": 607,
+  "x": 301,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 35,
+  "t": 35.9,
   "spare": "no spare"
  },
  {
@@ -13067,12 +12994,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 305,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 35.2,
+  "t": 36.1,
   "spare": "no spare"
  },
  {
@@ -13111,12 +13038,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 310,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 35.4,
+  "t": 36.3,
   "spare": "no spare"
  },
  {
@@ -13183,13 +13110,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 316,
-  "y": 607,
+  "x": 315,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 35.6,
+  "t": 36.5,
   "spare": "no spare"
  },
  {
@@ -13227,13 +13154,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 320,
-  "y": 607,
+  "x": 321,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 35.8,
+  "t": 36.8,
   "spare": "no spare"
  },
  {
@@ -13242,13 +13169,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 326,
-  "y": 607,
+  "x": 325,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 36.1,
+  "t": 37,
   "spare": "no spare"
  },
  {
@@ -13316,12 +13243,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 330,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 36.3,
+  "t": 37.2,
   "spare": "no spare"
  },
  {
@@ -13360,12 +13287,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 336,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 36.5,
+  "t": 37.4,
   "spare": "no spare"
  },
  {
@@ -13375,12 +13302,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 340,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 36.7,
+  "t": 37.6,
   "spare": "no spare"
  },
  {
@@ -13418,13 +13345,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 346,
-  "y": 607,
+  "x": 345,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 36.9,
+  "t": 37.9,
   "spare": "no spare"
  },
  {
@@ -13492,12 +13419,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 350,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 37.1,
+  "t": 38.1,
   "spare": "no spare"
  },
  {
@@ -13536,12 +13463,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 356,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 37.4,
+  "t": 38.3,
   "spare": "no spare"
  },
  {
@@ -13551,12 +13478,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 360,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 37.6,
+  "t": 38.5,
   "spare": "no spare"
  },
  {
@@ -13594,13 +13521,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 366,
-  "y": 607,
+  "x": 365,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 37.8,
+  "t": 38.8,
   "spare": "no spare"
  },
  {
@@ -13667,13 +13594,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 370,
-  "y": 607,
+  "x": 371,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 38,
+  "t": 39,
   "spare": "no spare"
  },
  {
@@ -13712,12 +13639,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 376,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 38.2,
+  "t": 39.2,
   "spare": "no spare"
  },
  {
@@ -13727,12 +13654,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 380,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 38.4,
+  "t": 39.4,
   "spare": "no spare"
  },
  {
@@ -13799,13 +13726,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 386,
-  "y": 607,
+  "x": 385,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 38.7,
+  "t": 39.7,
   "spare": "no spare"
  },
  {
@@ -13843,13 +13770,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 390,
-  "y": 607,
+  "x": 391,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 38.9,
+  "t": 39.9,
   "spare": "no spare"
  },
  {
@@ -13858,13 +13785,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 396,
-  "y": 607,
+  "x": 395,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 39.1,
+  "t": 40.1,
   "spare": "no spare"
  },
  {
@@ -13903,12 +13830,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 400,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 39.3,
+  "t": 40.3,
   "spare": "no spare"
  },
  {
@@ -13975,13 +13902,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 406,
-  "y": 607,
+  "x": 405,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 39.5,
+  "t": 40.6,
   "spare": "no spare"
  },
  {
@@ -14019,13 +13946,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 410,
-  "y": 607,
+  "x": 411,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 39.7,
+  "t": 40.8,
   "spare": "no spare"
  },
  {
@@ -14034,13 +13961,13 @@
   "job": "build",
   "mode": "turn",
   "dir": 1,
-  "x": 416,
-  "y": 607,
+  "x": 415,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 40,
+  "t": 41,
   "spare": "no spare"
  },
  {
@@ -14108,12 +14035,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 420,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 40.2,
+  "t": 41.2,
   "spare": "no spare"
  },
  {
@@ -14123,9 +14050,9 @@
   "mode": "early",
   "dir": 1,
   "x": 422,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 13.2,
@@ -14138,12 +14065,12 @@
   "mode": "early",
   "dir": 1,
   "x": 425,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 13.3,
+  "t": 13.4,
   "spare": "no spare"
  },
  {
@@ -14153,12 +14080,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 426,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 40.4,
+  "t": 41.5,
   "spare": "no spare"
  },
  {
@@ -14168,12 +14095,12 @@
   "mode": "turn",
   "dir": 1,
   "x": 430,
-  "y": 607,
+  "y": 610,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 40.6,
+  "t": 41.7,
   "spare": "no spare"
  },
  {
@@ -14183,12 +14110,12 @@
   "mode": "early",
   "dir": 1,
   "x": 430,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
-  "t": 13.5,
+  "t": 13.6,
   "spare": "no spare"
  },
  {
@@ -14198,9 +14125,9 @@
   "mode": "early",
   "dir": 1,
   "x": 436,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 13.8,
@@ -14213,9 +14140,9 @@
   "mode": "early",
   "dir": 1,
   "x": 440,
-  "y": 535,
+  "y": 538,
   "cls": "stuck",
-  "home": 2,
+  "home": 1,
   "lost": 0,
   "deaths": "",
   "t": 14,
@@ -14228,13 +14155,13 @@
   "mode": "early",
   "dir": 1,
   "x": 445,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.2
+  "t": 14.3
  },
  {
   "level": "both-sides",
@@ -14243,13 +14170,13 @@
   "mode": "early",
   "dir": 1,
   "x": 451,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.4
+  "t": 14.5
  },
  {
   "level": "both-sides",
@@ -14258,12 +14185,12 @@
   "mode": "early",
   "dir": 1,
   "x": 455,
-  "y": 535,
+  "y": 538,
   "cls": "refused",
   "reason": "No room to build here.",
   "home": 0,
   "lost": 0,
   "deaths": "",
-  "t": 14.6
+  "t": 14.7
  }
 ]
