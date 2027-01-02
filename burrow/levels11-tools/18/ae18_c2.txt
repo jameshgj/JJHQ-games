@@ -1,5 +1,5 @@
 === FPS 30
-demo: 10 home at 71.07 s
+demo: 10 home at 71.7 s
 --- c2. left side, for a right guard (to #1) at xg
 xg 262 come back in order #2 #3 #4 #5 #6 first turn at 4.3 s, 157 reached 4.0 s later
   glide to the 1. back (#2), x from high to low: 252..158: 10 home

@@ -1,7 +1,6 @@
-search: 8000 sims, 70 per second
 both-sides: need 8 of 10, seed 1
 1. DESIGNER: PASSES, home 10 of 10, lost 0, game time 71.7 s
-   jobs used/given: guard 2/2, tunnel 1/1, glide 2/2, build 1/1, guards sent walking 2
+   jobs used/given: guard 2/3, tunnel 1/1, glide 2/2, build 1/1, guards sent walking 2
    every tap late: 0.5 s passes, home 10; 1 s passes, home 10
 2. NO INPUT: home 0, lost 3, level lost or ended at 13.3 s
 3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)

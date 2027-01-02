@@ -1,0 +1,4 @@
+60/s games 144 | taken going down 140..145.5 (36) refused 146..157.5 (72) | dead 0 | highest fall 168.5 [145,1,"stair/slope"] {"stair/slope":168.5,"step":101,"pit":62} | not all home 0 [] | slowest 126s
+30/s games 144 | taken going down 140..145 (33) refused 145.5..157.5 (75) | dead 0 | highest fall 168.5 [144.5,1,"stair/slope"] {"stair/slope":168.5,"step":101,"pit":62} | not all home 0 [] | slowest 126s
+20/s games 144 | taken going down 140..145.5 (33) refused 145..157.5 (75) | dead 0 | highest fall 168.5 [144.5,2,"stair/slope"] {"stair/slope":168.5,"step":101,"pit":62} | not all home 1 [[1,2,157.5,"1h/0L/9out",["g401,330","w90,466","g189,330","w321,330"]]] | slowest 260s
+120/s games 72 | taken going down 140..145.5 (12) refused 146..157.5 (24) | dead 0 | highest fall 168.5 [145,1,"stair/slope"] {"stair/slope":168.5,"step":101,"pit":62.3} | not all home 0 [] | slowest 103s

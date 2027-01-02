@@ -1,0 +1,15 @@
+single strays 5460 refused or none left 4277 deaths elsewhere {}
+  build pit side                           {"n":3,"ten":0,"pass":0,"stuck":0,"lost":3,"eg":["#0 x214,610 29s 1h/8L/1out","#0 x202,618 29.5s 1h/8L/1out"]}
+  build right side                         {"n":8,"ten":0,"pass":0,"stuck":0,"lost":8,"eg":["#0 x428,538 13.5s 1h/9L/0out","#0 x416,538 17s 1h/8L/1out"]}
+  build slope                              {"n":3,"ten":3,"pass":0,"stuck":0,"lost":0,"eg":[]}
+  glide gallery heading left               {"n":39,"ten":13,"pass":0,"stuck":26,"lost":0,"eg":["#3 x387,330 11s 1h/0L/9out","#5 x359,330 16s 1h/0L/9out"]}
+  glide gallery heading left, left of burrow {"n":1,"ten":1,"pass":0,"stuck":0,"lost":0,"eg":[]}
+  glide gallery heading right              {"n":118,"ten":19,"pass":0,"stuck":99,"lost":0,"eg":["#1 x275,330 3.5s 2h/0L/8out","#8 x340,330 16.5s 1h/0L/9out"]}
+  guard gallery heading left               {"n":264,"ten":262,"pass":0,"stuck":2,"lost":0,"eg":["#2 x262,330 15.5s 1h/0L/9out","#2 x250,330 16s 1h/0L/9out"]}
+  guard gallery heading left, left of burrow {"n":87,"ten":87,"pass":0,"stuck":0,"lost":0,"eg":[]}
+  guard gallery heading right              {"n":271,"ten":246,"pass":16,"stuck":6,"lost":3,"eg":["#0 x249,330 1s 0h/0L/10out","#4 x274,330 8s 7h/3L/0out"]}
+  guard gallery heading right, left of burrow {"n":31,"ten":31,"pass":0,"stuck":0,"lost":0,"eg":[]}
+  guard pit side                           {"n":74,"ten":0,"pass":10,"stuck":64,"lost":0,"eg":["#0 x214,610 29s 0h/0L/10out","#5 x228,610 73.5s 7h/0L/3out"]}
+  guard right side                         {"n":101,"ten":0,"pass":2,"stuck":99,"lost":0,"eg":["#0 x428,538 13.5s 0h/0L/10out","#6 x370,610 75.5s 4h/0L/6out"]}
+  guard slope                              {"n":182,"ten":0,"pass":94,"stuck":88,"lost":0,"eg":["#2 x154,510 24s 1h/0L/9out","#5 x110,432 66.5s 7h/0L/3out"]}
+  tunnel right side                        {"n":1,"ten":1,"pass":0,"stuck":0,"lost":0,"eg":[]}
