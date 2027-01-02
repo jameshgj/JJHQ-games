@@ -1,0 +1,13 @@
+// spares: the same players with other trays; and the know-nothing player on finished levels as a yardstick
+import fs from 'node:fs';
+import {createGame,step,give,createRandom} from '/home/claude/work/critter/engine/rules.js';
+import {P,DT,nOpen,walker,anyBusy} from './lib.mjs';
+const L=(n)=>{const D='/home/claude/work/critter/levels/'+n+'/'; return [JSON.parse(fs.readFileSync(D+'level.json')),new Uint8Array(fs.readFileSync(D+'mask.bin'))];};
+const load={};
+function random(n,tray,gap,N,lim){ const [l,c]=load[n]??=L(n); const lv=tray?{...l,jobs:{...l.jobs,...tray}}:l; const r=createRandom(31+gap*10); let w=0,lost=0,tap=0; const ts=[];
+  for(let g=0;g<N;g++){ const s=createGame(lv,c); let next=3; while(!s.over&&!s.hopeless&&!s.passed&&s.time<lim){ step(s,DT); if(s.time>next){ next+=gap*(.5+r()); const q=s.lems.filter(walker),js=Object.keys(s.counts).filter(j=>s.counts[j]>0); if(q.length&&js.length){ tap++; give(s,q[Math.floor(r()*q.length)],js[Math.floor(r()*js.length)]); } } } if(s.passed){w++;ts.push(s.time);} lost+=s.lost; }
+  ts.sort((a,b)=>a-b); return `${(100*w/N).toFixed(0)}% pass, median pass at ${ts.length?ts[ts.length>>1].toFixed(0):'-'} s, mean taps ${(tap/N).toFixed(0)}, lost per game ${(lost/N).toFixed(1)}`; }
+function clumsy(tray,r,sd,again){ const [l,c]=load['blue-ice']??=L('blue-ice'); const s=createGame({...l,jobs:{...l.jobs,...tray}},c); let next=2,spot=null,job=null;
+  while(!s.over&&s.time<300){ step(s,DT); const k=nOpen(s); if(k<5&&s.time>next){ const p=P[k]; if(!spot||spot.k!==k||!s.counts[job]){ const a=p.t==='wall'?['tunnel'].filter(j=>s.counts[j]):['dig','slant'].filter(j=>s.counts[j]); if(!a.length){ if(anyBusy(s)||s.lems.some(b=>b.alive&&b.state==='fall')) continue; break; } job=a[Math.floor(r()*a.length)]; spot={k,x:(p.a+p.b)/2+Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r())*sd}; }
+      const b=s.lems.find(b=>walker(b)&&Math.abs(b.y-p.y)<9&&(p.t==='gap'?Math.abs(b.x-spot.x)<1.2:b.dir===p.from&&(p.from<0?b.x>p.b:b.x<p.a)&&r()<.02)); if(!b) continue; if(anyBusy(s)&&r()>again){next=s.time+1;continue;} const ok=give(s,b,job); spot=null; next=s.time+(ok?1.2:.8); } } return s.home; }
+for(const sd of [3,8,15]) for(const [n,t] of [['2/2/1 (the table)',{dig:2,tunnel:2,slant:1}],['2/2/2',{dig:2,tunnel:2,slant:2}],['2/3/1',{dig:2,tunnel:3,slant:1}],['2/3/2 (built)',{dig:2,tunnel:3,slant:2}]]){ const o=[]; for(const ag of [0,.1,.3,1]){ const r=createRandom(5+ag*100); let w=0; for(let i=0;i<100;i++) if(clumsy(t,r,sd,ag)>=8) w++; o.push(`p=${ag}: ${(w/1).toFixed(0)}%`);} console.log('tray dig/tunnel/slant',n,'| knows the idea, aim sd '+sd+', taps again while one works |',o.join('  ')); }

@@ -1,0 +1,24 @@
+knows nothing, tap every 1 s | blue-ice | 92% pass, median pass at 139 s, mean taps 155, lost per game 0.0
+knows nothing, tap every 1 s | dig-down | 17% pass, median pass at 68 s, mean taps 14, lost per game 0.1
+knows nothing, tap every 1 s | stand-guard | 40% pass, median pass at 54 s, mean taps 23, lost per game 0.6
+knows nothing, tap every 1 s | turn-back | 25% pass, median pass at 27 s, mean taps 4, lost per game 0.1
+knows nothing, tap every 1 s | up-and-over | 62% pass, median pass at 29 s, mean taps 3, lost per game 0.0
+knows nothing, tap every 1 s | hold-the-line | 0% pass, median pass at - s, mean taps 4, lost per game 3.2
+knows nothing, tap every 1 s | two-ways-down | 0% pass, median pass at - s, mean taps 25, lost per game 0.4
+knows nothing, tap every 1 s | long-way-round | 0% pass, median pass at - s, mean taps 23, lost per game 2.8
+knows nothing, tap every 1 s | home-before-dark | 0% pass, median pass at - s, mean taps 24, lost per game 2.9
+knows nothing, tap every 1 s | break-the-fall | 2% pass, median pass at 34 s, mean taps 3, lost per game 0.1
+knows nothing, tap every 3 s | blue-ice | 45% pass, median pass at 238 s, mean taps 89, lost per game 0.0
+knows nothing, tap every 3 s | dig-down | 52% pass, median pass at 87 s, mean taps 11, lost per game 0.2
+knows nothing, tap every 3 s | stand-guard | 18% pass, median pass at 62 s, mean taps 19, lost per game 1.2
+knows nothing, tap every 3 s | turn-back | 18% pass, median pass at 35 s, mean taps 4, lost per game 0.3
+knows nothing, tap every 3 s | up-and-over | 48% pass, median pass at 36 s, mean taps 3, lost per game 0.0
+knows nothing, tap every 3 s | hold-the-line | 0% pass, median pass at - s, mean taps 4, lost per game 3.0
+knows nothing, tap every 3 s | two-ways-down | 5% pass, median pass at 80 s, mean taps 15, lost per game 1.0
+knows nothing, tap every 3 s | long-way-round | 0% pass, median pass at - s, mean taps 6, lost per game 3.0
+knows nothing, tap every 3 s | home-before-dark | 0% pass, median pass at - s, mean taps 9, lost per game 2.9
+knows nothing, tap every 3 s | break-the-fall | 7% pass, median pass at 41 s, mean taps 3, lost per game 0.8
+tray dig/tunnel/slant 2/2/1 (the table) | knows the idea, aim sd 8, taps again while one works | p=0: 0%  p=0.1: 0%  p=0.3: 0%  p=1: 0% | knows nothing, every 1 s: 50% pass, median pass at 128 s, mean taps 116, lost per game 0.0
+tray dig/tunnel/slant 2/2/2 | knows the idea, aim sd 8, taps again while one works | p=0: 0%  p=0.1: 0%  p=0.3: 0%  p=1: 0% | knows nothing, every 1 s: 73% pass, median pass at 133 s, mean taps 173, lost per game 0.0
+tray dig/tunnel/slant 2/3/1 | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 52%  p=0.3: 7%  p=1: 0% | knows nothing, every 1 s: 83% pass, median pass at 144 s, mean taps 156, lost per game 0.0
+tray dig/tunnel/slant 2/3/2 (built) | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 46%  p=0.3: 7%  p=1: 0% | knows nothing, every 1 s: 92% pass, median pass at 139 s, mean taps 155, lost per game 0.0

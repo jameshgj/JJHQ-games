@@ -1,0 +1,37 @@
+slant on lid(s) 1, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 1, stage wall1: tries 1323 {"refused":1160,"opened":163,"back":0,"WASTED":0} opened by {"tunnel":163}
+slant on lid(s) 1, stage lid2: tries 1980 {"refused":1890,"opened":90,"back":0,"WASTED":0} opened by {"dig":52,"slant":38}
+slant on lid(s) 1, stage wall2: tries 1638 {"refused":1419,"opened":203,"back":0,"WASTED":16} opened by {"tunnel":203}
+slant on lid(s) 1, stage lid3: tries 2205 {"refused":2109,"opened":90,"back":0,"WASTED":6} opened by {"dig":52,"slant":38}
+  end: home 10 of 10 lost 0
+slant on lid(s) 2, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 2, stage wall1: tries 1401 {"refused":1232,"opened":163,"back":0,"WASTED":6} opened by {"tunnel":163}
+slant on lid(s) 2, stage lid2: tries 1992 {"refused":1903,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 2, stage wall2: tries 1728 {"refused":1519,"opened":203,"back":0,"WASTED":6} opened by {"tunnel":203}
+slant on lid(s) 2, stage lid3: tries 2184 {"refused":2097,"opened":87,"back":0,"WASTED":0} opened by {"dig":51,"slant":36}
+  end: home 10 of 10 lost 0
+slant on lid(s) 3, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 3, stage wall1: tries 1401 {"refused":1232,"opened":163,"back":0,"WASTED":6} opened by {"tunnel":163}
+slant on lid(s) 3, stage lid2: tries 1992 {"refused":1903,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 3, stage wall2: tries 1112 {"refused":905,"opened":202,"back":0,"WASTED":5} opened by {"tunnel":202}
+slant on lid(s) 3, stage lid3: tries 1450 {"refused":1413,"opened":37,"back":0,"WASTED":0} opened by {"slant":37}
+  end: home 10 of 10 lost 0
+slant on lid(s) 12, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 12, stage wall1: tries 1323 {"refused":1160,"opened":163,"back":0,"WASTED":0} opened by {"tunnel":163}
+slant on lid(s) 12, stage lid2: tries 1980 {"refused":1890,"opened":90,"back":0,"WASTED":0} opened by {"dig":52,"slant":38}
+slant on lid(s) 12, stage wall2: tries 1104 {"refused":891,"opened":203,"back":0,"WASTED":10} opened by {"tunnel":203}
+slant on lid(s) 12, stage lid3: tries 1424 {"refused":1373,"opened":51,"back":0,"WASTED":0} opened by {"dig":51}
+  end: home 10 of 10 lost 0
+slant on lid(s) 13, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 13, stage wall1: tries 1323 {"refused":1160,"opened":163,"back":0,"WASTED":0} opened by {"tunnel":163}
+slant on lid(s) 13, stage lid2: tries 1980 {"refused":1890,"opened":90,"back":0,"WASTED":0} opened by {"dig":52,"slant":38}
+slant on lid(s) 13, stage wall2: tries 1638 {"refused":1419,"opened":203,"back":0,"WASTED":16} opened by {"tunnel":203}
+slant on lid(s) 13, stage lid3: tries 2205 {"refused":2109,"opened":90,"back":0,"WASTED":6} opened by {"dig":52,"slant":38}
+  end: home 10 of 10 lost 0
+slant on lid(s) 23, stage lid1: tries 2739 {"refused":2650,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 23, stage wall1: tries 1401 {"refused":1232,"opened":163,"back":0,"WASTED":6} opened by {"tunnel":163}
+slant on lid(s) 23, stage lid2: tries 1992 {"refused":1903,"opened":89,"back":0,"WASTED":0} opened by {"dig":52,"slant":37}
+slant on lid(s) 23, stage wall2: tries 1728 {"refused":1519,"opened":203,"back":0,"WASTED":6} opened by {"tunnel":203}
+slant on lid(s) 23, stage lid3: tries 2184 {"refused":2097,"opened":87,"back":0,"WASTED":0} opened by {"dig":51,"slant":36}
+  end: home 10 of 10 lost 0
+WASTED tries: 89, of which no way to finish: 0

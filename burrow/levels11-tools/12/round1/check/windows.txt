@@ -1,0 +1,45 @@
+
+gap1
+dig R 0-370:refused  371-396:OPENS  397-480:refused
+tunnel R 0-480:refused
+slant R 0-370:refused  371-388:OPENS  389-480:refused
+dig L 0-370:refused  371-396:OPENS  397-480:refused
+tunnel L 0-480:refused
+slant L 0-377:refused  378-396:OPENS  397-480:refused
+opened at 14.4
+
+wall1
+dig R 282-444:refused
+tunnel R 282-444:refused
+slant R 282-444:refused
+dig L 282-444:refused
+tunnel L 282-444:OPENS
+slant L 282-444:refused
+opened at 28.5
+
+gap2
+dig L 110-151:refused  152-177:OPENS  178-444:refused
+tunnel L 110-444:refused
+slant L 110-159:refused  160-177:OPENS  178-444:refused
+dig R 110-152:refused  153-178:OPENS  179-444:refused
+tunnel R 110-444:refused
+slant R 110-152:refused  153-171:OPENS  172-444:refused
+opened at 31.7
+
+wall2
+dig L 60-262:refused
+tunnel L 60-262:refused
+slant L 60-262:refused
+dig R 60-262:refused
+tunnel R 60-262:OPENS
+slant R 60-262:refused
+opened at 48.6
+
+gap3
+dig R 60-356:refused  357-381:OPENS  382-420:refused
+tunnel R 60-420:refused
+slant R 60-356:refused  357-374:OPENS  375-420:refused
+dig L 60-355:refused  356-381:OPENS  382-420:refused
+tunnel L 60-420:refused
+slant L 60-363:refused  364-381:OPENS  382-420:refused
+opened at 52.3

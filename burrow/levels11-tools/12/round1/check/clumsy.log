@@ -1,0 +1,12 @@
+tray dig/tunnel/slant 2/2/1 (the table) | knows the idea, aim sd 3, taps again while one works | p=0: 100%  p=0.1: 79%  p=0.3: 54%  p=1: 34%
+tray dig/tunnel/slant 2/2/2 | knows the idea, aim sd 3, taps again while one works | p=0: 100%  p=0.1: 79%  p=0.3: 54%  p=1: 34%
+tray dig/tunnel/slant 2/3/1 | knows the idea, aim sd 3, taps again while one works | p=0: 100%  p=0.1: 100%  p=0.3: 97%  p=1: 86%
+tray dig/tunnel/slant 2/3/2 (built) | knows the idea, aim sd 3, taps again while one works | p=0: 100%  p=0.1: 100%  p=0.3: 96%  p=1: 86%
+tray dig/tunnel/slant 2/2/1 (the table) | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 79%  p=0.3: 49%  p=1: 32%
+tray dig/tunnel/slant 2/2/2 | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 79%  p=0.3: 48%  p=1: 31%
+tray dig/tunnel/slant 2/3/1 | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 99%  p=0.3: 98%  p=1: 88%
+tray dig/tunnel/slant 2/3/2 (built) | knows the idea, aim sd 8, taps again while one works | p=0: 100%  p=0.1: 98%  p=0.3: 99%  p=1: 88%
+tray dig/tunnel/slant 2/2/1 (the table) | knows the idea, aim sd 15, taps again while one works | p=0: 100%  p=0.1: 77%  p=0.3: 57%  p=1: 44%
+tray dig/tunnel/slant 2/2/2 | knows the idea, aim sd 15, taps again while one works | p=0: 100%  p=0.1: 75%  p=0.3: 52%  p=1: 45%
+tray dig/tunnel/slant 2/3/1 | knows the idea, aim sd 15, taps again while one works | p=0: 100%  p=0.1: 97%  p=0.3: 90%  p=1: 81%
+tray dig/tunnel/slant 2/3/2 (built) | knows the idea, aim sd 15, taps again while one works | p=0: 100%  p=0.1: 99%  p=0.3: 94%  p=1: 86%

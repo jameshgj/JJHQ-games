@@ -1,0 +1,5 @@
+A dig given at t 2.0 went in 10 came out again 0 lost 0 stuck said after 28 s
+A slant given at t 2.0 went in 10 came out again 0 lost 0 stuck said after 27 s
+B tunnel given at t 34.4 went in 10 came out again 10 lost 0 stuck said after 32 s
+C dig given at t 36.2 went in 10 came out again 0 lost 0 stuck said after 27 s
+C slant given at t 36.2 went in 10 came out again 0 lost 0 stuck said after 26 s

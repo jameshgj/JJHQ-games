@@ -1,0 +1,9 @@
+first dig, at lid1: first workers 6, second taps 927, taken 43, cannot finish 0
+first dig, at wall1: first workers 6, second taps 5430, taken 1047, cannot finish 0
+first dig, at lid2: first workers 6, second taps 564, taken 13, cannot finish 0
+first dig, at wall2: first workers 6, second taps 4790, taken 1251, cannot finish 0
+first slant, at lid1: first workers 6, second taps 162, taken 9, cannot finish 0
+first slant, at wall1: first workers 6, second taps 6303, taken 1146, cannot finish 0
+first slant, at lid2: first workers 6, second taps 108, taken 2, cannot finish 0
+first slant, at wall2: first workers 6, second taps 5458, taken 1422, cannot finish 0
+second taps tried 23742, taken 4933, cannot finish after: 0

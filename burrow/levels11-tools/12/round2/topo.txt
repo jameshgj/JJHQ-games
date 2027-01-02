@@ -1,0 +1,18 @@
+water cells 0
+all soft diggable -> reach: ['surface', '1R', '1L', '2L', '2R', 'door room', 'decoyA', 'decoyB', 'decoyC']
+without gap1 -> reach: ['surface', 'decoyA']
+without wall1 -> reach: ['surface', '1R', 'decoyA']
+without gap2 -> reach: ['surface', '1R', '1L', 'decoyA']
+without wall2 -> reach: ['surface', '1R', '1L', '2L', 'decoyA', 'decoyB', 'decoyC']
+without gap3 -> reach: ['surface', '1R', '1L', '2L', '2R', 'decoyA', 'decoyB', 'decoyC']
+without decoy A -> reach: ['surface', '1R', '1L', '2L', '2R', 'door room', 'decoyB', 'decoyC']
+without decoy B -> reach: ['surface', '1R', '1L', '2L', '2R', 'door room', 'decoyA', 'decoyC']
+without decoy C -> reach: ['surface', '1R', '1L', '2L', '2R', 'door room', 'decoyA', 'decoyB']
+all decoys open, all five real closed -> reach: ['surface', 'decoyA']
+from inside decoy A with its own opening closed -> reach: ['decoyA']
+from inside decoy B with its own opening closed -> reach: ['decoyB']
+from inside decoy C with its own opening closed -> reach: ['decoyC']
+deepest non-hard column in any room from y 290 (10 of it above the surface): 232
+decoy A (54, 300, 80, 310) nearest real gap2 140
+decoy B (76, 542, 108, 560) nearest real gap2 111
+decoy C (116, 560, 142, 570) nearest real wall2 120

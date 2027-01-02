@@ -388,3 +388,10 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   THE MACHINE of the lead's chat restarted at 18:36 (the whole machine this time, not only the server): Level 12's
   solver run and the early page test of the new levels were cut and are running again (the page test in two halves
   side by side; 357 checks had passed and none failed when it was cut).
+- 1 Jan, 19:07: WHY THE RUNS WERE CUT: the lead chat's machine goes to sleep a few minutes after the lead's turn ends
+  when no helper is at work in the chat (uptime 0 min at 18:36 and again at 19:06; the detached runs were gone both
+  times). Until 18:08 there had always been a helper running, which kept it awake all day. From now on a long run on
+  the lead's machine gets a helper that stays with it to the end. A Sonnet helper has the early page test of the ten
+  new levels (scenarios at 390x844 in two halves, then the wins by real touches) and Level 12's solver; it judges each
+  failure (the test's, the page's or the level's) and may mend tests only. Nothing was lost but time: 357 and then
+  387 checks had passed, none failed, when the two runs were cut.

@@ -1,0 +1,23 @@
+pairs 41 no pair found 259 unfinishable 7 17.1% lost 0
+TD n 23 unfinishable 0
+DT n 11 unfinishable 0
+DD n 7 unfinishable 7
+  DT dig@gap1(next gap1) tunnel@wall2/gap3(next wall2) n 6 unfinishable 0
+  TD tunnel@wall1/gap2(next wall1) slant@wall2/gap3(next none) n 6 unfinishable 0
+  TD tunnel@wall1/gap2(next wall1) dig@wall2/gap3(next gap3) n 4 unfinishable 0
+  DD dig@gap1(next gap1) slant@wall1/gap2(next wall2) n 4 unfinishable 4
+  TD tunnel@wall1/gap2(next wall1) slant@wall2/gap3(next gap3) n 4 unfinishable 0
+  TD tunnel@wall1/gap2(next wall1) dig@wall1/gap2(next wall2) n 2 unfinishable 0
+  TD tunnel@wall2/gap3(next wall2) dig@wall2/gap3(next none) n 2 unfinishable 0
+  DT dig@gap1(next gap1) tunnel@wall1/gap2(next wall1) n 2 unfinishable 0
+  TD tunnel@wall2/gap3(next wall2) slant@wall2/gap3(next none) n 1 unfinishable 0
+  DD slant@gap1(next wall1) dig@wall1/gap2(next gap2) n 1 unfinishable 1
+  TD tunnel@wall1/gap2(next wall1) slant@wall1/gap2(next wall2) n 1 unfinishable 0
+  TD tunnel@wall2/gap3(next wall2) slant@wall2/gap3(next gap3) n 1 unfinishable 0
+  DT dig@wall1/gap2(next gap2) tunnel@wall2/gap3(next wall2) n 1 unfinishable 0
+  DT dig@gap1(next wall1) tunnel@wall2/gap3(next wall2) n 1 unfinishable 0
+  DD slant@gap1(next wall1) dig@wall1/gap2(next wall2) n 1 unfinishable 1
+  TD tunnel@wall1/gap2(next wall1) dig@wall2/gap3(next none) n 1 unfinishable 0
+  DD dig@wall1/gap2(next gap2) slant@wall1/gap2(next wall2) n 1 unfinishable 1
+  TD tunnel@wall1/gap2(next wall1) dig@wall1/gap2(next gap2) n 1 unfinishable 0
+  DT slant@wall1/gap2(next gap2) tunnel@wall2/gap3(next wall2) n 1 unfinishable 0

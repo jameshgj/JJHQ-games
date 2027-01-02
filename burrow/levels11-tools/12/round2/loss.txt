@@ -1,0 +1,3 @@
+real tray, random games 1500 lost 0 wins 54 fewest jobs in a win 5 longest fall landed 130 in a room not yet opened 0 home before 5 openings 0 games ending with someone in a decoy room 1405 deepest opening reached 0..5 936 6 86 159 206 107
+real tray, half smart games 1500 lost 0 wins 231 fewest jobs in a win 5 longest fall landed 130 in a room not yet opened 0 home before 5 openings 0 games ending with someone in a decoy room 1313 deepest opening reached 0..5 515 1 13 255 121 595
+9 of each, half smart games 1000 lost 0 wins 235 fewest jobs in a win 5 longest fall landed 130 in a room not yet opened 0 home before 5 openings 0 games ending with someone in a decoy room 803 deepest opening reached 0..5 360 0 10 15 55 560

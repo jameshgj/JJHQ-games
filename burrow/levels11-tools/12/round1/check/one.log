@@ -1,0 +1,22 @@
+dealing 1 tried 22946 taken 3293 strays that waste a job 648 cannot finish 0 lost 0
+dealing 2 tried 48308 taken 7221 strays that waste a job 1699 cannot finish 0 lost 0
+dealing 3 tried 69136 taken 11000 strays that waste a job 2901 cannot finish 0 lost 0
+dealing 12 tried 88815 taken 14716 strays that waste a job 3561 cannot finish 0 lost 0
+dealing 13 tried 111115 taken 17992 strays that waste a job 4190 cannot finish 0 lost 0
+dealing 23 tried 135747 taken 21883 strays that waste a job 5206 cannot finish 0 lost 0
+B gave dig at gap1 while next is gap1 {"n":72,"x":[370,395],"waste":1}
+B gave slant at gap1 while next is gap1 {"n":57,"x":[370,395],"waste":1}
+B gave tunnel at wall1/gap2 while next is wall1 {"n":2436,"x":[255,444],"waste":1}
+B gave dig at wall1/gap2 while next is gap2 {"n":71,"x":[152,177],"waste":1}
+B gave slant at wall1/gap2 while next is gap2 {"n":64,"x":[152,178],"waste":1}
+A gave dig at wall1/gap2 while next is wall2 {"n":12,"x":[152,162],"waste":1}
+A gave slant at wall1/gap2 while next is wall2 {"n":8,"x":[153,162],"waste":1}
+B gave tunnel at wall2/gap3 while next is wall2 {"n":2311,"x":[60,289],"waste":1}
+B gave slant at wall2/gap3 while next is gap3 {"n":53,"x":[356,382],"waste":1}
+A gave dig at gap1 while next is wall1 {"n":18,"x":[385,395],"waste":1}
+A gave slant at gap1 while next is wall1 {"n":12,"x":[385,393],"waste":1}
+B gave dig at gap1 while next is wall1 {"n":30,"x":[384,394],"waste":1}
+B gave slant at gap1 while next is wall1 {"n":30,"x":[384,394],"waste":1}
+B gave slant at  while next is gap3 {"n":1,"x":[379,379],"waste":1}
+A gave slant at wall2/gap3 while next is gap3 {"n":4,"x":[371,381],"waste":1}
+B gave dig at wall2/gap3 while next is gap3 {"n":27,"x":[357,382],"waste":1}

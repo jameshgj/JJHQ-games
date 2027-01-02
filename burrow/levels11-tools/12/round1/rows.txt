@@ -1,0 +1,17 @@
+{
+ "slant spare demo": {
+  "rows": 7,
+  "moved": 7,
+  "finished": 7
+ },
+ "tunnel2 spare demo": {
+  "rows": 39,
+  "moved": 39,
+  "finished": 39
+ },
+ "dig2 spare 0": {
+  "rows": 9,
+  "moved": 9,
+  "finished": 9
+ }
+}

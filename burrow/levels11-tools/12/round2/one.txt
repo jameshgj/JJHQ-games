@@ -1,0 +1,41 @@
+dealing 1 tried 22278 taken 5268 strays that waste a job 2674 cannot finish: not at a decoy 0 at a decoy 798 lost 0
+dealing 2 tried 44842 taken 10685 strays that waste a job 5439 cannot finish: not at a decoy 0 at a decoy 1627 lost 0
+dealing 3 tried 64877 taken 15865 strays that waste a job 8073 cannot finish: not at a decoy 0 at a decoy 2020 lost 0
+dealing 12 tried 82961 taken 20799 strays that waste a job 10349 cannot finish: not at a decoy 0 at a decoy 2574 lost 0
+dealing 13 tried 104505 taken 25892 strays that waste a job 12893 cannot finish: not at a decoy 0 at a decoy 3379 lost 0
+dealing 23 tried 126357 taken 31109 strays that waste a job 15492 cannot finish: not at a decoy 0 at a decoy 4201 lost 0
+A gave dig at gap1 while next is gap1 {"n":102,"x":[55,78],"waste":1}
+A gave slant at gap1 while next is gap1 {"n":72,"x":[56,77],"waste":1}
+B gave dig at gap1 while next is gap1 {"n":60,"x":[372,393],"waste":1}
+B gave slant at gap1 while next is gap1 {"n":48,"x":[372,393],"waste":1}
+B gave tunnel at wall1/gap2 while next is wall1 {"n":1737,"x":[253,444],"waste":1}
+B gave dig at wall1/gap2 while next is gap2 {"n":85,"x":[152,178],"waste":1}
+B gave slant at wall1/gap2 while next is gap2 {"n":98,"x":[153,178],"waste":1}
+A gave dig at wall1/gap2 while next is wall2 {"n":16,"x":[153,164],"waste":1}
+A gave tunnel at wall2/gap3 while next is wall2 {"n":312,"x":[109,262],"waste":1}
+A gave dig at wall2/gap3 while next is wall2 {"n":90,"x":[116,142],"waste":1}
+A gave slant at wall2/gap3 while next is wall2 {"n":66,"x":[116,141],"waste":1}
+A gave slant at wall1/gap2 while next is wall2 {"n":10,"x":[154,164],"waste":1}
+B gave dig at wall2/gap3 while next is wall2 {"n":2104,"x":[116,142],"waste":1}
+B gave tunnel at wall2/gap3 while next is wall2 {"n":7420,"x":[108,292],"waste":1}
+B gave slant at wall2/gap3 while next is wall2 {"n":1487,"x":[116,142],"waste":1}
+B gave dig at wall1/gap2 while next is wall2 {"n":10,"x":[152,162],"waste":1}
+B gave slant at wall1/gap2 while next is wall2 {"n":10,"x":[152,162],"waste":1}
+A gave tunnel at wall2/gap3 while next is gap3 {"n":797,"x":[108,420],"waste":1}
+A gave dig at wall2/gap3 while next is gap3 {"n":144,"x":[116,142],"waste":1}
+A gave slant at wall2/gap3 while next is gap3 {"n":113,"x":[116,381],"waste":1}
+B gave tunnel at wall2/gap3 while next is gap3 {"n":487,"x":[108,378],"waste":1}
+B gave slant at wall2/gap3 while next is gap3 {"n":67,"x":[116,382],"waste":1}
+B gave slant at  while next is gap1 {"n":3,"x":[394,394],"waste":1}
+A gave dig at gap1 while next is wall1 {"n":21,"x":[385,395],"waste":1}
+A gave slant at gap1 while next is wall1 {"n":12,"x":[385,394],"waste":1}
+B gave dig at gap1 while next is wall1 {"n":33,"x":[386,395],"waste":1}
+B gave slant at gap1 while next is wall1 {"n":33,"x":[386,395],"waste":1}
+B gave slant at  while next is gap2 {"n":2,"x":[158,160],"waste":1}
+B gave dig at wall2/gap3 while next is gap3 {"n":52,"x":[116,382],"waste":1}
+A gave dig at  while next is gap3 {"n":1,"x":[364,364],"waste":1}
+DECOY A dig taken 102 cannot finish 102 lemming x 55..78 y 300 nearest real opening 149
+DECOY A slant taken 72 cannot finish 72 lemming x 56..77 y 300 nearest real opening 150
+DECOY B tunnel taken 7315 cannot finish 0 
+DECOY C dig taken 2354 cannot finish 2354 lemming x 116..142 y 560 nearest real opening 120
+DECOY C slant taken 1673 cannot finish 1673 lemming x 116..142 y 560 nearest real opening 120

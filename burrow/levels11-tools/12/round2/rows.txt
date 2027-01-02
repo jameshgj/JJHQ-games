@@ -1,0 +1,7 @@
+stuck rows 126
+decoy cut: A    sweep says [spare 0]  replay: NO WAY | rows 14 | dig1,slant,dig2 | lemming x 55..75 y 300
+decoy cut: A    sweep says [spare demo]  replay: NO WAY | rows 6 | dig1 | lemming x 54..80 y 300
+decoy cut: B    sweep says [spare demo]  replay: ten home | rows 32 | tunnel2 | lemming x 110..262 y 560
+decoy cut: C    sweep says [spare 0]  replay: NO WAY | rows 18 | dig2 | lemming x 120..140 y 560
+decoy cut: none sweep says [spare 0]  replay: ten home | rows 10 | dig2 | lemming x 370..395 y 300,302,304,306
+decoy cut: none sweep says [spare demo]  replay: ten home | rows 46 | slant,tunnel2 | lemming x 260..444 y 300,302,304,306,430

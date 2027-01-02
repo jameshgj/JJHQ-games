@@ -1,0 +1,2 @@
+blue-ice: 1000 games, won 233, lost 37, stuck at 400 s 730 (passed 233, finish() 37); 51730 actions (2396 jobs taken, 0 releases); stuck flag withdrawn without help in 1 games; guards that fell 0; failed games 0
+  refusals: noWall 6277, hard 22835, climb 827, none 6495, heading 42, edge 483, nobody 441, job 177, digging 202, gone 121, over 352, headingTunnel 303, falling 284, leaving 23, nothing 2

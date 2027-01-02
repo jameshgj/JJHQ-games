@@ -1,0 +1,3 @@
+5a1b393015e823548ab20e326aee4643  /home/claude/work/critter/levels/blue-ice/mask.bin
+2613ab01a7e2d38f2773a4383f51fa8a  /home/claude/work/critter/levels/blue-ice/level.json
+fd240a49297f65bcd61b6d25c913dd8c  /home/claude/work/critter/levels/blue-ice/demo.js

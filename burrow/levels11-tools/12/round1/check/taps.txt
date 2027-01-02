@@ -1,0 +1,18 @@
+1 Dig 5 short of gap 1 | dig x365 y300 R | refused: Ice and stone cannot be dug. | openings 0->0, dig 2->2 | then finished: true home 10 | said: Blue ice will not be dug. Find the soft snow. Eight must get home. Try for all ten.
+2 Dig just past gap 1, coming back | dig x366 y300 L | refused: Ice and stone cannot be dug. | openings 0->0, dig 2->2 | then finished: true home 10 | said: Blue ice will not be dug. Find the soft snow. Eight must get home. Try for all ten.
+3 Slant late on gap 1 (on white snow) | slant x391 y300 R | refused: Ice and stone cannot be dug. | openings 0->0, slant 2->2 | then finished: true home 10 | said: Blue ice will not be dug. Find the soft snow. Eight must get home. Try for all ten.
+4 Slant where gap 2 needs it, walking left, late | slant x156 y430 L | refused: Ice and stone cannot be dug. | openings 2->2, slant 2->2 | then finished: true home 10 | said: Tunnel: straight ahead through snow or soil.
+5 Dig on the buried pocket by the burrow | dig x209 y300 R | refused: Ice and stone cannot be dug. | openings 0->0, dig 2->2 | then finished: true home 10 | said: Blue ice will not be dug. Find the soft snow. Eight must get home. Try for all ten.
+6 Slant at the pocket under room 1 | slant x333 y430 L | refused: Ice and stone cannot be dug. | openings 1->1, slant 2->2 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+6b Dig on the pocket in the third floor | dig x104 y560 R | refused: Ice and stone cannot be dug. | openings 3->3, dig 1->1 | then finished: true home 10 | said: Slant: digs down at a slope the others can walk.
+7 Tunnel facing away from wall 1 | tunnel x400 y430 R | refused: Ice and stone cannot be dug. | openings 1->1, tunnel 3->3 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+8 Slant at the foot of wall 1 | slant x286 y430 L | refused: Ice and stone cannot be dug. | openings 1->1, slant 2->2 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+9 Dig at the foot of wall 1 | dig x286 y430 L | refused: Ice and stone cannot be dug. | openings 1->1, dig 1->1 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+10 Tunnel beside the burrow | tunnel x110 y300 R | refused: No wall ahead to tunnel. | openings 0->0, tunnel 3->3 | then finished: true home 10 | said: Blue ice will not be dug. Find the soft snow. Eight must get home. Try for all ten.
+11 Dig last unit of gap 3 | dig x380 y560 R | taken | openings 4->5, dig 1->0 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+12 Dig at the left lip of gap 2, walking right | dig x154 y430 R | taken | openings 2->3, dig 1->0 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+13 Dig on snow left beside open gap 1 | dig x390 y300 L | taken | openings 1->1, dig 1->0 | then finished: true home 10 | said: Dig: straight down, until it breaks through or meets ice or stone.
+14 Tunnel wrong way in room 2L | tunnel x200 y560 L | refused: Ice and stone cannot be dug. | openings 3->3, tunnel 2->2 | then finished: true home 10 | said: Slant: digs down at a slope the others can walk.
+15 double Tunnel at wall1 taken 2 tunnels left 1 openings 2
+15 double Tunnel at wall2 taken 1 tunnels left 0 openings 4
+   after: stuck said true at 74 lost 0 can finish true
