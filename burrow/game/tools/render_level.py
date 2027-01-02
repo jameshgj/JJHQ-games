@@ -43,7 +43,7 @@ ap.add_argument("--deep-by", type=float, default=0.0, help="with --deep: the dro
 ap.add_argument("--deep", action="store_true", help="a drop longer than a lemming survives gets darker the further down it goes (cool in snow, warm in earth), with no loose stones on its floor, no straw or roots hanging into it and, with --shade, no sun there")
 ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption, for water walled in ice, which the setting for pools in snow turns nearly black")
 ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
-ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark ice back wall and reads as a black box. 0 leaves the water clear")
+ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or stone: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark back wall and reads as a black box. 0 leaves the water clear")
 ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
 ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
 A = ap.parse_args()
@@ -547,7 +547,7 @@ for n in range(1, nw + 1):
     wx0, wy0 = x0 - 6.0, y0 - 3.0; X, Y = np.meshgrid(np.arange(wx0, x1 + 6.0, 1.0), np.arange(wy0, y1 + 8.0, 1.0), indexing='ij'); f2 = fields(X, Y)
     near = samp(Wsd, X, Y)
     vol = np.empty(X.shape + (len(ZS),), np.float32)
-    in_ice = float(np.median(back[wlab == n] == BP.ICE)) > 0.5; murky = A.murk > 0 and in_ice
+    in_hard = float(np.median(np.isin(back[wlab == n], (BP.ICE, BP.STONE)))) > 0.5; murky = A.murk > 0 and in_hard      # a hollow in stone shows its dark back wall through clear water just as one in ice does
     top_ = (lambda x, z: y0 + 1.5 * vn(x + 31.0 * n, 1.7 * z, 9.0, 4) + 0.9 * vn(x, 2.3 * z + 17.0 * n, 4.6, 5)) if murky else (lambda x, z: y0)      # --murk: a surface with ripples on it
     for k, z in enumerate(ZS): vol[:, :, k] = np.maximum(np.maximum(np.maximum(-cavity(X, Y, z, f2) - 0.6, top_(X, z) - Y), 1.2 - z), -near - 1.0)
     Vw, Fw = mc(vol, wx0, wy0, 1.0)

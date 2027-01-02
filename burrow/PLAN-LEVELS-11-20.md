@@ -332,3 +332,10 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   their scripts replayed on the final ground. Ten home in 123.8 s here.
   For the rules list: a Guard given in the 0.2 s a lemming crouches after landing stands exactly where the others come
   down, and those that land a hair beyond it walk on.
+- 1 Jan, 16:58: THE PICTURE OF LEVEL 17 is in (X17, READY at 16:51; 1,194 s of rendering). Two were handed back: S, the
+  tool as it was (the two waters, which lie in stone, a cloudy green, nearly black in the pond), and D, with two
+  lines of the tool widened so that `--murk 0.7` also counts pools walled in stone: water as on Levels 7, 9 and 10.
+  The lead looked at D at phone size and at full size and took it: the stone slab under the run reads as stone against
+  the soil, both waters as water, the balcony and the door stand clear. Weak, in both: the open space above the door's
+  cave is as light as the ice beside it (nobody gets there in play). Fit 1.80 units at worst; the lake's line is up
+  to 3.3 units above the map at 25 of 267 columns (nobody stands on it). "Step X" points to that chat's advice too.
