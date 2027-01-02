@@ -1,0 +1,5 @@
+20/s games 488 highest fall survived 169.50 build x / landed [151,156.9,500] by place {"stair/slope":169.5,"step":163.5,"pit":62} dead 0 not all home 0 [] slowest 100s
+30/s games 488 highest fall survived 169.50 build x / landed [151,156.9,500] by place {"stair/slope":169.5,"step":163.5,"pit":62} dead 0 not all home 0 [] slowest 100s
+50/s games 488 highest fall survived 170.00 build x / landed [151,156.7,500] by place {"stair/slope":170,"step":164,"pit":62} dead 0 not all home 0 [] slowest 100s
+60/s games 488 highest fall survived 169.50 build x / landed [151,156.9,500] by place {"stair/slope":169.5,"step":163.5,"pit":62} dead 0 not all home 0 [] slowest 100s
+120/s games 82 highest fall survived 168.50 build x / landed [150,156.8,499] by place {"stair/slope":168.5,"step":163.5,"pit":62.25} dead 0 not all home 0 [] slowest 94s

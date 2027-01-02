@@ -1,0 +1,9 @@
+single strays 6420 not taken 6079 odd deaths 0 []
+  guard gallery            {"n":167,"all":17,"pass":15,"stuck":26,"lost":109,"eg":[["guard",0,1,249,330,1],"2h","8L"]}
+  glide gallery            {"n":149,"all":30,"pass":0,"stuck":119,"lost":0,"eg":null}
+  guard right              {"n":7,"all":0,"pass":0,"stuck":0,"lost":7,"eg":[["guard",0,13.5,429,535,1],"0h","7L"]}
+  build right              {"n":11,"all":0,"pass":0,"stuck":11,"lost":0,"eg":null}
+  tunnel right             {"n":4,"all":4,"pass":0,"stuck":0,"lost":0,"eg":null}
+  build slope              {"n":2,"all":0,"pass":0,"stuck":2,"lost":0,"eg":null}
+  build step/pit/tunnel    {"n":1,"all":0,"pass":0,"stuck":1,"lost":0,"eg":null}
+pairs/triples both taken 67 of 6000 {"all":1,"pass":1,"stuck":16,"lost":49} odd deaths 0 []

@@ -2,7 +2,7 @@
 // left guard is sent walking and the band drops on to the stair; the right guard goes home last.
 // Each entry is used once, on the first living lemming that matches `when`.
 
-const T = 330, F = 507, B = 607, LIP = 157;           // the shelf, the crevasse's floor, the door's floor; the left edge
+const T = 330, F = 510, B = 610, LIP = 157;           // the shelf, the crevasse's floor, the door's floor; the left edge
 const on = (b, y) => b.state === 'walk' && !b.aim && Math.abs(b.y - y) < 8;
 // the left scout is ahead of `b`, on its way to the left edge or already over it
 const ahead = (b, state) => state.lems.some((l) => l.alive && l.glide && l.dir < 0 && l.x < b.x - 2 && l.x < 240);

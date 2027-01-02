@@ -5,7 +5,7 @@ export const DIR = process.env.LEVEL_DIR || '/home/claude/work/critter/levels/bo
 export const level = JSON.parse(fs.readFileSync(DIR + '/level.json'));
 export const cells = new Uint8Array(fs.readFileSync(DIR + '/mask.bin'));
 export const FT = 1 / (+process.env.FPS || 30);
-export const T = level.spawn.y, F = T + 177, B = level.door.y, A = B + 8, L = 157, RL = 422, S = level.spawn.x;
+export const T = level.spawn.y, F = T + 180, B = level.door.y, A = B + 8, L = 157, RL = 422, S = level.spawn.x;
 export const walks = (b) => b.alive && b.state === 'walk' && !b.aim;
 export const at = (b, y) => walks(b) && Math.abs(b.y - y) < 8;
 // play(acts, {end, log}): acts: [{job|release: true, when(b, s, n)}...], each used once, in any order, as soon as it can be;

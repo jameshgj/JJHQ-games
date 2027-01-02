@@ -1,0 +1,7 @@
+1. gallery: tried 10600 Builds and Tunnels; taken: 0 []
+2. left side, bare ground, Tunnel taken from: []
+   Builds taken on the left side: 354 ; highest builder by region {"pit":609,"step":541,"slope":389} ; Tunnels taken after any piece: 0 []
+3. hall Tunnel: true
+   the tunneller stands at 209.8 615 walk
+   Builds taken on the right side: 2132 ; highest twig under the right edge y 523 (drop 193 ), under the left edge y 999
+27 s

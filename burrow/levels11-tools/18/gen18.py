@@ -3,8 +3,9 @@
 Then: python3 /home/claude/work/critter/tools/blueprint.py <out folder>
 
 All heights hang on T (the shelf). F the crevasse's foot, A the pit's floor, B the hall's floor, G the ledge under the shaft.
-Round 2 (after the sweep of round 1, `round1/`): the slope in the crevasse, the low roof over the pit and the roof over the shelf,
-so that a Build in the crevasse is either refused or right, and a stair on the shelf carries nobody over a guard."""
+Round 2 (after the sweep of round 1, `round1/`): the slope in the crevasse, the low roof over the pit and the icicles over the shelf,
+so that a Build in the crevasse is either refused or right, and no stair can be begun on the shelf.
+Round 3 (after the independent check, `check/`): the rim at the crevasse's foot, a spare Guard, a left drop of 180 (was 177)."""
 import json, os, random, sys
 P = dict(
     T=330,                # the shelf the band walks on
@@ -15,8 +16,10 @@ P = dict(
     high=62,              # the roofs over the two drops
     LW=30, L=157,         # the crevasse: its far wall, and the shelf's left lip
     R=422, RW=460,        # the shaft: the shelf's right lip, and its far wall (38 wide: a stair gets 12 high at most under the lip)
-    D1=177,               # the left drop at the lip: 176.5 to 177.5 as the rules count it, over 175; on to one stair piece, 174.5 at most
+    D1=180,               # the left drop at the lip: over 175 by 4.5 at least; the lowest stair that the slope allows makes it about 171
     slope=0.64, toe=152, step=4,      # the ice slope up from the crevasse's foot to its far wall: going up it a Build is refused
+    rim=12, rx0=158, rx1=166,        # the ice rim at the crevasse's foot: whoever walks there is turned back (so the scout paces until it is
+                          # given the Build), but every stair begun on the slope comes down on top of it or over it
     cor=24, rec=12,       # the snow cornice at the left lip, and how far the ice under it stands back
     roof=20,              # the roof over the pit, above the crevasse's foot: a Build in the last 5 units is refused, and no stair goes on
     W0=210, W1=240,       # the wall between pit and hall
@@ -24,6 +27,7 @@ P = dict(
     sh=46, shx=182,       # the step in the pit: its depth and its edge (whoever walks off the end of the highest stair lands on it)
     plug=30,              # the snow at the wall's foot, from the hall's floor up
     E2=414, led=16, room=56, gal=46,      # the ledge under the shaft; its thickness; the door's headroom; headroom on the ledge
+    guard=3,              # one spare: the solution needs two
     door=438, S=240, every=1.5, first=0.6, top=226)
 for a in sys.argv[2:]:
     k, v = a.split('=')
@@ -68,8 +72,8 @@ shapes = [
     r("air", R, low + 6, RW, G), r("air", E2, HR, R, G), r("air", W1, B - 44, E2, B), r("air", E2, G + g['led'], RW, B),
     # ice: every wall a lemming can walk up to, but one
     r("ice", LW - 12, high + 22, LW, F + 16),
-    {"mat": "ice", "poly": [[LW - 12, yS], [LW, yS], [toe, F - g['step']], [toe, F], [L, F], [L, F + 16], [LW - 12, F + 16]], "crisp": True},
-    r("ice", L - 14, F, L, A + 20), r("ice", L - 14, F + g['sh'], g['shx'], A + 20), r("ice", L - 14, A, W0, A + 20),
+    {"mat": "ice", "poly": [[LW - 12, yS], [LW, yS], [toe, F - g['step']], [toe, F], [L + 2, F], [L + 2, F + 16], [LW - 12, F + 16]], "crisp": True},
+    r("ice", L - 14, F, g['rx1'], A + 20), r("ice", g['rx0'], F - g['rim'], g['rx1'], F + 2), r("ice", L - 14, F + g['sh'], g['shx'], A + 20), r("ice", L - 14, A, W0, A + 20),
     r("ice", Lp, T + g['cor'], Lp + 14, F - g['roof']), r("ice", Lp, F - g['roof'] - 14, W0, F - g['roof']),
     r("ice", W0, F - g['roof'] - 14, W1, B - g['plug']), r("ice", W0, B, W1, A + 20),
     r("ice", R - 14, T + g['cor'], R, HR), r("ice", RW, high + 20, RW + 12, B + 20), r("ice", E2, G, RW, G + g['led']),
@@ -83,7 +87,7 @@ bp = {
     "start": "A long drop on both sides, and the door far below. Eight must get home. Try for all ten.",
     "allHome": "All ten are home.",
     "lostHint": "No one can be on both sides of the wall. Send one down each drop.",
-    "total": 10, "need": 8, "jobs": {"guard": 2, "glide": 2, "tunnel": 1, "build": 1},
+    "total": 10, "need": 8, "jobs": {"guard": g['guard'], "glide": 2, "tunnel": 1, "build": 1},
     "spawn": {"x": g['S'], "y": T, "dir": 1, "first": g['first'], "every": g['every']},
     "burrow": {"x": g['S'], "y": T, "flip": False},
     "door": {"x": g['door'], "y": B},

@@ -1,0 +1,18 @@
+--- tray glide1 seed 2 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 0.7
+games by home count {"0":4647,"1":353} wins by jobs used {}
+wins that go round the idea: 0
+--- tray glide1 seed 2 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 1.5
+games by home count {"0":9647,"1":353} wins by jobs used {}
+wins that go round the idea: 0
+--- tray glide1 seed 2 games 15000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 2.3
+games by home count {"0":13794,"1":1206} wins by jobs used {}
+wins that go round the idea: 0
+--- tray glide1 seed 2 games 20000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 3.3
+games by home count {"0":17591,"1":2409} wins by jobs used {}
+wins that go round the idea: 0
+--- tray glide1 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 4.2
+games by home count {"0":22186,"1":2814} wins by jobs used {}
+wins that go round the idea: 0
+--- tray glide1 seed 2 games 25000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 4.2
+games by home count {"0":22186,"1":2814} wins by jobs used {}
+wins that go round the idea: 0
