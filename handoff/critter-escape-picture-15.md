@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 15 (`waiting-pit`)
-NOT READY: picture S (the tool exactly as it is) is made and complete; picture D, with the way out under the chute's foot drawn clearer, is rendering (1 Jan, 17:45 Pacific).
+NOT READY: picture D is made, fits the ground (2.12 units at worst, limit 3) and is in the level folder, `sim` still ten home; page shots, sheets and the independent check are next (1 Jan, 18:00 Pacific).
 
 ## Done
 - Row X15 taken at 16:20. Brief (Step X, Step 3w), the notes of the pictures of Levels 7 to 11, 13 and 17 and of Level 15's ground read. Setup READY in 150 s.
@@ -8,10 +8,12 @@ NOT READY: picture S (the tool exactly as it is) is made and complete; picture D
 - A cold viewer (Opus, told only what the game is) read everything rightly and worked out the whole solution, but for ONE thing: it took the hollow under the chute for closed (80 points of 100 at phone size, 88 closer): "the picture is wrong in the
   one place that matters". Level 15's chat had warned of it.
 
+- **Picture D**, in `burrow/game/levels/waiting-pit/`: the same tool and options, drawn from a private copy of the blueprint (`handoff/critter-escape-picture-15-kit/picture_blueprint.py <level folder> <out folder> --tip 2 --bevel 3 --stout 1.2 --snow-to-step`) in which
+  the plate's foot ends 2 units earlier and the shore's corner is bevelled by 3 units. The level's own `blueprint.json` and `mask.bin` are untouched, and the tool still measures the picture against the real map. 1,454 s in all; worst misalignment 2.12 units at x 318, y 394;
+  396,230 bytes at quality 82 (83 is 412,972). D and S differ only at x 271 to 323, y 362 to 417, and in two roots in the soil.
+
 ## In hand
-- Picture D: the same tool and options, drawn from a private copy of the blueprint in which the plate's foot ends 2 units earlier and the shore's corner is bevelled by 3 units. The level's own `blueprint.json` and `mask.bin` are untouched, and the tool still measures
-  the picture against the real map: 2.12 units at worst on a test crop of that place.
-- Then: measures, `sim`, the pack and `check_packed`, page shots, sheets, the independent check.
+- The pack and `check_packed`, page shots, sheets, the independent check.
 
 ## Decisions I made and why
 - The `add_repo` tool is not in this chat's tools. The repository was already attached to the scheduled task, so I cloned it as told and went on.
