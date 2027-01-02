@@ -1,5 +1,5 @@
 # Critter Escape: the path-traced picture of Level 12 (`blue-ice`)
-NOT READY: the picture is made, measured and played; its independent check is running (1 Jan, 19:10 Pacific).
+NOT READY: the picture is made, measured and played; its independent check is running (1 Jan, 19:00 Pacific).
 
 ## For the lead, first
 - **Picture D is in the level folder.** It needs one new option in the render tool, `--blue`: `handoff/critter-escape-picture-12-render.diff`, one condition, `git apply --check` passes on `studio`'s tool (at 250cc2c). You allowed a cure on this level if the tool could not do your
@@ -22,7 +22,7 @@ The crops with their numbers are in `blue-ice-reading.jpg` (cut from the 390-wid
 ## For the chats that render the levels still to come
 - **A floor of ice shows a white strip, because the tool lays snow on every cave's floor behind the cut edge.** With `--camy <the lowest floor + 2.5>` every floor is seen edge-on or from below, and the strips are gone in all rooms at once. The sky then stands behind the top surface, so a snow lid
   in it stays visible; with the tool's own camera the white snowfield behind swallows it.
-- **With that camera take `--shade 5` between ice.** With 24 the hollows come out at lightness 59 to 68, as light as the ice; with 5 at 50 to 63. With 32 the sun would also draw a white line at the foot of the back wall of the lowest rooms.
+- **With that camera take `--shade 5` between ice.** With 24 the hollows come out at lightness 59 to 68, as light as the ice; with 5 at 50 to 63. With 32 (tried on a crop of the bottom rooms) the sun also draws a thin white line along their floors, `--blue` or not.
 - **`--blue`** (this note's patch) where a floor of ice must not pass for snow.
 - A door in a cave keeps good numbers from that camera (the floor rises behind the cut, so its sill lies 6.6 units above the map's floor); Level 11's door stood in the open, and needed numbers by hand.
 
@@ -52,7 +52,7 @@ In `burrow/game/levels/blue-ice/` on this branch (the ground and every other fil
 3. **Dark "brackets" under the lids**: my first version of `--blue` left the rim out inside the hollows too, and the undersides of the ice beside each lid came out dark. A cold first viewer named them ("like hinges"). In the version handed in the ice inside the hollows keeps its pale edges.
 
 What is still not quite right, most serious first:
-- **The door seems to hang a little:** its foot is 5.8 units above the drawn edge of the floor, with shaded floor between (4 pixels on a phone). A lower camera sets it down (`--camy 880`: no gap), but darkens the sky, widens the rough ceilings, and the page would then cut every critter at 89% of its size unless a number were set by hand.
+- **The door seems to hang a little:** its foot is 5.5 units above the drawn edge of the floor, with shaded floor between (4 to 5 pixels on a phone). A lower camera sets it down (`--camy 880`: no gap), but darkens the sky, widens the rough ceilings, and the page would then cut every critter at full size as it goes in (at 89% with `--camy 800`), unless numbers were set by hand.
 - **The sky is plain and a deeper blue** than on Levels 7, 9 and 10: no forest and no snowfield behind the top, as on Level 11 and for the same reason.
 - The three buried pockets are as white and as large as the lids and draw the eye. That is the ground.
 - A glint of sun, 5 by 2 units, on the top surface at x 32, just under the burrow's mouth.
