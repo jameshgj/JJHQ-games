@@ -1,0 +1,98 @@
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -3,7 +3,7 @@
+ 
+     python3 tools/render_level.py <level name or folder> [--width 1075] [--spp 22] [--out file.png]
+             [--door closed|ajar|open] [--view x,y,w,h] [--mesh 1.0] [--camy Y] [--no-check] [--check-only] [--shade D] [--lining T]
+-            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z]
++            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z] [--pit] [--pit-gloom G]
+ 
+ The look (materials, sky, sun, fill, colour settings, depth of the cut, stones, roots, grass, door) is copied from
+ work/blend/terrain2.py, which stays as it is. What differs: the geometry comes from the blueprint's material grid
+@@ -45,6 +45,8 @@
+ ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark ice back wall and reads as a black box. 0 leaves the water clear")
+ ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
+ ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
++ap.add_argument("--pit", action="store_true", help="with --shade: a pit open to the sky gets the same rule for the sun that comes in over its edge, above the snow's surface, which otherwise lights the top of its back wall so that it reads as a bank of snow hanging in the pit; its back wall is not darkened as a big cavern's is, and no dry stalks stand in the air over it")
++ap.add_argument("--pit-gloom", type=float, default=0.0, help="with --pit: how much of a big cavern's gloom the pit's back wall keeps, 0 to 1: 1 where a cave opens off the pit, whose own wall has that gloom, or the two walls meet in a straight upright edge; 0 for a pit that stands alone (Level 10)")
+ A = ap.parse_args()
+ FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
+ NAME = os.path.basename(os.path.abspath(FOLDER))
+@@ -165,6 +167,11 @@
+ RL2 = gaussian_filter(maximum_filter(S2, size=81), 8.0)                              # roughly the radius of the tunnel nearby
+ # how far into a big cavern a point is, 0 at its walls and in ordinary tunnels: the back wall is darkened by it
+ HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
++if A.pit:                                                                            # --pit: a pit open to the sky is no cavern, so its back wall is not darkened like one
++    _cave = air2 & ~water & ~sky; _open = np.zeros((GH, GW), np.float32)
++    for i in np.where(open_top)[0]:                                                  # from the snow's surface down to the first floor under the open sky
++        j0 = int(np.argmax(_cave[:, i])); _open[j0:j0 + int(np.argmin(np.append(_cave[j0:, i], False))), i] = 1.0
++    HOLLOW = (HOLLOW * (1 - (1 - A.pit_gloom) * gaussian_filter(_open, 8.0))).astype(np.float32)
+ # --door-wall: the low part of the cave round the door, from the door out to where the roof is 48 units up or more
+ NOOK = np.zeros((GH, GW), np.float32)
+ if A.door_wall > 0:
+@@ -663,7 +670,9 @@
+         if not in_drop(st_): gp.append(st_); gr.append(taper_r(0.16 + 0.16 * u_[6]))
+ for _ in range(90):                                                                        # sedge standing through the snow up top
+     x = rng.uniform(-200, LW + 200); z = rng.uniform(1.5, 420); y0_ = float(surf(np.array([np.clip(x, 0.3, LW - 0.3)]), np.array([z]))[0]); az = rng.uniform(0, 6.283); lean = rng.uniform(0.05, 0.5)
+-    gp.append(strand((x, y0_ + 1.0, z), (math.cos(az) * lean + 0.15, -1.0, math.sin(az) * lean), rng.uniform(8, 30), (0.05, 0.07, 0))); gr.append(taper_r(rng.uniform(0.3, 0.55), 0.25))
++    st_ = strand((x, y0_ + 1.0, z), (math.cos(az) * lean + 0.15, -1.0, math.sin(az) * lean), rng.uniform(8, 30), (0.05, 0.07, 0)); rt_ = taper_r(rng.uniform(0.3, 0.55), 0.25)
++    if A.pit and z < 46.0 and 0 <= x < LW and air2[int((y0_ + 6.0) * 2), int(x * 2)]: continue                # --pit: in front of a pit's back wall there is no snow for it to stand in
++    gp.append(st_); gr.append(rt_)
+ if gp: curves_obj("grass", np.array(gp), np.array(gr), straw.m)
+ rootm = Mat("root"); rootm.color(rootm.ramp(rootm.attr("rnd"), [(0.0, (0.07, 0.05, 0.035)), (0.6, (0.20, 0.14, 0.085)), (1.0, (0.36, 0.27, 0.16))])); rootm.set(["Roughness"], 0.65)
+ rp, rr_ = [], []
+@@ -719,6 +728,7 @@
+         cave &= ~earth_; del cl_
+     sun_x, sun_y = SUND.x / SUND.y, -SUND.z / SUND.y                                 # across and down, in level units, for each unit the light goes back
+     rj, ri = np.mgrid[0:GH, 0:GW]
++    on_top_ = np.zeros_like(cave)                                                    # with --pit: light that comes down on the snow's own surface, at a pit's corner
+     flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
+     for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
+         gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
+@@ -727,6 +737,7 @@
+             landed |= wall_ & (np.abs(gi * 0.5 - bpj["door"]["x"]) < 13.0); flying &= ~wall_
+         hit = flying & ~cave[gj, gi]
+         landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
++        if A.pit: on_top_ |= hit & (gj * 0.5 < SY[gi] + 4.0)
+         flying &= ~hit
+     del rj, ri, gj, gi
+     if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
+@@ -741,14 +752,37 @@
+         if here_.sum() * 0.25 < 1.0: specks_ += 1; continue
+         print("sun shade: no sun on a patch at x %.1f to %.1f, y %.1f to %.1f, widest row %.1f, %.1f square units" % (cols_[0] * 0.5, (cols_[-1] + 1) * 0.5, rows_[0] * 0.5, (rows_[-1] + 1) * 0.5, wide_ * 0.5, here_.sum() * 0.25))
+     if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
++    landed |= on_top_
+     core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
+     if A.fine: core = binary_opening(core, structure=np.ones((4, 4), bool))          # no slivers of shade under 2 units wide
+     shade_ = binary_dilation(core, iterations=6) & ~(cave & ~core) & ~sky & ~earth_            # 3 units into the ground all round, so that no sun slips past its edge
++    left_ = 0                                                                        # how many cells the sheet reaches out to the left of the level
++    if A.pit:
++        # --pit: above the snow's surface there is no sheet, so the sun comes in over the edge of a pit open to the sky and lights the top
++        # of its back wall (57 units of it). Here the light through each point above the surface is followed back as above, as far as the
++        # furthest back wall (45 units): if it gets into a pit (4 units below the surface) and does not come down on its floor within D
++        # units, the sheet stops it too. Light that stays above the snow, or comes down on it, passes, so the snowfield keeps its sun.
++        left_ = 64                                                                   # on its way to the back wall the light goes up to 29 units to the right
++        sky_, cave_ = [np.pad(m_, ((0, 0), (left_, 0)), mode='edge') for m_ in (sky, cave)]
++        rj, ri = np.mgrid[0:GH, 0:GW + left_]
++        pit_ = cave_ & (np.arange(GH, dtype=np.float32)[:, None] * 0.5 + 0.25 > np.pad(SY, (left_, 0), mode='edge')[None, :] + 4.0)
++        flying = sky_.copy(); inside_ = np.zeros_like(sky_); down_ = np.zeros_like(sky_)
++        for back_ in np.arange(0.5, 45.0 - SHADE_Z + 0.01, 0.5):
++            gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW + left_ - 1)
++            inside_ |= flying & pit_[gj, gi]
++            hit = flying & ~cave_[gj, gi] & ~sky_[gj, gi]
++            if back_ <= A.shade - SHADE_Z: down_ |= hit & inside_ & (cave_[np.maximum(gj - 2, 0), gi] | cave_[np.maximum(gj - 4, 0), gi] | cave_[np.maximum(gj - 6, 0), gi])
++            flying &= ~hit
++        del rj, ri, gj, gi
++        down_ = binary_opening(down_, structure=np.ones((1, 18), bool))                # a run under 9 units is a bump in a wall, as above
++        over_ = binary_dilation(binary_closing(inside_ & ~down_, structure=np.ones((3, 3), bool), iterations=2), iterations=2) & sky_
++        shade_ = np.pad(shade_, ((0, 0), (left_, 0))) | over_
++        print("sun shade: %.0f square units more above the surface, over pits open to the sky" % (over_.sum() * 0.25))
+     Vp, Fp = [], []
+     for row_ in np.where(shade_.any(1))[0]:
+         step_ = np.diff(np.concatenate([[0], shade_[row_].astype(np.int8), [0]]))
+         for i0, i1 in zip(np.where(step_ == 1)[0], np.where(step_ == -1)[0]):
+-            k0 = len(Vp); Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5 + 0.5, SHADE_Z), (i0 * 0.5, row_ * 0.5 + 0.5, SHADE_Z)]; Fp.append((k0, k0 + 1, k0 + 2, k0 + 3))
++            k0 = len(Vp); i0 -= left_; i1 -= left_; Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5, SHADE_Z), (i1 * 0.5, row_ * 0.5 + 0.5, SHADE_Z), (i0 * 0.5, row_ * 0.5 + 0.5, SHADE_Z)]; Fp.append((k0, k0 + 1, k0 + 2, k0 + 3))
+     if Fp:
+         sm = Mat("sunshade"); geo = sm.n.new("ShaderNodeNewGeometry"); dp = sm.n.new("ShaderNodeVectorMath"); dp.operation = 'DOT_PRODUCT'
+         sm.l.new(geo.outputs["Incoming"], dp.inputs[0]); dp.inputs[1].default_value = tuple(SUND)
