@@ -1,0 +1,71 @@
+    hill walk ends fall 53.97 330.0 dir -1
+    shore walk ends fall 383.04 402.0 dir 1
+    island walk ends fall 445.02 400.0 dir 1
+    cellar right walk ends fall 269.99 575.0 dir -1
+    cellar left walk ends exit 125.99 575.0 dir -1
+hill | build | right                                         198.01..196 noRoom; 195.96..54.01 TAKEN
+hill | dig | right                                           198.01..136.03 hard; 136..129.52 TAKEN, walks to a spot near by; 129.49..102.52 TAKEN; 102.48..96.01 TAKEN, walks to a spot near by; 95.97..54.01 hard
+hill | tunnel | right                                        198.01..54.01 noWall
+hill | build | left                                          198.01..54.01 TAKEN
+hill | dig | left                                            198.01..136.03 hard; 136..129.52 TAKEN, walks to a spot near by; 129.49..102.52 TAKEN; 102.48..96.01 TAKEN, walks to a spot near by; 95.97..54.01 hard
+hill | tunnel | left                                         198.01..54.01 noWall
+hill right of burrow and chute 1 | build | right             198.01..317.98 noRoom
+hill right of burrow and chute 1 | dig | right               198.01..317.98 hard
+hill right of burrow and chute 1 | tunnel | right            198.01..317.98 noWall
+hill right of burrow and chute 1 | build | left              198.01..215.98 TAKEN; 216.01..221.97 noRoom; 222..231.97 TAKEN; 232.01..317.98 noRoom
+hill right of burrow and chute 1 | dig | left                198.01..317.98 hard
+hill right of burrow and chute 1 | tunnel | left             198.01..221.97 noWall; 222..317.98 hard
+shore | build | right                                        318.01..383 TAKEN
+shore | dig | right                                          318.01..383 hard
+shore | tunnel | right                                       318.01..383 noWall
+shore | build | left                                         318.01..329.99 noRoom; 330.03..383 TAKEN
+shore | dig | left                                           318.01..383 hard
+shore | tunnel | left                                        318.01..342.97 hard; 343.01..377.98 noWall; 378.01..383 hard
+island | build | right                                       423.3..444.99 TAKEN
+island | dig | right                                         423.3..444.99 hard
+island | tunnel | right                                      423.3..444.99 noWall
+island | build | left                                        423.3..444.99 TAKEN
+island | dig | left                                          423.3..444.99 hard
+island | tunnel | left                                       423.3..444.99 noWall
+chute 2 | build | right                                      461.5..330.04 noRoom
+chute 2 | dig | right                                        461.5..330.04 hard
+chute 2 | tunnel | right                                     461.5..330.04 hard
+chute 2 | build | left                                       461.5..343.02 noRoom; 342.98..330.04 TAKEN
+chute 2 | dig | left                                         461.5..330.04 hard
+chute 2 | tunnel | left                                      461.5..330.04 noWall
+cellar right | build | right                                 329.99..327.01 noRoom; 326.98..270.02 TAKEN
+cellar right | dig | right                                   329.99..270.02 hard
+cellar right | tunnel | right                                329.99..270.02 hard
+cellar right | build | left                                  329.99..270.02 TAKEN
+cellar right | dig | left                                    329.99..270.02 hard
+cellar right | tunnel | left                                 329.99..270.02 noWall
+gap | build | right                                          268..253.01 noRoom; 252.97..233.03 TAKEN
+gap | dig | right                                            268..233.03 hard
+gap | tunnel | right                                         268..233.03 hard
+gap | build | left                                           268..249.03 TAKEN; 248.99..233.03 noRoom
+gap | dig | left                                             268..233.03 hard
+gap | tunnel | left                                          268..233.03 hard
+cellar left | build | right                                  231.9..126.03 TAKEN
+cellar left | dig | right                                    231.9..126.03 hard
+cellar left | tunnel | right                                 231.9..126.03 noWall
+cellar left | build | left                                   231.9..126.03 TAKEN
+cellar left | dig | left                                     231.9..126.03 hard
+cellar left | tunnel | left                                  231.9..126.03 noWall
+hollow | build | right                                       215..294.98 TAKEN; 295.02..317.97 noRoom
+hollow | dig | right                                         215..317.97 hard
+hollow | tunnel | right                                      215..317.97 hard
+hollow | build | left                                        215..231 noRoom; 231.03..314.99 TAKEN; 315.03..317.97 noRoom
+hollow | dig | left                                          215..317.97 hard
+hollow | tunnel | left                                       215..216.34 hard; 216.38..237.99 TAKEN; 238.03..317.97 hard
+chute 1 and hill, from the shore, going left | build | right 330..318.02 TAKEN; 317.98..198.01 noRoom
+chute 1 and hill, from the shore, going left | dig | right   330..198.01 hard
+chute 1 and hill, from the shore, going left | tunnel | right 330..198.01 noWall
+chute 1 and hill, from the shore, going left | build | left  330..330 TAKEN; 329.96..232.02 noRoom; 231.98..222.01 TAKEN; 221.97..216.02 noRoom; 215.98..198.01 TAKEN
+chute 1 and hill, from the shore, going left | dig | left    330..198.01 hard
+chute 1 and hill, from the shore, going left | tunnel | left 330..222.01 hard; 221.97..198.01 noWall
+chute 2, going right | build | right                         300..326.97 TAKEN; 327.01..460 noRoom
+chute 2, going right | dig | right                           300..460 hard
+chute 2, going right | tunnel | right                        300..460 hard
+chute 2, going right | build | left                          300..342.97 TAKEN; 343..460 noRoom
+chute 2, going right | dig | left                            300..460 hard
+chute 2, going right | tunnel | left                         300..460 noWall

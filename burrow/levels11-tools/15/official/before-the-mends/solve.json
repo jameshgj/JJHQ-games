@@ -1,0 +1,275 @@
+{
+ "level": "waiting-pit",
+ "seed": 1,
+ "need": 8,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "allHome": true,
+  "releases": 0,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": false,
+    "home": 0
+   }
+  ],
+  "home": 10,
+  "lost": 0,
+  "time": 85.733,
+  "jobsUsed": 4,
+  "jobs": "dig + tunnel + build x2",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 3,
+  "ended": false,
+  "time": 12
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "build1",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
+   },
+   {
+    "key": "dig",
+    "job": "dig",
+    "wins": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "safe": 0.5,
+    "longest": 0.5,
+    "homes": [
+     10,
+     10,
+     0,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 0.5
+   },
+   {
+    "key": "build2",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
+   },
+   {
+    "key": "tunnel",
+    "job": "tunnel",
+    "wins": [
+     true,
+     true,
+     false,
+     true,
+     true,
+     false
+    ],
+    "safe": 0.5,
+    "longest": 3,
+    "homes": [
+     10,
+     10,
+     7,
+     10,
+     10,
+     7
+    ],
+    "safeAll": 0.5
+   }
+  ],
+  "tightest": "dig"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 0.665,
+   "shareAll": 0.665,
+   "home": 8.155
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 0.255,
+   "shareAll": 0.25,
+   "home": 3.31
+  }
+ ],
+ "search": {
+  "sims": 20000,
+  "winningRuns": 1634,
+  "mostHome": 10,
+  "fewerThanDesigner": true,
+  "jobSets": [
+   "build x2",
+   "dig + build x2",
+   "dig + tunnel + build x2"
+  ],
+  "cheapest": {
+   "jobs": "build x2",
+   "home": 8,
+   "time": 57.567,
+   "actions": [
+    {
+     "t": 8.83,
+     "step": 265,
+     "id": 0,
+     "job": "build"
+    },
+    {
+     "t": 21.53,
+     "step": 646,
+     "id": 3,
+     "job": "build"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "build x2",
+    "home": 8,
+    "time": 57.567,
+    "actions": [
+     {
+      "t": 8.83,
+      "step": 265,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 21.53,
+      "step": 646,
+      "id": 3,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "dig + build x2",
+    "home": 8,
+    "time": 61.167,
+    "actions": [
+     {
+      "t": 8.83,
+      "step": 265,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 16.13,
+      "step": 484,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 22.77,
+      "step": 683,
+      "id": 3,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "dig + tunnel + build x2",
+    "home": 10,
+    "time": 63.6,
+    "actions": [
+     {
+      "t": 7.7,
+      "step": 231,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 18.7,
+      "step": 561,
+      "id": 1,
+      "job": "dig"
+     },
+     {
+      "t": 23.4,
+      "step": 702,
+      "id": 1,
+      "job": "tunnel"
+     },
+     {
+      "t": 25.77,
+      "step": 773,
+      "id": 0,
+      "job": "build"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 2 jobs (build x2); tightest tap dig 0.5 s; passed at D=1: 67%, all home 67%"
+}

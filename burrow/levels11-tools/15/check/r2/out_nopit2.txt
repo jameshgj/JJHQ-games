@@ -1,0 +1,8 @@
+second Builds taken 4079: home {"0":3246,"6":71,"7":762}  best {"home":7,"who":0,"x1":318.2,"t":23.38,"at":"0:walk@342,568<"}
+   cellar right                             n 833  most home 7  most alive 7
+   chute 1                                  n 59  most home 0  most alive 8
+   hill left of burrow                      n 768  most home 0  most alive 10
+   hill right of burrow                     n 108  most home 0  most alive 8
+   shore, water, island                     n 869  most home 0  most alive 8
+   shore, water, island on a stair          n 1442  most home 0  most alive 8
+plays with eight or more alive and none home: 630; Tunnel and Dig tried there 307020 times, taken 0

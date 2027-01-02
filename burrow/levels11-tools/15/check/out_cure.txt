@@ -1,0 +1,78 @@
+== none
+no pit, first stair at every start from 370 on: home {"7":193,"8":16}
+no second stair: home 0 lost 0 0:walk@246,603< 1:walk@232,603> 2:walk@262,603> 3:walk@251,603> 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+first stair 320: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":28}
+first stair 335: second Build to the leader: home {"0":1,"9":2,"10":30}  to the one behind: home {"8":2,"9":21,"10":9}
+first stair 345: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":29}
+first stair 365: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":20}
+first stair 381: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":16}
+all ten down, then the second Build: {"in the gap, facing left: home 0":211,"in the gap, facing left: refused":147,"in the gap, facing right: home 0":214,"in the gap, facing right: refused":148}
+== step
+no pit, first stair at every start from 370 on: home {"7":193}
+no second stair: home 0 lost 0 0:walk@246,603< 1:walk@232,603> 2:walk@262,603> 3:walk@251,603> 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+first stair 320: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":28}
+first stair 335: second Build to the leader: home {"0":1,"9":2,"10":30}  to the one behind: home {"8":2,"9":21,"10":9}
+first stair 345: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":29}
+first stair 365: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":20}
+first stair 381: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":16}
+all ten down, then the second Build: {"in the gap, facing left: home 0":211,"in the gap, facing left: refused":147,"in the gap, facing right: home 0":214,"in the gap, facing right: refused":148}
+== row
+no pit, first stair at every start from 370 on: home {"7":209}
+no second stair: home 0 lost 0 0:walk@246,603< 1:walk@232,603> 2:walk@262,603> 3:walk@251,603> 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+first stair 320: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":28}
+first stair 335: second Build to the leader: home {"0":1,"9":2,"10":30}  to the one behind: home {"8":2,"9":21,"10":9}
+first stair 345: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"8":1,"9":29}
+first stair 365: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":20}
+first stair 381: second Build to the leader: home {"9":1,"10":32}  to the one behind: home {"9":16}
+all ten down, then the second Build: {"in the gap, facing left: home 0":211,"in the gap, facing left: refused":147,"in the gap, facing right: home 0":214,"in the gap, facing right: refused":148}
+== ramp:28
+no pit, first stair at every start from 370 on: home {"7":193,"8":16}
+no second stair: home 0 lost 0 0:walk@315,575< 1:walk@236,599< 2:walk@402,534< 3:walk@249,590> 4:walk@341,569> 5:walk@335,572< 6:walk@378,548> 7:walk@290,575< 8:walk@417,527> 9:walk@254,586<
+first stair 320: second Build to the leader: home {"10":33}  to the one behind: home {"10":29}
+first stair 335: second Build to the leader: home {"10":33}  to the one behind: home {"10":32}
+first stair 345: second Build to the leader: home {"10":33}  to the one behind: home {"10":30}
+first stair 365: second Build to the leader: home {"10":33}  to the one behind: home {"10":21}
+first stair 381: second Build to the leader: home {"10":33}  to the one behind: home {"10":17}
+all ten down, then the second Build: {"chute 2, facing left: refused":285,"chute 2, facing right: refused":142,"cellar floor, facing right: home 0":42,"cellar floor, facing right: refused":11,"cellar floor, facing left: home 10":157,"in the gap, facing left: home 10":19,"in the gap, facing left: home 0":12,"in the gap, facing left: refused":14,"in the gap, facing right: refused":34,"in the gap, facing right: home 0":4}
+== ramp:17
+no pit, first stair at every start from 370 on: home {"7":193,"8":16}
+no second stair: home 0 lost 0 0:walk@315,575< 1:walk@236,590< 2:walk@402,534< 3:walk@249,584> 4:walk@341,569> 5:walk@335,572< 6:walk@378,548> 7:walk@290,575< 8:walk@417,527> 9:walk@254,582<
+first stair 320: second Build to the leader: home {"10":33}  to the one behind: home {"10":29}
+first stair 335: second Build to the leader: home {"10":33}  to the one behind: home {"10":32}
+first stair 345: second Build to the leader: home {"10":33}  to the one behind: home {"10":30}
+first stair 365: second Build to the leader: home {"10":33}  to the one behind: home {"10":21}
+first stair 381: second Build to the leader: home {"10":33}  to the one behind: home {"10":17}
+all ten down, then the second Build: {"chute 2, facing left: refused":285,"chute 2, facing right: refused":142,"cellar floor, facing right: home 0":45,"cellar floor, facing right: refused":11,"cellar floor, facing left: home 10":161,"in the gap, facing left: home 10":26,"in the gap, facing left: refused":14,"in the gap, facing right: refused":14,"in the gap, facing right: home 0":21,"in the gap, facing left: home 0":1}
+== ramp:20
+no pit, first stair at every start from 370 on: home {"7":193,"8":16}
+no second stair: home 0 lost 0 0:walk@315,575< 1:walk@236,592< 2:walk@402,534< 3:walk@249,586> 4:walk@341,569> 5:walk@335,572< 6:walk@378,548> 7:walk@290,575< 8:walk@417,527> 9:walk@254,583<
+first stair 320: second Build to the leader: home {"10":33}  to the one behind: home {"10":29}
+first stair 335: second Build to the leader: home {"10":33}  to the one behind: home {"10":32}
+first stair 345: second Build to the leader: home {"10":33}  to the one behind: home {"10":30}
+first stair 365: second Build to the leader: home {"10":33}  to the one behind: home {"10":21}
+first stair 381: second Build to the leader: home {"10":33}  to the one behind: home {"10":17}
+all ten down, then the second Build: {"chute 2, facing left: refused":285,"chute 2, facing right: refused":142,"cellar floor, facing right: home 0":45,"cellar floor, facing right: refused":11,"cellar floor, facing left: home 10":159,"in the gap, facing left: home 10":22,"in the gap, facing left: home 0":7,"in the gap, facing left: refused":14,"in the gap, facing right: refused":30,"in the gap, facing right: home 0":5}
+== wedge:17
+file:///home/claude/work/out/L15/tools/check/cure.mjs:17
+  while (s.lems[0].state === 'walk') { const a = clone(s); if (tap(a, 0, 'build')) { run(a, (a) => lead(a, 320)); tap(a, lead(a, 320).id, 'build'); run(a, (a) => a.stuck && a.time > 100, 180); h[a.home] = (h[a.home] ?? 0) + 1; } drop(a); R.step(s, dt); } drop(s); }
+                                                                                                                                     ^
+
+TypeError: Cannot read properties of null (reading 'id')
+    at file:///home/claude/work/out/L15/tools/check/cure.mjs:17:134
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+== wedge:28
+file:///home/claude/work/out/L15/tools/check/cure.mjs:17
+  while (s.lems[0].state === 'walk') { const a = clone(s); if (tap(a, 0, 'build')) { run(a, (a) => lead(a, 320)); tap(a, lead(a, 320).id, 'build'); run(a, (a) => a.stuck && a.time > 100, 180); h[a.home] = (h[a.home] ?? 0) + 1; } drop(a); R.step(s, dt); } drop(s); }
+                                                                                                                                     ^
+
+TypeError: Cannot read properties of null (reading 'id')
+    at file:///home/claude/work/out/L15/tools/check/cure.mjs:17:134
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0

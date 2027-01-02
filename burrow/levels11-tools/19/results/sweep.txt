@@ -1,0 +1,119 @@
+long-winter: need 8 of 10, jobs guard 1, dig 2, tunnel 2, slant 1, glide 1, build 2; the demo: all (10 home)
+
+glide (glide): 76 tries
+  right  x 69-315   y 279..379  all
+  right  x 182-196  y 322..316  stuck 0 home (1 fall) [no spare]  first: 1 fall at 342,602
+  right  x 315-341  y 408       all
+  left   x 184-196  y 322..316  stuck 0 home (1 fall) [no spare]  first: 1 fall at 342,602
+  total: stuck 13, all 63
+
+dig (dig): 79 tries
+  right  x 69-95    y 279..290  refused: Ice and stone cannot be dug.
+  right  x 100-106  y 290       early refused: Ice and stone cannot be dug.
+  right  x 104-177  y 290       refused: Ice and stone cannot be dug.
+  right  x 130-130  y 290       early refused: Ice and stone cannot be dug.
+  right  x 141-141  y 290       early refused: Ice and stone cannot be dug.
+  right  x 161-161  y 290       early refused: Ice and stone cannot be dug.
+  right  x 176-176  y 290       early refused: Ice and stone cannot be dug.
+  right  x 181-195  y 290       all
+  right  x 181-200  y 290       early stuck 0 home [spare 0]
+  right  x 201-225  y 290       stuck 0 home [spare 0]
+  right  x 231-315  y 290..379  refused: Ice and stone cannot be dug.
+  right  x 315-341  y 408       refused: Ice and stone cannot be dug.
+  right  x 343-351  y 602..581  refused: Ice and stone cannot be dug.
+  total: refused 64, all 4, stuck 11
+
+build (build): 137 tries
+  right  x 69-180   y 279..290  refused: No room to build here.
+  right  x 75-75    y 279       early refused: No room to build here.
+  right  x 106-115  y 290       early refused: No room to build here.
+  right  x 130-135  y 290       early refused: No room to build here.
+  right  x 145-145  y 290       early refused: No room to build here.
+  right  x 161-161  y 290       early refused: No room to build here.
+  right  x 176-210  y 290       early refused: No room to build here.
+  right  x 213-315  y 290..379  refused: No room to build here.
+  right  x 182-182  y 310       stuck 0 home [spare demo]
+  right  x 182-196  y 322..316  refused: No room to build here.
+  right  x 315-341  y 408       refused: No room to build here.
+  right  x 339-430  y 610..532  refused: No room to build here.
+  left   x 184-196  y 322..316  refused: No room to build here.
+  left   x 355-434  y 579..530  all
+  left   x 340-350  y 610..582  refused: No room to build here.
+  total: refused 117, all 19, stuck 1
+
+slant (slant): 266 tries
+  right  x 69-315   y 279..379  early refused: Ice and stone cannot be dug.
+  right  x 182-196  y 310..316  early lost 0 home (3 fall) [no spare]  first: 3 fall at 342,602
+  right  x 189-189  y 320       early lost 0 home (5 fall) [no spare]  first: 5 fall at 342,602
+  right  x 182-182  y 322       early refused: Ice and stone cannot be dug.
+  right  x 184-195  y 322       stuck 0 home [no spare]
+  right  x 190-190  y 322       early lost 0 home (4 fall) [no spare]  first: 4 fall at 342,602
+  right  x 315-341  y 408       early refused: Ice and stone cannot be dug.
+  right  x 430-430  y 532       early refused: Ice and stone cannot be dug.
+  right  x 410-421  y 545..538  early refused: Ice and stone cannot be dug.
+  right  x 395-401  y 554..551  early refused: Ice and stone cannot be dug.
+  right  x 386-386  y 560       early refused: Ice and stone cannot be dug.
+  right  x 375-375  y 566       early refused: Ice and stone cannot be dug.
+  right  x 70-105   y 570       refused: Ice and stone cannot be dug.
+  right  x 110-165  y 570       all
+  right  x 171-336  y 570       refused: Ice and stone cannot be dug.
+  right  x 360-366  y 576..573  early refused: Ice and stone cannot be dug.
+  right  x 343-351  y 602..581  early refused: Ice and stone cannot be dug.
+  right  x 339-431  y 610..532  refused: Ice and stone cannot be dug.
+  left   x 190-196  y 321..316  early stuck 0 home [no spare]
+  left   x 184-184  y 322       early refused: Ice and stone cannot be dug.
+  left   x 185-189  y 322       refused: Ice and stone cannot be dug.
+  left   x 195-196  y 322       stuck 0 home [no spare]
+  left   x 264-385  y 520..553  refused: There is nothing there to dig.
+  left   x 425-430  y 536..533  early refused: Ice and stone cannot be dug.
+  left   x 408-414  y 546..542  early refused: Ice and stone cannot be dug.
+  left   x 399-399  y 551       early refused: Ice and stone cannot be dug.
+  left   x 389-434  y 553..530  refused: Ice and stone cannot be dug.
+  left   x 75-114   y 570       refused: Ice and stone cannot be dug.
+  left   x 120-175  y 570       all
+  left   x 180-264  y 570       refused: Ice and stone cannot be dug.
+  total: refused 225, all 24, stuck 10, lost 7
+
+guard (guard): 235 tries
+  right  x 69-315   y 279..379  early stuck 0 home [no spare]
+  right  x 182-196  y 322..316  early stuck 0 home [no spare]
+  right  x 184-195  y 322       stuck 0 home [no spare]
+  right  x 315-341  y 408       early stuck 0 home [no spare]
+  right  x 343-430  y 602..532  early stuck 0 home [no spare]
+  right  x 100-215  y 616       stuck 0 home [no spare]
+  right  x 216-216  y 644       stuck 4 home [no spare]
+  right  x 221-335  y 644       all
+  right  x 340-416  y 704       stuck 0 home [no spare]
+  left   x 184-196  y 322..316  early stuck 0 home [no spare]
+  left   x 185-196  y 322       stuck 0 home [no spare]
+  left   x 264-270  y 520       early stuck 0 home [no spare]
+  left   x 395-434  y 555..530  early stuck 0 home [no spare]
+  left   x 160-264  y 570       early stuck 0 home [no spare]
+  left   x 105-155  y 616       stuck 0 home [no spare]
+  left   x 345-420  y 704       stuck 0 home [no spare]
+  total: stuck 211, all 24
+
+tunnel (tunnel): 236 tries
+  right  x 69-69    y 279       early refused: No wall ahead to tunnel.
+  right  x 70-310   y 279..371  early refused: Ice and stone cannot be dug.
+  right  x 182-185  y 310..311  early stuck 0 home [spare demo]
+  right  x 190-196  y 314..316  early lost 0 home (3 fall) [spare 0]  first: 3 fall at 342,602
+  right  x 182-190  y 322       early lost 0 home (4 fall) [spare 0]  first: 4 fall at 342,602
+  right  x 183-196  y 322       all
+  right  x 315-315  y 379       early refused: No wall ahead to tunnel.
+  right  x 315-341  y 408       early refused: Ice and stone cannot be dug.
+  right  x 343-430  y 602..532  early refused: Ice and stone cannot be dug.
+  right  x 100-215  y 616       early refused: No wall ahead to tunnel.
+  right  x 216-270  y 644       early refused: Ice and stone cannot be dug.
+  right  x 274-335  y 644       not reached
+  right  x 340-416  y 704       not reached
+  left   x 194-196  y 319..316  early stuck 0 home [spare demo]
+  left   x 190-190  y 321       early refused: Ice and stone cannot be dug.
+  left   x 184-196  y 322       refused: Ice and stone cannot be dug.
+  left   x 264-270  y 520       early refused: No wall ahead to tunnel.
+  left   x 395-434  y 555..530  early refused: Ice and stone cannot be dug.
+  left   x 160-264  y 570       early refused: Ice and stone cannot be dug.
+  left   x 105-155  y 616       early refused: Ice and stone cannot be dug.
+  left   x 345-420  y 704       not reached
+  total: refused 175, stuck 5, not reached 46, all 4, lost 6
+631.7 s

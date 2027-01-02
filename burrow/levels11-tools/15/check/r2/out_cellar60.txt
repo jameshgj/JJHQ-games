@@ -1,0 +1,18 @@
+1/60 s: Builds taken 4338, refused 41707; taken at x {"left":[314,343]}
+   A, facing left, nobody before it, one beside it: all home 173
+   A, facing left, nobody before it: all home 267
+   A, facing left, somebody between it and the wall, one beside it: all home 548
+   A, facing left, somebody between it and the wall: all home 218
+   B, facing left, nobody before it, one beside it: all home 30
+   B, facing left, nobody before it: all home 204
+   B, facing left, somebody between it and the wall, one beside it: all home 525
+   B, facing left, somebody between it and the wall: all home 761
+   C, facing left, nobody before it, one beside it: all home 38
+   C, facing left, nobody before it: all home 298
+   C, facing left, somebody between it and the wall, one beside it: all home 506
+   C, facing left, somebody between it and the wall: all home 770
+not all home: 0
+
+real	0m34.452s
+user	0m34.248s
+sys	0m0.084s

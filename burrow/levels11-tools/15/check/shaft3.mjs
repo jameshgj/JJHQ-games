@@ -1,0 +1,6 @@
+// The stairs that end over the bank or just short of it: what becomes of the three?  node shaft3.mjs [x from] [x to]
+import {fresh, clone, drop, run, tap, walks, R, P, place} from './lib.mjs';
+const A = +(process.argv[2] ?? 162), B = +(process.argv[3] ?? 136), dt = 1 / 60, s = fresh(); run(s, (s) => s.lems[0] && walks(s.lems[0], 400, 4) && s.lems[0].x >= 345); tap(s, 0, 'build'); run(s, (s) => s.lems[1]?.dir < 0 && s.lems[1].y < 340 && s.lems[1].x <= A); let f = 0;
+while (s.lems[1].x > B) { if (f++ % 4 === 0) { const c = clone(s), x = c.lems[1].x; if (tap(c, 1, 'build')) { let bank = new Set(), first = null; run(c, (c) => { for (const o of c.lems) if (o.alive && o.x < 31 && o.y > 285 && o.y < 331 && !R.isStair(c, o.x, o.y + 0.5)) bank.add(o.id); return c.time > s.time + 75; });
+  const E = c.log.filter((l) => l.type === 'step' && l.len < 0).slice(-1)[0], end = Math.floor(E.x0 + E.len); let sy = 280; while (!R.isGround(c, Math.max(end - 1, 0), sy + 0.5) && sy < 700) sy++;
+  console.log(`x ${x.toFixed(1)}: stair ends at x ${end}, y ${Math.round(E.top)}, ${end < 30 ? `${sy - Math.round(E.top)} above the bank` : 'over the open shaft'}; ${c.lost} die${c.lost ? ' at ' + c.log.filter((l) => l.type === 'lost').map((l) => l.t + 's').join(',') : ''}; been on the bank: ${[...bank].join(',') || '-'}`); } drop(c); } R.step(s, dt); }

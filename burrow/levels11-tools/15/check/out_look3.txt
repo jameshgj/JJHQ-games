@@ -1,0 +1,54 @@
+FIRST, build at 325: {"home":0,"lost":3,"out":7,"t":120,"stuck":true} taps 6.283s build to 0 at 325.22,400> 
+     lost 20.92s fall, 26.72s fall, 28.07s fall | stuck at 48.65 
+     at the end 0:walk@235,603< 1:- 2:- 3:- 4:walk@262,603< 5:walk@259,603< 6:walk@251,603< 7:walk@251,603< 8:walk@241,603< 9:walk@245,603<
+FIRST, build at 345: {"home":0,"lost":3,"out":7,"t":120,"stuck":true} taps 7.183s build to 0 at 345.31,400> 
+     lost 22.55s fall, 28.48s fall, 29.63s fall | stuck at 48.65 
+     at the end 0:walk@254,603< 1:- 2:- 3:- 4:walk@261,603< 5:walk@258,603< 6:walk@250,603< 7:walk@250,603< 8:walk@240,603< 9:walk@244,603<
+FIRST, build at 365: {"home":0,"lost":3,"out":7,"t":120,"stuck":true} taps 8.067s build to 0 at 365.03,400> 
+     lost 24.18s fall, 30.18s fall, 31.2s fall | stuck at 47.63 
+     at the end 0:walk@245,603> 1:- 2:- 3:- 4:walk@260,603< 5:walk@257,603< 6:walk@249,603< 7:walk@249,603< 8:walk@239,603< 9:walk@243,603<
+SECOND, build at 345, dig at 118: {"home":0,"lost":0,"out":10,"t":150,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330< 
+     lost  | stuck at 48.65 
+     at the end 0:walk@246,603< 1:walk@123,374> 2:walk@123,374< 3:walk@119,374< 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+SECOND b, second stair over the shaft from 90: {"home":0,"lost":0,"out":10,"t":150,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 18.933s build to 1 at 89.84,330< 
+     lost  | stuck at 48.65 
+     at the end 0:walk@246,603< 1:walk@248,603> 2:walk@256,603< 3:walk@236,603< 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+SECOND b, second stair over the shaft from 75: {"home":0,"lost":3,"out":7,"t":150,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 19.55s build to 1 at 74.8,330< 
+     lost 26.67s fall, 30.18s fall, 31.2s fall | stuck at 48.65 
+     at the end 0:walk@246,603< 1:- 2:- 3:- 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+SECOND b, second stair over the shaft from 60: {"home":0,"lost":3,"out":7,"t":150,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 20.167s build to 1 at 59.75,330< 
+     lost 25.57s fall, 29.95s fall, 30.98s fall | stuck at 48.65 
+     at the end 0:walk@246,603< 1:- 2:- 3:- 4:walk@260,603> 5:walk@232,603> 6:walk@251,603< 7:walk@257,603> 8:walk@243,603> 9:walk@259,603<
+THIRD, tunnel dig done, second stair over the gap: {"home":10,"lost":0,"out":0,"t":62.2,"stuck":false} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 22.117s tunnel to 1 at 111.39,374>; 24.833s build to 0 at 309.79,575< 
+     lost  | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD, tunnel dig done, no second stair: {"home":0,"lost":0,"out":10,"t":200,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 22.117s tunnel to 1 at 111.39,374> 
+     lost  | stuck at 57.8 
+     at the end 0:walk@257,603> 1:walk@250,603< 2:walk@253,603< 3:walk@270,603< 4:walk@237,603< 5:walk@240,603< 6:walk@251,603< 7:walk@262,603< 8:walk@262,603< 9:walk@260,603>
+THIRD, tunnel 2 s later, second stair over the gap: {"home":10,"lost":0,"out":0,"t":67.8,"stuck":false} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 23.717s tunnel to 1 at 116.27,374>; 24.833s build to 0 at 309.79,575< 
+     lost  | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD, tunnel 2 s later, no second stair: {"home":0,"lost":0,"out":10,"t":200,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 23.717s tunnel to 1 at 116.27,374> 
+     lost  | stuck at 58.82 
+     at the end 0:walk@257,603> 1:walk@267,603> 2:walk@239,603> 3:walk@241,603< 4:walk@237,603< 5:walk@240,603< 6:walk@251,603< 7:walk@262,603< 8:walk@262,603< 9:walk@260,603>
+THIRD, tunnel 10 s later, second stair over the gap: {"home":10,"lost":0,"out":0,"t":72.6,"stuck":false} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 24.833s build to 0 at 309.79,575<; 31.717s tunnel to 3 at 116.97,374> 
+     lost  | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD, tunnel 10 s later, no second stair: {"home":0,"lost":0,"out":10,"t":200,"stuck":true} taps 7.183s build to 0 at 345.31,400>; 17.783s dig to 1 at 117.9,330<; 31.717s tunnel to 3 at 116.97,374> 
+     lost  | stuck at 66.95 
+     at the end 0:walk@257,603> 1:walk@250,603< 2:walk@252,603< 3:walk@270,603< 4:walk@237,603< 5:walk@240,603< 6:walk@251,603< 7:walk@262,603< 8:walk@262,603< 9:walk@260,603>
+THIRD b, build as late as 370, second stair over the gap: {"home":7,"lost":3,"out":0,"t":56.8,"stuck":false} taps 8.3s build to 0 at 370.24,400>; 22.833s build to 0 at 325.92,575< 
+     lost 24.58s fall, 30.62s fall, 31.63s fall | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD b, build as late as 376, second stair over the gap: {"home":7,"lost":3,"out":0,"t":56.8,"stuck":false} taps 8.567s build to 0 at 376.19,400>; 22.817s build to 0 at 325.92,575< 
+     lost 25.08s fall, 31.15s fall, 32.1s fall | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD b, build as late as 381, second stair over the gap: {"home":7,"lost":3,"out":0,"t":56.8,"stuck":false} taps 8.783s build to 0 at 381.02,402>; 22.783s build to 0 at 325.92,575< 
+     lost 25.48s fall, 31.55s fall, 32.5s fall | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD b, build as late as 382.2, second stair over the gap: {"home":8,"lost":2,"out":0,"t":59.5,"stuck":false} taps 8.85s build to 0 at 382.51,402>; 22.017s build to 3 at 325.63,575< 
+     lost 25.62s fall, 31.68s fall | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+THIRD b, build as late as 382.6, second stair over the gap: {"home":8,"lost":2,"out":0,"t":59.5,"stuck":false} taps 8.867s build to 0 at 382.88,402>; 22.017s build to 3 at 325.63,575< 
+     lost 25.65s fall, 31.72s fall | stuck at - 
+     at the end 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-

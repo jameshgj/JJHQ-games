@@ -1,0 +1,12 @@
+Guard on lemming 1, upper run, no pit: 45 places (x 86.3 to 262.8): 0 home, 0 lost
+Guard on lemming 1, chute and ledge, no pit: 19 places (x 271.7 to 338.4): 0 home, 0 lost
+Guard on lemming 2, upper run, no pit: 45 places (x 86.1 to 262.5): 0 home, 1 lost
+Guard on lemming 2, chute and ledge, no pit: 19 places (x 271 to 338): 0 home, 1 lost
+Guard on the scout itself, upper run, no pit: 45 places (x 86.2 to 262.6): 0 home, 0 lost
+Guard on the scout itself, chute and ledge, no pit: 19 places (x 271.5 to 338.4): 0 home, 0 lost
+Guard on lemming 1, upper run, with a pit as well: 26 places (x 86.3 to 186.3): 0 home, 0 lost; 19 places (x 190 to 262): nobody there
+Guard on lemming 1, chute and ledge, with a pit as well: 19 places (x 266 to 338.4): 0 home, 0 lost
+Guard on lemming 2, upper run, with a pit as well: 24 places (x 86.1 to 178.6): 0 home, 0 lost; 21 places (x 182 to 262): nobody there
+Guard on lemming 2, chute and ledge, with a pit as well: 19 places (x 266.4 to 338): 0 home, 0 lost
+Guard on the scout itself, upper run, with a pit as well: 45 places (x 86.2 to 262.6): 0 home, 0 lost
+Guard on the scout itself, chute and ledge, with a pit as well: 19 places (x 271.5 to 338.4): 0 home, 0 lost

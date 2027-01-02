@@ -1,0 +1,69 @@
+Dig to #1, 20 fps
+   180..228: 10
+   229.5: refused
+Dig to #2, 20 fps
+   180..225: 9 lost 1
+   226.5..228: 8 lost 2
+   229.5: refused
+Dig to #3, 20 fps
+   180..229.5: 8 lost 2
+Guard to the scout in the last passage, 20 fps
+   216..333: 10
+   336..339: never/refused
+Build on the slope walking left, 20 fps; longest fall on to it 168
+   340..349: refused, kept; game: 10
+   352..430: taken: 10
+Build on the slope walking right (up), 20 fps; longest fall on to it 148
+   340..430: refused, kept; game: 10
+slant in the gallery walking left, 20 fps
+   96..117: refused, kept; game: 10
+   120..177: taken: 10
+   180..183: refused, kept; game: 10
+slant in the gallery walking right, 20 fps
+   96..108: refused, kept; game: 10
+   111..168: taken: 10
+   171..183: refused, kept; game: 10
+dig in the gallery walking left, 20 fps
+   96..108: refused, kept; game: 10
+   111..180: taken: 10
+   183: refused, kept; game: 10
+dig in the gallery walking right, 20 fps
+   96..108: refused, kept; game: 10
+   111..177: taken: 10
+   180..183: refused, kept; game: 10
+  20 x second Dig not taken: 10 home e.g. 186/181/left 186/181/right 192/181/left
+  52 x second Dig taken: 10 home e.g. 198/181/left 198/181/right 198/187/left
+Dig to #1, 60 fps
+   180..229.5: 10
+Dig to #2, 60 fps
+   180..225: 9 lost 1
+   226.5..229.5: 8 lost 2
+Dig to #3, 60 fps
+   180..229.5: 8 lost 2
+Guard to the scout in the last passage, 60 fps
+   216: 5 left 5
+   219..333: 10
+   336..339: never/refused
+Build on the slope walking left, 60 fps; longest fall on to it 168
+   340..349: refused, kept; game: 10
+   352..430: taken: 10
+Build on the slope walking right (up), 60 fps; longest fall on to it 148
+   340..430: refused, kept; game: 10
+slant in the gallery walking left, 60 fps
+   96..117: refused, kept; game: 10
+   120..177: taken: 10
+   180..183: refused, kept; game: 10
+slant in the gallery walking right, 60 fps
+   96..108: refused, kept; game: 10
+   111..168: taken: 10
+   171..183: refused, kept; game: 10
+dig in the gallery walking left, 60 fps
+   96..108: refused, kept; game: 10
+   111..180: taken: 10
+   183: refused, kept; game: 10
+dig in the gallery walking right, 60 fps
+   96..108: refused, kept; game: 10
+   111..177: taken: 10
+   180..183: refused, kept; game: 10
+  20 x second Dig not taken: 10 home e.g. 186/181/left 186/181/right 192/181/left
+  52 x second Dig taken: 10 home e.g. 198/181/left 198/181/right 198/187/left

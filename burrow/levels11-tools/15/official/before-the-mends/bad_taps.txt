@@ -1,0 +1,61 @@
+# every taken tap that is NOT a Build with under 8 home (from official/runde.sh). file = job-dt(30|60) or job-xb/xd setting
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.67, 'y': 397, 'id': 2, 't': 11.53, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.44, 'y': 397, 'id': 2, 't': 11.57, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.56, 'y': 397, 'id': 3, 't': 12.3, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.4, 'y': 397, 'id': 3, 't': 12.33, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.67, 'y': 397, 'id': 4, 't': 14.17, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.47, 'y': 397, 'id': 4, 't': 14.2, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': -1, 'x': 384.06, 'y': 397, 'id': 2, 't': 14.63, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': -1, 'x': 383.29, 'y': 397, 'id': 2, 't': 14.67, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.5, 'y': 397, 'id': 5, 't': 16.03, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.26, 'y': 397, 'id': 5, 't': 16.07, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': -1, 'x': 383.98, 'y': 397, 'id': 3, 't': 16.73, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': -1, 'x': 383.14, 'y': 397, 'id': 3, 't': 16.77, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.24, 'y': 397, 'id': 6, 't': 16.8, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.06, 'y': 397, 'id': 6, 't': 16.83, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.76, 'y': 397, 'id': 7, 't': 18.67, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 383.24, 'y': 397, 'id': 8, 't': 19.47, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt30 {'z': 'on the first stair', 'd': 1, 'x': 384.09, 'y': 397, 'id': 8, 't': 19.5, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.29, 'y': 397, 'id': 2, 't': 11.52, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.67, 'y': 397, 'id': 2, 't': 11.53, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.06, 'y': 397, 'id': 2, 't': 11.55, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.44, 'y': 397, 'id': 2, 't': 11.57, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.14, 'y': 397, 'id': 3, 't': 12.3, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.56, 'y': 397, 'id': 3, 't': 12.32, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.98, 'y': 397, 'id': 3, 't': 12.33, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.4, 'y': 397, 'id': 3, 't': 12.35, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.27, 'y': 397, 'id': 4, 't': 14.15, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.67, 'y': 397, 'id': 4, 't': 14.17, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.07, 'y': 397, 'id': 4, 't': 14.18, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.47, 'y': 397, 'id': 4, 't': 14.2, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 384.44, 'y': 397, 'id': 2, 't': 14.62, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 384.06, 'y': 397, 'id': 2, 't': 14.63, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 383.67, 'y': 397, 'id': 2, 't': 14.65, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 383.29, 'y': 397, 'id': 2, 't': 14.67, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.13, 'y': 397, 'id': 5, 't': 16.03, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.5, 'y': 397, 'id': 5, 't': 16.05, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.88, 'y': 397, 'id': 5, 't': 16.07, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.26, 'y': 397, 'id': 5, 't': 16.08, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 384.4, 'y': 397, 'id': 3, 't': 16.73, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 383.98, 'y': 397, 'id': 3, 't': 16.75, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 383.56, 'y': 397, 'id': 3, 't': 16.77, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': -1, 'x': 383.14, 'y': 397, 'id': 3, 't': 16.78, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.24, 'y': 397, 'id': 6, 't': 16.78, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.65, 'y': 397, 'id': 6, 't': 16.8, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.06, 'y': 397, 'id': 6, 't': 16.82, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.48, 'y': 397, 'id': 6, 't': 16.83, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.37, 'y': 397, 'id': 7, 't': 18.65, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.76, 'y': 397, 'id': 7, 't': 18.67, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.15, 'y': 397, 'id': 7, 't': 18.68, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.24, 'y': 397, 'id': 8, 't': 19.45, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 383.67, 'y': 397, 'id': 8, 't': 19.47, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+dig-xb375-dt60 {'z': 'on the first stair', 'd': 1, 'x': 384.09, 'y': 397, 'id': 8, 't': 19.48, 'home': 7, 'stuck': False, 'deaths': ['fall@54,650', 'fall@54,650', 'fall@54,650']}
+tunnel-dt60 {'z': 'pit', 'd': -1, 'x': 111.8, 'y': 365, 'id': 1, 't': 21.32, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xb320-dt60 {'z': 'pit', 'd': -1, 'x': 111.8, 'y': 365, 'id': 1, 't': 19.25, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xb345-dt60 {'z': 'pit', 'd': -1, 'x': 111.8, 'y': 365, 'id': 1, 't': 21.32, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xb375-dt60 {'z': 'pit', 'd': -1, 'x': 111.8, 'y': 365, 'id': 1, 't': 23.75, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xd105-dt60 {'z': 'pit', 'd': -1, 'x': 104.89, 'y': 358, 'id': 1, 't': 20.97, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xd115-dt60 {'z': 'pit', 'd': -1, 'x': 114.65, 'y': 369, 'id': 1, 't': 21.57, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xd125-dt30 {'z': 'pit', 'd': -1, 'x': 124.4, 'y': 378, 'id': 1, 't': 21.97, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xd125-dt60 {'z': 'pit', 'd': -1, 'x': 124.81, 'y': 380, 'id': 1, 't': 22.15, 'home': 7, 'stuck': True, 'deaths': []}
+tunnel-xd135-dt60 {'z': 'pit', 'd': -1, 'x': 128.98, 'y': 384, 'id': 1, 't': 22.33, 'home': 7, 'stuck': True, 'deaths': []}

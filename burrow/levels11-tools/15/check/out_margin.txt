@@ -1,0 +1,2 @@
+lemming 3 is turned back this long before the builder is done: least 0.37 s at x 370.0 ; at 345 2.82 s; starts where it is not turned back: x 382.1 382.3 382.5 382.7 382.9
+demo: {"home":10,"lost":0,"out":0,"t":85.7,"stuck":false} 6.95 build>0 | 17.35 dig>1 | 24.767 build>0 | 39.35 tunnel>3

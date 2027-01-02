@@ -1,0 +1,14 @@
+1/60 s, 1613 starts: all ten down and through: 1613; not: 0
+    12 pieces 323 starts x 318.01 .. 329.99  the stair ends at x 445.01 .. 456.99
+    11 pieces 269 starts x 330.02 .. 339.99  the stair ends at x 447.02 .. 456.99
+    10 pieces 269 starts x 340.03 .. 350.00  the stair ends at x 447.03 .. 457.00
+    9 pieces 268 starts x 350.04 .. 359.97  the stair ends at x 447.04 .. 456.97
+    8 pieces 269 starts x 360.01 .. 369.98  the stair ends at x 447.01 .. 456.98
+    7 pieces 215 starts x 370.01 .. 377.97  the stair ends at x 447.01 .. 454.97
+1/20 s, 537 starts: all ten down and through: 537; not: 0
+    12 pieces 107 starts x 318.08 .. 329.91  the stair ends at x 445.08 .. 456.91
+    11 pieces 90 starts x 330.02 .. 339.96  the stair ends at x 447.02 .. 456.96
+    10 pieces 90 starts x 340.07 .. 350.00  the stair ends at x 447.07 .. 457.00
+    9 pieces 89 starts x 350.11 .. 359.93  the stair ends at x 447.11 .. 456.93
+    8 pieces 90 starts x 360.04 .. 369.98  the stair ends at x 447.04 .. 456.98
+    7 pieces 71 starts x 370.09 .. 377.90  the stair ends at x 447.09 .. 454.90

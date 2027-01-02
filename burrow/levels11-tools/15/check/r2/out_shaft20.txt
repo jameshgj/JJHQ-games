@@ -1,0 +1,23 @@
+A. 26 first stairs, no second: deaths {"fall at y 650, x 69":52,"fall at y 650, x 70":26}  the others are in: {"chute 2":156,"cellar right":26}
+B. second stair towards the shaft:
+   bare stone: holds all 104
+   hill 136 up: holds all 16
+   hill 136 up: not all held, ends on the stone 118
+   hill 136 up: not all held, slot NARROW 1 2
+   hill 136 up: not all held, slot NARROW 10 8
+   hill 136 up: not all held, slot NARROW 11 3
+   hill 136 up: not all held, slot NARROW 12 2
+   hill 136 up: not all held, slot NARROW 2 6
+   hill 136 up: not all held, slot NARROW 3 4
+   hill 136 up: not all held, slot NARROW 4 3
+   hill 136 up: not all held, slot NARROW 5 3
+   hill 136 up: not all held, slot NARROW 6 9
+   hill 136 up: not all held, slot NARROW 7 2
+   hill 136 up: not all held, slot NARROW 8 3
+   hill 136 up: not all held, slot NARROW 9 2
+   hill 136 up: not all held, slot over 12 186
+   snow patch: holds all 167
+   first back, first stair 320: x 231-230 5 die (end x 103, slot 86); x 228-228 4 die (end x 101, slot 85); x 227-225 3 die (end x 210, slot 0); x 224-224 4 die (end x 96, slot 83); x 222-222 5 die (end x 95, slot 82); x 215-211 4 die (end x 88, slot 76); x 210-208 3 die (end x 83, slot 71); x 207-205 4 die (end x 79, slot 67); x 204-141 3 die (end x 77, slot 65); x 139-71 holds
+   first back, first stair 345: x 231-231 4 die (end x 103, slot 86); x 230-230 3 die (end x 102, slot 86); x 228-222 4 die (end x 101, slot 85); x 215-214 3 die (end x 88, slot 76); x 213-213 4 die (end x 85, slot 73); x 211-141 3 die (end x 84, slot 72); x 139-71 holds
+   first back, first stair 377: x 231-141 3 die (end x 104, slot 87); x 140-70 holds
+anybody alive anywhere but in the cellar or on chute 2 after 75 s: 0

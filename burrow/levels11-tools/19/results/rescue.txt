@@ -1,0 +1,15 @@
+1  the first digs; the second pit begun 2 or more beyond the first one's wall, 25 places: 1 x 0 home, 4 lost; 22 x 10 home; 1 x 9 home, 1 lost; 1 x 8 home, 2 lost
+1  the first digs; the second pit begun 4 or more beyond the first one's wall, 25 places: 22 x 10 home; 3 x 8 home, 2 lost
+1  the first digs; the second pit begun 6 or more beyond the first one's wall, 25 places: 20 x 10 home; 3 x 9 home, 1 lost; 1 x 0 home, 3 lost; 1 x 8 home, 2 lost
+      x 181..217 (t undefined..undefined, 19): 10 home
+      x 219..219 (t undefined..undefined, 1): 9 home, 1 lost
+      x 221..221 (t undefined..undefined, 1): 0 home, 3 lost
+      x 223..223 (t undefined..undefined, 1): 10 home
+      x 225..225 (t undefined..undefined, 1): 9 home, 1 lost
+      x 227..227 (t undefined..undefined, 1): 8 home, 2 lost
+      x 229..229 (t undefined..undefined, 1): 9 home, 1 lost
+1  the first digs; the second pit begun 8 or more beyond the first one's wall, 25 places: 18 x 10 home; 5 x 9 home, 1 lost; 1 x 0 home, 3 lost; 1 x 8 home, 2 lost
+1  the first digs; the second pit begun 10 or more beyond the first one's wall, 25 places: 18 x 10 home; 3 x 9 home, 1 lost; 1 x 0 home, 3 lost; 3 x 8 home, 2 lost
+1  the first digs; the second pit begun 12 or more beyond the first one's wall, 25 places: 17 x 10 home; 4 x 9 home, 1 lost; 1 x 0 home, 3 lost; 3 x 8 home, 2 lost
+2  two pits, right pit first, 61 pairs: 61 x 10 home
+2  two pits, left pit first, 61 pairs: 61 x 10 home

@@ -1,0 +1,2 @@
+long-winter: 1000 games, won 82, lost 308, stuck at 400 s 610 (passed 84, finish() 25); 54635 actions (3519 jobs taken, 614 releases); stuck flag withdrawn without help in 4 games; guards that fell 1; failed games 0
+  refusals: nobody 515, noRoom 2240, hard 9067, none 20241, climb 916, falling 331, gone 4733, noWall 338, digging 145, over 451, guard 252, building 270, job 188, nothing 181, heading 13, edge 2, leaving 4

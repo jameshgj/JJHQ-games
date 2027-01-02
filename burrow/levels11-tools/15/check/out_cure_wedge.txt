@@ -1,0 +1,33 @@
+wedge 17 deep, wall at 299: no second stair: home 0, lost 0; 0:walk@391,541< 1:walk@341,568< 2:walk@362,557> 3:walk@321,580> 4:walk@448,510< 5:walk@399,537< 6:walk@371,552< 7:walk@314,584< 8:walk@301,591< 9:walk@360,558>
+first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":70,"facing left refused":108,"facing right refused":180}
+first stair 335: second Build to anybody in the cellar or on the chute for 10 s: {"facing left refused":106,"facing left taken: home 10":71,"facing right refused":188}
+first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":71,"facing left refused":107,"facing right refused":180}
+first stair 365: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":69,"facing left refused":115,"facing right refused":163}
+first stair 381: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":69,"facing left refused":116,"facing right refused":155}
+wedge 22 deep, wall at 290: no second stair: home 0, lost 0; 0:walk@322,579> 1:walk@389,542> 2:walk@418,526< 3:walk@460,503> 4:walk@335,572< 5:walk@321,580> 6:walk@321,580> 7:walk@398,537> 8:walk@395,539> 9:walk@448,510<
+first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":71,"facing left refused":109,"facing left taken: home 0":19,"facing right refused":181}
+first stair 335: second Build to anybody in the cellar or on the chute for 10 s: {"facing left refused":106,"facing left taken: home 10":71,"facing left taken: home 0":19,"facing right refused":192}
+first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":71,"facing left refused":107,"facing left taken: home 0":20,"facing right refused":184}
+first stair 365: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":70,"facing left refused":113,"facing left taken: home 0":19,"facing right refused":164}
+first stair 381: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":70,"facing left refused":114,"facing left taken: home 0":18,"facing right refused":153}
+wedge 28 deep, wall at 279: no second stair: home 0, lost 0; 0:walk@435,516> 1:walk@407,532< 2:walk@294,595> 3:walk@344,567< 4:walk@333,573> 5:walk@422,524> 6:walk@405,533> 7:walk@419,525< 8:walk@447,510< 9:walk@346,565<
+first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":84,"facing left refused":114,"facing left taken: home 0":26,"facing right refused":181}
+first stair 335: second Build to anybody in the cellar or on the chute for 10 s: {"facing left refused":111,"facing left taken: home 10":84,"facing left taken: home 0":26,"facing right refused":193}
+first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":89,"facing left refused":111,"facing left taken: home 0":22,"facing right refused":183}
+first stair 365: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":86,"facing left refused":114,"facing left taken: home 0":23,"facing right refused":158}
+first stair 381: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":85,"facing left refused":117,"facing left taken: home 0":21,"facing right refused":146}
+wedge 12 deep, wall at 308: no second stair: home 0, lost 0; 0:walk@446,511> 1:walk@459,50
+   first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":50,"facing left refused":108,"facing right refused":176}
+   first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":51,"facing left refused":107,"facing right refused":175}
+wedge 14 deep, wall at 305: no second stair: home 0, lost 0; 0:walk@368,553> 1:walk@400,53
+   first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":57,"facing left refused":108,"facing right refused":178}
+   first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":58,"facing left refused":107,"facing right refused":177}
+wedge 16 deep, wall at 301: no second stair: home 0, lost 0; 0:walk@337,570< 1:walk@302,59
+   first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":66,"facing left refused":109,"facing right refused":177}
+   first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":66,"facing left refused":106,"facing right refused":181}
+wedge 18 deep, wall at 297: no second stair: home 0, lost 0; 0:walk@436,516< 1:walk@386,54
+   first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":74,"facing left refused":109,"facing right refused":181}
+   first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":77,"facing left refused":105,"facing right refused":182}
+wedge 19 deep, wall at 296: no second stair: home 0, lost 0; 0:walk@462,502< 1:walk@404,53
+   first stair 320: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":74,"facing left refused":109,"facing left taken: home 0":2,"facing right refused":180}
+   first stair 345: second Build to anybody in the cellar or on the chute for 10 s: {"facing left taken: home 10":76,"facing left refused":106,"facing left taken: home 0":2,"facing right refused":182}

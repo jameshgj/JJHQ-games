@@ -1,0 +1,15 @@
+dig, every 1 frames, dt 0.0167: 7429 taps
+  first chute < #0                           x 224-318   taps 477   ten 0, pass 0, not 0; refused 477 "Ice and stone cannot be dug."
+  first chute > #0                           x 224-318   taps 2362  ten 0, pass 0, not 0; refused 2362 "Ice and stone cannot be dug."
+  hill, burrow to chute < #0                 x 198-224   taps 64    ten 0, pass 0, not 0; refused 64 "Ice and stone cannot be dug."
+  hill, burrow to chute > #0                 x 198-224   taps 647   ten 0, pass 0, not 0; refused 647 "Ice and stone cannot be dug."
+  hill, ice left of the burrow < #0          x 198-198   taps 1     ten 0, pass 0, not 0; refused 1 "Ice and stone cannot be dug."
+  hill, ice left of the burrow < #1          x 136-197   taps 151   ten 0, pass 0, not 0; refused 151 "Ice and stone cannot be dug."
+  hill, snow patch < #1                      x 112-136   taps 60    ten 60, pass 0, not 0
+  landing < #0                               x 441-462   taps 125   ten 0, pass 0, not 0; refused 125 "Ice and stone cannot be dug."
+  landing > #0                               x 453-462   taps 103   ten 0, pass 0, not 0; refused 103 "Ice and stone cannot be dug."
+  on the first stair < #0                    x 378-438   taps 263   ten 0, pass 0, not 8 (x 383.1-384.4, worst 7 home); refused 230 "There is nothing there to dig."; refused 25 "Ice and stone cannot be dug."
+  on the first stair > #0                    x 378-453   taps 1033  ten 0, pass 0, not 26 (x 383.1-384.5, worst 7 home); refused 88 "Ice and stone cannot be dug."; refused 919 "There is nothing there to dig."
+  second chute < #0                          x 378-441   taps 226   ten 0, pass 0, not 0; refused 226 "Ice and stone cannot be dug."
+  shore < #0                                 x 318-378   taps 454   ten 0, pass 0, not 0; refused 454 "Ice and stone cannot be dug."
+  shore > #0                                 x 318-378   taps 1463  ten 0, pass 0, not 0; refused 1463 "Ice and stone cannot be dug."

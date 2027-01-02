@@ -1,0 +1,34 @@
+Dig to #1, 30 fps
+   180..229: 10
+   229.5..230: refused
+Dig to #2, 30 fps
+   180..226: 9 lost 1
+   226.5..229: 8 lost 2
+   229.5..230: refused
+Dig to #3, 30 fps
+   180..229.5: 8 lost 2
+   230: refused
+Guard to the scout in the last passage, 30 fps
+   216..334: 10
+   335..341: never/refused
+Build on the slope walking left, 30 fps; longest fall on to it 168
+   340..351: refused, kept; game: 10
+   352..432: taken: 10
+Build on the slope walking right (up), 30 fps; longest fall on to it 148
+   340..432: refused, kept; game: 10
+slant in the gallery walking left, 30 fps
+   96..117: refused, kept; game: 10
+   118..177: taken: 10
+   178..184: refused, kept; game: 10
+slant in the gallery walking right, 30 fps
+   96..109: refused, kept; game: 10
+   110..169: taken: 10
+   170..184: refused, kept; game: 10
+dig in the gallery walking left, 30 fps
+   96..110: refused, kept; game: 10
+   111..180: taken: 10
+   181..184: refused, kept; game: 10
+dig in the gallery walking right, 30 fps
+   96..109: refused, kept; game: 10
+   110..179: taken: 10
+   180..184: refused, kept; game: 10

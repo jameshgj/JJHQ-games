@@ -298,3 +298,20 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   are still building shapes; the pictures of 13 and 17 are made and in their independent checks; Step H's retest is
   running; Level 12's second round has its decoys in (the know-nothing tapper now wins 1 to 6 per cent, the clumsy
   knower 99.6) and is finishing its proofs.
+- 1 Jan, 16:20: LEVELS 15 AND 19 joined; their picture chats (X15, X19) started. Seven of ten levels are in.
+  LEVEL 15 (The Waiting Pit), READY at 15:56: no Guard in the tray (Dig 1, Tunnel 1, Build 2, the table's). The first
+  lemming bridges the water; the builder turns the others back towards a deadly shaft; the first to come back digs in
+  the one snow patch, where stone lies under it, and the pit pens the rest; the builder goes on, drops a floor and lays
+  the second stair over an ice wall; a Tunnel out of the pit frees the band under the ice. Sweep: a Dig or Tunnel is
+  right or refused and kept everywhere; the rows still stuck or lost are the last stair laid on the first or towards
+  the shaft, plain in the picture. No play passes without the pit. Two Opus checks. Ten home in 80.4 s here.
+  LEVEL 19 (The Long Winter), READY at 15:55: three rooms; one Guard and two places that want it (the lip at the top,
+  the last room): the top is held by a pit on stone so that the Guard can go down with the scout. Tray Guard 1, Dig 2,
+  Tunnel 2, Slant 1, Glide 1, Build 2 (a spare Dig, Tunnel and Build; "a stair on a stair" was left out: no shape can
+  refuse its wrong first Build). A player who repeats The Scout gets all ten into the last hollow: nobody lost, stuck,
+  and plain why. 211 stuck rows are the one Guard used anywhere but the last passage: that is the level. Ten home in
+  108.6 s here.
+  The lead's own fuzz of Level 16 on a fresh seed (313): 1000 games, 0 failed.
+  The server behind the lead's chat restarted once more at about 16:05: the Step H helper resumed by itself.
+  LEVEL 12's second round is built (three decoys; the know-nothing tapper wins 2.8 per cent, the clumsy knower 99.6)
+  and is with a fresh Opus checker.

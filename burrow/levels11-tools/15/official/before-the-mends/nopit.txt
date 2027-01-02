@@ -1,0 +1,22 @@
+dt 0.0333, first stair by #0: homes {"7":82}, came back {"3":82}, best {"home":7,"x":318.53,"t":5.97}
+dt 0.0333, first stair by #1: homes {"6":52,"7":23}, came back {"2":23,"3":52}, best {"home":7,"x":360.64,"t":8.7}
+dt 0.0333, first stair by #2: homes {"4":29,"5":13,"6":37}, came back {"2":37,"3":13,"4":29}, best {"home":6,"x":350.55,"t":10.1}
+dt 0.0333, first stair by #3: homes {"4":50,"5":12,"6":11}, came back {"1":11,"2":12,"3":50}, best {"home":6,"x":370.13,"t":11.77}
+dt 0.0167, first stair by #0: homes {"7":164}, came back {"3":164}, best {"home":7,"x":318.16,"t":5.97}
+dt 0.0167, first stair by #1: homes {"6":103,"7":47}, came back {"2":47,"3":103}, best {"home":7,"x":360.24,"t":8.7}
+dt 0.0167, first stair by #2: homes {"4":57,"5":26,"6":75}, came back {"2":75,"3":26,"4":57}, best {"home":6,"x":350.16,"t":10.08}
+dt 0.0167, first stair by #3: homes {"4":100,"5":24,"6":22}, came back {"1":22,"2":24,"3":100}, best {"home":6,"x":370.13,"t":11.78}
+dt 0.0500, first stair by #0: homes {"7":55}, came back {"3":55}, best {"home":7,"x":318.53,"t":5.95}
+dt 0.0500, first stair by #1: homes {"6":26,"7":24}, came back {"2":24,"3":26}, best {"home":7,"x":350.48,"t":8.25}
+dt 0.0500, first stair by #2: homes {"4":19,"5":9,"6":25}, came back {"2":25,"3":9,"4":19}, best {"home":6,"x":350.55,"t":10.1}
+dt 0.0500, first stair by #3: homes {"4":33,"5":8,"6":7}, came back {"1":7,"2":8,"3":33}, best {"home":6,"x":370.55,"t":11.8}
+first stair by #0 at 318.5, the second anywhere: 805 plays, most home 7
+first stair by #0 at 330, the second anywhere: 815 plays, most home 7
+first stair by #0 at 342, the second anywhere: 826 plays, most home 7
+first stair by #0 at 354, the second anywhere: 839 plays, most home 7
+first stair by #0 at 366, the second anywhere: 852 plays, most home 7
+first stair by #0 at 377.5, the second anywhere: 852 plays, most home 7
+first stair by #1 at 330, the second anywhere: 720 plays, most home 6
+first stair by #1 at 360, the second anywhere: 767 plays, most home 7
+first stair by #2 at 345, the second anywhere: 674 plays, most home 5
+second stair anywhere: 7150 plays, homes {"0":6229,"1":135,"2":30,"3":240,"4":68,"5":210,"6":118,"7":120}, the best {"home":7,"by":0,"x":342.4,"y":568,"t":23.37,"first":"0@318.5","where":"second chute"}

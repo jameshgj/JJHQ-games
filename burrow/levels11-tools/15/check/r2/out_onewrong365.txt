@@ -1,0 +1,22 @@
+first stair at 365: the play without a wrong tap: {"home":7,"lost":0,"out":3,"t":75,"stuck":false}; wrong taps taken: 803
+build | cellar right <                                         n 6  x 331..342  home {"10":6}
+build | chute 1 <                                              n 12  x 223..231  home {"0":12}
+build | hill left of burrow <                                  n 46  x 116..196  home {"0":46}
+build | hill right of burrow <                                 n 20  x 198..216  home {"0":20}
+build | shore, water, island <                                 n 49  x 330..368  home {"0":49}
+build | shore, water, island >                                 n 208  x 318..368  home {"0":176,"9":11,"10":21}
+build | shore, water, island on a stair <                      n 44  x 369..428  home {"0":44}
+build | shore, water, island on a stair >                      n 215  x 368..439  home {"0":215}
+dig | hill left of burrow <                                    n 9  x 116..135  home {"10":9}
+dig | shore, water, island on a stair <                        n 4  x 379..383  home {"10":4}
+dig | shore, water, island on a stair >                        n 15  x 378..383  home {"10":15}
+tunnel | pit >                                                 n 175  x 109..123  home {"10":175}
+--- examples
+build | chute 1 < | home 0 | t 14.8 #1 at 231,335 -> lost 0; 0:walk@344,567< 1:walk@101,358> 2:walk@104,358< 3:walk@96,358> 4:walk@368,554> 5:walk@402,535< 6:walk@371,552> 7:walk@387,543< 8:walk@374,550> 9:walk@399,536<
+build | hill left of burrow < | home 0 | t 16.2 #1 at 196,330 -> lost 3; 0:walk@344,567< 1:- 2:- 3:- 4:walk@368,554> 5:walk@402,535< 6:walk@371,552> 7:walk@387,543< 8:walk@374,550> 9:walk@383,545<
+build | hill right of burrow < | home 0 | t 15.4 #1 at 216,330 -> lost 3; 0:walk@344,567< 1:- 2:- 3:- 4:walk@368,554> 5:walk@402,535< 6:walk@371,552> 7:walk@387,543< 8:walk@374,550> 9:walk@383,545<
+build | shore, water, island < | home 0 | t 9.1 #1 at 368,400 -> lost 0; 0:walk@344,567< 1:walk@113,372> 2:walk@121,372< 3:walk@116,372> 4:walk@113,372< 5:walk@402,535< 6:walk@371,552> 7:walk@387,543< 8:walk@374,550> 9:walk@383,545<
+build | shore, water, island > | home 0 | t 8.1 #1 at 346,400 -> lost 0; 0:walk@344,567< 1:walk@407,532> 2:walk@109,372> 3:walk@109,372> 4:walk@117,372< 5:walk@403,534< 6:walk@370,552> 7:walk@388,542< 8:walk@373,550> 9:walk@384,544<
+build | shore, water, island > | home 9 | t 7.0 #1 at 319,400 -> lost 1; 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+build | shore, water, island on a stair < | home 0 | t 12.6 #2 at 408,388 -> lost 0; 0:walk@344,567< 1:walk@116,372< 2:walk@120,372< 3:walk@418,526> 4:walk@120,372< 5:walk@402,535< 6:walk@371,552> 7:walk@387,543< 8:walk@374,550> 9:walk@383,545<
+build | shore, water, island on a stair > | home 0 | t 10.9 #2 at 369,397 -> lost 0; 0:walk@344,567< 1:walk@116,372< 2:walk@337,570< 3:walk@111,372< 4:walk@118,372< 5:walk@402,535< 6:walk@371,552> 7:walk@388,543< 8:walk@374,550> 9:walk@384,545<

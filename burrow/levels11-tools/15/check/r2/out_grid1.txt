@@ -1,0 +1,1 @@
+builder 1 plays 260 {"k1":{"9":130},"k2":{"8":130}} below expected 13

@@ -1,0 +1,62 @@
+dig tap at x 136.0: done after 5.32 s, pit floor 386
+     < refused hard                      175  t 4.80..14.00 s after the Dig; y 381..386 
+     < refused heading                     6  t 0.05..0.30 s after the Dig; y 330..330 
+     < refused noWall                     11  t 0.90..1.40 s after the Dig; y 330..330 
+     > refused hard                       10  t 2.10..2.55 s after the Dig; y 351..356 
+     after < home 7                        1  t 5.32..5.32 s after the Dig; y 384..384  e.g. 0:- 1:- 2:walk@127,386< 3:walk@127,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      184  t 5.32..13.95 s after the Dig; y 386..386  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               37  t 1.55..4.75 s after the Dig; y 345..380  e.g. 0:- 1:- 2:walk@122,386> 3:walk@122,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7                8  t 3.50..3.85 s after the Dig; y 366..370  e.g. 0:- 1:- 2:walk@122,386> 3:walk@122,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 8               10  t 2.60..4.15 s after the Dig; y 357..374  e.g. 0:- 1:- 2:walk@122,386> 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9                9  t 4.90..5.30 s after the Dig; y 382..386  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 129.8: done after 5.05 s, pit floor 386
+     < refused hard                      187  t 4.55..14.00 s after the Dig; y 381..386 
+     < refused noWall                     11  t 0.65..1.15 s after the Dig; y 330..330 
+     > refused hard                       10  t 1.85..2.30 s after the Dig; y 351..356 
+     after < home 7                        1  t 5.05..5.05 s after the Dig; y 384..384  e.g. 0:- 1:- 2:walk@127,386< 3:walk@127,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      182  t 5.05..13.70 s after the Dig; y 386..386  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               37  t 1.30..4.50 s after the Dig; y 345..380  e.g. 0:- 1:- 2:walk@135,386> 3:walk@135,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7                7  t 3.25..3.55 s after the Dig; y 366..370  e.g. 0:- 1:- 2:walk@135,386> 3:walk@135,386> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 8               11  t 2.35..3.90 s after the Dig; y 357..374  e.g. 0:- 1:- 2:walk@135,386> 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9                8  t 4.65..5.00 s after the Dig; y 382..386  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 123.7: done after 4.47 s, pit floor 380
+     < refused hard                      200  t 4.30..14.00 s after the Dig; y 379..380 
+     < refused noWall                     15  t 0.35..1.05 s after the Dig; y 330..330 
+     after < home 7                        1  t 4.47..4.47 s after the Dig; y 378..378  e.g. 0:- 1:- 2:walk@115,378> 3:walk@117,378> 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      195  t 4.48..14.00 s after the Dig; y 380..380  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               35  t 1.20..4.25 s after the Dig; y 345..378  e.g. 0:- 1:- 2:walk@124,380> 3:walk@119,380< 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7               18  t 1.75..3.45 s after the Dig; y 351..369  e.g. 0:- 1:- 2:walk@124,380> 3:walk@125,380> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 8                4  t 2.30..3.50 s after the Dig; y 357..370  e.g. 0:- 1:- 2:walk@124,380> 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9                5  t 3.55..3.75 s after the Dig; y 371..373  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 117.9: done after 3.92 s, pit floor 374
+     < refused hard                      215  t 3.85..14.00 s after the Dig; y 374..374 
+     < refused noWall                     20  t 0.10..1.05 s after the Dig; y 330..330 
+     after < home 7                        1  t 3.92..3.92 s after the Dig; y 372..372  e.g. 0:- 1:- 2:walk@113,374> 3:walk@114,374< 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      200  t 4.25..13.70 s after the Dig; y 374..374  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               25  t 1.20..3.10 s after the Dig; y 345..366  e.g. 0:- 1:- 2:walk@115,374< 3:walk@112,374> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7               11  t 1.75..2.25 s after the Dig; y 351..356  e.g. 0:- 1:- 2:walk@115,374< 3:walk@112,374> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 8                3  t 2.30..2.40 s after the Dig; y 357..358  e.g. 0:- 1:- 2:walk@115,374< 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9               14  t 3.15..3.80 s after the Dig; y 366..373  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 111.7: done after 3.28 s, pit floor 367
+     < refused hard                      224  t 2.95..14.00 s after the Dig; y 364..367 
+     < refused noWall                     21  t 0.05..1.05 s after the Dig; y 330..330 
+     after < home 7                        1  t 3.28..3.28 s after the Dig; y 365..365  e.g. 0:- 1:- 2:walk@116,367> 3:walk@112,367< 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      218  t 3.28..14.00 s after the Dig; y 367..367  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               22  t 1.20..2.90 s after the Dig; y 345..363  e.g. 0:- 1:- 2:walk@106,367> 3:walk@119,367< 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7               11  t 1.75..2.25 s after the Dig; y 350..356  e.g. 0:- 1:- 2:walk@106,367> 3:walk@118,367< 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 8                2  t 2.30..2.35 s after the Dig; y 357..357  e.g. 0:- 1:- 2:walk@106,367> 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9                4  t 3.10..3.25 s after the Dig; y 365..367  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 105.9: done after 2.73 s, pit floor 361
+     < refused hard                      238  t 1.55..13.95 s after the Dig; y 349..361 
+     < refused noWall                     20  t 0.05..1.00 s after the Dig; y 330..330 
+     after < home 7                        1  t 2.73..2.73 s after the Dig; y 359..359  e.g. 0:- 1:- 2:walk@113,361< 3:walk@113,361< 4:- 5:- 6:- 7:- 8:- 9:-
+     after > home 9                      228  t 3.05..14.00 s after the Dig; y 361..361  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging < home 7               13  t 1.15..2.60 s after the Dig; y 344..360  e.g. 0:- 1:- 2:walk@107,361> 3:walk@111,361> 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7               12  t 1.70..2.25 s after the Dig; y 350..356  e.g. 0:- 1:- 2:walk@107,361> 3:walk@105,361< 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 9                2  t 2.30..2.35 s after the Dig; y 357..357  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+dig tap at x 99.8: done after 2.75 s, pit floor 358
+     < refused hard                      249  t 0.90..13.70 s after the Dig; y 338..358 
+     < refused noWall                     17  t 0.05..0.85 s after the Dig; y 330..330 
+     > refused heading                     5  t 0.05..0.25 s after the Dig; y 330..330 
+     after > home 9                      234  t 2.82..14.00 s after the Dig; y 358..358  e.g. 0:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:-
+     while digging > home 7               14  t 1.45..2.10 s after the Dig; y 344..351  e.g. 0:- 1:- 2:walk@98,358> 3:walk@108,358> 4:- 5:- 6:- 7:- 8:- 9:-

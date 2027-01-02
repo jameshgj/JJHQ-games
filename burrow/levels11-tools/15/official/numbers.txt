@@ -1,0 +1,8 @@
+a. shaft x 30 to 70, floor at 651, 321 below the lip; solid cells in it 0
+b. dt 0.0333: first lemming out at 0.60 s; deaths after it, in s: 8.10 water@378, 8.90 water@378, 10.77 water@378, 11.57 water@378, 13.40 water@378, 15.27 water@378, 16.07 water@378, 17.90 water@378, 18.73 water@378, 20.57 water@378
+b. dt 0.0167: first lemming out at 0.60 s; deaths after it, in s: 8.12 water@378, 8.90 water@378, 10.77 water@378, 11.57 water@378, 13.40 water@378, 15.28 water@378, 16.05 water@378, 17.90 water@378, 18.72 water@378, 20.55 water@378
+first stair at 319: back on the snow #1 14.3-15.3 s, #2 20.8-21.5 s, #3 21.6-22.2 s; longest fall survived 146
+first stair at 345: back on the snow #1 16.5-17.4 s, #2 22.2-22.9 s, #3 23.6-24.3 s; longest fall survived 136
+first stair at 376: back on the snow #1 19.0-20.0 s, #2 24.9-25.6 s, #3 26.1-26.8 s; longest fall survived 127
+lemming 0 on the shore from 5.38 to 8.05 s after it came out: 2.68 s for the first Build
+second Build taken from lemming 0: 23.8-25.1 s (x 343 to 314), 38.4-39.7 s (x 343 to 314), 53.0-54.3 s (x 343 to 314), 67.6-68.9 s (x 343 to 314)
