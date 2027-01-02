@@ -15,11 +15,11 @@ PAIRS = [('Lid A and the top surface (x 0-130, y 285-345)', (0, 285, 130, 345)),
          ('Lid 3 and the floor beside it (x 130-290, y 415-460)', (130, 415, 290, 460)), ('The floors of the two bottom rooms and the wall between (x 95-330, y 650-715)', (95, 650, 330, 715))]
 rows = [(cap, cut(ph[0], b), cut(ph[1], b)) for cap, b in PAIRS]
 W = max(20 + 4 * 410, 60 + 2 * max(r[1].width for r in rows))
-y1 = 112; y2 = y1 + max(H, sk.height) + 30
+y1 = 138; y2 = y1 + max(H, sk.height) + 30
 total = y2 + sum(r[1].height + 60 for r in rows) + 10
 img = Image.new('RGB', (W, total), BG); d = ImageDraw.Draw(img)
 text(d, 20, 16, 'Blue Ice (Level 12): two versions of the picture', W - 40, 28, 'Bold')
-text(d, 20, 58, "S: the render tool unchanged. D (in the level folder): the same camera and light, with the one option --blue, which leaves out the pale rim where ice meets the open.", W - 40, 15)
+text(d, 20, 58, "S: the render tool unchanged. D (in the level folder): the same camera and light, with the one option --blue, which leaves out the pale rim on the cut face of the ice.", W - 40, 15)
 for i, (im, cap) in enumerate(((ph[0], 'S at phone size'), (ph[1], 'D at phone size'), (sk, "The level's sketch"), (own, "Small preview, the tool's own camera: shows level y 200 to 740 only"))):
     x = 20 + i * 410; assert text_height(d, cap, 390, 14, 'Bold') <= 38; text(d, x, y1 - 38, cap, 390, 14, 'Bold'); img.paste(im, (x, y1 + 4))
 y = y2

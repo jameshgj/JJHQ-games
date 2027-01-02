@@ -1,0 +1,76 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 12",
+    "name": "Blue Ice",
+    "title": "Critter Escape: Blue Ice",
+    "label": "Blue Ice: a cutaway of snow over soil with small lemmings",
+    "start": "Blue ice will not be dug. Look where the snow leads. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": " Blue is ice. Dig and tunnel only where the snow shows white.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 0,
+    "dig": 2,
+    "tunnel": 4,
+    "slant": 2,
+    "climb": 0,
+    "glide": 0,
+    "build": 0
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.2,
+    "x": 24,
+    "y": 300,
+    "dir": 1
+  },
+  "door": {
+    "x": 244,
+    "y": 690
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 648,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 24,
+    "y": 300,
+    "flip": false
+  },
+  "wayIn": {
+    "x": 246.8,
+    "y": 682.6,
+    "s": 0.62
+  },
+  "doorPicture": {
+    "x": 196.01860465116278,
+    "y": 639.4046511627906,
+    "w": 96.0,
+    "h": 95.55348837209301,
+    "tw": 215,
+    "th": 214,
+    "src": "door.webp"
+  },
+  "doorway": {
+    "x0": 240.7,
+    "x1": 253.7,
+    "sill": 683.4,
+    "arch": 667.8,
+    "cx": 243.9,
+    "r": 9.8
+  }
+}
