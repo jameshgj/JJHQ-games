@@ -1,0 +1,76 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 18",
+    "name": "Both Sides",
+    "title": "Critter Escape: Both Sides",
+    "label": "Both Sides: a cutaway of snow over soil with small lemmings",
+    "start": "A long drop on both sides, and the door far below. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "No one can be on both sides of the wall. Send one down each drop.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 3,
+    "dig": 0,
+    "tunnel": 1,
+    "slant": 0,
+    "climb": 0,
+    "glide": 2,
+    "build": 1
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 240,
+    "y": 330,
+    "dir": 1
+  },
+  "door": {
+    "x": 438,
+    "y": 610
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 568,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 240,
+    "y": 330,
+    "flip": false
+  },
+  "wayIn": {
+    "x": 436.8,
+    "y": 599.0,
+    "s": 0.62
+  },
+  "doorPicture": {
+    "x": 384.0,
+    "y": 555.906976744186,
+    "w": 96.0,
+    "h": 95.55348837209301,
+    "tw": 215,
+    "th": 214,
+    "src": "door.webp"
+  },
+  "doorway": {
+    "x0": 430.6,
+    "x1": 443.7,
+    "sill": 599.8,
+    "arch": 584.2,
+    "cx": 433.9,
+    "r": 9.8
+  }
+}

@@ -1,0 +1,49 @@
+diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
+index 7cf2401..41bc51d 100644
+--- a/burrow/game/tools/render_level.py
++++ b/burrow/game/tools/render_level.py
+@@ -36,2 +36,4 @@ ap.add_argument("--mesh", type=float, default=1.0, help="spacing of the slab mes
+ ap.add_argument("--camy", type=float); ap.add_argument("--no-check", action="store_true")
++ap.add_argument("--deep-at", help="X0,X1[,X0,X1...] with --deep: the deadly drops are the open columns between these level x's, and no others. For a drop that ends on a slope: there only some of its columns are longer than 200 units, and the dark would begin at an upright edge in the open; and where a slit nobody falls down is long enough to be taken for one")
++ap.add_argument("--no-sun", help="X0,Y0,X1,Y1 with --shade: the sun stays out of this box of the open too (level units), where the lit strip of a floor would hide a low step that matters")
+ ap.add_argument("--check-only", action="store_true", help="measure the alignment without the beauty render")
+@@ -41,2 +43,3 @@ ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts o
+ ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
++ap.add_argument("--deep-side", type=float, default=0.0, help="with --deep, for a drop that a ledge with a low roof and a cave at its foot open into: all of the drop is as dark as it is deep below its own top, also under a roof that juts out over the lip, and into a cave that opens off it the dark fades out over this many level units (80), instead of ending within 14 in an upright edge like the corner of a wall; 0 leaves it")
+ ap.add_argument("--deep-by", type=float, default=0.0, help="with --deep: the drop is as dark as it gets this many level units below its top, instead of 41 short of its whole length, for a drop whose lower half lies in earth: there the snow above stays pale, and the drop looks like two things (175, the fall that kills); 0 leaves it")
+@@ -207,2 +210,6 @@ if A.deep:
+         for j0, j1 in zip(np.where(_step == 1)[0], np.where(_step == -1)[0]):
++            if A.deep_at:                               # --deep-at: told, not found
++                x_ = [float(v) for v in A.deep_at.split(",")]
++                if (j1 - j0) * 0.5 > 100.0 and any(a_ <= i * 0.5 < b_ for a_, b_ in zip(x_[::2], x_[1::2])): _q[j0:j1, i] = True; _runs.append((i, j0, j1))
++                continue
+             if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
+@@ -213,2 +220,14 @@ if A.deep:
+     for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, A.deep_by or _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
++    _drop = _q; _out = np.zeros((GH, GW), np.float32)
++    if A.deep_side > 0:                                 # --deep-side: one depth for the whole drop, also under a roof that juts out over its lip, and a long, even way out of it
++        from skimage.graph import MCP_Geometric
++        _room, _ = label(_cave); _joined = np.zeros_like(_q)
++        for k_ in range(1, _n + 1):
++            _mine = _shaft == k_; _top = float(np.median(np.argmax(_mine[:, _mine.any(0)], axis=0)))      # the row of its top: the median of its columns
++            _here = _room == _room[_mine][0]; _edge = _mine & binary_dilation(_here & ~_mine, iterations=1)
++            _way = MCP_Geometric(np.where(_here, 1.0, -1.0)).find_costs(np.argwhere(_edge))[0] * 0.5 if _edge.any() else np.full(_q.shape, np.inf)      # level units to the drop, through the open only
++            _way = smooth(0.0, A.deep_side, np.where(_mine, 0.0, np.where(_here, _way, np.inf)))
++            _lit = 1.0 - 0.94 * smooth(30.0, A.deep_by or _whole[k_] - 41.0, (np.arange(GH)[:, None] - _top) * 0.5)      # how much light comes back at each depth of the drop; going out, it grows as the eye sees it, not as the colour is mixed
++            _out = np.where(_here, np.maximum(_out, (1.0 - (_lit ** (1 / 2.4) * (1 - _way) + _way) ** 2.4) / 0.94), _out).astype(np.float32); _joined |= _here
++            print("deep: out into the caves beside it over %.0f units; its top at y %.1f" % (A.deep_side, _top * 0.5))
+     if _q.any():                                        # sideways: the wobbly edges, walls and floor take the value of the nearest cell of the drop
+@@ -217,2 +236,6 @@ if A.deep:
+         DEEP = np.clip(gaussian_filter(DEEP, 6.0), 0, 1).astype(np.float32)        # 3 units, so that no column streaks show
++    DEEP_SUN = DEEP                                     # where the sun is kept off the floor: in the drop itself
++    if A.deep_side > 0 and _q.any():
++        _far = distance_transform_edt(~_joined) * 0.5
++        DEEP = np.clip(gaussian_filter((nearest_fill(_out, _joined) * (1 - smooth(8.0, 14.0, _far))).astype(np.float32), 6.0), 0, 1).astype(np.float32)
+     _cols = np.where(_q.any(0))[0]
+@@ -748,4 +771,5 @@ if A.shade > 0:
+     del rj, ri, gj, gi
+-    if A.deep and not A.deep_floor: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
++    if A.deep and not A.deep_floor: landed &= DEEP_SUN <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
+     if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short
++    if A.no_sun: x0_, y0_, x1_, y1_ = [int(float(v) * 2) for v in A.no_sun.split(",")]; landed[y0_:y1_, x0_:x1_] = False
+     patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there
