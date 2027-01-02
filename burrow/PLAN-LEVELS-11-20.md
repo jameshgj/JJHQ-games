@@ -440,3 +440,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   pit can only go that way, nobody is hurt by trying, and the band is then seen walking out. For a later pass: open
   the mouth of the hollow in the ground (it then needs its proof and its picture again). Seven pictures of ten are in
   (11 to 17).
+- 1 Jan, 21:11: THE PICTURE OF LEVEL 19 is in (X19, READY at 20:49 after four and a half hours). The lead looked at its
+  D at phone size and took it: the deadly cleft is dark, its dark fades into the cave beside it with no upright edge,
+  and the slope at its foot, where the scout walks and builds, keeps its snow and sun; bedrock with clean cracks; the
+  door in its niche. Three new options, all off by default, applied to the tool on `studio` (it parses; the chat has
+  rendered small windows with the merged tool, to the pixel as before): `--cleft`, `--lined-snow`, `--no-sun`. The
+  standard picture S is kept beside it (two fresh viewers put it last: they took the dark's upright edge for a wall).
+  Its chat also shows Level 14's "curtain" cured by `--cleft 120` in a small preview: one render of 30 minutes, FOR A
+  LATER PASS, not this release. Fit 2.12 units at worst; ten home in 108.6 s. Eight pictures of ten are in.
