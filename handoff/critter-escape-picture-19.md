@@ -27,7 +27,7 @@ In `burrow/game/levels/long-winter/` on this branch (the ground and every other 
 |---|---|---|
 | `start.jpg` | 1075 by 2329, progressive JPEG, quality 78: the highest that fits (79 is 400,824 bytes) | 392,636 bytes |
 | `door.webp` | 430 by 214: the door ajar and open | 13,422 bytes |
-| `level.json` | `wayIn`, `doorPicture`, `doorway` added by the tool; nothing else differs, no number set by hand | 1,402 bytes |
+| `level.json` | `wayIn`, `doorPicture`, `doorway` added by the tool; nothing else differs, no number set by hand | 1,393 bytes |
 
 - Options: `--width 1075 --tiles --no-check --shade 32 --lining 2 --deep --pit --cleft 120 --lined-snow --no-sun 209,597,229,624 --mesh 0.7`. S: `--camy 199.7 --shade 32 --lining 2 --deep --pit`.
 - Render time on two cores: 1,302 s the picture, 50 s and 49 s the door, **1,569 s in all** (26 minutes). S: 1,847 s, with other work beside it.
