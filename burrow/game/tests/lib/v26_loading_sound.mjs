@@ -736,7 +736,8 @@ export function register(T) {
   });
   scenario26('SN2h', 'dig-down', async () => {
     const p = await game('SN2', 'dig-down'); if (!p) return;
-    await C.until(p, 'G.stuck', 150, 0.1);
+    await p.evaluate(() => { const G = window.__demo; for (const k in G.counts) G.counts[k] = 0; });     // S1 (2.8): the card waits while a job can be given
+    await C.until(p, 'G.card?.kind === "stuck"', 150, 0.1);
     for (let i = 0; i < 10; i++) await C.step(p, 0.1);
     const rec = await recording(p);
     match(rec, 'stuck', firstOf(rec, (s) => s.cardUp === 'stuck'), "Dig Down left alone: 'stuck' once, with the stuck card", {id: false});

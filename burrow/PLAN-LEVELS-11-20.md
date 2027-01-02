@@ -365,3 +365,18 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   Build on the slope going down brings ten home, everywhere else it is refused and kept; fuzz 0 failed on four seeds.
   Ten home in 75.4 s here. Known and accepted: the Tunnel has one pass (the right scout walks by the plug once, then
   goes home; the spare Guard can hold him there). To make it harder some day: Guard 2, the ground stays.
+- 1 Jan, 18:09: STEP H, THE STUCK CARD, is in (a Sonnet helper in the lead's chat; `engine/view.js`, the new
+  `engine/whatif.js`, `TAPS.md` S1, S3, G4, G5, and the tests; the rules are untouched). Before the pass mark the card
+  "No way on from here." comes only when the game is stuck AND nothing in the tray could be given for five seconds;
+  while a job could still be given there is no card (starting again is on the bar, as ever). Once the pass mark is
+  reached the card always comes when the game is stuck, with "Finish here", and says "Nobody is getting anywhere."
+  while a job still could be given. A guard is spoken of, ringed and marked bright only where a what-if on a copy of
+  the game (that guard sent walking, no more taps, 120 s or the level's end) loses nobody; the game never refuses the
+  player's move. The what-if costs 3 to 12 ms. `tests/retest.sh` on a pack of the ten old levels, 11 of 11 steps passed
+  on one pack (checksum 3162e48b9def): rules 788, what-if 18 of 18, packed from disk and over http, scenarios 1478 of
+  1478 at 390x844 with home and 1272 of 1272 at 360x640, real clock 39 of 39, wins by real touches 21 of 21 at each
+  size, random play 30 of 30 clean, Safari engine 82 and 0 failed. The lead read the code and the rules text and
+  checked that no game file changed after the pack was made. Evidence: `burrow/playtests/2027-01-01-stuck-card/`.
+  List F5 of the full test now also runs `rules_fair` and `whatif`. Not done: the ten new levels (the full test), a
+  real phone. An early page test of the ten new levels on flat pictures is running on the lead's machine
+  (`out/smoke20`): pack of twenty and `check_packed` passed at 18:08.

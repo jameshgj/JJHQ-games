@@ -11,6 +11,10 @@ export async function when(p, cond, max = 120, what = cond, inc = 0.1) {
   if (r === null) throw new Gone('waited for ' + what + ' and it never came (' + brief(await C.snap(p)) + ')');
   return r;
 }
+// S1 (2.8): the stuck card waits until nothing in the tray can be given. A test that wants the card on a level left alone
+// empties the tray through the game state (only with ?qa=1), and then waits for the card itself, not for G.stuck
+export const emptyTray = (p) => p.evaluate(() => { const G = window.__demo; for (const k in G.counts) G.counts[k] = 0; G.job = null; });
+export const stuckUp = (p, max = 120) => when(p, 'G.card?.kind === "stuck"', max, 'the stuck card', 0.5);
 export const lem = async (p, id) => (await C.snap(p)).lems.find((b) => b.id === id);
 
 // do something, and say what came of it
@@ -134,13 +138,16 @@ export const nine = (p) => solve(p, 'soft-landing', {only: ['g0', 'g1', 'g2', 'g
 // two: the other is penned behind it. The pass mark is reached and the game is stuck, so the stuck card has "Finish here"
 // (S1, S3). It stops at the eighth arrival (home or in the doorway), not at the count of eight, so that it does not hang on
 // how long anybody waves at the door: by the time eight are counted home the ninth may already be going in (TAPS 2.7, E1).
-export async function stuckPassed(p) {
-  await solve(p, 'stand-guard', {stop: 'G.home + G.lems.filter((b) => b.alive && b.state === "exit").length >= 8'});
+// As the solution goes, the first guard has been sent walking by then, and the Tunnel left over could still be given to a walker
+// (S1, 1c: "Nobody is getting anywhere."). With `held` it is left standing by the water; `at` takes the second guard's moment
+// earlier than the eighth arrival (7: the pass mark is then not reached).
+export async function stuckPassed(p, {held = false, at = 8} = {}) {
+  await solve(p, 'stand-guard', {releases: !held, stop: 'G.home + G.lems.filter((b) => b.alive && b.state === "exit").length >= ' + at});
   const S = await C.snap(p), door = C.LEVEL['stand-guard'].door;
   const w = S.lems.filter((b) => b.state === 'walk').sort((a, b) => Math.hypot(a.x - door.x, (a.y - door.y) * 3) - Math.hypot(b.x - door.x, (b.y - door.y) * 3));
   if (S.over || w.length < 2) throw new Gone('wanted two walkers left with eight home or in the doorway (' + brief(S) + ', ' + w.length + ' walking)');
   if (!(await giveJob(p, 'guard', w[0].id))) throw new Gone('the second guard was not taken (' + brief(await C.snap(p)) + ')');
-  await when(p, 'G.stuck && G.home === 8', 90, 'passed and stuck', 0.25);
+  await when(p, 'G.stuck && G.home === ' + at, 90, 'stuck with ' + at + ' home', 0.25);
   await C.step(p, 0.3);
 }
 // First Snow: the Slant of the owner's boxed-in game, which ends on ice

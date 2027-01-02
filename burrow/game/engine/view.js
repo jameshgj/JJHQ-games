@@ -5,6 +5,7 @@ import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS, tip} from './rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
 import {Sound} from './sound.js';
 import {LEVELS} from './levels.js';
+import {couldGive, safeToRelease} from './whatif.js';
 
 const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // one sprite frame in level units and in sheet pixels
 // C2: a sheet of five rows has three more cells. A coat whose sheet is still the four-row one shows these in their place
@@ -45,6 +46,9 @@ const BRIGHT_S = 3;                        // G5: a new guard's mark is bright f
 const MARK_W = 36, MARK_H = 22, HEAD = 36;        // G5: the mark's size on screen at zoom 1 (wider if its words need it), and how far above the feet it ends (level units; a head is 30 up)
 const MARK_TEXT = 19.5, MARK_END = 5;      // G5: where "×2" starts in the mark, and the room kept after it
 const CHIP_S = 0.55;                       // X1
+// S1: whether a job in the tray could be given is asked this often (game time), and the answer must have been no for this long
+const ASK_S = 0.2, NONE_S = 5;
+const WHATIF_S = 1;                        // S1, G4, G5: a guard's what-if is run no more often than this (page time)
 // E2: a leaving: up to the threshold, the jump for joy, the wave, turn, in. The rules count it home at EXIT_TIME; the last TAIL of it is
 // drawn after that, so that it takes about 1.4 seconds
 const TAIL = 0.25, UP_S = 0.12, JUMP_END = 0.6, TURN_AT = 0.98, IN_AT = 1.05, JUMP_HIGH = 14;
@@ -511,8 +515,8 @@ export function startGame(levelName, opts = {}) {
     },
     released: ({lem, fell}) => { if (!fell) sfx('guard_walk', lem); if (fell && G.chosen?.id === lem.id) unchoose(); },
     passed: () => { if (!G.auto) say(Word(level.need) + ' are home. Bring the rest in.'); },          // S2
-    guardsOnly: () => say(SAY.guardsOnly),
-    stuck: () => {},                                        // the card follows G.stuck: see cardKind
+    guardsOnly: () => { if (anySafeGuard()) say(SAY.guardsOnly); },
+    stuck: () => {},                                        // the card follows G.stuck and the tray: see cardKind and askTray
     over: ({won}) => {
       G.doorHold = Math.min(G.doorHold, 0.15);
       G.job = null; G.chosen = null; G.tap = null; ask = null;
@@ -554,7 +558,7 @@ export function startGame(levelName, opts = {}) {
     hctx.clearRect(0, 0, holes.width, holes.height);
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
-    line = ''; lineAt = 0;
+    line = ''; lineAt = 0; noneSince = null; askedAt = -Infinity; verdicts.clear();
     Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], leaveStage: {}, closeUp: null, coats: [], fallback: [], endRow: [], chips: 0, line: null}, bursts: [], parting: []});
     homeShown = 0;
     Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
@@ -606,11 +610,12 @@ export function startGame(levelName, opts = {}) {
     line = t; lineAt = G.clock;
     saying = true; rules.say(G, t ? t : lineNow()); saying = false;
   }
-  // W1: what the line holds now. Words go after LINE_S seconds of watching; G4's stays while only guards are left
+  // W1: what the line holds now. Words go after LINE_S seconds of watching; G4's stays while only guards are left and one is safe
   function lineNow() {
     if (line && G.clock - lineAt >= LINE_S - 1e-6) line = '';
-    if (line === SAY.guardsOnly && !G.guardsOnly) line = '';
-    return line || (G.guardsOnly && !G.over ? SAY.guardsOnly : '');
+    const home = G.guardsOnly && !G.over && anySafeGuard();       // G4: asked for only where the walk it asks for loses nobody
+    if (line === SAY.guardsOnly && !home) line = '';
+    return line || (home ? SAY.guardsOnly : '');
   }
   function ageLine() { const t = lineNow(); if (t !== G.say) { G.say = t; hud(); } }
   // J1: a job's description, the first time it is taken in hand in a visit; after that nothing, and words about another job go
@@ -624,9 +629,32 @@ export function startGame(levelName, opts = {}) {
     return ok;
   }
 
+  // ---------------------------------------------------------------- is there a way on? (S1, G4, G5: engine/whatif.js)
+
+  // S1: since when, by the game's clock, nothing in the tray could be given; null while something could. Asked from a little before
+  // the game can be called stuck, so that when it is, the answer for the whole of the last five seconds is known
+  let noneSince = null, askedAt = -Infinity;
+  function askTray() {
+    const quiet = G.time - Math.max(G.newAt, G.busyAt, G.homeAt);
+    if (G.over || G.auto || (!G.stuck && (G.spawned < level.total || quiet < rules.STUCK_AFTER - NONE_S - 1))) { noneSince = null; askedAt = -Infinity; return; }
+    if (G.time - askedAt < ASK_S - 1e-6) return;
+    askedAt = G.time;
+    if (couldGive(G)) noneSince = null; else noneSince ??= G.time;
+  }
+  const nothingToGive = () => noneSince !== null && G.time - noneSince >= NONE_S - 1e-6;
+
+  // Would sending this guard walking lose nobody? Asked only while the game is stuck, hopeless or down to its guards
+  const verdicts = new Map();
+  function safeGuard(b) {
+    let v = verdicts.get(b.id);
+    if (!v || fx - v.at >= WHATIF_S - 1e-6) verdicts.set(b.id, v = {ok: safeToRelease(G, b.id), at: fx});
+    return v.ok;
+  }
+  const anySafeGuard = () => G.lems.some((b) => b.alive && b.state === 'guard' && safeGuard(b));       // one is enough to speak of
+
   // ---------------------------------------------------------------- cards
 
-  const cardKind = () => modal ?? (G.over ? (G.parting.length ? null : 'end') : G.auto ? 'watching' : G.hopeless ? 'hopeless' : G.stuck ? 'stuck' : null);       // S5 before S1
+  const cardKind = () => modal ?? (G.over ? (G.parting.length ? null : 'end') : G.auto ? 'watching' : G.hopeless ? 'hopeless' : G.stuck && (G.passed || nothingToGive()) ? 'stuck' : null);       // S5 before S1
   const lowCard = (kind) => kind === 'stuck' || kind === 'hopeless' || kind === 'watching';        // those that lie above the job bar
   // A6: "Level N", from the level's own kicker
   const levelNo = () => /Level \d+/.exec(level.text.kicker ?? '')?.[0] ?? 'Level ' + (names.indexOf(wanted) + 1);
@@ -639,8 +667,13 @@ export function startGame(levelName, opts = {}) {
         a: failed ? 'Try again' : coming ? 'Loading\u2026' : 'Play', off: coming};
     }
     if (kind === 'hopeless') return {text: '<p class="big">' + esc(G.hopelessReason) + '</p>', a: 'Start again'};
-    // S1: while only guards are left the card says G4's words in place of its own (and sync() hides the line, so they are not said twice)
-    if (kind === 'stuck') return {text: G.guardsOnly ? '<p class="big">' + SAY.guardsOnly + '</p>' : '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again'};
+    if (kind === 'stuck') {
+      // S1: a guard is spoken of only where sending one walking loses nobody. While only guards are left the card then says G4's
+      // words in place of its own (and sync() hides the line, so they are not said twice)
+      // Once the pass mark is reached the card comes whether or not a job could be given (it holds "Finish here"), and says which
+      const safe = anySafeGuard(), g4 = safe && G.guardsOnly, head = nothingToGive() ? 'No way on from here.' : 'Nobody is getting anywhere.';
+      return {g4, text: g4 ? '<p class="big">' + SAY.guardsOnly + '</p>' : '<p class="big">' + head + '</p>' + (safe ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again'};
+    }
     if (kind === 'leave') return {text: '<h2>Leave this game?</h2>', a: 'Leave', b: 'Keep playing'};
     if (kind === 'watching') return {text: '<p>Watching. Tap Play to try it yourself.</p>', a: 'Play'};
     if (kind === 'watched') return {text: '<h2>That is one way.</h2>', a: 'Play', b: 'Watch again'};
@@ -672,7 +705,7 @@ export function startGame(levelName, opts = {}) {
       UI.cardA.textContent = words.a; UI.cardA.classList.toggle('off', !!words.off); UI.cardA.setAttribute('aria-disabled', String(!!words.off));       /* LD3, P1: "Loading…" still flashes when tapped, so it is not disabled */ UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
-    UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || (kind === 'stuck' && G.guardsOnly) ? 'hidden' : '';       // the card has the words
+    UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || words?.g4 ? 'hidden' : '';       // the card has the words
     // the hint line sits above whatever lies along the bottom
     UI.talk.style.bottom = lowCard(kind) ? (stage.clientHeight - UI.card.offsetTop + 6) + 'px' : '';
   }
@@ -827,6 +860,7 @@ export function startGame(levelName, opts = {}) {
     const rate = G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed;
     const n = G.auto ? 1 : Math.max(1, Math.ceil(rate)), game = dt * rate / n, before = G.time;
     for (let i = 0; i < n && !G.over; i++) { stepping = true; rules.step(G, game); stepping = false; moveEffects(game); hearStep(); }
+    askTray();
     if (Math.floor(G.time * 2) !== Math.floor(before * 2)) hud();
   }
 
@@ -1033,7 +1067,8 @@ export function startGame(levelName, opts = {}) {
       ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 2.8; shape();
       G.drawn.arrow = b.id;
     }
-    const bright = chosen || G.guardsOnly || G.stuck || G.hopeless || G.clock - (b.guardAt ?? G.clock) < BRIGHT_S - 1e-6;
+    // G5: stuck, hopeless or down to the guards, it calls for a tap only if this guard's walk loses nobody
+    const bright = chosen || ((G.guardsOnly || G.stuck || G.hopeless) && safeGuard(b)) || G.clock - (b.guardAt ?? G.clock) < BRIGHT_S - 1e-6;
     // on screen a steady size, a little bigger when zoomed in
     const grow = Math.min(1.35, Math.max(1, Math.sqrt(z / dpr / Math.max(fit / dpr, 0.01)))), h = MARK_H * grow;
     // the badge is as wide as its words need in whatever font the phone uses, with room left inside its round end
@@ -1338,7 +1373,7 @@ export function startGame(levelName, opts = {}) {
     if (b.state === 'exit') return;
     const y = yy - 0.5;
     if (G.chosen?.id === b.id) { ring(b.x, y, 13, 'rgba(20,16,12,.7)', 3); ring(b.x, y, 13, '#F4C152', 1.6); }
-    if (G.guardsOnly && b.state === 'guard') { const u = still.matches ? 0.5 : (fx * 1.1) % 1; ring(b.x, y, 13, '#F4C152', 1.6); ring(b.x, y, 13 + 10 * u, 'rgba(244,193,82,' + (1 - u).toFixed(2) + ')', 1.4); }
+    if (G.guardsOnly && b.state === 'guard' && safeGuard(b)) { const u = still.matches ? 0.5 : (fx * 1.1) % 1; ring(b.x, y, 13, '#F4C152', 1.6); ring(b.x, y, 13 + 10 * u, 'rgba(244,193,82,' + (1 - u).toFixed(2) + ')', 1.4); }
     if (G.flash?.id === b.id && fx - G.flash.at < 0.8) { const u = (fx - G.flash.at) / 0.8; ring(b.x, y, 13 + 7 * u, 'rgba(255,255,255,' + (1 - u).toFixed(2) + ')', 2.4); ring(b.x, y, 13, 'rgba(244,193,82,' + (1 - u).toFixed(2) + ')', 1.8); }
     if (no >= 0) { ring(b.x, y, 13, 'rgba(20,16,12,.6)', 3.2); ring(b.x, y, 13, '#ff5a4e', 1.9); }
   }

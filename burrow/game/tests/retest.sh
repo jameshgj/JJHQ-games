@@ -36,6 +36,7 @@ step() {                                          # step <name> <command...>
 
 say "retest of $B ($SUM), $N levels"
 step rules_fair    node tests/rules_fair.mjs
+step whatif        node tests/whatif.mjs
 step packed_disk   node tests/check_packed.mjs "$B"
 step packed_http   node tests/check_packed.mjs "$B" --http
 step sc390_home    node tests/scenarios.mjs --build "$B" --size 390x844 --home --with26 --json "$OUT/sc390_home.json"

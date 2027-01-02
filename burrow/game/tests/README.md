@@ -71,7 +71,7 @@ The full run of a finished build, split into eight lists for eight machines, is 
 
 ## Order of work for a build that goes to James (command centre rule 11)
 
-1. `node tests/rules_fair.mjs` and `node tests/fuzz_rules.mjs` (rules alone, thousands of messy games in seconds).
+1. `node tests/rules_fair.mjs` and `node tests/fuzz_rules.mjs` (rules alone, thousands of messy games in seconds); `node tests/whatif.mjs` (engine/whatif.js, the stuck card's two questions, TAPS S1).
 2. `node tests/sim.mjs <level>` and `node tests/solve.mjs <level> report` for every level (all home; a late player still passes).
 3. Pack, then `check_packed`.
 4. `scenarios.mjs` at 390x844 and 360x640, then `messy_taps.mjs` (written from TAPS.md by a helper that did not write the page).

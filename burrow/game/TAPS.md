@@ -72,14 +72,18 @@ must do and a test must check. If the page and this file disagree, this file is 
   and no more than 12 pixels further from the touch than the nearest lemming of all, the tap releases it,
   even with a walker standing on top of it.
 - G3. A guard whose ground is dug away falls and walks on (the rules do this; the page draws it).
-- G4. When only guards are left out (`G.guardsOnly`), the line says
-  "Only your guard is left. Tap it twice to send it home." and stays while that is so, and the guards' rings pulse.
-- G5 (2.4). The guard's mark. James: "some sort of visual needs to make it clear that double tap stops the critter doing
+- G4 (2.8). When only guards are left out (`G.guardsOnly`) and one of them is safe to send walking (S1's what-if), the line
+  says "Only your guard is left. Tap it twice to send it home." and stays while that is so, and the rings of the guards that
+  are safe pulse. Where none is safe the line does not say it and no ring pulses. (Until 2.8 the line said it, and every guard's
+  ring pulsed, whatever sending the guard walking would do.)
+- G5 (2.8). The guard's mark. James: "some sort of visual needs to make it clear that double tap stops the critter doing
   his job, like guard, unguard." Every standing guard carries a small mark just above its head, drawn by the page: a
   tapping fingertip with "×2" beside it, on a dark round badge like the top bar's. It is faint (about a third as strong)
   in ordinary play, and bright with a slow pulse whenever the player may need it: for the first 3 seconds after a
-  lemming becomes a guard, while that guard is chosen (G1), while only guards are left (G4), and while the game is
-  stuck or hopeless (S1, S5). While a guard is chosen, a short arrow at its feet shows which way it will walk. The mark
+  lemming becomes a guard, while that guard is chosen (G1), and, only for a guard that is safe to send walking (S1's
+  what-if), while only guards are left (G4) and while the game is stuck or hopeless (S1, S5). (Until 2.8 every guard's mark
+  was bright then, safe or not.) A tap on a guard chooses it and a second tap sends it walking whatever the what-if says: the
+  game never refuses the player's move, it only stops recommending a bad one. While a guard is chosen, a short arrow at its feet shows which way it will walk. The mark
   never covers the guard's face, and it is part of the guard for taps: a tap on the mark is a tap on the guard.
 - G6 (2.4, found by the tester's random play on the finished build). A guard stands where it can be seen and tapped. A
   Guard is refused, and not spent, for a lemming within 24 units of the level's left or right side, and so always for one
@@ -89,13 +93,30 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Stuck, passed, over
 
-- S1. Stuck (`G.stuck`): a card appears just above the job bar. It says "No way on from here." and has one
-  button, "Start again" (2.5: no "Show me", see A2). If any guard is standing it adds
-  "Or tap a guard twice to send it walking." Once the pass mark is reached it has a second button, "Finish here" (S3).
-  The card never blocks taps on the level, and it goes as soon as the game is no longer stuck.
-  (2.5) While only guards are left out (G4), the card does not say the same thing twice: in place of its own words it says G4's
-  ("Only your guard is left. Tap it twice to send it home."), and the line is hidden while the card is up.
-
+- S1 (2.8). The stuck card. NOTHING CAN BE GIVEN means: for every job with a number above zero and every lemming that is out,
+  the rules' own answer to "could it take this job where it is now" has been no for the whole of the last 5 seconds of game
+  time (the page asks five times a second).
+  (1a) The pass mark not reached, the game stuck (`G.stuck`) and nothing can be given: the card comes. It says "No way on
+  from here."
+  (1b) The pass mark not reached, the game stuck and a job could still be given: no card. The player is thinking, and
+  starting again is on the pause bar, as ever.
+  (1c) The pass mark reached (`G.passed`) and the game stuck: the card ALWAYS comes, as soon as the game is stuck (20 seconds
+  of game time with no progress), whether or not a job could still be given, so that the level can always be ended (S3). It
+  says "No way on from here." if nothing can be given, and "Nobody is getting anywhere." if a job still could be.
+  The card appears just above the job bar and has the button "Start again" (2.5: no "Show me", see A2). In each of 1a and 1c,
+  if a guard is standing that is safe to send walking it adds "Or tap a guard twice to send it walking." SAFE: the page asks a what-if, a
+  copy of the game with that guard sent walking and no more taps, run to the level's end or for 120 seconds of game time,
+  whichever comes first; it is safe if nobody who is alive now is lost in that run. With several guards one safe guard is
+  enough for the sentence. The what-if never touches the game being played, and is asked at most once a second for each
+  guard, only while the game is stuck, hopeless or down to its guards. Once the pass mark is reached the card has a second
+  button, "Finish here" (S3). The card never blocks taps on the level, and it goes as soon as the game is no longer stuck or,
+  before the pass mark, a job can be given again. The too-many-lost card (S5) comes whatever is in the tray.
+  (2.5) While only guards are left out (G4) and one is safe, the card does not say the same thing twice: in place of its own
+  words it says G4's ("Only your guard is left. Tap it twice to send it home."), and the line is hidden while the card is up.
+  Where none is safe the card says its own words (1a or 1c) and nothing about guards.
+  (Until 2.8 the card came whenever the game was stuck, whatever was left in the tray, and spoke of the guard whenever one
+  stood. Level 11's check of 1 Jan: with a Guard holding the band back from a deadly drop and the player thinking, it said
+  there was no way on, while a job in the tray won the level, and to send the guard walking, which lost nine.)
 - S2 (2.4). Pass mark reached (`G.passed`): the home counter shows it is passed and the line says once
   "Eight are home. Bring the rest in." (with the level's own number). There is no Finish button in play. The pass
   mark is on screen for the whole level, before and after it is reached.
@@ -104,7 +125,8 @@ must do and a test must check. If the page and this file disagree, this file is 
   finish when you've, like, killed your last lemming or sent the last one home." The one other way is "Finish here" on
   the stuck card, which shows only once the pass mark is reached and ends the level with the result so far. `#finish` is
   that button and exists nowhere else.
-
+  (2.8) Once the pass mark is reached the stuck card comes whenever the game is stuck, whatever is left in the tray (S1, 1c):
+  eight home, two stranded and a job to spare never leaves a level that cannot be ended.
 - S4. Level over: the end card. All home: "All ten home!" Passed with some lost or left behind:
   "9 of 10 home." (its numbers). Lost: the rules' reason (`G.endReason`) and nothing else: no hint (W2).
   Buttons: "Next level" when passed and there is a next level, and "Play again". (2.5: no "Show me".)
@@ -393,6 +415,10 @@ moments), he said: "Get it all done". All four are in.
 
 ## Changes
 
+- 2.8, the stuck card (1 Jan 2027). Before the pass mark the card waits until nothing in the tray could be given; after it
+  the card comes as before, and says "Nobody is getting anywhere." while a job could still be given (S1). The guard is spoken of,
+  ringed and marked bright only where sending it walking loses nobody (S1, G4, G5). James, 30 Dec: "too many tooltips [...]
+  just let people figure it out." `engine/whatif.js` asks the two questions of a copy of the game; the rules are unchanged.
 - 2.6 (31 Dec), from James: sound (SN1 to SN7, his "it cannot be silent"); loading by level (LD3 to LD6); and "cuter", all four ways he was shown: woollies and the rounder shape (C2), little ones (C3), the close-up at the opening (Z2), a jump for joy at the door (E2) and the ones who got home on the end card (H1). The start card and the pause bar gain the sound button (A1, P4).
 - 2.5 also brings the nine coats (C1).
 - 2.5, also from James on 31 Dec: slow time is removed altogether, with its switch (J6, P4, T5).

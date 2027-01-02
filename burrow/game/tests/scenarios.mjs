@@ -387,10 +387,10 @@ scenario('P1b', 'dig-down', async () => {
   await P.when(p, 'L.length >= 2');
   await P.tapLem(p, (await S(p)).lems[0].id);
   await one(p, C.jobSel('dig'), 'a job button with a lemming chosen');
-  await P.when(p, 'G.stuck', 120, 'stuck', 0.5);
+  await P.emptyTray(p); await P.stuckUp(p);
   await one(p, '#cardA', '"Start again" on the stuck card');
   if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
-  await P.when(p, 'G.stuck', 120, 'stuck again', 0.5);
+  await P.emptyTray(p); await P.stuckUp(p);
   await showMe(p);
   await C.until(p, 'G.card && G.card.kind === "watched"', 200, 0.25);
   await one(p, '#cardB', '"Watch again"');
@@ -958,9 +958,9 @@ scenario('L4b', 'level1', async () => {
 
 // ------------------------------------------------------------------ stuck, passed, over
 const stuckCard = (s) => s.dom.card && s.dom.card.kind === 'stuck';
-async function cardChecks(p, s, guard, passed = false) {
+async function cardChecks(p, s, guard, passed = false, head = 'No way on from here.') {
   const c = s.dom.card;
-  check('S1', 'the stuck card says "No way on from here."' + (guard ? ' (guard standing)' : ''), stuckCard(s) && c.text.includes('No way on from here.'), c ? c.kind + ': ' + c.text : 'no card; G.stuck ' + s.stuck);
+  check('S1', 'the stuck card says "' + head + '"' + (guard ? ' (guard standing)' : ''), stuckCard(s) && c.text.includes(head), c ? c.kind + ': ' + c.text : 'no card; G.stuck ' + s.stuck);
   if (!c) return;
   await cardOnly(p, 'S1', 'the stuck card ' + (passed ? 'after the pass mark' : 'before the pass mark'), passed ? ['Start again', 'Finish here'] : ['Start again']);
   check('S1', 'its first button is "Start again"', c.a === 'Start again', '"' + c.a + '"');
@@ -971,15 +971,145 @@ async function cardChecks(p, s, guard, passed = false) {
 scenario('S1', 'dig-down', async () => {
   const p = await open('dig-down');
   await P.when(p, 'G.stuck', 120, 'an idle Dig Down to be stuck', 0.5);
+  await C.step(p, 6);
   let s = await S(p);
+  check('S1', '(2.8) stuck with Digs still to give: no card', s.stuck && !s.dom.card && s.card === null && s.counts.dig > 0, 'stuck ' + s.stuck + ', card ' + s.dom.card?.kind + ', ' + counts(s));
+  const digs = s.counts.dig;
+  await P.emptyTray(p); await C.step(p, 4.6);
+  s = await S(p);
+  check('S1', '(2.8) nothing to give for 4.6 s: still no card', s.stuck && !s.dom.card, 'stuck ' + s.stuck + ', card ' + s.dom.card?.kind);
+  await C.step(p, 1.2);
+  s = await S(p);
   await cardChecks(p, s, false);
   const lemy = await C.hit(p, s.inner[0] / 2, s.inner[1] * 0.4);
   const r = await P.tapLem(p, s.lems[0].id);
   check('S1', 'the card does not block taps on the level', lemy.what === 'level' && r.after.chosen?.id === s.lems[0].id, 'middle of the screen is ' + lemy.what + ', tap gave ' + r.kind);
+  await P.tapLem(p, s.lems[0].id);              // let go of it
+  await p.evaluate((n) => { window.__demo.counts.dig = n; }, digs); await C.step(p, 0.4);
+  s = await S(p);
+  check('S1', '(2.8) a job can be given again: the card goes, stuck or not', s.stuck && !stuckCard(s), 'stuck ' + s.stuck + ', card ' + s.dom.card?.kind);
   await P.giveJob(p, 'dig', await P.onSnow(p));
   await C.step(p, 0.2);
   s = await S(p);
   check('S1', 'the card goes as soon as the game is no longer stuck', !s.stuck && !stuckCard(s), 'G.stuck ' + s.stuck + ', card ' + s.dom.card?.kind);
+});
+// S1, G5 (2.8). The band held between two guards, one before the water and one at the drop, and the player thinking: sending
+// either walking would lose lemmings, and a Build is still in the tray. The first guard goes on lemming 0 at the water's edge,
+// the second where the level's own solution puts its guard.
+const marksOf = (s) => (s.drawn?.guardMarks ?? []).map((m) => m.id + (m.bright ? ' bright' : ' faint')).join(', ');
+const faint = (s, n) => s.drawn?.guardMarks?.length === n && s.drawn.guardMarks.every((m) => !m.bright);
+const SENTENCE = 'Or tap a guard twice to send it walking.';
+async function holdBand(p, level, x0, x1) {
+  const a = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.x >= ' + x0 + ' && b.x < ' + x1 + ')?.id', 60, 'lemming 0 before the water', 1 / 30);
+  if (!(await P.giveJob(p, 'guard', a))) throw new Error('the guard before the water was not taken');
+  await P.solve(p, level, {only: ['guard'], stop: 'window.__done.guard', inc: 1 / 30});
+  const s = await S(p), b = s.lems.find((x) => x.state === 'guard' && x.id !== a)?.id;
+  if (b === undefined) throw new Error('the guard at the drop was not set');
+  return [a, b];
+}
+for (const [tag, level, x0, x1] of [['S1h', 'hold-the-line', 312, 322], ['S1i', 'long-way-round', 196, 208], ['S1j', 'home-before-dark', 196, 208]]) scenario(tag, level, async () => {
+  const p = await open(level);
+  const [, drop] = await holdBand(p, level, x0, x1);
+  await C.step(p, 0.3);
+  let s = await S(p);
+  check('G5', level + ': the guard just set at the drop has a bright mark', s.drawn?.guardMarks?.find((m) => m.id === drop)?.bright === true, marksOf(s));
+  await C.step(p, 30);
+  s = await S(p);
+  check('S1', level + ': set up: two guards, nobody lost, stuck after 30 s, a job still to give', s.stuck && s.lost === 0 && s.lems.filter((b) => b.state === 'guard').length === 2 && s.counts.build > 0, P.describe(s) + ', stuck ' + s.stuck + ', ' + counts(s));
+  check('S1', level + ': (2.8) no card while a job can be given', !s.dom.card && s.card === null, 'card ' + s.dom.card?.kind + ' ' + s.dom.card?.text);
+  check('G5', level + ': (2.8) both marks faint: sending either walking would lose lemmings', faint(s, 2), marksOf(s));
+  await P.emptyTray(p); await C.step(p, 6);
+  s = await S(p);
+  check('S1', level + ': (2.8) nothing left to give: the card says "No way on from here." and not a word of the guards', stuckCard(s) && s.dom.card.cardText === 'No way on from here.', s.dom.card ? s.dom.card.cardText : 'no card, stuck ' + s.stuck);
+  check('G5', level + ': (2.8) and both marks stay faint', faint(s, 2), marksOf(s));
+  const went = await P.releaseGuard(p, drop);
+  check('S1', level + ': (2.8) the player may still send it: two taps and it walks', went, 'state ' + (await P.lem(p, drop))?.state);
+  await C.step(p, 20);
+  s = await S(p);
+  check('S1', level + ': and the walk the card did not ask for does lose lemmings', s.lost > 0, P.describe(s) + ', lost ' + s.lost);
+});
+// (1c) the pass mark reached, two left out (a walker and a guard) with no way on, and a Tunnel in the tray that the walker
+// would take: the card comes all the same, as soon as the game is stuck, in other words, and "Finish here" ends the level
+const ANYWHERE = 'Nobody is getting anywhere.';
+scenario('S3c', 'stand-guard', async () => {
+  let p = await open('stand-guard');
+  await P.stuckPassed(p);
+  let s = await S(p);
+  check('S1', '(1c) passed and stuck with a Tunnel still to give: the card is up at once, "' + ANYWHERE + '" and the sentence about the guard', stuckCard(s) && s.dom.card.text.includes(ANYWHERE) && s.dom.card.text.includes(SENTENCE) && !s.dom.card.text.includes('No way on') && s.counts.tunnel === 1 && s.lems.length === 2, (s.dom.card?.text ?? 'no card') + ', ' + counts(s) + ', out ' + s.lems.length);
+  await cardOnly(p, 'S1', '(1c) the card with a job still to give', ['Start again', 'Finish here']);
+  await p.evaluate(() => { window.__demo.counts.tunnel = 0; }); await C.step(p, 6);
+  s = await S(p);
+  check('S1', '(1c) nothing left to give: the same card says "No way on from here." with "Finish here"', stuckCard(s) && s.dom.card.text.includes('No way on from here.') && !s.dom.card.text.includes(ANYWHERE) && s.dom.finishOnCard === true, s.dom.card?.text ?? 'no card');
+  await p.evaluate(() => { window.__demo.counts.tunnel = 1; });
+  for (let k = 0; k < 40 && !(await S(p)).dom.card?.text.includes(ANYWHERE); k++) await C.step(p, 0.3);
+  s = await S(p);
+  check('S1', '(1c) a job possible again: "' + ANYWHERE + '" again, the card never gone', stuckCard(s) && s.dom.card.text.includes(ANYWHERE) && s.dom.finishOnCard === true, s.dom.card?.text ?? 'no card');
+  const home = s.home;
+  const r = await P.press(p, '#finish');
+  await P.endUp(p); s = await S(p);
+  check('S3', '(1c) "Finish here" ends the level with the result so far', r.after.over && r.after.home === home && !!s.dom.end && s.dom.end.all.includes(home + ' of 10 home.'), 'over ' + r.after.over + ', ' + s.dom.end?.all);
+  // the walker would indeed take it: the same state again, and the Tunnel tried on it as it paces
+  p = await open('stand-guard');
+  await P.stuckPassed(p);
+  const w = (await S(p)).lems.find((b) => b.state === 'walk').id;
+  let took = false;
+  for (let k = 0; k < 40 && !took; k++) { took = await P.giveJob(p, 'tunnel', w); if (!took) await C.step(p, 0.3); }
+  s = await S(p);
+  check('S1', '(1c) the walker does take the Tunnel, and with that the card goes', took && !stuckCard(s), 'taken ' + took + ', card ' + s.dom.card?.kind + ', stuck ' + s.stuck);
+});
+// (b) Stand Guard after the tunnel: both guards standing, a walker penned below, and nothing left that can be given (the
+// Tunnel left over is taken away through the game state): the sentence, and both marks bright
+scenario('S1s', 'stand-guard', async () => {
+  const p = await open('stand-guard');
+  await P.stuckPassed(p, {held: true, at: 7});
+  await p.evaluate(() => { window.__demo.counts.tunnel = 0; }); await C.step(p, 6);
+  let s = await S(p);
+  check('S1', '(2.8) nothing can be given and both guards are safe: "No way on from here." and "' + SENTENCE + '"', stuckCard(s) && s.dom.card.text.includes('No way on from here.') && s.dom.card.text.includes(SENTENCE) && !s.passed && s.lems.filter((b) => b.state === 'guard').length === 2 && s.lems.length === 3, (s.dom.card?.text ?? 'no card') + ', ' + counts(s) + ', out ' + s.lems.length);
+  check('G5', '(2.8) and both marks are bright', s.drawn?.guardMarks?.length === 2 && s.drawn.guardMarks.every((m) => m.bright), marksOf(s));
+  const first = s.lems.filter((b) => b.state === 'guard').sort((a, b) => a.y - b.y)[0].id, lost = s.lost;
+  await P.releaseGuard(p, first); await C.step(p, 40);
+  s = await S(p);
+  check('S1', '(2.8) and sending one walking, as it asks, loses nobody', s.lost === lost, 'lost ' + lost + ' -> ' + s.lost);
+});
+// the level's own opening, Build and one Guard: the walk is deadly while the stair goes over and harmless once the band is across
+scenario('S1k', 'long-way-round', async () => {
+  const p = await open('long-way-round');
+  await P.solve(p, 'long-way-round', {only: ['build', 'guard'], stop: 'window.__done.guard', inc: 1 / 30});
+  const g = (await S(p)).lems.find((b) => b.state === 'guard').id;
+  await C.step(p, 30);
+  let s = await S(p);
+  check('S1', 'Build and Guard and then nothing for 30 s: no card, the mark faint', !s.dom.card && faint(s, 1), 'card ' + s.dom.card?.kind + ', ' + marksOf(s));
+  await P.when(p, 'G.stuck', 90, 'the band to be stuck', 0.5); await C.step(p, 6);
+  s = await S(p);
+  check('S1', '(2.8) stuck with a Tunnel to give: no card', s.stuck && !s.dom.card, 'stuck ' + s.stuck + ', card ' + s.dom.card?.kind);
+  check('G5', '(2.8) the band is across, so the guard is safe to send: its mark is bright while stuck', s.drawn?.guardMarks?.[0]?.bright === true, marksOf(s));
+  // three taken out through the game state, so that too many are lost with the guard still safe
+  await p.evaluate(() => { const G = window.__demo; let n = 0; for (const b of G.lems) if (n < 3 && b.alive && b.state === 'walk') { b.alive = false; b.state = 'dead'; G.lost++; n++; } });
+  await C.step(p, 2);
+  s = await S(p);
+  check('G5', '(2.8) hopeless with a guard that is safe to send: its mark is bright', s.hopeless === true && s.drawn?.guardMarks?.[0]?.bright === true, 'hopeless ' + s.hopeless + ', ' + marksOf(s));
+  await P.releaseGuard(p, g); await C.step(p, 60);
+  s = await S(p);
+  check('S1', '(2.8) and sent walking it loses nobody', s.lost === 3, 'lost ' + s.lost);
+});
+// G4 (2.8) where the walk is deadly: only the two guards left (the others counted home through the game state), neither safe
+scenario('G4b', 'long-way-round', async () => {
+  const p = await open('long-way-round');
+  const ids = await holdBand(p, 'long-way-round', 196, 208);
+  await P.when(p, 'G.spawned >= G.level.total', 60, 'the whole band out', 0.25);
+  await C.step(p, 5);
+  await p.evaluate(() => { const G = window.__demo; for (const b of G.lems) if (b.alive && b.state !== 'guard') { b.alive = false; b.state = 'exit'; G.home++; } });
+  await C.step(p, 5);
+  let s = await S(p);
+  check('G4', 'set up: only the two guards are out', s.guardsOnly && s.lems.length === 2 && s.lost === 0, P.describe(s));
+  check('G4', '(2.8) neither is safe to send walking: the line does not ask for it', s.say !== ONLYGUARD && s.drawn?.line !== ONLYGUARD, line(s));
+  const rings = [];
+  for (let k = 0; k < 6; k++) { await C.step(p, 0.17); for (const id of ids) rings.push(...(await ringOn(p, id)).near.map((x) => x.r.toFixed(1))); }
+  check('G4', '(2.8) and no ring pulses on either', !rings.length, rings.length + ' rings seen: ' + rings.slice(0, 5).join());
+  check('G5', '(2.8) both marks faint', faint(await S(p), 2), marksOf(await S(p)));
+  await P.when(p, 'G.stuck', 90, 'stuck', 0.5); await C.step(p, 6);
+  s = await S(p);
+  check('S1', '(2.8) the stuck card says only "No way on from here." and offers "Finish here"', stuckCard(s) && s.dom.card.cardText === 'No way on from here.' && s.dom.finishOnCard === true, (s.dom.card?.text ?? 'no card') + ', finish ' + s.dom.finishOnCard);
 });
 scenario('S2', 'dig-down', async () => {
   const p = await open('dig-down');
@@ -1011,7 +1141,7 @@ scenario('S3', 'stand-guard', async () => {
   await C.step(p, 0.3);
   let s = await S(p);
   check('S3', 'passed and stuck with lemmings out: the level is not over', !s.over && s.stuck && s.passed && s.home >= 8, P.describe(s));
-  await cardChecks(p, s, true, true);
+  await cardChecks(p, s, true, true, ANYWHERE);          // (2.8, 1c) the Tunnel left over could still be given to the walker
   const home = s.home;
   const r = await P.press(p, '#finish');
   const up = await P.endUp(p);
@@ -1034,7 +1164,7 @@ scenario('S3b', 'level1', async () => {
   await C.until(p, 'G.card && G.card.kind === "watched"', 200, 0.25); await look(p, 'watched card');
   p = await open('dig-down'); await P.solve(p, 'dig-down', {stop: 'G.passed'}); await P.when(p, 'G.passed', 150); await look(p, 'passed, playing');
   await P.press(p, '#pause'); await look(p, 'passed, paused');
-  p = await open('dig-down'); await P.when(p, 'G.stuck', 150, 'stuck', 0.5); await look(p, 'stuck card before the pass mark');
+  p = await open('dig-down'); await P.emptyTray(p); await P.stuckUp(p, 150); await look(p, 'stuck card before the pass mark');
   check('S3', '"Finish here" is nowhere but on a stuck card after the pass mark', !bad.length, 'seen on: ' + bad.join(', '));
 });
 scenario('S4', 'soft-landing', async () => {
@@ -1418,12 +1548,13 @@ scenario('REPLAY-b', 'level1', async () => {
   let s = await S(p);
   check('REPb', 'no dig and no slant left', s.counts.dig === 0 && s.counts.slant === 0, counts(s));
   check('R1', 'a Slant and a Dig that remove something and then meet ice or stone are spent, as before', s.counts.dig === 0 && s.counts.slant === 0, counts(s));
+  await P.emptyTray(p);            // (2.8) the card waits while a job can be given: the Guard, the Tunnel and the Builds are taken away
   const t0 = s.time;
-  await C.until(p, 'G.stuck || G.time - ' + t0 + ' > 30', 90, 0.25);
+  await C.until(p, 'G.card?.kind === "stuck" || G.time - ' + t0 + ' > 30', 90, 0.25);
   s = await S(p);
-  check('REPb', 'the stuck card appears within 30 s of game time', s.stuck && stuckCard(s) && s.time - t0 <= 30.5, 'after ' + (s.time - t0).toFixed(1) + ' s: stuck ' + s.stuck + ', card ' + s.dom.card?.kind + ' | ' + s.lems.map((b) => b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; '));
+  check('REPb', 'with nothing left to give, the stuck card appears within 30 s of game time', s.stuck && stuckCard(s) && s.time - t0 <= 30.5, 'after ' + (s.time - t0).toFixed(1) + ' s: stuck ' + s.stuck + ', card ' + s.dom.card?.kind + ' | ' + s.lems.map((b) => b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; '));
   if (!s.stuck) return;
-  await cardChecks(p, s, true);
+  await cardChecks(p, s, true);            // (2.8) the guard stands before the long drop, but all ten carry seeds: sending it loses nobody, so it is spoken of
   let r = await P.tapLem(p, g);
   const r2 = await P.tapLem(p, g);
   check('REPb', 'tapping the guard twice sends it walking', (await P.lem(p, g))?.state === 'walk', r.kind + ' then ' + r2.kind + ', state ' + (await P.lem(p, g))?.state);
@@ -1432,7 +1563,7 @@ scenario('REPLAY-b', 'level1', async () => {
   // the same place again, for the card's own buttons
   await C.tapSel(p, '#again'); if ((await S(p)).card === 'leave') await C.tapSel(p, '#cardA'); if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
   await P.boxIn(p);
-  await P.when(p, 'G.stuck', 45, 'stuck again', 0.5);
+  await P.emptyTray(p); await P.stuckUp(p, 45);
   r = await P.press(p, '#cardA');
   check('A3', '"Start again" on the stuck card does not ask', r.after.card !== 'leave' && r.after.time < 1 && r.after.counts.dig === 2, P.describe(r.after));
   if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
@@ -1558,7 +1689,7 @@ scenario('G5', 'stand-guard', async () => {
   s = await S(p);
   check('G5', 'while chosen: the mark is bright and the arrow is at its feet', (await mk())?.bright === true && s.drawn?.arrow === g, 'mark ' + JSON.stringify(await mk()) + ', arrow ' + s.drawn?.arrow);
   await C.step(p, 6.5); s = await S(p);
-  check('G5', 'when the choice lapses: faint again (unless stuck by then), no arrow', !s.chosen && (await mk())?.bright === s.stuck && s.drawn?.arrow === null, 'chosen ' + s.chosen?.id + ', mark ' + JSON.stringify(await mk()) + ', arrow ' + s.drawn?.arrow);
+  check('G5', 'when the choice lapses: faint again (stuck or not: this guard is not safe to send walking), no arrow', !s.chosen && (await mk())?.bright === false && s.drawn?.arrow === null, 'chosen ' + s.chosen?.id + ', mark ' + JSON.stringify(await mk()) + ', arrow ' + s.drawn?.arrow);
   await alone(p, g);
   m = await mk();
   await P.act(p, () => C.tapAt(p, m.x + m.w / 2, m.y + m.h / 2));
@@ -1572,14 +1703,15 @@ scenario('G5b', 'stand-guard', async () => {
   const g = await placeGuard(p);
   await P.when(p, 'G.stuck', 90, 'the penned band to be stuck', 0.25); await C.step(p, 0.4);
   let s = await S(p);
-  check('G5', 'bright while the game is stuck', s.drawn?.guardMarks?.find((x) => x.id === g)?.bright === true, JSON.stringify(s.drawn?.guardMarks));
+  check('G5', '(2.8) stuck with the guard before the water, whose walk would drown some: the mark is faint', s.stuck && s.drawn?.guardMarks?.find((x) => x.id === g)?.bright === false, 'stuck ' + s.stuck + ', ' + JSON.stringify(s.drawn?.guardMarks));
+  check('S1', '(2.8) and with a Tunnel still to give there is no card', !s.dom.card && s.counts.tunnel > 0, 'card ' + s.dom.card?.kind + ', ' + counts(s));
   const q = await open('stand-guard');
   await P.when(q, 'G.lost >= 3', 90, 'three drowned', 0.05);
   const h = await P.when(q, 'L.find((b) => b.state === "walk" && b.dir > 0 && b.y > 420 && b.x > 330)?.id', 30, 'a walker heading for the water', 0.05);
   await P.giveJob(q, 'guard', h);
   await C.step(q, 5);
   s = await S(q);
-  check('G5', 'bright while the game is hopeless', s.hopeless === true && s.drawn?.guardMarks?.find((x) => x.id === h)?.bright === true, 'hopeless ' + s.hopeless + ', ' + JSON.stringify(s.drawn?.guardMarks));
+  check('G5', '(2.8) hopeless, and sending the guard walking would drown more: the mark is faint', s.hopeless === true && s.drawn?.guardMarks?.find((x) => x.id === h)?.bright === false, 'hopeless ' + s.hopeless + ', ' + JSON.stringify(s.drawn?.guardMarks));
 });
 
 // 2.5, R1: a Build that could lay no piece is refused and not spent. First Snow, walking right at x 231 to 236 on the top gallery.
@@ -1889,7 +2021,7 @@ scenario('A7a', 'dig-down', async () => {
   await P.press(p, '#pause'); await only1(p, null, 'no home=1, pause bar'); await P.press(p, '#resume');
   await P.giveJob(p, 'dig', await P.onSnow(p)); await P.press(p, '#pause'); await only1(p, null, 'no home=1, pause bar after a job');
   await P.press(p, '#next'); await only1(p, null, 'no home=1, leave card'); await P.press(p, '#cardB'); await P.press(p, '#resume');
-  await P.when(p, 'G.stuck || G.over', 150, 'stuck', 0.5); await only1(p, null, 'no home=1, stuck card');
+  await P.emptyTray(p); await P.stuckUp(p, 150); await only1(p, null, 'no home=1, stuck card');
   p = await open('dig-down', {play: false, home: false}); await showMe(p); await C.step(p, 2); await only1(p, null, 'no home=1, watching bar');
   await C.until(p, 'G.card && G.card.kind === "watched"', 200, 0.25); await only1(p, null, 'no home=1, watched card');
   p = await open('dig-down', {home: false}); await P.solve(p, 'dig-down'); await P.runOut(p); await P.endUp(p); await only1(p, null, 'no home=1, end card (all ten)');
@@ -1973,7 +2105,7 @@ for (const [tag, level, what, run] of [
 // nowhere else: stuck card, watching bar, watched card
 scenario('A7m', 'dig-down', async () => {
   let p = await open('dig-down', {home: true});
-  await P.when(p, 'G.stuck', 150, 'stuck', 0.5); await only1(p, null, 'stuck card');
+  await P.emptyTray(p); await P.stuckUp(p, 150); await only1(p, null, 'stuck card');
   await P.press(p, '#pause'); await only1(p, 'homePause', 'stuck and paused: only the pause bar has it');
   p = await open('soft-landing', {home: true}); await P.when(p, 'G.hopeless', 90, 'hopeless', 0.25); await C.step(p, 0.3); await only1(p, null, 'hopeless card');
   p = await open('dig-down', {play: false, home: true}); await showMe(p); await C.step(p, 2);

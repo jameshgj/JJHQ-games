@@ -117,6 +117,8 @@ for twenty levels: F1 35 to 50 min, F3 25 to 30 min, F2 and F4 10 min each.
     node tests/lib/messy_clips.mjs --build $B --out $F/clips > $F/clips.out 2>&1
     node tests/lib/messy_clips.mjs --build $B --out $F/clips --only a7 > $F/clips_a7.out 2>&1
     /usr/bin/python3 tests/webkit_pass.py $B --out $F/safari > $F/safari.out 2>&1
+    node tests/rules_fair.mjs > $F/rules_fair.out 2>&1
+    node tests/whatif.mjs > $F/whatif.out 2>&1
 
 - The first line is the set of scenarios that run on the real clock and wobble on a loaded machine. Believe a failure of one
   of them in F1 to F4 only if it also fails here.
@@ -126,7 +128,8 @@ for twenty levels: F1 35 to 50 min, F3 25 to 30 min, F2 and F4 10 min each.
   circle is the tap just made) and report what looks wrong: the scripts check nothing else in them.
 
 Pass: `real_clock.out` "0 fail"; no `FAIL` line in `packed*.out`; no "broke:" in `clips*.out`; `safari.out` ends "N ok,
-0 failed". Every command exits 0. Time: about 25 min for ten levels (estimate from the parts: real clock 3 min, packed 80 s, clips 3 min, the
+0 failed"; `rules_fair.out` ends "N checks passed, 0 failed" (788 on 1 Jan) and `whatif.out` "N checks, N pass, 0 fail" (18;
+the stuck card's two questions, TAPS S1: seconds each, they need no browser). Every command exits 0. Time: about 25 min for ten levels (estimate from the parts: real clock 3 min, packed 80 s, clips 3 min, the
 Safari pass 8 min), a little more for twenty.
 
 ### F6 and F7: random taps at 390x844 with home, 20 games a level
@@ -191,7 +194,7 @@ For a mended page, without eight chats:
     setsid nohup sh /home/claude/work/critter/tests/retest.sh <pack folder> <out folder> > /dev/null 2>&1 &
     tail -3 <out folder>/retest.log      # ends with a line starting DONE
 
-In order: `rules_fair`, the packed check from disk and over http, the scenarios at both sizes, the real-clock set, the wins by
+In order: `rules_fair`, `whatif`, the packed check from disk and over http, the scenarios at both sizes, the real-clock set, the wins by
 real touches at both sizes, at least 30 games of random play, the Safari-engine pass. Each has its own log in the out folder.
 Run it again with the same two folders after a restart: steps that passed on this very pack are skipped.
 

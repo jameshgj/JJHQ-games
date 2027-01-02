@@ -24,7 +24,7 @@ const playable = (k) => !k || k === 'stuck' || k === 'hopeless';       // cards 
 const ICE = 'Ice and stone cannot be dug.', DIGS = ['dig', 'tunnel', 'slant'];      // R1: a job that could remove nothing is refused
 const NOROOM = 'No room to build here.';                                          // R1 (2.5): a Build that could lay nothing
 const MAYREFUSE = [...DIGS, 'build'];                                                      // whether it could cannot be told from here
-const oneVoice = (z) => z.guardsOnly && z.dom.card?.kind === 'stuck';                      // S1 with G4 (2.5): the card says it, not the line
+const oneVoice = (z) => z.guardsOnly && z.dom.card?.kind === 'stuck' && z.dom.card.cardText === ONLYGUARD;      // S1 with G4 (2.5): the card says it, not the line
 const env = await C.launch(opt.build, {home: opt.home});
 const found = new Map();                  // failure key -> {rule, text, seed, level, step, actions, games:Set}
 const totals = {};
@@ -124,7 +124,7 @@ async function game(seed, {replay = false} = {}) {
   const pick = (list) => list[Math.floor(rand() * list.length)], between = (a, b) => a + rand() * (b - a);
   const p = await C.openPage(env, opt.size, {level, dpr: 1, play: false});
   const actions = [], mine = new Set();
-  let lostSince = null, S, hooked = false, soundTapped = false, newGame = false, leaveFor = null, cardUnder = null, lineSince = 0, lineWas = '', passSaid = 0, told = new Set(), demoTold = new Set(), guardSince = new Map(), endedByFinish = false, markTaps = 0, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
+  let lostSince = null, emptyAt = null, S, hooked = false, soundTapped = false, newGame = false, leaveFor = null, cardUnder = null, lineSince = 0, lineWas = '', passSaid = 0, told = new Set(), demoTold = new Set(), guardSince = new Map(), endedByFinish = false, markTaps = 0, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
 
   async function fail(rule, text, detail = '') {
     const key = rule + ' ' + text.replace(/-?\d+(\.\d+)?/g, 'N');
@@ -250,12 +250,13 @@ async function game(seed, {replay = false} = {}) {
     for (const t of [L.start, L.lostHint]) if (t && A.say.includes(t.trim())) await fail('W2', "a level's opening words or hint are on the line", '"' + A.say + '"');
     if (A.auto || A.over || !playable(A.dom.card?.kind)) return;
     if (A.dom.card?.kind === 'stuck') {
-      if (A.guardsOnly) {                                     // S1 (2.5): G4's words in place of the card's own, and no line
-        if (A.dom.card.cardText !== ONLYGUARD) await fail('S1', "only guards left: the stuck card should say G4's words in place of its own", A.dom.card.text);
+      if (oneVoice(A)) {                                      // S1 (2.5): G4's words in place of the card's own, and no line
         if (A.dom.lineShown || A.drawn?.line !== null) await fail('S1', 'only guards left: the line should be hidden while the stuck card is up', 'say "' + A.say + '", drawn ' + JSON.stringify(A.drawn?.line));
         return;
       }
-      if (!A.dom.card.text.includes('No way on from here.')) await fail('S1', 'the stuck card does not say "No way on from here." with others still out', A.dom.card.text);
+      // S1 (2.8): "Nobody is getting anywhere." is the passed card's words while a job could still be given
+      if (!A.dom.card.text.includes('No way on from here.') && !(A.passed && A.dom.card.text.includes('Nobody is getting anywhere.'))) await fail('S1', 'the stuck card has neither of its own headings nor, with only guards left, G4\'s words', A.dom.card.text);
+      if (A.guardsOnly && A.dom.card.text.includes('Or tap a guard')) await fail('S1', "only guards left: the card speaks of the guard in S1's words, not G4's", A.dom.card.text);
     }
     if (A.say && A.drawn?.line !== A.say) await fail('W1', 'G.say has words but G.drawn.line is not them', 'say "' + A.say + '", drawn ' + JSON.stringify(A.drawn?.line));
     if (!A.say && A.drawn?.line !== null) await fail('W1', 'nothing to say but G.drawn.line is not null', JSON.stringify(A.drawn?.line));
@@ -272,10 +273,16 @@ async function game(seed, {replay = false} = {}) {
     for (const g of guards) {
       const [x, y] = C.bodyXY(A, g), onScreen = x > 20 && x < A.inner[0] - 20 && y > 100 && y < A.inner[1] - 120, m = M.find((z) => z.id === g.id);
       if (!m) { if (onScreen) fail('G5', 'a standing guard with no mark', 'id ' + g.id); continue; }
-      const need = A.chosen?.id === g.id || A.guardsOnly || A.stuck || A.hopeless, t = guardSince.get(g.id);
-      if (need && !m.bright) fail('G5', 'the mark is faint when it should be bright', 'chosen ' + (A.chosen?.id ?? '-') + ', guardsOnly ' + A.guardsOnly + ', stuck ' + A.stuck + ', hopeless ' + A.hopeless);
-      if (!need && m.bright && A.watch - t.watch > 3.6 && A.time - t.time > 3.6 && !A.paused) fail('G5', 'the mark is still bright in ordinary play', 'guard for ' + (A.watch - t.watch).toFixed(1) + ' s');
+      // 2.8: stuck, hopeless or down to the guards, a mark is bright only if that guard's walk is safe, which cannot be told from
+      // outside (tests/whatif.mjs and the scenarios do): what is held here is that the words and the marks agree
+      const need = A.chosen?.id === g.id, trouble = A.guardsOnly || A.stuck || A.hopeless, t = guardSince.get(g.id);
+      const unsaid = A.dom.card?.kind === 'stuck' && !/Or tap a guard|Only your guard is left/.test(A.dom.card.text);
+      if (need && !m.bright) fail('G5', 'the mark of the chosen guard is faint', 'chosen ' + A.chosen?.id);
+      if (!need && m.bright && unsaid && A.watch - t.watch > 3.6 && A.time - t.time > 3.6 && !A.paused) fail('G5', 'the stuck card does not speak of a guard, yet a mark is bright', A.dom.card.text);
+      if (!need && !trouble && m.bright && A.watch - t.watch > 3.6 && A.time - t.time > 3.6 && !A.paused) fail('G5', 'the mark is still bright in ordinary play', 'guard for ' + (A.watch - t.watch).toFixed(1) + ' s');
     }
+    const spoken = A.dom.card?.kind === 'stuck' && /Or tap a guard|Only your guard is left/.test(A.dom.card.text);
+    if (spoken && guards.length && !M.some((m) => m.bright)) fail('G5', 'the card sends the player to a guard and no mark is bright', A.dom.card.text);
     const want = guards.some((g) => g.id === A.chosen?.id) ? A.chosen.id : null;
     if ((A.drawn.arrow ?? null) !== want) fail('G5', 'G.drawn.arrow is not the chosen guard', 'arrow ' + A.drawn.arrow + ', chosen guard ' + want);
     const B = C.LEVELS.map((n) => C.LEVEL[n]).find((x) => x.text.name === A.name);
@@ -347,7 +354,13 @@ async function game(seed, {replay = false} = {}) {
       if ((A.hopeless && !lost) || (lostSince !== null && A.time - lostSince > 0.6)) await fail('R5', 'G.hopeless does not say whether the pass mark can still be reached', 'hopeless ' + A.hopeless + ', lost ' + A.lost);
       if (A.hopeless && !['hopeless', 'start', 'leave'].includes(kind)) await fail('S5', 'too many lost and no hopeless card', 'card ' + kind + ', stuck ' + A.stuck);
       if (kind === 'hopeless' && (!A.hopeless || !REASON.test(A.dom.card.text))) await fail('S5', "a hopeless card without G.hopeless or the rules' reason", A.dom.card.text);
-      if (A.stuck && !A.hopeless && kind !== 'stuck' && kind !== 'leave' && kind !== 'start') await fail('S1', 'G.stuck but no stuck card', 'card ' + kind);
+      if (A.stuck && A.passed && !A.hopeless && kind !== 'stuck' && kind !== 'leave' && kind !== 'start') await fail('S1', 'the pass mark reached, G.stuck, and no stuck card', 'card ' + kind);
+      // S1 (2.8): before the pass mark the card waits for five seconds with nothing to give. From outside that is certain only with an empty tray, or
+      // with only guards left and no glider
+      const nothing = Object.values(A.counts).every((n) => n <= 0) || (A.guardsOnly && !A.counts.glide);
+      if (!nothing || newGame || (emptyAt !== null && A.time < emptyAt)) emptyAt = null;
+      if (nothing) emptyAt ??= A.time;
+      if (A.stuck && !A.hopeless && emptyAt !== null && A.time - emptyAt > 6 && kind !== 'stuck' && kind !== 'leave' && kind !== 'start') await fail('S1', 'G.stuck, nothing to give for 6 s, and no stuck card', 'card ' + kind + ', counts ' + JSON.stringify(A.counts));
       if (!A.stuck && kind === 'stuck') await fail('S1', 'a stuck card without G.stuck');
       if (kind === 'stuck' && A.passed && !A.dom.finishOnCard) await fail('S3', 'the stuck card after the pass mark has no "Finish here"', 'home ' + A.home);
       if (A.dom.finishCount && !(kind === 'stuck' && A.passed && A.stuck)) await fail('S3', '#finish shows somewhere other than a stuck card after the pass mark', 'card ' + kind + ', passed ' + A.passed + ', stuck ' + A.stuck);
@@ -803,6 +816,7 @@ async function game(seed, {replay = false} = {}) {
     }
     const t0 = S.time;
     const how = await C.until(p, 'G.over ? "over" : G.stuck ? "stuck" : G.guardsOnly ? "guards" : null', 600, 1);
+    if (how === 'stuck' || how === 'guards') await C.step(p, 6);          // S1 (2.8): the card's five seconds; a line's four
     const before = S;
     const list = await C.rings(p); S = await look(p);
     hooked = false; soundTapped = false;
@@ -811,9 +825,11 @@ async function game(seed, {replay = false} = {}) {
     await invariants(before, list);
     if (how === 'over') { result = S.home >= S.need ? (S.home === S.total ? 'won all' : 'won') : 'lost'; await endCard(); }
     else if (how === 'stuck') {
-      result = 'stuck card';
-      const wantCard = S.hopeless ? 'hopeless' : 'stuck';
-      if (S.dom.card?.kind !== wantCard) await fail(S.hopeless ? 'S5' : 'S1', 'left alone: G.stuck without the ' + wantCard + ' card', 'card ' + S.dom.card?.kind);
+      // S1 (2.8): with a job still to give there may be no card: the player is thinking
+      result = S.dom.card?.kind === 'stuck' || S.dom.card?.kind === 'hopeless' ? 'stuck card' : 'stuck, a job still to give';
+      const nothing = Object.values(S.counts).every((n) => n <= 0) || (S.guardsOnly && !S.counts.glide);
+      if (S.hopeless && S.dom.card?.kind !== 'hopeless') await fail('S5', 'left alone: G.stuck and hopeless without the hopeless card', 'card ' + S.dom.card?.kind);
+      if (!S.hopeless && S.stuck && (nothing || S.passed) && S.dom.card?.kind !== 'stuck') await fail('S1', 'left alone: G.stuck, ' + (S.passed ? 'passed' : 'nothing to give') + ', and no stuck card', 'card ' + S.dom.card?.kind);
       const g = S.lems.find((b) => b.state === 'guard');
       if (g && rand() < 0.7) {           // a mistake can be recovered from
         if (S.job === 'glide' && bar().length > 1) await pressJob(bar().find((k) => k !== 'glide'));      // G2 works with a job in hand; only a glider would go to the guard instead
@@ -828,7 +844,9 @@ async function game(seed, {replay = false} = {}) {
       else if (rand() < 0.5) await press('#cardA', 'tap Start again on the card');
     } else if (how === 'guards') {
       result = 'guards only';
-      if (!oneVoice(S) && S.say !== ONLYGUARD) await fail('G4', 'only guards are left and neither the line nor the card says so', '"' + S.say + '", card ' + S.dom.card?.text);
+      // G4 (2.8): said only where a guard's walk is safe, and then a mark is bright; where none is, no mark is
+      const said = oneVoice(S) || S.say === ONLYGUARD, bright = (S.drawn?.guardMarks ?? []).some((m) => m.bright && m.id !== S.chosen?.id);
+      if (said !== bright && !S.over && !S.hopeless && !S.chosen) await fail('G4', 'only guards are left and the words and the marks disagree', 'said ' + said + ', a bright mark ' + bright + ', line "' + S.say + '", card ' + S.dom.card?.text);
     } else {
       result = 'SITTING';
       await fail('S1', 'left alone 600 s: not over, no stuck card, no guards-only line, just sitting there', S.lems.map((b) => b.id + ' ' + b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; ') + ' | card ' + S.dom.card?.kind + ', paused ' + S.paused);

@@ -1,0 +1,55 @@
+== sc390_home
+390x844  /home/claude/work/out/stuck28/pack  with home=1  (the whole run)
+1478 checks, 1478 pass, 0 fail; rules touched: A1 A2 A3 A4 A5 A6 A7 B1 C1 C2 C3 D1 E1 E2 G1 G2 G3 G4 G5 H1 J1 J2 J3 J4 J5 J6 L1 L2 L3 L4 L5 L6 L7 L8 LD1 LD2 LD3 LD4 LD5 LD6 P1 P2 P3 P4 P5 R1 R2 R3 R4 R5 REPa REPb REPc RE
+failing rules: none; took 3116 s
+RETEST-PASS sc390_home 3162e48b9def
+== sc360
+360x640  /home/claude/work/out/stuck28/pack  without home=1  (the whole run)
+1272 checks, 1272 pass, 0 fail; rules touched: A1 A2 A3 A4 A5 A6 B1 C1 C2 C3 D1 E1 E2 G1 G2 G3 G4 G5 H1 J1 J2 J3 J4 J5 J6 L1 L2 L3 L4 L5 L6 L7 L8 LD1 LD2 LD3 LD4 LD5 LD6 P1 P2 P3 P4 P5 R1 R2 R3 R4 R5 REPa REPb REPc REPd 
+failing rules: none; took 2414 s
+RETEST-PASS sc360 3162e48b9def
+== real_clock
+390x844  /home/claude/work/out/stuck28/pack  with home=1  (the whole run)
+39 checks, 39 pass, 0 fail; rules touched: A5 E2 J6 LD1 LD6 P3 P4 Z1
+failing rules: none; took 199 s
+RETEST-PASS real_clock 3162e48b9def
+== wins390
+ok    no needed tap under a menu or hint, job first, 390x844 home-before-dark  :: {"covered":[],"secondsUnder":{"top":0,"hint":0,"tray":0,"off":0}}
+ok    no console errors or warnings, job first 390x844
+21 checks, 21 pass, 0 fail, 0 not testable
+RETEST-PASS wins390 3162e48b9def
+== wins360
+ok    no needed tap under a menu or hint, job first, 360x640 home-before-dark  :: {"covered":[],"secondsUnder":{"top":0,"hint":0,"tray":0,"off":0}}
+ok    no console errors or warnings, job first 360x640
+21 checks, 21 pass, 0 fail, 0 not testable
+RETEST-PASS wins360 3162e48b9def
+== random
+total: 30 games, 30 clean, 2415 actions
+0 distinct failure(s); the demo started by the hook 20 time(s)
+took 498 s
+RETEST-PASS random 3162e48b9def
+== safari
+info  sheet: /home/claude/work/out/stuck28/retest/safari/webkit_vs_chrome.jpg (2392x3117)
+
+82 ok, 0 failed
+RETEST-PASS safari 3162e48b9def
+== whatif
+     couldGive with dig, tunnel, slant and build in the tray: true, 0.4 ms
+ok   home-before-dark, band across: safe (5.1 ms in the middle of 25, first five 4.9,4.9,4.9,5.0,5.0, most 5.4)
+18 checks, 18 pass, 0 fail
+RETEST-PASS whatif 3162e48b9def
+== rules_fair
+boxed in: stuck 26.0 s after the guard, 20.4 s after the last new ground
+boxed in, stretch already walked: stuck after 20.7 s
+788 checks passed, 0 failed
+RETEST-PASS rules_fair 3162e48b9def
+== packed_disk
+ok    in play with nothing to say: the line is empty and hidden, no Finish ("", null)
+ok    film mode plays the demo: home 10 of 10
+ok    console errors: none
+RETEST-PASS packed_disk 3162e48b9def
+== packed_http
+ok    in play with nothing to say: the line is empty and hidden, no Finish ("", null)
+ok    film mode plays the demo: home 10 of 10
+ok    console errors: none
+RETEST-PASS packed_http 3162e48b9def
