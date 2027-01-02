@@ -1,0 +1,3 @@
+// A Guard at the very lip of the run (the last 3 units), to the 1st, 2nd or 3rd: does it hold everybody behind it?
+import * as L from './lib2.mjs';
+for (const gid of [0, 1, 2]) { const row = []; for (let gx = 105; gx >= 102.02; gx -= 0.37) { const s = L.mk(); let g = null, past = 0; while (s.time < 60 && !s.over) { const b = s.lems[gid]; if (b && !g && L.walking(b) && b.x <= gx && b.y < 270) { if (L.give(s, b, 'guard')) g = b; } L.step(s, 1 / 60); } past = s.lems.filter((b) => b.id > gid && (b.y > 331 || !L.live(b))).length; row.push((g ? g.x.toFixed(2) : gx.toFixed(2) + '?') + ':' + past); } console.log('Guard to number', gid + 1, 'at x : how many behind it got past', row.join(' ')); }

@@ -141,6 +141,7 @@ shapes = [
     poly("air", [[E2, open2], [X2, open2], [X2, y2], [E2 + n1, F2 - h1], [E2, F2]]),
     # the scout's ledge: an icy floor and a snow wall
     rect("snow", X2, yb - 34, B0, yb),
+    rect("ice", X2, yb - 29, B0 - 4, yb - 21),                          # over the scout's tunnel: no slope into its ceiling from a stair begun in its mouth
     rect("ice", B0 - 4, roof1 - 12, B1, roof1),
     rect("air", B0, roof1, B1, yb),
     rect("ice", X2, yb, B1, yb + 14),
@@ -194,7 +195,7 @@ bp = {
         {"text": "The first one down stands guard before the well.", "at": [b0 - 34, D - 26]},
         {"text": "Send the upper guard walking, then the lower one.", "at": [a1 + 92, C - 26]},
     ],
-    "labels": {"ice": [130, S + 48], "snow": [120, 410], "stone": [446, 400], "soil": [330, 940]},
+    "labels": {"ice": [128, S + 46], "snow": [112, 462], "stone": [452, 620], "soil": [330, 950]},
     "shapes": shapes,
 }
 if mirror:
