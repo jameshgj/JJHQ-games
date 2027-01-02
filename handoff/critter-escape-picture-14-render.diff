@@ -1,3 +1,5 @@
+diff --git a/burrow/game/tools/render_level.py b/burrow/game/tools/render_level.py
+index 7161ff11f68fa79849f9c40165da96c693cc5208..974679dc6fd7198d330e1a4bc824415b23ec9a12 100644
 --- a/burrow/game/tools/render_level.py
 +++ b/burrow/game/tools/render_level.py
 @@ -3,7 +3,7 @@
@@ -5,20 +7,21 @@
      python3 tools/render_level.py <level name or folder> [--width 1075] [--spp 22] [--out file.png]
              [--door closed|ajar|open] [--view x,y,w,h] [--mesh 1.0] [--camy Y] [--no-check] [--check-only] [--shade D] [--lining T]
 -            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z]
-+            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z] [--pit] [--pit-gloom G]
++            [--deep] [--water R,G,B,DENSITY] [--tile-from X] [--murk M] [--fine] [--door-wall Z] [--pit] [--pit-gloom G] [--deep-floor]
  
  The look (materials, sky, sun, fill, colour settings, depth of the cut, stones, roots, grass, door) is copied from
  work/blend/terrain2.py, which stays as it is. What differs: the geometry comes from the blueprint's material grid
-@@ -45,6 +45,8 @@
- ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark ice back wall and reads as a black box. 0 leaves the water clear")
+@@ -46,6 +46,9 @@ ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing
+ ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or stone: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark back wall and reads as a black box. 0 leaves the water clear")
  ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
  ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
 +ap.add_argument("--pit", action="store_true", help="with --shade: a pit open to the sky gets the same rule for the sun that comes in over its edge, above the snow's surface, which otherwise lights the top of its back wall so that it reads as a bank of snow hanging in the pit; its back wall is not darkened as a big cavern's is, and no dry stalks stand in the air over it")
 +ap.add_argument("--pit-gloom", type=float, default=0.0, help="with --pit: how much of a big cavern's gloom the pit's back wall keeps, 0 to 1: 1 where a cave opens off the pit, whose own wall has that gloom, or the two walls meet in a straight upright edge; 0 for a pit that stands alone (Level 10)")
++ap.add_argument("--deep-floor", action="store_true", help="with --deep: the floor at the foot of the drop keeps its sun and its colour, where somebody comes down by glider and has work to do there; without it the foot is black")
  A = ap.parse_args()
  FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
  NAME = os.path.basename(os.path.abspath(FOLDER))
-@@ -165,6 +167,11 @@
+@@ -166,6 +169,11 @@ del _gd
  RL2 = gaussian_filter(maximum_filter(S2, size=81), 8.0)                              # roughly the radius of the tunnel nearby
  # how far into a big cavern a point is, 0 at its walls and in ordinary tunnels: the back wall is darkened by it
  HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
@@ -30,7 +33,15 @@
  # --door-wall: the low part of the cave round the door, from the door out to where the roof is 48 units up or more
  NOOK = np.zeros((GH, GW), np.float32)
  if A.door_wall > 0:
-@@ -663,7 +670,9 @@
+@@ -296,6 +304,7 @@ def rock_attrs(f):
+ def vattrs(V):
+     f = fields(V[:, 0], V[:, 1])
+     extra = dict(deep=samp(DEEP, V[:, 0], V[:, 1]) * smooth(2.0, 12.0, V[:, 2] - f["front"])) if A.deep else {}      # the cut face keeps its colour
++    if A.deep and A.deep_floor: extra["deep"] = extra["deep"] * (1 - samp(FLR2, V[:, 0], V[:, 1]) * (1 - smooth(22.0, 32.0, V[:, 2])))      # and so does the floor, as far back as the sun falls on it
+     return dict(**extra, hollow=samp(HOLLOW, V[:, 0], V[:, 1]) * smooth(4.0, 16.0, V[:, 2] - f["front"]), gd=f["gd"], gs=rock_attrs(f), rkm=f["rkm"], bedm=f["bedm"], icem=f["icem"] * (1 - samp(SNOWED, V[:, 0], V[:, 1]) * smooth(0.8, 4.0, V[:, 2] - f["front"])), lee=lee(V[:, 0], V[:, 1]), cav=smooth(0.8, 4.0, V[:, 2] - f["front"]), strata=f["hard"], crust=f["crust"], blk=f["blk"], jnt=f["jnt"], iced=f["iced"])
+ 
+ # The cut face stands a few units in front of or behind the z = 0 plane, and the camera has perspective, so
+@@ -666,7 +675,9 @@ if HAS_SOIL:
          if not in_drop(st_): gp.append(st_); gr.append(taper_r(0.16 + 0.16 * u_[6]))
  for _ in range(90):                                                                        # sedge standing through the snow up top
      x = rng.uniform(-200, LW + 200); z = rng.uniform(1.5, 420); y0_ = float(surf(np.array([np.clip(x, 0.3, LW - 0.3)]), np.array([z]))[0]); az = rng.uniform(0, 6.283); lean = rng.uniform(0.05, 0.5)
@@ -41,7 +52,7 @@
  if gp: curves_obj("grass", np.array(gp), np.array(gr), straw.m)
  rootm = Mat("root"); rootm.color(rootm.ramp(rootm.attr("rnd"), [(0.0, (0.07, 0.05, 0.035)), (0.6, (0.20, 0.14, 0.085)), (1.0, (0.36, 0.27, 0.16))])); rootm.set(["Roughness"], 0.65)
  rp, rr_ = [], []
-@@ -719,6 +728,7 @@
+@@ -722,6 +733,7 @@ if A.shade > 0:
          cave &= ~earth_; del cl_
      sun_x, sun_y = SUND.x / SUND.y, -SUND.z / SUND.y                                 # across and down, in level units, for each unit the light goes back
      rj, ri = np.mgrid[0:GH, 0:GW]
@@ -49,15 +60,19 @@
      flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None               # for the light through each point of the mouth: still in the open; come down on a floor
      for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
          gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
-@@ -727,6 +737,7 @@
+@@ -730,9 +742,10 @@ if A.shade > 0:
              landed |= wall_ & (np.abs(gi * 0.5 - bpj["door"]["x"]) < 13.0); flying &= ~wall_
          hit = flying & ~cave[gj, gi]
          landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
 +        if A.pit: on_top_ |= hit & (gj * 0.5 < SY[gi] + 4.0)
          flying &= ~hit
      del rj, ri, gj, gi
-     if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
-@@ -741,14 +752,37 @@
+-    if A.deep: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
++    if A.deep and not A.deep_floor: landed &= DEEP <= 0.15                                                # no sun on the floor of a fatal drop: the sheet stays closed there
+     if A.fine: landed &= ~(maximum_filter1d(flying.astype(np.uint8), 9, axis=1, origin=-4, mode='constant') > 0)      # where the light beside it flies on past the end of the ledge, it stops 4 units short
+     patch_, n_ = label(landed); specks_ = 0                                           # a lit patch with no row as wide as 9 units (18 cells) is a bump in a wall, not a floor: no sun there
+     for k_ in range(1, n_ + 1):
+@@ -744,14 +757,37 @@ if A.shade > 0:
          if here_.sum() * 0.25 < 1.0: specks_ += 1; continue
          print("sun shade: no sun on a patch at x %.1f to %.1f, y %.1f to %.1f, widest row %.1f, %.1f square units" % (cols_[0] * 0.5, (cols_[-1] + 1) * 0.5, rows_[0] * 0.5, (rows_[-1] + 1) * 0.5, wide_ * 0.5, here_.sum() * 0.25))
      if specks_: print("sun shade: no sun on %d more patches under 1 square unit" % specks_)
