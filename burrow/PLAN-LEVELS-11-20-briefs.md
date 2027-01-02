@@ -290,7 +290,7 @@ THE TWENTY LEVELS (1 to 10 exist; 11 to 20 are the rows of this step)
 | 9 | `long-way-round` | Long Way Round | Guard 2, Tunnel 2, Slant 2, Build 2 | a deadly shaft behind, a low roof, a pool ahead |
 | 10 | `home-before-dark` | Home Before Dark | Guard 2, Dig 4, Tunnel 2, Build 1 | a deadly shaft, staggered floors, one stair |
 | 11 | `break-the-fall` | Break the Fall | Guard 1, Slant 2 (spare 1) | The door lies at the foot of a cliff too high to fall from, and the cliff's face is ice. Half-way down, a cave opens in the face, under the cliff top. A Slant begun above it cuts a slope down into the cave, and from the cave's mouth the rest of the drop is short: one deadly fall becomes two safe ones. Begun too soon or too late the slope ends on ice (one spare). The Guard is there to hold the band back from the lip while the slope is cut. |
-| 12 | `blue-ice` | Blue Ice | Dig 2, Tunnel 2, Slant 1 | Read the ice. The straight ways (down under the burrow, level towards the door) meet ice and are refused; one chain of digs through the soft veins leads home. Nothing here kills: a wrong job is refused and kept, or leaves a way back. |
+| 12 | `blue-ice` | Blue Ice | Dig 2, Tunnel 4, Slant 2 (AS BUILT, 1 Jan) | Read the ice: white snow gives way, blue ice does not. The band walks over a block of blue ice with three floors of rooms in it. Five openings of white snow lead home, in one chain: a lid in the top ice, a white wall, a lid, a white wall, a lid. Three more white places lead nowhere: a lid right beside the burrow over a sealed room (decoy A, the first white the band crosses: digging it ends the game), a white wall into a blind room (decoy B, costs a Tunnel) and a lid over a sealed room beside the door's room (decoy C, ends the game). Nobody can be lost anywhere: the level is won by looking where each patch of snow leads before a job is given. Its start words: "Blue ice will not be dug. Look where the snow leads." |
 | 13 | `step-by-step` | Step by Step | Build 3 (spare 1), Guard 1 | The door is on a ledge about 60 units up, and one stair climbs only 36. The second stair has to be begun on the top steps of the first, before its builder walks off the end. A stair that ends in the air drops walkers a short, safe way and they come round again. (Second choice, only if that cannot be made to work: the same climb in a chimney too narrow for a whole stair, the stairs going up in a zig-zag, each begun as the builder turns at the wall.) |
 | 14 | `the-scout` | The Scout | AS BUILT: Glide 1, Guard 2 (spare 1), Tunnel 1, Build 1 | The band waits behind a Guard on a high shelf above a deadly drop (about 200). One lemming glides down alone and builds a stair whose high end comes under the lip, so that the band's fall ends on the stair and is short enough (about 165); then it tunnels through to the door room. Then the Guard is sent walking with a double tap, and all ten go home. |
 | 15 | `waiting-pit` | The Waiting Pit | Dig 1, Tunnel 1, Build 2 | There is no Guard in the tray. The first lemming bridges the water (two stairs, the second begun on the first). A builder turns walkers back as a guard does, and behind the band lies a deadly drop, so the band has to be held another way: one lemming digs where stone lies a little under the snow, and its pit, stopped by the stone, pens the rest (too shallow to hurt, too deep to step out of). When the bridge stands, a Tunnel out of the pit sets them free. |
@@ -328,6 +328,26 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   `python3 handoff/critter-escape-picture-17-kit/facts.py <level>` says what lies behind each water and cave before you
   choose options; `--fine` judges a cave as a whole; check that your PNG has 2329 rows; the tool's measure of the fit
   does not see water lines.
+- ONLY FOR LEVEL 12 (`blue-ice`): this level is won or lost by READING THE PICTURE, so its picture carries the puzzle.
+  The ground: a block of blue ice with three floors of rooms; five real openings of white snow (three lids in floors,
+  two walls) and three decoys (A: a lid in the top ice beside the burrow, x 54 to 80, over a sealed room; B: a white
+  wall, x 76 to 108, into a blind room on the second floor; C: a lid, x 116 to 142, on the second floor over a sealed
+  room beside the door's room). At 390 wide your picture must show, and your note must say with crops how it does:
+  1. Every room's floor and the top surface the band walks on are BLUE ICE right up to the walking line: no white, pale
+     or frosted strip along any of them (the flat `start.jpg` has a pale strip on each floor: that is the fault to
+     cure, above all in the sealed rooms under A and C).
+  2. The eight openings are the only white a lemming can reach, each plainly snow from edge to edge, and a decoy looks
+     exactly like a real one. The three small white pockets buried in the ice stay as the ground has them.
+  3. The sealed rooms under A and C show ice on every side, and the ice wall between C's room and the door's room
+     (x 200 to 218) reads as ice, not as a gap or as snow.
+  If the tool as it is cannot do 1 to 3, this level is the one exception to "invent no cure": make the smallest change
+  to your copy of the tool that does it, hand it back as `handoff/critter-escape-picture-12-render.diff` (it must pass
+  `git apply --check` on the tool of `studio`), and hand back beside it the best picture the tool gives unchanged, as
+  Level 17's chat did, with one sheet that sets the two side by side at 390 wide. Your cold checker (the Opus helper that
+  made none of it) answers from the 390-wide picture alone, before seeing the sketch: "Where would you dig first? Which
+  rooms have no way out? Which white places lead on?" Write its answers into the note.
+  `level.json` on `studio` has Tunnel 4: the lead is proving that tray again in its own chat; it does not touch the
+  ground (`mask.bin` md5 5a1b3930...). Add only your three keys to the `level.json` you find.
 - There is no mock-up of your level: the ground is the truth, `sketch.png` the guide. Judge your picture beside the
   pictures of Levels 7, 9 and 10 on `studio`: water, drops, caves and ice must read as the same world. Put one of them
   beside yours on your sheet.

@@ -339,3 +339,17 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   the soil, both waters as water, the balcony and the door stand clear. Weak, in both: the open space above the door's
   cave is as light as the ice beside it (nobody gets there in play). Fit 1.80 units at worst; the lake's line is up
   to 3.3 units above the map at 25 of 267 columns (nobody stands on it). "Step X" points to that chat's advice too.
+- 1 Jan, 17:32: LEVEL 12, SECOND CHECK (Opus, its own scripts, 210k tokens): all eight targets pass on the ground with
+  decoys (tapper 2.8 and 2.9% at one tap a second, 7.5 and 4.7% at one in four; knows the idea but clumsy 99.5%; nobody
+  lost; a single stray job strands the level only at decoys A and C), and NOT READY by one number: with three Tunnels,
+  a second tap at the first wall and then one Tunnel into decoy B strands the level (185 of 200 such games), silently,
+  because a Dig can still be given at C. With four Tunnels: 0 of 200, and the tapper wins 4.3 and 5.7%.
+  THE LEAD'S DECISIONS: Tunnel 3 to 4 (tray Dig 2, Tunnel 4, Slant 2; the ground unchanged, mask.bin the same to the
+  byte; ten home in 77.1 s). The start words "Find the soft snow" pointed at decoy A, the first white the band walks
+  over: now "Look where the snow leads." The whole proof is running again with four Tunnels (sweep, one stray job,
+  fuzz on four seeds, losses, tapper, clumsy player, solver: `out/levels11/12/round2/tray4/` on the lead's machine);
+  the level is joined as proved when it ends. Because the picture depends on the ground alone, the ground went into
+  `studio` now and the picture chat (X12) was started at once: its row waits for nothing. "Step X" has a section for
+  Level 12 only: the picture carries the puzzle (floors blue to the walking line, the eight openings the only white in
+  reach, the sealed rooms plainly sealed), a tool change is allowed there if needed, and the cold checker answers from
+  the picture alone.
