@@ -333,6 +333,10 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   picture comes out one row short and which `--camy` cures it (`the-scout` 300.40, `both-sides` 229.40); a door that
   seems to hang over a snow floor wants `--shade 36`; `--deep` goes by length, not by danger: leave it out where
   nobody dies of a fall.
+  And `handoff/critter-escape-picture-12.md`, "For the chats that render the levels still to come" (on `studio` since
+  1 Jan, 19:45): where a floor of ice must not pass for snow, the new option `--blue` (in the tool on `studio` now), a
+  camera at the lowest floor (`--camy <the lowest floor + 2.5>`) so that no snow shows on a cave's floor behind the cut
+  edge, and `--shade 5` between ice.
 - ONLY FOR LEVEL 12 (`blue-ice`): this level is won or lost by READING THE PICTURE, so its picture carries the puzzle.
   The ground: a block of blue ice with three floors of rooms; five real openings of white snow (three lids in floors,
   two walls) and three decoys (A: a lid in the top ice beside the burrow, x 54 to 80, over a sealed room; B: a white

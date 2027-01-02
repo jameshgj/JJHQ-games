@@ -45,6 +45,7 @@ ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption
 ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
 ap.add_argument("--murk", type=float, default=0.0, help="for pools cut in ice or stone: how cloudy the water is where it is cut through, 0 to 1 (0.7), with ripples and a waterline; without it such a pool shows its dark back wall and reads as a black box. 0 leaves the water clear")
 ap.add_argument("--fine", action="store_true", help="with --shade: the sun stops 4 level units short of a ledge's open end (else a thin sunlit scratch shows on the wall behind it), no thin shadow lies across a lit floor, threads of ground under 2 units thick are left out, and caves in earth keep their sun, as on the first five levels: it is sunlit snow that reads as a bank, not sunlit earth")
+ap.add_argument("--blue", action="store_true", help="where ice is cut through, it is blue right up to its edges. Without it the outer 2 to 4 level units of the cut are pale, as if frosted, and along a floor of ice that pale strip can be taken for snow, which a lemming can dig; the ice inside caves keeps its pale edges, which set it off from the wall behind")
 ap.add_argument("--door-wall", type=float, default=0.0, help="where the roof over the door is under 48 level units high, bring the back wall there forward to this many units behind the cut face, so that the roof's front edge does not hide the top of the door (34: nearer, and the page visibly cuts a critter as it goes in, because the sill then stands almost level with its feet); 0 leaves the wall 36 to 44 back")
 A = ap.parse_args()
 FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
@@ -441,7 +442,7 @@ sb = T.bsdf(); T.put(sb, ["Base Color"], sc_); T.put(sb, ["Roughness"], 0.78); T
 T.put(sb, ["Subsurface Radius"], (0.7, 1.0, 1.5)); T.put(sb, ["Subsurface Scale"], 1.0); sb.subsurface_method = 'BURLEY'
 T.bump([(T.noise(6.0, 2.0), 0.25, 0.25)], sb)
 # refrozen meltwater ice: lemmings cannot dig it
-cloud = T.sstep(0.35, 0.75, T.noise(0.035, 2.0)); ic = T.mix(cloud, (0.07, 0.21, 0.33), (0.19, 0.39, 0.53)); ic = T.mix(T.sstep(0.9, 0.0, iced), ic, (0.50, 0.70, 0.82))
+cloud = T.sstep(0.35, 0.75, T.noise(0.035, 2.0)); ic = T.mix(cloud, (0.07, 0.21, 0.33), (0.19, 0.39, 0.53)); ic = T.mix(T.math('MULTIPLY', T.sstep(0.9, 0.0, iced), cav) if A.blue else T.sstep(0.9, 0.0, iced), ic, (0.50, 0.70, 0.82))
 veil = T.sstep(0.62, 0.80, T.noise(0.9, 3.0, T.mapped((0.05, 0.05, 0.012), (0.5, 0.3, 0.2)))); ic = T.mix(T.math('MULTIPLY', veil, 0.55), ic, (0.80, 0.90, 0.95))
 crk = T.math('MULTIPLY', T.sstep(0.006, 0.0, T.voronoi(0.017, 'DISTANCE_TO_EDGE', T.warped(0.012, 150.0)).outputs["Distance"]), T.sstep(0.35, 0.6, T.noise(0.05, 2.0))); ic = T.mix(T.math('MULTIPLY', crk, 0.6), ic, (0.90, 0.95, 0.98))
 bub = T.math('MULTIPLY', T.sstep(0.16, 0.08, T.voronoi(0.9, 'F1', T.mapped((1.0, 1.0, 0.3))).outputs["Distance"]), T.sstep(0.5, 0.65, T.noise(0.1, 2.0))); ic = T.mix(T.math('MULTIPLY', bub, 0.8), ic, (0.95, 0.97, 0.98))

@@ -403,3 +403,12 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   beside it. The early page test of the ten new levels: scenarios at 390x844 with home 324 of 324 and 260 of 260;
   the wins by real touches were cut by one more restart of the cloud environment (19:34, with the helper at work: so
   restarts also come by themselves) and are running again.
+- 1 Jan, 19:38: THE PICTURE OF LEVEL 12 is in (X12, READY at 19:23, under two hours). This is the level that is won by
+  reading the picture, so the lead judged it at 390 wide against the three points of the brief: every floor and the
+  top surface are blue ice up to the walking line (the tool as it was frosted the outer 2 to 4 units of cut ice, a
+  near-white line along every floor: its picture S, kept beside it); the eight openings are the only white in reach
+  and a decoy looks exactly like a real one; the sealed rooms under A and C show ice on every side. Its chat made the
+  one allowed tool change, the option `--blue` (one condition; off by default; in the tool on `studio` now), and set
+  the camera at the lowest floor. Its cold checker, shown the phone-size picture alone, named the right first dig
+  (not decoy A), the three rooms with no way out and the five openings that lead on. Fit 2.12 units at worst; ten home
+  in 77.1 s on it. Five pictures of ten are in (11, 12, 13, 16, 17).
