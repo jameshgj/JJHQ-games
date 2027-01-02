@@ -13,7 +13,9 @@ c = [cave(s), cave(d)]; y2 = y1 + h + 50; y3 = y2 + c[0].height + 50; ph = [im.r
 sk = Image.open(G + 'over-the-ice/sketch.png').convert('RGB'); sk = sk.resize((round(sk.width * 845 / sk.height), 845), Image.LANCZOS)
 img = Image.new('RGB', (W, y3 + 845 + 20), BG); t = ImageDraw.Draw(img)
 t.text((20, 16), 'Over the Ice: how far back the sun lights the floors', font=TITLE, fill=INK)
-t.text((20, 62), 'With 32 the lit snow begins 3.6 units below the door, and the door seems to hang. With 36 it is 1.8 (Level 7: 2.2, Level 9: 1.4). The lit edge of every floor is some 2 units deeper, and with it two small steps in it (the ridge, the left end of the room).', font=SUB, fill=INK)
+for y_, line_ in ((58, 'With 32 the lit snow begins 3.6 units below the door, and the door seems to hang. With 36 it is 1.8 (Level 7: 2.2, Level 9: 1.4).'),
+                  (80, 'The price: the lit edge of every floor is some 2 units deeper, and two small steps in it grow (on the ridge, and at the left end of the room).')):
+    assert 20 + t.textlength(line_, font=SUB) <= W - 20; t.text((20, y_), line_, font=SUB, fill=INK)
 for i, (im, cap) in enumerate(doors): x = 20 + i * (w + 20); assert t.textlength(cap, font=HEAD) <= w; t.text((x, y1 - 24), cap, font=HEAD, fill=INK); img.paste(im, (x, y1))
 for i, cap in enumerate(('S: the ridge, the shaft and the room, full size', 'D: the same')): x = 20 + i * (c[0].width + 20); t.text((x, y2 - 24), cap, font=HEAD, fill=INK); img.paste(c[i], (x, y2))
 for i, (im, cap) in enumerate(((sk, "The level's sketch"), (ph[0], 'S at phone size'), (ph[1], 'D at phone size'))): x = 20 + i * 420; t.text((x, y3 - 24), cap, font=HEAD, fill=INK); img.paste(im, (x, y3))
