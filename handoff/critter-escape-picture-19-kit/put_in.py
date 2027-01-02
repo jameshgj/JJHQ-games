@@ -4,7 +4,7 @@ usage: python3 put_in.py <render_level.py> [<out>]      (without <out> it change
 --cleft W      with --deep: a drop that somebody also comes down alive (one depth for all of it, a slow fade into the cave that opens off it, its floor stays lit)
 --lined-snow   with --lining: behind a hollow cut in ice lies snow above the soil's own top, and not whatever is nearest
 --no-sun BOX   with --shade: no sun through this box of the cut (a stray square of light that reads as a stone)"""
-import sys
+import re, sys
 s = open(sys.argv[1], encoding='utf-8').read()
 def put(old, new):
     global s
@@ -63,13 +63,14 @@ put(sh, sh + """    left_ = 0                                                   
 put('            k0 = len(Vp); Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z)', '            k0 = len(Vp); i0 -= left_; i1 -= left_; Vp += [(i0 * 0.5, row_ * 0.5, SHADE_Z)')
 '''
 exec(PIT) if '"--pit"' not in s else None
-u = '[--door-wall Z] [--pit] [--pit-gloom G]\n' if '[--pit-gloom G]' in s else '[--door-wall Z] [--pit]\n'      # with Level 14's patch in, or without
-put(u, u[:-1] + ' [--cleft W] [--lined-snow] [--no-sun X0,Y0,X1,Y1]\n')
+NO_SUN = '"--no-sun"' not in s                                                         # Level 18's chat made the same option, with the same four numbers: then that one stays
+m = re.search(r'\n( +\[--deep\] \[--water [^\n]*)\n', s); assert m, 'the usage line'
+put(m.group(1) + '\n', m.group(1) + ' [--cleft W] [--lined-snow]' + (' [--no-sun X0,Y0,X1,Y1]' if NO_SUN else '') + '\n')
 opt = 'ap.add_argument("--deep", action="store_true",'
 put(opt, 'ap.add_argument("--cleft", type=float, default=0.0, help="with --deep, for a drop that a ledge and a cave open into and that somebody also comes down alive, with a glider, to work at its foot: it is as dark as it is deep below its own top, also under a roof that juts out over the lip; into a cave that opens off it the dark fades out over this many level units (120) instead of ending within 14 in an upright edge like the corner of a wall; and a floor at its foot keeps its snow and its sun, while a steep side stays dark; 0 leaves it")\n' + opt)
 opt = 'ap.add_argument("--water", help='
 put(opt, 'ap.add_argument("--lined-snow", action="store_true", help="with --lining: what stands behind a hollow cut in ice is snow above the soil\'s own top and soil below it; without it, it is whichever of the two lies nearest, and a hollow in ice just above the soil gets patches of earth, with dead grass before them, on its back wall")\n'
-    'ap.add_argument("--no-sun", help="X0,Y0,X1,Y1[;...] with --shade: no sun comes in through this box of the cut, in level units: for light that falls through a hole into a low passage and lies on its floor as a lone bright square, which reads as a stone")\n' + opt)
+    + ('ap.add_argument("--no-sun", help="X0,Y0,X1,Y1[;...] with --shade: no sun comes in through this box of the cut, in level units: for light that falls through a hole into a low passage and lies on its floor as a lone bright square, which reads as a stone")\n' if NO_SUN else '') + opt)
 # what lies behind a hollow cut in ice
 gr = 'ground = nearest_fill(back, known)\n'
 put(gr, gr + '''if A.lined_snow and A.lining > 0 and (back == BP.SOIL).any():                         # --lined-snow: by the height of the soil's own top, not by what is nearest
@@ -78,7 +79,8 @@ put(gr, gr + '''if A.lined_snow and A.lining > 0 and (back == BP.SOIL).any():   
 ''')
 # the dark of a cleft
 END = '_end[k_]' if '_end[_shaft[j0, i]]' in s else 'A.deep_by or _whole[k_] - 41.0'          # the depth at which a drop is as dark as it gets: Level 20's words, or studio's
-ru = '    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, %s, np.arange(j1 - j0) * 0.5)\n' % ('_end[_shaft[j0, i]]' if END == '_end[k_]' else 'A.deep_by or _whole[_shaft[j0, i]] - 41.0')
+m = re.search(r'\n(    for i, j0, j1 in _runs: DEEP\[j0:j1, i\] = smooth\([^\n]*\n)', s); assert m, 'the line that darkens the columns'
+ru = m.group(1)
 put(ru, ru + '''    if A.cleft > 0:                                     # --cleft: one depth for the whole drop, a long and even way out of it, and its floor left as it is
         from skimage.graph import MCP_Geometric
         _room, _ = label(_cave); _joined = np.zeros_like(_q); _out = np.zeros((GH, GW), np.float32)
@@ -105,9 +107,10 @@ fl = '    flying = cave.copy(); landed = np.zeros_like(cave); gj = gi = None    
 put(fl, '    stand_ = np.zeros_like(cave)                                                     # with --cleft: light that comes down where one can stand, not on a steep side\n' + fl)
 ld = '        if A.pit: on_top_ |= hit & (gj * 0.5 < SY[gi] + 4.0)\n'
 put(ld, '        if A.cleft > 0: stand_ |= hit & (FLR2[gj, gi] > 0.5)\n' + ld)
-put('    if A.deep: landed &= DEEP <= 0.15 ', '    if A.deep: landed &= (DEEP_SUN <= 0.15) | stand_ ')
-co = '    landed |= on_top_\n'
-put(co, co + '''    for b_ in (A.no_sun or "").split(";"):
+put('landed &= DEEP <= 0.15 ', 'landed &= (DEEP_SUN <= 0.15) | stand_ ')
+if NO_SUN:
+    co = '    landed |= on_top_\n'
+    put(co, co + '''    for b_ in (A.no_sun or "").split(";"):
         if b_: x0_, y0_, x1_, y1_ = [int(round(float(v) * 2)) for v in b_.split(",")]; landed[y0_:y1_, x0_:x1_] = False
 ''')
 out = sys.argv[2] if len(sys.argv) > 2 else sys.argv[1]
