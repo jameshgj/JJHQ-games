@@ -1,0 +1,51 @@
+plays 370
+build  hollow away | refused 267 No room to build here.
+build  hollow back | refused 249 No room to build here.
+build  ledge  back | refused 1 No room to build here.
+       1 x 10 home   from 323-323   e.g. #0 t 32.33 at 322.6,491
+build  run    away | refused 180 No room to build here.
+build  scout  away | refused 7 No room to build here.
+build  scout  back | refused 1 No room to build here.
+       2 x 10 home   from 426-433   e.g. #0 t 22.33 at 432.7,463
+build  shaft  back | refused 0 
+       1 x 10 home   from 317-317   e.g. #0 t 32.67 at 317.0,503
+dig    run    away | refused 50 Ice and stone cannot be dug.
+       2 x 10 home   from 188-196   e.g. #1 t 7.00 at 188.3,330
+       5 x 0 home   from 189-219   e.g. #0 t 6.00 at 189.4,330
+glide  run    away | refused 0 
+       21 x 10 home   from 72-227   e.g. #0 t 0.67 at 72.2,319
+       16 x 9 home 1 lost   from 77-196   e.g. #1 t 2.33 at 76.5,319
+       12 x 8 home 2 lost   from 72-154   e.g. #2 t 3.67 at 71.5,319
+       7 x 0 home 3 lost   from 76-124   e.g. #3 t 5.33 at 75.9,319
+       2 x 0 home 4 lost   from 72-80   e.g. #4 t 6.67 at 71.6,319
+       3 x 0 home 1 lost   from 94-162   e.g. #2 t 7.67 at 162.1,330
+slant  hollow away | refused 569 Ice and stone cannot be dug.
+slant  hollow back | refused 494 Ice and stone cannot be dug.
+slant  ice    away | refused 58 There is nothing there to dig. / Ice and stone cannot be dug.
+       2 x 10 home   from 212-216   e.g. #2 t 68.00 at 212.1,628
+slant  ice    back | refused 165 There is nothing there to dig. / Ice and stone cannot be dug.
+slant  ledge  back | refused 2 Ice and stone cannot be dug.
+slant  run    away | refused 180 Ice and stone cannot be dug.
+slant  scout  away | refused 7 Ice and stone cannot be dug.
+slant  scout  back | refused 3 Ice and stone cannot be dug. / There is nothing there to dig.
+slant  shaft  away | refused 68 There is nothing there to dig. / Ice and stone cannot be dug.
+slant  shaft  back | refused 72 Ice and stone cannot be dug. / There is nothing there to dig.
+tunnel hollow away | refused 166 Ice and stone cannot be dug.
+       109 x 10 home   from 182-237   e.g. #3 t 32.67 at 214.0,366
+       9 x 8 home   from 187-234   e.g. #2 t 32.33 at 187.5,366
+       13 x 7 home   from 183-234   e.g. #1 t 31.33 at 213.9,366
+       1 x 6 home   from 189-189   e.g. #3 t 31.67 at 188.8,366
+       1 x 5 home   from 222-222   e.g. #1 t 31.67 at 222.1,366
+       9 x 4 home   from 190-235   e.g. #1 t 30.33 at 189.5,366
+       6 x 3 home   from 190-236   e.g. #5 t 29.67 at 189.5,366
+       3 x 2 home   from 186-211   e.g. #6 t 29.33 at 186.5,366
+       114 x 1 home   from 183-237   e.g. #1 t 9.00 at 203.4,366
+       30 x 0 home   from 183-236   e.g. #1 t 24.00 at 213.1,366
+tunnel hollow back | refused 442 Ice and stone cannot be dug.
+tunnel ice    back | refused 18 Ice and stone cannot be dug. / No wall ahead to tunnel.
+tunnel ledge  back | refused 1 No wall ahead to tunnel.
+       1 x 10 home   from 362-362   e.g. #0 t 28.33 at 362.4,491
+tunnel run    away | refused 180 Ice and stone cannot be dug.
+tunnel scout  away | refused 7 Ice and stone cannot be dug.
+tunnel scout  back | refused 3 Ice and stone cannot be dug.
+tunnel shaft  back | refused 1 Ice and stone cannot be dug.

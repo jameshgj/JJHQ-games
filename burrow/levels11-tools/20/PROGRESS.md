@@ -18,9 +18,10 @@ Top to bottom. Every job can be given in one kind of place only; everywhere else
 Tunnel 2 opens the hollow when the last stair stands. Then first one guard, then the other, walks home last.
 THE TRAP: a Guard on top is not needed (the hollow holds the band) and is missing at the end: the band sits in the well.
 
+(Changed since: the run climbs 66 to its lip after the patch; an ice pit lies under the hollow's way out; see the note.)
+
 ## Done
-- L20 taken (11:52 Pacific), machine set up (READY), brief and standards read, the design above.
-## In hand
-- gen20.py (the shape), the solution.
-## Next
-- Sweep and reshape; points a to e; solver; fuzz; the independent Opus check.
+- The shape (gen20.py), the solution (mkdemo20.py), the sweep, points a to e, the solver, the search for ways round the idea, the fuzz.
+- Check 1 (NOT FAIR: a Guard first won) and its mends; check 2 (NOT FAIR: one wasted Slant) and its mend; the checkers' scripts replayed.
+- The handoff note: `handoff/critter-escape-level-20.md`.
+DONE

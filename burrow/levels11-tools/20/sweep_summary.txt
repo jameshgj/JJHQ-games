@@ -1,0 +1,35 @@
+glide     all 69, stuck 36
+dig       refused 75, stuck 10, pass 5, all 4
+build     refused 147, all 12
+tunnel    refused 132, stuck 18, all 3
+build2    refused 155, all 16
+guard     stuck 140, lost 53, all 27, refused 5
+tunnel2   refused 164, not reached 44, stuck 12, all 11
+slant     refused 250, not reached 12, all 9
+guard2    stuck 271, all 35, refused 5
+all rows 1720 {'all': 186, 'stuck': 487, 'refused': 933, 'pass': 5, 'lost': 53, 'not reached': 56}
+  glide    the hollow         turn  151-237  36 x stuck 0 home (1 lost)
+  dig      the run            early 186-230  9 x stuck 0 home, 1 x stuck 0 home (1 lost)
+  tunnel   the hollow         turn  183-236  12 x stuck 0 home
+  tunnel   the hollow         early 194-235  6 x stuck 0 home
+  guard    the scout's room   early 365-433  22 x stuck 0 home
+  guard    the run            early 71-375   69 x stuck 0 home
+  guard    the hollow         turn  151-237  20 x stuck 1 home, 10 x lost 0 home (3 lost), 5 x lost 0 home (4 lost), 1 x lost 1 home (5 lost)
+  guard    the hollow         early 151-235  13 x stuck 1 home, 6 x lost 0 home (3 lost), 1 x lost 1 home (3 lost)
+  guard    the last room      turn  25-115   17 x lost 0 home (3 lost), 9 x lost 0 home (4 lost), 3 x lost 0 home (5 lost)
+  guard    the ledge          early 362-362  1 x stuck 0 home
+  guard    the shaft          early 315-329  5 x stuck 0 home
+  guard    the shaft          turn  251-251  1 x stuck 0 home
+  guard    the shelf          turn  205-250  9 x stuck 0 home, 1 x lost 0 home (3 lost)
+  tunnel2  the hollow         early 185-235  11 x stuck 0 home
+  tunnel2  the ledge          early 362-362  1 x stuck 0 home
+  guard2   the last room      turn  430-456  11 x stuck 0 home
+  guard2   the scout's room   early 365-433  22 x stuck 0 home
+  guard2   the run            early 71-375   69 x stuck 0 home
+  guard2   the shaft          early 251-329  30 x stuck 0 home, 1 x stuck 1 home
+  guard2   the slope          turn  235-261  14 x stuck 0 home, 2 x stuck 1 home
+  guard2   the hollow         early 151-251  36 x stuck 0 home, 2 x stuck 1 home, 1 x stuck 2 home
+  guard2   the ice room       turn  121-231  46 x stuck 0 home, 4 x stuck 1 home
+  guard2   the ice room       early 120-212  16 x stuck 0 home, 6 x stuck 1 home
+  guard2   the ledge          early 362-362  1 x stuck 0 home
+  guard2   the shelf          early 205-250  10 x stuck 0 home

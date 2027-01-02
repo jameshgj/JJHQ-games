@@ -1,0 +1,6 @@
+slopes begun 88 | seconds from the first landing to the lip: 4.7 to 8.1
+guard on number 1 : 1667 plays: 1654 x 10 home | 9 x 9 home | 2 x 8 home | 1 x 7 home | 1 x 5 home
+guard on number 2 : 1327 plays: 1265 x 9 home | 16 x 7 home | 13 x 8 home | 8 x 4 home | 6 x 2 home | 5 x 0 home | 5 x 6 home | 5 x 3 home | 4 x 5 home
+guard on number 3 : 803 plays: 761 x 8 home | 10 x 5 home | 9 x 7 home | 7 x 6 home | 5 x 4 home | 4 x 2 home | 4 x 3 home | 3 x 0 home
+guard on number 4 : 698 plays: 645 x 7 home | 11 x 2 home | 10 x 0 home | 9 x 3 home | 9 x 6 home | 8 x 5 home | 5 x 4 home | 1 x 1 home
+units between the first two: median 26.1  under 3: 12%

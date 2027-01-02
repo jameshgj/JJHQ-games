@@ -1,0 +1,18 @@
+a. the run's lip: the fall at the lip is 245 units; open all the way: true
+a. the ice room's end: the fall at the lip is 180 units; open all the way: true
+a. soft cells in the 10 units of wall beside the deep drop: 0
+b. no taps: first one out at 0.6 s, first death 15.5 s later; the fourth 18.5 s
+b. dig by number 2 : ten home from 6.2 to 8.2 s after the first one is out
+b. glide by number 1 : ten home from 0.0 to 13.8 s after the first one is out
+c. the Dig by number 1 : 62 x 0 home | 5 x 0 home 1 lost
+c. the Dig by number 2 : 61 x 10 home
+c. the Dig by number 3 : 61 x 9 home 1 lost | 4 x 8 home 2 lost
+c. the Dig by number 4 : 60 x 8 home 2 lost
+c. the Dig by number 5 : 62 x 0 home 3 lost
+c. first guard = the scout, every frame in the ice room: 178 x 10 home | 57 x 0 home, stuck | 6 x 0 home, 5 lost, hopeless | 4 x 0 home, 3 lost, hopeless
+   the scout let go: home 1 at 61.6
+c. first guard = number 1 of the band in the ice room (the scout already home): 58 x 9 home | 31 x 1 home
+c. first guard = number 2 of the band in the ice room (the scout already home): 52 x 10 home | 30 x 1 home
+c. first guard = number 3 of the band in the ice room (the scout already home): 56 x 8 home | 32 x 1 home
+c. first guard = number 4 of the band in the ice room (the scout already home): 89 x 1 home
+   seconds for the first of them: 15.4

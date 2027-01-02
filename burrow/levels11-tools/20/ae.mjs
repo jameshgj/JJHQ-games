@@ -2,7 +2,7 @@
 import {R, G, F, at, way, fresh, clone, demo, play, room, tally, level, cells, verdict} from './lib20.mjs';
 const X = (x) => G.mirror ? 479 - x : x, solid = (x, y) => cells[Math.floor(y) * 480 + X(Math.floor(x))] & 1, hard = (x, y) => cells[Math.floor(y) * 480 + X(Math.floor(x))] & 2;
 // a. the two deadly drops are open from the lip down, and their walls are ice or stone
-for (const [n, x0, x1, y0] of [['the run\'s lip', G.L1 + 1, G.X1 - 2, G.S], ['the ice room\'s end', G.a0 + 1, G.a1 - 1, G.C]]) {
+for (const [n, x0, x1, y0] of [['the run\'s lip', G.L1 + 1, G.X1 - 8, G.SL], ['the ice room\'s end', G.a0 + 1, G.a1 - 1, G.C]]) {
   let low = 9999, open = true; for (let x = x0; x < x1; x++) { let y = y0; while (!solid(x, y)) y++; low = Math.min(low, y - y0); if (y - y0 < 100) open = false; }
   let y = y0; const fx = n.startsWith('the run') ? G.L1 : G.a1 - 1; while (!solid(fx, y)) y++; console.log('a.', n + ': the fall at the lip is', y - y0, 'units; open all the way:', open);
 }
