@@ -1,0 +1,4 @@
+tap every 0.5 s, 1000 games: wins 0.6%  went into A 91.6% (wins of those 1)  into B 28.3% (wins without A 10%)  win if neither 0%  lost 0
+tap every 1 s, 1000 games: wins 2.8%  went into A 80.2% (wins of those 3)  into B 24.0% (wins without A 18%)  win if neither 6%  lost 0
+tap every 2 s, 1000 games: wins 7.7%  went into A 74.2% (wins of those 7)  into B 24.5% (wins without A 36%)  win if neither 8%  lost 0
+tap every 4 s, 1000 games: wins 4.0%  went into A 70.5% (wins of those 1)  into B 17.8% (wins without A 20%)  win if neither 5%  lost 0

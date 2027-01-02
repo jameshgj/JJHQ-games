@@ -395,3 +395,11 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   new levels (scenarios at 390x844 in two halves, then the wins by real touches) and Level 12's solver; it judges each
   failure (the test's, the page's or the level's) and may mend tests only. Nothing was lost but time: 357 and then
   387 checks had passed, none failed, when the two runs were cut.
+- 1 Jan, 19:37: LEVEL 12 (Blue Ice) is joined as proved: ALL TEN NEW LEVELS ARE IN. With four Tunnels: ten home in 77.1 s;
+  one stray job strands the level 0 times outside decoys A and C (31,109 taken); 0 lost in 4,000 games; the tapper wins
+  2.8% at one tap a second and 4.0% at one in four; the player who knows the idea but is clumsy passes 100%; 126 stuck
+  rows of the sweep replayed (A 20 and C 18 no way back, the other 88 all ten home); fuzz 0 failed on four seeds; the
+  solver finds no win with fewer than five jobs. Note: `handoff/critter-escape-level-12.md`, the two check reports
+  beside it. The early page test of the ten new levels: scenarios at 390x844 with home 324 of 324 and 260 of 260;
+  the wins by real touches were cut by one more restart of the cloud environment (19:34, with the helper at work: so
+  restarts also come by themselves) and are running again.
