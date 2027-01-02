@@ -1,8 +1,18 @@
 # Critter Escape: the path-traced picture of Level 18 (`both-sides`)
-NOT READY: begun 1 Jan, 17:34 Pacific; nothing rendered yet.
+NOT READY: a first full picture (D1) is in the level folder, measured and played; a second one (D2), with one blemish of D1 cured, is rendering; the independent check is still to come (1 Jan, 18:55 Pacific).
 
-## Done
-- The job is taken; the briefs and the notes of pictures 7 to 17 are read; setup is running.
+## Where things stand
+- **D1** (in `burrow/game/levels/both-sides/` now): complete and usable. `start.jpg` 1075 by 2329, quality 80, 388,430 bytes; `door.webp`; `level.json` gains `wayIn`, `doorPicture`, `doorway` only.
+  Ten home in `sim` (75.4 s). Packed with all twenty levels: `check_packed` 112 ok, 0 FAIL. Worst misalignment 2.24 level units (limit 3) everywhere but between the icicles, whose thin roots and points no picture can follow (6.5 at x 382, y 287: the roof, where nobody walks).
+- **It needs two small options that the tool on `studio` does not have** (`handoff/critter-escape-picture-18-render.diff`): `--deep-at` and `--no-sun`. Why:
+  1. `--deep` finds a drop by the length of each open column (over 200 units). The left drop ends on a slope, so only its right half is that long: the tool paints half of it black, with an upright edge like a curtain, and a black slit in the pit where nobody dies.
+  2. The sun on the pit's floor draws a white ramp that hides the ice kerb under the snow plug, which is the clue of this level.
+- **D2, rendering now:** in D1 the black of the right shaft ends at a straight upright edge where the shaft opens into the door's hall; a cold viewer named it the worst fault of the picture. In D2 the dark thins out there. The patch is D2's.
+- **S**, the best the tool gives unchanged, is rendering after D2, to lie complete beside it.
+
+## To make D2 again
+With the patch in the tool: `python3 tools/render_level.py both-sides --width 1075 --tiles --shade 32 --lining 2 --fine --deep --deep-by 230 --deep-at 28,157,422,464 --no-sun 166,490,210,618 --camy 229.4 --out <a new png>` (22 minutes), then `start.jpg` with Pillow at the highest quality of at most 400,000 bytes, progressive.
+(`--camy 229.4`: the tool's own 229.5 gives 2328 rows, one short.)
 
 ## Not done
-- Everything else: small previews, the picture, its door, the measures, the sheets, the independent check.
+- D2 and S; the three sheets; the independent check.
