@@ -8,7 +8,7 @@ copies the folder's blueprint.json, level.json and mask.bin to <out folder> and 
   --snow-to-step  the thin snow on the hollow's stone floor runs on to the step (without it the last 9 units are bare stone with a dark bar behind)
   Level 15's picture D was made with: --tip 2 --bevel 3 --stout 1.2 --snow-to-step"""
 import json, math, os, shutil, argparse
-ap=argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tip',type=float,default=2.0); ap.add_argument('--bevel',type=float,default=3.0); ap.add_argument('--stout',type=float,default=0.0); ap.add_argument('--snow-to-step',action='store_true')
+ap=argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tip',type=float,default=2.0); ap.add_argument('--bevel',type=float,default=3.0); ap.add_argument('--stout',type=float,default=0.0); ap.add_argument('--snow-to-step',action='store_true'); ap.add_argument('--snow-floor',action='store_true')
 A=ap.parse_args(); os.makedirs(A.dst,exist_ok=True)
 for f in ('blueprint.json','level.json','mask.bin'): shutil.copy2(os.path.join(A.src,f),os.path.join(A.dst,f))
 bp=json.load(open(os.path.join(A.dst,'blueprint.json'))); S=bp['shapes']
@@ -30,7 +30,8 @@ if B>0:
     x0,y0,x1,y1=S[q]['rect']; S[q]={'mat':'ice','poly':[[x0+B,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0+B]],'crisp':True}
 # open air where the two are cut back, painted before them, so that snow and not ice stands behind it
 S.insert(p,{'mat':'air','poly':[[315.5,391.5],[318.5,391.5],[319,399],[318+B+0.5,399.5],[318+B,400],[318,400+B],[317.5,400+B],[317.5,396],[315.5,396]],'crisp':True})
-if A.snow_to_step:                                                       # half a unit of snow laid on the bare end of the hollow's stone floor
+if A.snow_to_step or A.snow_floor:                                      # a thin snow laid on the hollow's stone floor: on its bare right end, or all along it
     k=[i for i,s in enumerate(S) if s['mat']=='air' and s.get('poly') and [310,409] in s['poly'] and [214,420] in s['poly']]; assert len(k)==1
-    S.insert(k[0]+1,{'mat':'snow','poly':[[304,409.6],[309,409.05],[317.9,409.05],[317.9,409.4],[304,410]],'crisp':True})
+    strip=[[304,409.6],[309,409.05],[317.9,409.05],[317.9,409.4],[304,410]] if not A.snow_floor else [[214.5,419.6],[309,409.05],[317.9,409.05],[317.9,409.4],[310,409.6],[214.5,420.6]]
+    S.insert(k[0]+1,{'mat':'snow','poly':strip,'crisp':True})
 json.dump(bp,open(os.path.join(A.dst,'blueprint.json'),'w'),indent=1)

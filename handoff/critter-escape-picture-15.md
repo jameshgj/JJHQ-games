@@ -1,5 +1,6 @@
 # Critter Escape: the path-traced picture of Level 15 (`waiting-pit`)
-NOT READY: the picture is made, measured and played; its independent check is running (1 Jan, 18:20 Pacific).
+NOT READY yet, but usable: picture D is in the level folder and passed its independent check on files, fit, plan, play and page (1 Jan, 18:45 Pacific). The checker, cold, still read the way out as closed (72 of 100 at phone size, 90 closer) and overlooked the ice wall
+at the foot of the lower slope. A better version, E, is rendering (19:10): the same plan, with the sun on the cave floors stopped 14 units behind the cut (`--shade 14`) instead of 32. On test crops both places read at last, and the ice loses its white caps.
 
 ## For the lead, first
 - **Picture D is in the level folder. In ONE place it is drawn a little differently from the ground, on purpose:** the way out of the hollow, under the foot of the ice chute. The tool is `studio`'s, unchanged, with its own options only.

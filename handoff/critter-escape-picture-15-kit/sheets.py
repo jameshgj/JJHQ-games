@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sheets.py [main] [compare] [page]  (none named: all three). Settings:
-  --level DIR  the level folder with the picture (start.jpg, level.json, door.webp)   default out/art15/D/waiting-pit
-  --align FILE D_align.json of the render                                            default out/art15/full/D_align.json
+  --level DIR  the level folder with the picture (start.jpg, level.json, door.webp)   default out/art15/E/waiting-pit
+  --align FILE E_align.json of the render                                            default out/art15/full/E_align.json
   --shots DIR  page shots of shots.mjs                                               default out/art15/shots
   --out DIR    where the sheets go                                                   default out/art15/sheets
 The comparison's candidates are the list at the top of this script. Each sheet is at most 1 MB; sizes in captions are read from the files."""
@@ -13,14 +13,16 @@ sys.path.insert(0, '/home/claude/work/critter/tools'); import blueprint as BP
 R = '/home/claude/work/out/art15'; L = '/home/claude/work/critter/levels'; NAME = 'waiting-pit'
 # ---- the candidates of the comparison sheet (2 or 3): file (absolute, or relative to out/art15), caption
 CANDIDATES = [
-    ('S/waiting-pit/start.jpg', "S: the tool and the level's own plan"),
-    ('D/waiting-pit/start.jpg', 'D: the way out drawn wider, in the level folder'),
+    ('S/waiting-pit/start.jpg', "S: the standard look, the level's own plan"),
+    ('D/waiting-pit/start.jpg', 'D: the way out drawn wider'),
+    ('E/waiting-pit/start.jpg', 'E: and less sun on the floors (taken)'),
 ]
+WALL = (280, 545, 344, 605)     # the ice wall at the foot of the lower slope
 WAY = (296, 372, 340, 420)      # the way out under the chute's foot
 WIDE = (60, 300, 340, 445)      # the idea of the level: stone, snow patch, ice, hollow, way out
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument('which', nargs='*')
-ap.add_argument('--level', default=R + '/D/' + NAME); ap.add_argument('--align', default=R + '/full/D_align.json')
+ap.add_argument('--level', default=R + '/E/' + NAME); ap.add_argument('--align', default=R + '/full/E_align.json')
 ap.add_argument('--shots', default=R + '/shots'); ap.add_argument('--out', default=R + '/sheets')
 A = ap.parse_args()
 assert set(A.which) <= {'main', 'compare', 'page'}, A.which
@@ -129,19 +131,22 @@ def compare():
     way = [crop(im, *WAY) for im, _ in got]; way = [c.resize((c.width*3, c.height*3), Image.BICUBIC) for c in way]
     way.append(real_edge(way[-1], 3)); ww, wh = way[0].size
     labels = ['%s, the way out' % t.split(':')[0] for _, t in got] + ['%s, the real ground in red' % got[-1][1].split(':')[0]]
+    wall = [crop(got[i][0], *WALL) for i in (0, -1)]; wall = [c.resize((c.width*2, c.height*2), Image.BICUBIC) for c in wall]; wallt = ['%s, the ice wall (2×)' % got[i][1].split(':')[0] for i in (0, -1)]
     ph = [phone(im) for im, _ in got]; H = ph[0].height
     sk = Image.open(L + '/' + NAME + '/sketch.png').convert('RGB'); sk = sk.resize((round(sk.width * H / sk.height), H), Image.LANCZOS)
     top = [(sk, "The level's sketch")] + [(im, t) for im, (_, t) in zip(ph, got)]
-    n = len(got); W = max(20 + len(top) * 410, 20 + n * (cw + 20), 20 + len(way) * (ww + 20))
+    n = len(got); W = max(20 + len(top) * 410, 20 + n * (cw + 20), 20 + len(way) * (ww + 20) + 2 * (wall[0].width + 20))
     y1 = 100; y2 = y1 + H + 44; y3 = y2 + ch + 44
     img = Image.new('RGB', (W, y3 + wh + 20), BG); d = ImageDraw.Draw(img)
-    d.text((20, 16), 'The Waiting Pit (Level 15): the two candidates', font=TITLE, fill=INK)
+    d.text((20, 16), 'The Waiting Pit (Level 15): the three candidates', font=TITLE, fill=INK)
     for i, (im, t) in enumerate(top):
         x = 20 + i*410; head(d, x, y1-24, t, 390); img.paste(im, (x, y1))
     for i, (c, (_, t)) in enumerate(zip(wide, got)):
         x = 20 + i*(cw+20); head(d, x, y2-24, t.split(':')[0] + ': the idea of the level, full size', cw); img.paste(c, (x, y2))
     for i, (c, t) in enumerate(zip(way, labels)):
         x = 20 + i*(ww+20); head(d, x, y3-24, t + (' (3×)' if i < n else ''), ww + 15); img.paste(c, (x, y3))
+    for i, (c, t) in enumerate(zip(wall, wallt)):
+        x = 20 + len(way)*(ww+20) + i*(c.width+20); head(d, x, y3-24, t, c.width + 15); img.paste(c, (x, y3))
     save(img, NAME + '-compare.jpg')
 
 # ---- the page sheet: shot file of shots.mjs, caption
