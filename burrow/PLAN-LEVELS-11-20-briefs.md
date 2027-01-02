@@ -337,6 +337,10 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   1 Jan, 19:45): where a floor of ice must not pass for snow, the new option `--blue` (in the tool on `studio` now), a
   camera at the lowest floor (`--camy <the lowest floor + 2.5>`) so that no snow shows on a cave's floor behind the cut
   edge, and `--shade 5` between ice.
+  And `handoff/critter-escape-picture-14.md`, "For the chats that render the levels still to come" (on `studio` since
+  1 Jan, 19:50): a pit open to the sky wants `--pit` (and `--pit-gloom 1` if a cave opens off it); a deadly drop with
+  work to do at its foot wants `--deep --deep-floor`; bedrock beside the play area wants `--mesh 0.5` with `--no-check`
+  (5.6 GB: nothing heavy beside it). All three options are in the tool on `studio` now.
 - ONLY FOR LEVEL 12 (`blue-ice`): this level is won or lost by READING THE PICTURE, so its picture carries the puzzle.
   The ground: a block of blue ice with three floors of rooms; five real openings of white snow (three lids in floors,
   two walls) and three decoys (A: a lid in the top ice beside the burrow, x 54 to 80, over a sealed room; B: a white

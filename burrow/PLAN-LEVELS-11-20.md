@@ -412,3 +412,12 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   the camera at the lowest floor. Its cold checker, shown the phone-size picture alone, named the right first dig
   (not decoy A), the three rooms with no way out and the five openings that lead on. Fit 2.12 units at worst; ten home
   in 77.1 s on it. Five pictures of ten are in (11, 12, 13, 16, 17).
+- 1 Jan, 19:39: THE PICTURE OF LEVEL 14 is in (X14, READY at 19:15 after 3 h 20 min; 1,802 s of rendering). Two were
+  handed back; the lead looked at the one in the level folder at phone size and took it: the deadly shaft goes dark as
+  on Levels 7 to 10 and the snow slope at its foot, where the scout lands and builds, keeps its sun; the bedrock
+  beside it has clean cracks. Weak, and accepted: the dark ends in a soft upright edge between shaft and cave ("like a
+  curtain; ugly, but it misleads nobody", its checker). The pale one is kept beside it. Its tool change (Level 10's
+  `--pit` at last, `--pit-gloom`, `--deep-floor`) did not apply on the tool as it stood after Level 12's `--blue`;
+  `git apply --3way` merged it cleanly and the tool parses. THE MERGED TOOL HAS NOT RENDERED ANYTHING YET: the first
+  chat to use it renders a small preview first. Fit 1.80 units; ten home in 74.8 s. Six pictures of ten are in
+  (11, 12, 13, 14, 16, 17).

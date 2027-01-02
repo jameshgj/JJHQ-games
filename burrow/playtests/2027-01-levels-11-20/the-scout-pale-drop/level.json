@@ -1,0 +1,76 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 14",
+    "name": "The Scout",
+    "title": "Critter Escape: The Scout",
+    "label": "The Scout: a cutaway of snow over soil with small lemmings",
+    "start": "It is a long way down, and there is only one glider. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "One goes down first. The others wait until the landing is ready.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 2,
+    "dig": 0,
+    "tunnel": 1,
+    "slant": 0,
+    "climb": 0,
+    "glide": 1,
+    "build": 1
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 86,
+    "y": 400,
+    "dir": 1
+  },
+  "door": {
+    "x": 70,
+    "y": 562
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 520,
+    "lowLead": 0
+  },
+  "burrow": {
+    "x": 86,
+    "y": 400,
+    "flip": false
+  },
+  "wayIn": {
+    "x": 76.3,
+    "y": 553.6,
+    "s": 0.62
+  },
+  "doorPicture": {
+    "x": 25.451162790697673,
+    "y": 510.36279069767437,
+    "w": 96.0,
+    "h": 95.55348837209301,
+    "tw": 215,
+    "th": 214,
+    "src": "door.webp"
+  },
+  "doorway": {
+    "x0": 70.2,
+    "x1": 83.2,
+    "sill": 554.4,
+    "arch": 538.7,
+    "cx": 73.4,
+    "r": 9.8
+  }
+}
