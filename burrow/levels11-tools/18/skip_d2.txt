@@ -1,0 +1,9 @@
+--- tray d2 seed 1 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 3.6
+games by home count {"0":250,"1":3379,"2":1371} wins by jobs used {}
+wins that go round the idea: 0
+--- tray d2 seed 1 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 7.2
+games by home count {"0":647,"1":6962,"2":2391} wins by jobs used {}
+wins that go round the idea: 0
+--- tray d2 seed 1 games 12000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 9.3
+games by home count {"0":743,"1":8250,"2":3007} wins by jobs used {}
+wins that go round the idea: 0

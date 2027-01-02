@@ -1,0 +1,20 @@
+both-sides: need 8 of 10, seed 1
+1. DESIGNER: PASSES, home 10 of 10, lost 0, game time 71.7 s
+   jobs used/given: guard 2/3, tunnel 1/1, glide 2/2, build 1/1, guards sent walking 2
+   every tap late: 0.5 s passes, home 10; 1 s passes, home 10
+2. NO INPUT: home 0, lost 3, level lost or ended at 13.3 s
+3. LATE TAPS (delays tried 0.25 0.5 1 2 3 5 s; o wins, x fails)
+   glide1 (glide)    ooooxx  longest winning 2 s
+   guard1 (guard)    ooooox  longest winning 3 s
+   glide2 (glide)    ooooox  longest winning 3 s
+   guard2 (guard)    ooooxx  longest winning 2 s
+   tunnel (tunnel)   oooooo  longest winning 5 s
+   build (build)     ooooox  longest winning 3 s
+   release1 (release)oooooo  longest winning 5 s
+   release2 (release)oooooo  longest winning 5 s
+   tightest: glide1, safe window 2 s; tightest for all 10: glide1, 2 s
+4. SLOPPY PLAYER (200 runs each): D=0.5 s passed 100%, all home 100%, mean home 10.00; D=1 s passed 100%, all home 100%, mean home 10.00; D=2 s passed 100%, all home 100%, mean home 10.00
+5. OTHER WINS (8000 sims, demo.js not used): no win found
+   most home by any searched plan: 2 (searched plans give jobs only, no guard is sent walking)
+   Finding nothing does not prove there is nothing.
+6. SUMMARY: cheapest known win none found; tightest tap glide1 2 s; passed at D=1: 100%, all home 100%

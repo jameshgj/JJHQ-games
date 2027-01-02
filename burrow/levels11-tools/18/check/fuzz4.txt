@@ -1,0 +1,4 @@
+plan+strays          {"n":3000,"strays":5064,"ten":685,"pass":72,"stuck":531,"lost":1712}
+plan shaken+strays   {"n":3000,"strays":5345,"ten":29,"pass":209,"stuck":263,"lost":2499}
+no plan, 14 taps     {"n":3000,"strays":20288,"ten":0,"pass":0,"stuck":12,"lost":2988}
+deaths not on the bare ledges, by kind: {"right edge, on to a twig on the ledge, y 526":79,"right edge, on to a twig on the ledge, y 523":71,"right edge, on to a twig on the ledge, y 529":101,"right edge, on to a twig on the ledge, y 532":70}

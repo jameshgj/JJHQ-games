@@ -1,0 +1,28 @@
+=== FPS 30
+demo: 10 home at 71.7 s
+--- a. cells
+left x 150 floor 505 drop 175 open
+left x 152 floor 510 drop 180 open
+left x 154 floor 510 drop 180 open
+left x 156 floor 510 drop 180 open
+right x 422 floor 538 drop 208 open
+right x 424 floor 538 drop 208 open
+right x 430 floor 538 drop 208 open
+right x 440 floor 538 drop 208 open
+right x 459 floor 538 drop 208 open
+lip cells: left 0 1  right 1 0
+┌─────────┬─────┬───────┬─────────┬───────────┬──────────┬───────┐
+│ (index) │ x   │ floor │ going   │ solidRows │ softRows │ ok    │
+├─────────┼─────┼───────┼─────────┼───────────┼──────────┼───────┤
+│ 0       │ 29  │ 428   │ 'left'  │ 21        │ 0        │ true  │
+│ 1       │ 158 │ 510   │ 'right' │ 16        │ 0        │ true  │
+│ 2       │ 460 │ 538   │ 'right' │ 21        │ 0        │ true  │
+│ 3       │ 165 │ 556   │ 'left'  │ 21        │ 0        │ true  │
+│ 4       │ 239 │ 610   │ 'left'  │ 21        │ 21       │ false │
+│ 5       │ 460 │ 610   │ 'right' │ 21        │ 0        │ true  │
+│ 6       │ 181 │ 618   │ 'left'  │ 21        │ 0        │ true  │
+│ 7       │ 210 │ 618   │ 'right' │ 21        │ 13       │ false │
+└─────────┴─────┴───────┴─────────┴───────────┴──────────┴───────┘
+--- b. no taps
+first lemming out at 0.6 s; first death 10.13 = 9.53 s after; 10 lost in all
+latest Glide that saves the first one: {"t":10.1,"state":"fall","x":422,"y":535} = 9.5 s after it came out

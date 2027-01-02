@@ -1,0 +1,10 @@
+=== FPS 30
+demo: 10 home at 71.7 s
+--- d. wrong order (a Guard first: see first.mjs)
+left guard set at 10.4 ; stair done at 31.5 (demo releases then)
+d3. left guard released at time t: 10.6..15.4: 2 home, 8 lost | 15.6..21.4: 3 home, 7 lost | 21.6..22.6: 4 home, 6 lost | 22.9..23.1: 5 home, 5 lost | 23.4..23.9: 6 home, 4 lost | 24.1..25.1: 7 home, 3 lost | 25.4..26.4: 8 home, 2 lost | 26.6..34.4: 10 home
+d4. right guard released at time t, before the left guard is released: 5..5.75: 1 home, 9 lost | 6..55: 2 home, 7 lost, stuck
+d4. right guard released at time t, after it (demo): 5..5.75: 1 home, 9 lost | 6..7: 3 home, 7 lost | 7.25..28.25: 2 home, 8 lost | 28.5..29.25: 3 home, 7 lost | 29.5: 4 home, 6 lost | 29.75..31.75: 5 home, 5 lost | 32: 6 home, 4 lost | 32.25..33: 7 home, 3 lost | 33.25..34.25: 8 home, 2 lost | 34.5: 9 home, 1 lost | 34.75..55: 10 home
+d2. both guards up, no second Glide:
+  nothing else done: 1 home, stuck by 63.53
+  Glide to the left guard itself, sent walking at t: 9.5..34.2: 3 home, 7 lost

@@ -1,0 +1,39 @@
+6 x build | stuck | no spare | first scout #0 (glider) | given on hall | < | lost 0 || x 215..413 t 28.9 end {"shelf guard":2,"shelf":6} home 2
+10 x build | stuck | no spare | first scout #0 (glider) | given on ledge | < | lost 0 || x 414..460 t 17 end {"shelf guard":2,"shelf":6} home 2
+5 x build | stuck | no spare | first scout #0 (glider) | given on ledge | > | lost 0 || x 422..440 t 13.2 end {"shelf guard":2,"shelf":6} home 2
+3 x build | stuck | no spare | first scout #0 (glider) | given on pit | < | lost 0 || x 200..209 t 29.6 end {"shelf guard":2,"shelf":6} home 2
+45 x build | stuck | no spare | left scout (glider) | given on hall | > | lost 0 || x 211..430 t 31.1 end {"shelf guard":2,"shelf":6} home 2
+6 x build | stuck | no spare | left scout (glider) | given on pit step | > | lost 0 || x 157..180 t 27.6 end {"shelf guard":2,"shelf":6} home 2
+4 x build | stuck | no spare | left scout (glider) | given on pit | > | lost 0 || x 182..195 t 29.9 end {"shelf guard":2,"shelf":6} home 2
+16 x glide1 | stuck | spare 0 | another | given on crevasse | < | lost 0 || x 55..119 t 37.7 end {"pit step":1,"pit":9} home 0
+18 x glide1 | stuck | spare 0 | another | given on crevasse | > | lost 0 || x 46..120 t 39.6 end {"pit":10} home 0
+5 x glide1 | stuck | spare 0 | another | given on shelf | > | lost 0 || x 216..236 t 29.2 end {"pit step":1,"pit":9} home 0
+2 x glide1 | stuck | spare 0 | another | given on y396 | < | lost 0 || x 154..157 t 33.6 end {"pit step":1,"pit":9} home 0
+1 x glide1 | stuck | spare 0 | another | given on y396 | > | lost 0 || x 156..156 t 44.2 end {"pit":10} home 0
+2 x glide1 | stuck | spare 0 | another | given on y399 | < | lost 0 || x 145..150 t 34 end {"pit step":1,"pit":9} home 0
+3 x glide1 | stuck | spare 0 | another | given on y399 | > | lost 0 || x 144..151 t 43.7 end {"pit":10} home 0
+3 x glide1 | stuck | spare 0 | another | given on y402 | < | lost 0 || x 134..142 t 34.4 end {"pit step":1,"pit":9} home 0
+2 x glide1 | stuck | spare 0 | another | given on y402 | > | lost 0 || x 136..140 t 43.3 end {"pit":10} home 0
+2 x glide1 | stuck | spare 0 | another | given on y405 | < | lost 0 || x 125..130 t 34.8 end {"pit step":1,"pit":9} home 0
+2 x glide1 | stuck | spare 0 | another | given on y405 | > | lost 0 || x 125..130 t 42.9 end {"pit":10} home 0
+1 x glide1 | stuck | spare 0 | first scout #0 | given on shelf | < | lost 0 || x 300..300 t 38.6 end {"crevasse":1,"pit":9} home 0
+12 x glide1 | stuck | spare demo | another | given on shelf | < | lost 0 || x 240..292 t 6.5 end {"pit step":1,"pit":9} home 0
+3 x glide2 | pass |  | first scout #0 | given on shelf | > | lost 2 || x 241..250 t 0.6 end {} home 8
+4 x glide2 | pass |  | left scout | given on shelf | > | lost 1 || x 241..255 t 5.1 end {} home 9
+5 x guard1 | lost | spare 0 | first scout #0 (glider) | given on ledge | > | lost 9 || x 422..440 t 13.2 end {} home 1
+35 x guard1 | stuck | spare 0 | first scout #0 (glider) | given on shelf | > | lost 0 || x 251..420 t 1.1 end {"pit":10} home 0
+3 x guard1 | stuck | spare 0 | first scout #0 | given on shelf | > | lost 0 || x 241..250 t 0.6 end {"pit":10} home 0
+4 x guard2 | lost | spare 0 | another | given on shelf | < | lost 4 || x 244..254 t 9.2 end {"shelf guard":2,"shelf":2} home 2
+7 x guard2 | lost | spare 0 | another | given on shelf | < | lost 5 || x 255..274 t 8.8 end {"shelf guard":2,"shelf":1} home 2
+6 x guard2 | lost | spare 0 | another | given on shelf | < | lost 6 || x 275..292 t 9.6 end {"shelf guard":2} home 2
+4 x guard2 | lost | spare 0 | another | given on shelf | > | lost 4 || x 245..255 t 8.3 end {"shelf guard":2,"shelf":2} home 2
+3 x guard2 | lost | spare 0 | another | given on shelf | > | lost 5 || x 260..270 t 9 end {"shelf guard":2,"shelf":1} home 2
+4 x guard2 | lost | spare 0 | another | given on shelf | > | lost 6 || x 275..290 t 9.7 end {"shelf guard":2} home 2
+9 x guard2 | lost | spare 0 | first scout #0 (glider) | given on ledge | < | lost 8 || x 414..455 t 17 end {"ledge guard":1,"pit":1} home 0
+8 x guard2 | lost | spare 0 | first scout #0 (glider) | given on ledge | > | lost 8 || x 422..455 t 13.2 end {"ledge guard":1,"pit":1} home 0
+24 x guard2 | lost | spare 0 | first scout #0 (glider) | given on shelf | > | lost 7 || x 311..420 t 3.7 end {"shelf guard":2,"pit":1} home 0
+9 x guard2 | lost | spare 0 | first scout #0 (glider) | given on shelf | > | lost 8 || x 256..305 t 1.3 end {"pit":2} home 0
+2 x guard2 | lost | spare 0 | first scout #0 | given on shelf | > | lost 9 || x 241..250 t 0.6 end {"pit":1} home 0
+15 x guard2 | lost | spare 0 | left scout (glider) | given on crevasse | < | lost 8 || x 99..156 t 18.1 end {"crevasse guard":1} home 1
+1 x guard2 | stuck | spare 0 | another | given on shelf | < | lost 3 || x 240..240 t 8.3 end {"shelf guard":2,"shelf":3} home 2
+17 x guard2 | stuck | spare 0 | left scout (glider) | given on shelf | < | lost 0 || x 159..239 t 11.7 end {"shelf guard":2,"shelf":7} home 1

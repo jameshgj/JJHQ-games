@@ -1,0 +1,6 @@
+=== FPS 30
+demo: 10 home at 71.07 s
+--- c1. right guard to the k-th behind the first scout, at x (going right); rest as demo
+to #1: 244..421: 10 home
+to #2: 244..421: 9 home, 1 lost
+to #3: 244..421: 8 home, 2 lost

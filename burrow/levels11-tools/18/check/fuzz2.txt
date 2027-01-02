@@ -1,0 +1,5 @@
+plan+strays          {"n":3000,"strays":5064,"ten":685,"pass":72,"stuck":531,"lost":1712}
+plan shaken+strays   {"n":3000,"strays":5345,"ten":29,"pass":209,"stuck":263,"lost":2499}
+no plan, 14 taps     {"n":3000,"strays":20288,"ten":0,"pass":0,"stuck":12,"lost":2988}
+deaths off the two edges: 2560 [[[["release",3,18.7],["tunnel",0,20.08,378.4,607,-1],["release",5,20.1]],[[23,422,535,"fall"]]],[[["guard",2,6.44,306.1,330,1],["release",2,8.26],["guard",0,8.56,418.1,330,1],["glide",1,10.78,371.3,330,-1],["glide",3,13.1,158.4,330,-1],["release",0,24.72],["build",3,36.88,199.2,615,-1]],[[37.6,157,507,"fall"]]]]
+wins 995 that skip a part: 0 [] ; wins with a Guard to spare: 0

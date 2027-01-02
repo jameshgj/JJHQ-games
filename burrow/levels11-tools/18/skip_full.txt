@@ -1,0 +1,35 @@
+--- tray full seed 1 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 2 minutes 1.0
+games by home count {"0":3827,"1":535,"2":638} wins by jobs used {}
+wins that go round the idea: 0
+--- tray full seed 1 games 10000 wins (8+ home) 169 of which from random restarts 0 most home 9 minutes 2.4
+games by home count {"0":6906,"1":1301,"2":1624,"8":32,"9":137} wins by jobs used {"build+glide+glide+guard+guard+tunnel":169}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 15000 wins (8+ home) 672 of which from random restarts 0 most home 10 minutes 4.8
+games by home count {"0":9565,"1":2435,"2":2285,"7":43,"8":168,"9":374,"10":130} wins by jobs used {"build+glide+glide+guard+guard+tunnel":672}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 20000 wins (8+ home) 811 of which from random restarts 0 most home 10 minutes 6.8
+games by home count {"0":11861,"1":3692,"2":3512,"7":124,"8":263,"9":384,"10":164} wins by jobs used {"build+glide+glide+guard+guard+tunnel":811}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 25000 wins (8+ home) 1062 of which from random restarts 0 most home 10 minutes 8.6
+games by home count {"0":14625,"1":5175,"2":4013,"7":125,"8":264,"9":434,"10":364} wins by jobs used {"build+glide+glide+guard+guard+tunnel":1062}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 30000 wins (8+ home) 1137 of which from random restarts 0 most home 10 minutes 10.2
+games by home count {"0":17851,"1":6181,"2":4706,"7":125,"8":265,"9":454,"10":418} wins by jobs used {"build+glide+glide+guard+guard+tunnel":1137}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 35000 wins (8+ home) 1137 of which from random restarts 0 most home 10 minutes 12.3
+games by home count {"0":20999,"1":7708,"2":5031,"7":125,"8":265,"9":454,"10":418} wins by jobs used {"build+glide+glide+guard+guard+tunnel":1137}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 40000 wins (8+ home) 1170 of which from random restarts 28 most home 10 minutes 14.7
+games by home count {"0":23448,"1":9264,"2":5993,"7":125,"8":266,"9":463,"10":441} wins by jobs used {"build+glide+glide+guard+guard+tunnel":1142,"build+glide+glide+guard+guard+guard+tunnel":28}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}
+--- tray full seed 1 games 40000 wins (8+ home) 1170 of which from random restarts 28 most home 10 minutes 14.7
+games by home count {"0":23448,"1":9264,"2":5993,"7":125,"8":266,"9":463,"10":441} wins by jobs used {"build+glide+glide+guard+guard+tunnel":1142,"build+glide+glide+guard+guard+guard+tunnel":28}
+wins that go round the idea: 0
+one win: {"home":8,"kind":"demo","log":[{"job":"guard","t":3.63,"id":2,"x":240.8,"y":330,"dir":1},{"job":"glide","t":5.13,"id":3,"x":240,"y":330,"dir":-1},{"job":"guard","t":9.13,"id":4,"x":183,"y":330,"dir":-1},{"job":"glide","t":10.07,"id":0,"x":422.3,"y":530,"dir":1},{"job":"tunnel","t":15.6,"id":0,"x":413.4,"y":610,"dir":-1},{"job":"build","t":21.63,"id":3,"x":131.7,"y":493,"dir":1},{"job":"release","st":false,"t":23.73,"id":4,"x":183,"y":330,"dir":1}]}

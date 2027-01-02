@@ -1,0 +1,112 @@
+both-sides: need 8 of 10, jobs guard 3, tunnel 1, glide 2, build 1; the demo: all (10 home)
+
+glide1 (glide): 151 tries
+  right  x 216-236  y 330       stuck 0 home [spare 0]
+  right  x 241-300  y 330       all
+  right  x 162-165  y 399       refused: It already has a glider.
+  right  x 30-41    y 428..435  refused: It already has a glider.
+  right  x 45-155   y 432..399  stuck 0 home [spare 0]
+  right  x 168-180  y 556       refused: It already has a glider.
+  right  x 182-205  y 618       refused: It already has a glider.
+  left   x 160-235  y 330       refused: It already has a glider.
+  left   x 240-292  y 330       stuck 0 home [spare demo]
+  left   x 300-300  y 330       stuck 0 home [spare 0]
+  left   x 35-157   y 431..510  refused: It already has a glider.
+  left   x 50-157   y 432..399  stuck 0 home [spare 0]
+  left   x 185-210  y 618       refused: It already has a glider.
+  total: refused 68, stuck 70, all 13
+
+guard1 (guard): 45 tries
+  right  x 241-246  y 330       all
+  right  x 241-250  y 330       early stuck 0 home [spare 0]
+  right  x 251-305  y 330       stuck 0 home [spare ok]
+  right  x 311-420  y 330       stuck 0 home [spare demo]
+  right  x 422-440  y 538       lost 0 home (3 fall) [spare demo]  first: 3 fall at 422,538
+  total: all 2, stuck 38, lost 5
+
+glide2 (glide): 90 tries
+  right  x 241-255  y 330       pass 9 home (1 fall)  first: 1 fall at 157,510
+  right  x 241-250  y 330       early pass 8 home (2 fall)  first: 2 fall at 157,510
+  right  x 256-326  y 330       early refused: It already has a glider.
+  right  x 262-290  y 330       all
+  right  x 329-420  y 330       refused: It already has a glider.
+  right  x 422-455  y 538       refused: It already has a glider.
+  left   x 159-292  y 330       all
+  left   x 440-460  y 538       refused: It already has a glider.
+  total: all 35, refused 48, pass 7
+
+guard2 (guard): 114 tries
+  right  x 241-241  y 330       early lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  right  x 245-251  y 330       lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  right  x 245-245  y 330       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  right  x 250-256  y 330       early lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  right  x 255-255  y 330       lost 0 home (3 fall) [spare ok]  first: 3 fall at 157,510
+  right  x 260-290  y 330       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  right  x 265-280  y 330       early lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  right  x 291-305  y 330       early lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  right  x 311-410  y 330       early lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  right  x 413-420  y 330       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  right  x 422-455  y 538       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  left   x 159-239  y 330       stuck 1 home [spare 0]
+  left   x 240-240  y 330       early stuck 1 home [spare 0]
+  left   x 244-244  y 330       early lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  left   x 245-292  y 330       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  left   x 254-254  y 330       early lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  left   x 264-280  y 330       early lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  left   x 101-156  y 473..510  lost 0 home (3 fall) [spare 0]  first: 3 fall at 157,510
+  left   x 414-455  y 538       lost 0 home (3 fall) [spare demo]  first: 3 fall at 157,510
+  left   x 460-460  y 538       refused: That is the edge of the level.
+  total: lost 95, stuck 18, refused 1
+
+tunnel (tunnel): 282 tries
+  right  x 215-290  y 330       refused: Ice and stone cannot be dug.
+  right  x 260-276  y 330       early refused: Ice and stone cannot be dug.
+  right  x 291-420  y 330       early refused: Ice and stone cannot be dug.
+  right  x 30-165   y 428..399  refused: Ice and stone cannot be dug.
+  right  x 422-455  y 538       refused: Ice and stone cannot be dug.
+  right  x 168-181  y 556       refused: No wall ahead to tunnel.
+  right  x 240-430  y 610       refused: No wall ahead to tunnel.
+  right  x 183-206  y 618       refused: Ice and stone cannot be dug.
+  left   x 159-256  y 330       refused: Ice and stone cannot be dug.
+  left   x 195-205  y 330       early refused: Ice and stone cannot be dug.
+  left   x 225-230  y 330       early refused: Ice and stone cannot be dug.
+  left   x 254-264  y 330       early refused: Ice and stone cannot be dug.
+  left   x 265-299  y 330       refused: Ice and stone cannot be dug.
+  left   x 284-290  y 330       early refused: Ice and stone cannot be dug.
+  left   x 35-157   y 431..399  refused: Ice and stone cannot be dug.
+  left   x 59-156   y 447..510  refused: Ice and stone cannot be dug.
+  left   x 414-460  y 538       refused: No wall ahead to tunnel.
+  left   x 244-413  y 610       all
+  left   x 185-210  y 618       refused: Ice and stone cannot be dug.
+  total: refused 247, all 35
+
+build (build): 275 tries
+  right  x 215-215  y 330       not reached
+  right  x 222-226  y 330       early refused: No room to build here.
+  right  x 223-291  y 330       refused: No room to build here.
+  right  x 241-265  y 330       early refused: No room to build here.
+  right  x 280-285  y 330       early refused: No room to build here.
+  right  x 295-420  y 330       early refused: No room to build here.
+  right  x 296-420  y 330       not reached
+  right  x 30-145   y 428..502  all
+  right  x 151-155  y 505..510  refused: No room to build here.
+  right  x 422-440  y 538       early stuck 1 home [no spare]
+  right  x 445-455  y 538       early refused: No room to build here.
+  right  x 211-430  y 610       stuck 1 home [no spare]
+  right  x 182-196  y 618       stuck 1 home [no spare]
+  right  x 200-205  y 618       refused: No room to build here.
+  left   x 159-220  y 330       early refused: No room to build here.
+  left   x 160-219  y 330       not reached
+  left   x 225-251  y 330       refused: No room to build here.
+  left   x 235-254  y 330       early refused: No room to build here.
+  left   x 260-292  y 330       refused: No room to build here.
+  left   x 264-284  y 330       early refused: No room to build here.
+  left   x 299-299  y 330       not reached
+  left   x 35-158   y 431..510  refused: No room to build here.
+  left   x 75-75    y 456       early refused: No room to build here.
+  left   x 156-156  y 510       early refused: No room to build here.
+  left   x 414-460  y 538       early stuck 1 home [no spare]
+  left   x 400-413  y 610       early stuck 1 home [no spare]
+  left   x 185-195  y 618       refused: No room to build here.
+  left   x 200-218  y 618..610  stuck 1 home [no spare]
+  total: refused 133, not reached 41, stuck 73, all 28

@@ -1,0 +1,9 @@
+--- tray d3 seed 1 games 5000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 2.0
+games by home count {"0":4834,"1":166} wins by jobs used {}
+wins that go round the idea: 0
+--- tray d3 seed 1 games 10000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 3.3
+games by home count {"0":9314,"1":686} wins by jobs used {}
+wins that go round the idea: 0
+--- tray d3 seed 1 games 12000 wins (8+ home) 0 of which from random restarts 0 most home 1 minutes 4.0
+games by home count {"0":11314,"1":686} wins by jobs used {}
+wins that go round the idea: 0

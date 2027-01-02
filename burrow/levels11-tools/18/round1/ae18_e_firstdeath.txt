@@ -1,0 +1,102 @@
+=== FPS 30
+demo: 10 home at 71.07 s
+--- e. one moved Build, Tunnel or Glide on every walker, every 3rd frame of the demo; rest of the demo carried on
+1302 games. taken gives and how they ended:
+   build 0 home, 1 lost, stuck 1
+   build 0 home, 2 lost, stuck 2
+   build 0 home, 3 lost, stuck 1
+   build 0 home, 4 lost, stuck 1
+   build 0 home, stuck 4
+   build 1 home, 9 lost 1
+   build 1 home, stuck 2
+   build 10 home 8
+   build 2 home, 1 lost, stuck 586
+   build 2 home, 2 lost, stuck 7
+   build 2 home, 3 lost, stuck 4
+   build 2 home, 4 lost, stuck 2
+   build 2 home, 5 lost, stuck 3
+   build 2 home, 6 lost, stuck 194
+   build 2 home, 8 lost 25
+   build 2 home, stuck 200
+   glide 1 home, 9 lost 5
+   glide 10 home 102
+   glide 2 home, 8 lost 50
+   glide 7 home, 3 lost 2
+   glide 8 home, 2 lost 32
+   glide 9 home, 1 lost 62
+   tunnel 10 home 8
+978 games with a loss, by kind:
+   443 build  on y330 right -> first death fall x422 y535 | lost 1..6 | gives x 222.4..294.5 t 0.6..21.9 | e.g. {"t":0.6,"id":0,"x":240.7,"y":330,"dir":1} first death at t 16.07
+   67 glide instead of glide2 on y330 right -> first death fall x157 y507 | lost 1..9 | gives x 240.7..299.4 t 0.6..8.2 | e.g. {"t":0.6,"id":0,"x":240.7,"y":330,"dir":1} first death at t 13.03
+   67 build  on y330 left -> first death fall x157 y507 | lost 6..6 | gives x 284.1..292.1 t 5.9..21.4 | e.g. {"t":5.9,"id":2,"x":292,"y":330,"dir":-1} first death at t 17.97
+   62 glide  on y330 right -> first death fall x157 y507 | lost 1..8 | gives x 240.8..299.4 t 2.1..8.2 | e.g. {"t":2.1,"id":1,"x":240.8,"y":330,"dir":1} first death at t 13.87
+   11 glide  on y330 left -> first death fall x157 y507 | lost 1..1 | gives x 269.8..292.1 t 7.2..8.2 | e.g. {"t":7.2,"id":3,"x":292.1,"y":330,"dir":-1} first death at t 13.03
+   11 glide instead of glide2 on y330 left -> first death fall x157 y507 | lost 1..1 | gives x 269.8..292.1 t 7.2..8.2 | e.g. {"t":7.2,"id":3,"x":292.1,"y":330,"dir":-1} first death at t 13.03
+   10 build  on y330 left -> first death fall x148 y507 | lost 3..6 | gives x 275.1..275.8 t 6.7..21.8 | e.g. {"t":6.7,"id":2,"x":275.8,"y":330,"dir":-1} first death at t 18.13
+   9 build  on y330 left -> first death fall x155 y507 | lost 6..6 | gives x 282.1..282.8 t 6.4..21.5 | e.g. {"t":6.4,"id":2,"x":282.8,"y":330,"dir":-1} first death at t 17.83
+   9 build  on y330 left -> first death fall x146 y507 | lost 1..1 | gives x 273.1..273.6 t 6.8..21.9 | e.g. {"t":6.8,"id":2,"x":273.5,"y":330,"dir":-1} first death at t 18.23
+   9 build  on y330 left -> first death fall x114 y507 | lost 1..8 | gives x 241.1..242 t 8.2..19.8 | e.g. {"t":8.2,"id":2,"x":241.2,"y":330,"dir":-1} first death at t 19.6
+   8 build  on y330 left -> first death fall x153 y507 | lost 6..9 | gives x 280.2..280.8 t 6.5..21.6 | e.g. {"t":6.5,"id":2,"x":280.4,"y":330,"dir":-1} first death at t 17.93
+   8 build  on y330 left -> first death fall x141 y507 | lost 1..1 | gives x 268.3..268.9 t 7..20.7 | e.g. {"t":7,"id":2,"x":268.9,"y":330,"dir":-1} first death at t 18.43
+   8 build  on y330 left -> first death fall x150 y507 | lost 6..8 | gives x 277.1..277.9 t 7.9..21.7 | e.g. {"t":7.9,"id":3,"x":277.4,"y":330,"dir":-1} first death at t 19.3
+   8 build  on y330 left -> first death fall x143 y507 | lost 1..1 | gives x 270..270.9 t 9.8..20.6 | e.g. {"t":9.8,"id":4,"x":270.7,"y":330,"dir":-1} first death at t 21.23
+   8 build  on y330 left -> first death fall x136 y507 | lost 1..1 | gives x 263..263.8 t 10.1..20.9 | e.g. {"t":10.1,"id":4,"x":263.5,"y":330,"dir":-1} first death at t 21.53
+   8 build  on y330 left -> first death fall x129 y507 | lost 1..1 | gives x 256..257 t 10.4..21.9 | e.g. {"t":10.4,"id":4,"x":256.3,"y":330,"dir":-1} first death at t 21.8
+   8 build  on y330 left -> first death fall x126 y507 | lost 1..1 | gives x 253.2..253.9 t 10.5..19.3 | e.g. {"t":10.5,"id":4,"x":253.9,"y":330,"dir":-1} first death at t 21.93
+   7 build  on y330 left -> first death fall x121 y507 | lost 1..8 | gives x 248.1..249 t 7.9..19.5 | e.g. {"t":7.9,"id":2,"x":248.1,"y":330,"dir":-1} first death at t 19.3
+   7 build  on y330 left -> first death fall x105 y507 | lost 1..1 | gives x 232..232.8 t 9.7..19.6 | e.g. {"t":9.7,"id":3,"x":232,"y":330,"dir":-1} first death at t 21.1
+   7 build  on y330 left -> first death fall x138 y507 | lost 1..1 | gives x 265.4..265.9 t 10..18.8 | e.g. {"t":10,"id":4,"x":265.9,"y":330,"dir":-1} first death at t 21.43
+   7 build  on y330 left -> first death fall x131 y507 | lost 1..1 | gives x 258.2..258.7 t 10.3..19.1 | e.g. {"t":10.3,"id":4,"x":258.7,"y":330,"dir":-1} first death at t 21.73
+   7 build  on y330 left -> first death fall x119 y507 | lost 1..1 | gives x 246.1..246.8 t 10.8..19.6 | e.g. {"t":10.8,"id":4,"x":246.8,"y":330,"dir":-1} first death at t 22.23
+   6 build  on y330 left -> first death fall x134 y507 | lost 1..8 | gives x 261.1..262 t 7.3..21.7 | e.g. {"t":7.3,"id":2,"x":262,"y":330,"dir":-1} first death at t 18.77
+   6 build  on y330 left -> first death fall x132 y507 | lost 1..8 | gives x 259.1..260 t 7.4..21.8 | e.g. {"t":7.4,"id":2,"x":259.6,"y":330,"dir":-1} first death at t 18.83
+   6 build  on y330 left -> first death fall x110 y507 | lost 1..8 | gives x 237.1..237.9 t 9.5..19.4 | e.g. {"t":9.5,"id":3,"x":237.1,"y":330,"dir":-1} first death at t 20.9
+   5 build  on y330 left -> first death fall x151 y507 | lost 6..8 | gives x 278.1..278.7 t 6.6..18.3 | e.g. {"t":6.6,"id":2,"x":278.1,"y":330,"dir":-1} first death at t 18
+   5 build  on y330 left -> first death fall x139 y507 | lost 1..8 | gives x 266..266.8 t 7.1..21.5 | e.g. {"t":7.1,"id":2,"x":266.6,"y":330,"dir":-1} first death at t 18.53
+   5 build  on y330 left -> first death fall x123 y507 | lost 1..8 | gives x 250.2..250.9 t 7.8..18.8 | e.g. {"t":7.8,"id":2,"x":250.4,"y":330,"dir":-1} first death at t 19.23
+   5 build  on y330 left -> first death fall x152 y507 | lost 6..6 | gives x 279.4..279.9 t 7.8..21 | e.g. {"t":7.8,"id":3,"x":279.9,"y":330,"dir":-1} first death at t 19.23
+   5 build  on y330 left -> first death fall x116 y507 | lost 1..8 | gives x 243.4..243.7 t 8.1..19.7 | e.g. {"t":8.1,"id":2,"x":243.5,"y":330,"dir":-1} first death at t 19.53
+   5 build  on y330 left -> first death fall x111 y507 | lost 1..8 | gives x 238.8..238.9 t 8.3..19.9 | e.g. {"t":8.3,"id":2,"x":238.8,"y":330,"dir":-1} first death at t 20.63
+   5 build  on y330 left -> first death fall x117 y507 | lost 1..8 | gives x 244.1..244.6 t 9.2..19.1 | e.g. {"t":9.2,"id":3,"x":244.6,"y":330,"dir":-1} first death at t 20.6
+   5 build  on y330 left -> first death fall x112 y507 | lost 1..8 | gives x 239.6..239.6 t 9.4..19.3 | e.g. {"t":9.4,"id":3,"x":239.6,"y":330,"dir":-1} first death at t 20.8
+   5 build  on y330 left -> first death fall x107 y507 | lost 1..1 | gives x 234.3..234.9 t 9.6..17.4 | e.g. {"t":9.6,"id":3,"x":234.5,"y":330,"dir":-1} first death at t 21
+   5 build  on y330 left -> first death fall x99 y507 | lost 1..1 | gives x 226..227 t 9.9..20.4 | e.g. {"t":9.9,"id":3,"x":227,"y":330,"dir":-1} first death at t 21.33
+   5 build  on y330 left -> first death fall x124 y507 | lost 1..1 | gives x 251.1..251.6 t 10.6..19.4 | e.g. {"t":10.6,"id":4,"x":251.6,"y":330,"dir":-1} first death at t 22.03
+   5 build  on y330 left -> first death fall x103 y507 | lost 1..1 | gives x 230..230.6 t 11.5..19.7 | e.g. {"t":11.5,"id":4,"x":230,"y":330,"dir":-1} first death at t 22.9
+   5 build  on y330 left -> first death fall x100 y507 | lost 1..1 | gives x 227.6..227.9 t 11.6..17.7 | e.g. {"t":11.6,"id":4,"x":227.6,"y":330,"dir":-1} first death at t 23.03
+   5 build  on y330 left -> first death fall x98 y507 | lost 1..1 | gives x 225.1..225.6 t 11.7..17.8 | e.g. {"t":11.7,"id":4,"x":225.3,"y":330,"dir":-1} first death at t 23.1
+   5 build  on y330 left -> first death fall x133 y507 | lost 1..1 | gives x 260.6..261 t 13.1..19 | e.g. {"t":13.1,"id":6,"x":261,"y":330,"dir":-1} first death at t 24.53
+   5 build  on y330 left -> first death fall x96 y507 | lost 1..1 | gives x 223..223.9 t 13.6..20.5 | e.g. {"t":13.6,"id":5,"x":223,"y":330,"dir":-1} first death at t 25.03
+   4 build  on y330 left -> first death fall x144 y507 | lost 1..1 | gives x 271..271.9 t 6.9..21.3 | e.g. {"t":6.9,"id":2,"x":271.2,"y":330,"dir":-1} first death at t 18.33
+   4 build  on y330 left -> first death fall x137 y507 | lost 1..8 | gives x 264.2..264.8 t 7.2..21.6 | e.g. {"t":7.2,"id":2,"x":264.3,"y":330,"dir":-1} first death at t 18.63
+   4 build  on y330 left -> first death fall x128 y507 | lost 1..8 | gives x 255..255.7 t 7.6..18.6 | e.g. {"t":7.6,"id":2,"x":255,"y":330,"dir":-1} first death at t 19
+   4 build  on y330 left -> first death fall x125 y507 | lost 1..8 | gives x 252.1..252.7 t 7.7..21.4 | e.g. {"t":7.7,"id":2,"x":252.7,"y":330,"dir":-1} first death at t 19.13
+   4 build  on y330 left -> first death fall x118 y507 | lost 1..8 | gives x 245.1..245.8 t 8..21.7 | e.g. {"t":8,"id":2,"x":245.8,"y":330,"dir":-1} first death at t 19.43
+   4 build  on y330 left -> first death fall x145 y507 | lost 1..1 | gives x 272.3..272.8 t 8.1..17.2 | e.g. {"t":8.1,"id":3,"x":272.3,"y":330,"dir":-1} first death at t 19.5
+   4 build  on y330 left -> first death fall x122 y507 | lost 1..8 | gives x 249.2..249.8 t 9..21.5 | e.g. {"t":9,"id":3,"x":249.7,"y":330,"dir":-1} first death at t 20.4
+   4 build  on y330 left -> first death fall x109 y507 | lost 1..1 | gives x 236.3..236.6 t 13..20 | e.g. {"t":13,"id":5,"x":236.6,"y":330,"dir":-1} first death at t 24.43
+   3 build  on y330 left -> first death fall x130 y507 | lost 1..8 | gives x 257.2..257.7 t 7.5..18.5 | e.g. {"t":7.5,"id":2,"x":257.3,"y":330,"dir":-1} first death at t 18.93
+   3 build  on y330 left -> first death fall x147 y507 | lost 1..1 | gives x 274.4..274.8 t 8..21.2 | e.g. {"t":8,"id":3,"x":274.8,"y":330,"dir":-1} first death at t 19.43
+   3 build  on y330 left -> first death fall x142 y507 | lost 1..1 | gives x 269..269.8 t 8.2..21.4 | e.g. {"t":8.2,"id":3,"x":269.8,"y":330,"dir":-1} first death at t 19.63
+   3 build  on y330 left -> first death fall x140 y507 | lost 1..1 | gives x 267.3..267.8 t 8.3..17.4 | e.g. {"t":8.3,"id":3,"x":267.3,"y":330,"dir":-1} first death at t 19.7
+   3 build  on y330 left -> first death fall x135 y507 | lost 1..8 | gives x 262.2..263 t 8.5..18.3 | e.g. {"t":8.5,"id":3,"x":262.3,"y":330,"dir":-1} first death at t 19.9
+   3 build  on y330 left -> first death fall x127 y507 | lost 1..8 | gives x 254.4..254.7 t 8.8..21.3 | e.g. {"t":8.8,"id":3,"x":254.7,"y":330,"dir":-1} first death at t 20.2
+   3 build  on y330 left -> first death fall x120 y507 | lost 1..8 | gives x 247.1..247.9 t 9.1..21.6 | e.g. {"t":9.1,"id":3,"x":247.1,"y":330,"dir":-1} first death at t 20.5
+   3 build  on y330 left -> first death fall x115 y507 | lost 1..8 | gives x 242.1..243 t 9.3..21.8 | e.g. {"t":9.3,"id":3,"x":242.1,"y":330,"dir":-1} first death at t 20.7
+   3 build  on y330 left -> first death fall x102 y507 | lost 1..1 | gives x 229.1..229.8 t 9.8..19 | e.g. {"t":9.8,"id":3,"x":229.5,"y":330,"dir":-1} first death at t 21.2
+   3 build  on y330 left -> first death fall x154 y507 | lost 6..6 | gives x 281.2..281.9 t 11..15.2 | e.g. {"t":11,"id":5,"x":281.9,"y":330,"dir":-1} first death at t 22.47
+   3 build  on y330 left -> first death fall x95 y507 | lost 1..1 | gives x 222.6..222.9 t 11.8..17.9 | e.g. {"t":11.8,"id":4,"x":222.9,"y":330,"dir":-1} first death at t 23.23
+   3 build  on y330 left -> first death fall x156 y507 | lost 6..6 | gives x 283.2..283.8 t 12.2..18.1 | e.g. {"t":12.2,"id":6,"x":283.2,"y":330,"dir":-1} first death at t 23.6
+   3 build  on y330 left -> first death fall x106 y507 | lost 1..1 | gives x 233.8..233.9 t 14.2..20.1 | e.g. {"t":14.2,"id":6,"x":233.8,"y":330,"dir":-1} first death at t 25.63
+   3 build  on y330 left -> first death fall x104 y507 | lost 1..1 | gives x 231.4..231.5 t 14.3..20.2 | e.g. {"t":14.3,"id":6,"x":231.4,"y":330,"dir":-1} first death at t 25.7
+   3 build  on y330 left -> first death fall x101 y507 | lost 1..1 | gives x 228.3..228.9 t 14.4..20.3 | e.g. {"t":14.4,"id":6,"x":228.9,"y":330,"dir":-1} first death at t 25.83
+   2 build  on y330 left -> first death fall x97 y507 | lost 1..1 | gives x 224.3..224.5 t 10..19.2 | e.g. {"t":10,"id":3,"x":224.5,"y":330,"dir":-1} first death at t 21.4
+   2 build  on y330 left -> first death fall x149 y507 | lost 6..6 | gives x 276.1..277 t 15.4..21.1 | e.g. {"t":15.4,"id":8,"x":276.1,"y":330,"dir":-1} first death at t 26.8
+   2 build  on y330 left -> first death fall x113 y507 | lost 1..1 | gives x 240.4..240.4 t 16.8..21.9 | e.g. {"t":16.8,"id":8,"x":240.4,"y":330,"dir":-1} first death at t 28.2
+   2 build  on y330 left -> first death fall x108 y507 | lost 1..1 | gives x 235.1..235.3 t 17..19.5 | e.g. {"t":17,"id":8,"x":235.3,"y":330,"dir":-1} first death at t 28.4
+   1 build  on y330 right -> first death fall x424 y535 | lost 1..1 | gives x 296.9..296.9 t 4.4..4.4 | e.g. {"t":4.4,"id":1,"x":296.9,"y":330,"dir":1} first death at t 15.97
+   1 build  on y330 right -> first death fall x427 y535 | lost 1..1 | gives x 299.4..299.4 t 4.5..4.5 | e.g. {"t":4.5,"id":1,"x":299.4,"y":330,"dir":1} first death at t 16.1
+   1 build  on y330 left -> first death fall x94 y507 | lost 1..1 | gives x 221.9..221.9 t 10.1..10.1 | e.g. {"t":10.1,"id":3,"x":221.9,"y":330,"dir":-1} first death at t 21.53
+   1 build  on y330 left -> first death fall x92 y507 | lost 1..1 | gives x 219.4..219.4 t 10.2..10.2 | e.g. {"t":10.2,"id":3,"x":219.4,"y":330,"dir":-1} first death at t 21.6
+   1 build  on y330 left -> first death fall x89 y507 | lost 1..1 | gives x 216.9..216.9 t 10.3..10.3 | e.g. {"t":10.3,"id":3,"x":216.9,"y":330,"dir":-1} first death at t 21.73
+   1 build  on y330 left -> first death fall x87 y507 | lost 1..1 | gives x 214.4..214.4 t 10.4..10.4 | e.g. {"t":10.4,"id":3,"x":214.4,"y":330,"dir":-1} first death at t 21.8

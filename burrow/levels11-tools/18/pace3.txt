@@ -1,0 +1,19 @@
+given nothing for 150 s: the left scout is at 114 482 walk ; lost 0
+pass 1 down the slope 30..145: 10 home | 145.5..157.5: refused: No room to build here.
+pass 1 up the slope 30.5..157.5: refused: No room to build here.
+pass 2 down the slope 30..144: 10 home | 146..156: refused: No room to build here.
+pass 2 up the slope 32..158: refused: No room to build here.
+pass 4 down the slope 30..144: 10 home | 146..156: refused: No room to build here.
+pass 4 up the slope 32..158: refused: No room to build here.
+FPS 20
+pass 1 down the slope 30..145: 10 home | 145.5..157.5: refused: No room to build here.
+pass 1 up the slope 30.5..157.5: refused: No room to build here.
+FPS 50
+pass 1 down the slope 30..145.5: 10 home | 146..157.5: refused: No room to build here.
+pass 1 up the slope 30.5..158: refused: No room to build here.
+FPS 60
+pass 1 down the slope 30..145.5: 10 home | 146..157.5: refused: No room to build here.
+pass 1 up the slope 30.5..158: refused: No room to build here.
+FPS 120
+pass 1 down the slope 30..145.5: 10 home | 146..157.5: refused: No room to build here.
+pass 1 up the slope 30.5..158: refused: No room to build here.

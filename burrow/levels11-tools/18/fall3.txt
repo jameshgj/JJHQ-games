@@ -1,0 +1,4 @@
+FPS 20 232 Builds, 0 without ten home; longest fall survived 168.5 157 499 8 build at 144.5
+FPS 30 231 Builds, 0 without ten home; longest fall survived 168.5 157 499 8 build at 144.5
+FPS 60 232 Builds, 0 without ten home; longest fall survived 168.5 157 499 8 build at 145
+FPS 120 58 Builds, 0 without ten home; longest fall survived 167.5 157 498 8 build at 144

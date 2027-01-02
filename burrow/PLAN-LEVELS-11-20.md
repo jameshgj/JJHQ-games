@@ -353,3 +353,15 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   Level 12 only: the picture carries the puzzle (floors blue to the walking line, the eight openings the only white in
   reach, the sealed rooms plainly sealed), a tool change is allowed there if needed, and the cold checker answers from
   the picture alone.
+- 1 Jan, 17:33: LEVEL 18 (Both Sides) joined, READY at 17:08 after five hours and three rounds; its picture chat (X18)
+  started. NINE of ten levels are in; the tenth (12) has its final ground in and its tray being proved again.
+  The band comes in on an icicle gallery with a deadly drop at each end (180 and 208). One scout with a glider goes
+  down each side: the right one opens a plug of snow at the foot of an ice wall from the door's side (from the other
+  side an ice kerb 8 high refuses it), the left one builds the stair the band lands on as he comes back down an ice
+  slope; two Guards hold the band until both are ready, and go home last. AS BUILT the tray is Guard 3 (one spare),
+  Glide 2, Tunnel 1, Build 1: with two Guards the independent check said MISS (a left Guard tapped too early, or one
+  that lands on a scout where two lemmings overlap, ended the level); with the spare every such slip has a way back
+  (592 of 592 tries). No win without both Glides, the stair and the Tunnel (40,000 + 8,000 games searched); every
+  Build on the slope going down brings ten home, everywhere else it is refused and kept; fuzz 0 failed on four seeds.
+  Ten home in 75.4 s here. Known and accepted: the Tunnel has one pass (the right scout walks by the plug once, then
+  goes home; the spare Guard can hold him there). To make it harder some day: Guard 2, the ground stays.

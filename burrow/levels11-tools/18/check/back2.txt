@@ -1,0 +1,21 @@
+1c both Guards, then tidy: next 20-50 behind, Glide within 0.6 s, Guard 0.5 s later of 150 {"8":6,"9":15,"10":129} 
+1c both Guards, then sloppy: next 10-90 behind, Glide after 0.3-2.5 s, Guard 0.5-2 s later of 150 {"8":11,"9":13,"10":126} 
+1c tried from each second 22..110: won 88 of 88 ; longest run of seconds that fail 0
+1d both Guards and no scout at all, trick from T=24..82 s: {"9":10,"10":20}
+3a in the hall 18.6 turns at the plug 26.4 = 7.8 s
+   tapped after the turn: 1h/0L/9out {
+  k: 'tunnel',
+  id: 0,
+  x: 245.2,
+  y: 610,
+  t: 26.7,
+  dir: 1,
+  ok: false,
+  why: 'noWall'
+}
+   parked with the spare Guard at x 405 for 5 s: 10h/0L/0out
+   parked with the spare Guard at x 405 for 40 s: 10h/0L/0out
+   parked with the spare Guard at x 300 for 5 s: 10h/0L/0out
+   parked with the spare Guard at x 300 for 40 s: 10h/0L/0out
+   parked with the spare Guard at x 245 for 5 s: 10h/0L/0out
+   parked with the spare Guard at x 245 for 40 s: 10h/0L/0out

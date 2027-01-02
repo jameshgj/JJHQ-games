@@ -1,0 +1,1 @@
+cd /home/claude/work/out/level18/check; node ten.mjs > ten.txt 2>&1; node fix.mjs > fix.txt 2>&1; node d2.mjs deep 2>&1 | tail -2 > deep.txt; node fuzz2.mjs 9000 > fuzz2.txt 2>&1; echo done > run2.flag

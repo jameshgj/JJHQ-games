@@ -1,0 +1,6 @@
+// Part 5: one stray job on every walker every half second, then the sensible player goes on. And where does anybody die?
+import {adapt} from './ap.mjs'; const rows = {}; let n = 0, no = 0; const odd = {};
+for (let t = 1; t < 76; t += 0.5) for (let id = 0; id < 10; id++) { if (t < 0.7 + 1.5 * id) continue; for (const job of ['guard', 'glide', 'tunnel', 'build']) { const r = adapt({stray: [{t, id, job}], until: 240}); n++; const e = r.stray[0]; if (!e.ok) { no++; continue; } const [, , x, y, dir, tt] = e.at; for (const d of r.died) if (d.w === 'ODD') odd[`${Math.round(d.x)},${Math.round(d.y)}`] = 1;
+  const reg = y <= 331 ? `gallery ${dir > 0 ? 'heading right' : 'heading left'}${x < 240 ? ', left of burrow' : ''}` : x < 158 ? 'slope' : x < 240 ? 'pit side' : 'right side'; const q = rows[job + ' ' + reg] ??= {n: 0, ten: 0, pass: 0, stuck: 0, lost: 0, eg: []}; q.n++; if (r.home === 10) q.ten++; else if (r.home >= 8) q.pass++; else { if (10 - r.lost >= 8) q.stuck++; else q.lost++; if (q.eg.length < 2 || rndPick(q)) q.eg[q.eg.length < 2 ? q.eg.length : 1] = `#${id} x${x},${y} ${tt}s ${r.sum}`; } } }
+function rndPick(q) { return (q.stuck + q.lost) % 7 === 0; }
+console.log('single strays', n, 'refused or none left', no, 'deaths elsewhere', JSON.stringify(odd)); for (const k of Object.keys(rows).sort()) console.log(' ', k.padEnd(40), JSON.stringify(rows[k]));

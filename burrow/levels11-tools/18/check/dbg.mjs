@@ -1,0 +1,5 @@
+process.argv[2] = 'none'; const {letGo} = await import('./back.mjs'); const {go, show, top, onTop, alive} = await import('./kit.mjs');
+const tell = (n, r) => console.log(n, r.sum, show(r), '| died', JSON.stringify(r.died.map((d) => [d.t, Math.round(d.x), d.w])), '| left', r.s.lems.filter((b) => b.alive).map((b) => `#${b.id}${b.glide ? 'g' : ''} ${b.state} ${b.x.toFixed(0)},${b.y.toFixed(0)}`).join(' '));
+const early = {k: 'guardL', job: 'guard', when: (b) => b.id === 3 && top(b) && b.dir < 0 && b.x < 390}, g3 = {k: 'guard3', job: 'guard', after: early, when: (b) => top(b) && b.dir < 0 && !b.glide && b.x <= 200 && b.x > 157};
+tell('1', go({gL: early, g3, r1: null, r2: letGo('good')}));
+{ const on2 = {k: 'guardL', job: 'guard', when: (b) => b.id === 2 && b.glide && top(b) && b.dir < 0 && b.x < 210}; let t3; const g = {k: 'guard3', job: 'guard', after: on2, when: (b, s) => top(b) && b.x > 210 && b.x < 240 && (t3 = s.time)}; tell('2', go({gL: on2, g, send: {k: 'sendScout', release: true, after: g, when: (b, s) => b.id === 2 && s.time > t3 + 1}, r1: null, r2: letGo('good')})); }
