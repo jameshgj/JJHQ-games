@@ -15,7 +15,7 @@ R = '/home/claude/work/out/art15'; L = '/home/claude/work/critter/levels'; NAME 
 CANDIDATES = [
     ('S/waiting-pit/start.jpg', "S: the standard look, the level's own plan"),
     ('D/waiting-pit/start.jpg', 'D: the way out drawn wider'),
-    ('E/waiting-pit/start.jpg', 'E: and less sun on the floors (taken)'),
+    ('E/waiting-pit/start.jpg', 'E: and less sun, but for the door (taken)'),
 ]
 WALL = (280, 545, 344, 605)     # the ice wall at the foot of the lower slope
 WAY = (296, 372, 340, 420)      # the way out under the chute's foot

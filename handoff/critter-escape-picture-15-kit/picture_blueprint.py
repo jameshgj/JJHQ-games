@@ -1,12 +1,13 @@
 """A private copy of Level 15's blueprint for the PICTURE only, in which the way out under the chute's foot is drawn a little wider than it is.
 The level's own blueprint.json and mask.bin are not touched: the render tool still measures its picture against the level's real map.
-    python3 picture_blueprint.py <level folder> <out folder> [--tip T] [--bevel B]
-copies the folder's blueprint.json, level.json and mask.bin to <out folder> and changes two shapes of the copy:
+    python3 picture_blueprint.py <level folder> <out folder> [--tip T] [--bevel B] [--stout W] [--snow-floor | --snow-to-step]
+copies the folder's blueprint.json, level.json and mask.bin to <out folder> and changes the copy of the blueprint:
   T  the ice plate's lower end is cut off square, T units before its lowest corner (the real corner is at 318, 395)
-  W  the plate's foot is drawn W units stouter on its underside (real: under 2 units thick there, which the tool's --fine takes for a loose thread and nicks)
   B  the shore's upper left corner (the real one is at 318, 400) is bevelled, B units along each side
-  --snow-to-step  the thin snow on the hollow's stone floor runs on to the step (without it the last 9 units are bare stone with a dark bar behind)
-  Level 15's picture D was made with: --tip 2 --bevel 3 --stout 1.2 --snow-to-step"""
+  W  the plate's lower half is drawn up to W units stouter on its underside (its foot is under 2 units thick, which the tool's --fine takes for a loose thread and nicks)
+  --snow-floor    a thin snow on the whole stone floor of the hollow, up to the step (without it the stone peeps through in a comb of dark ticks, and its last 9 units are bare)
+  --snow-to-step  the same on those last 9 units only
+Picture E (in the level folder): --tip 2 --bevel 3 --stout 1.2 --snow-floor.   Picture D: --tip 2 --bevel 3 --stout 1.2 --snow-to-step"""
 import json, math, os, shutil, argparse
 ap=argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tip',type=float,default=2.0); ap.add_argument('--bevel',type=float,default=3.0); ap.add_argument('--stout',type=float,default=0.0); ap.add_argument('--snow-to-step',action='store_true'); ap.add_argument('--snow-floor',action='store_true')
 A=ap.parse_args(); os.makedirs(A.dst,exist_ok=True)
