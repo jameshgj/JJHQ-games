@@ -315,3 +315,8 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   The server behind the lead's chat restarted once more at about 16:05: the Step H helper resumed by itself.
   LEVEL 12's second round is built (three decoys; the know-nothing tapper wins 2.8 per cent, the clumsy knower 99.6)
   and is with a fresh Opus checker.
+- 1 Jan, 16:20: THE PICTURE OF LEVEL 13 is in (X13, READY at 16:16; 1,106 s of rendering). It handed back two: the tool's
+  own, whose shaft falls apart into a pale column over a dark box where it passes from snow into earth, and a second
+  with one new number in the tool (`--deep-by 175`: black by the depth that kills). The lead looked at both side by
+  side at phone size and took the second; the tool on `studio` has the option now, and "Step X" points the later
+  picture chats to that chat's advice. Fit 1.80 units at worst; `check_packed` on the fifteen levels that exist: 87 ok.

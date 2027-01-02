@@ -319,6 +319,10 @@ Your row names the level. Its ground is final: the lead has passed it (your row 
   to 20": a level with a side open to the sky wants the camera at that floor (`--camy`), a low cave between ice wants
   `--shade 5`, and a door on that floor wants `wayIn.y` and `doorway.sill` set by hand after the render. Its scripts
   are in `handoff/critter-escape-picture-11-kit/`. Later picture chats: add your own such section to your note.
+  And `handoff/critter-escape-picture-13.md`, "For the chats that render the levels still to come" (on `studio` since
+  1 Jan, 16:25): a deadly drop that passes from snow into earth wants `--deep-by 175` (in the tool on `studio` now),
+  `--fine` also takes a white scratch of sun off a wall over a drop, try `--door-wall 34` on a crop first, and render
+  cheap first (the whole level at `--width 538 --spp 16` in four minutes).
 - There is no mock-up of your level: the ground is the truth, `sketch.png` the guide. Judge your picture beside the
   pictures of Levels 7, 9 and 10 on `studio`: water, drops, caves and ice must read as the same world. Put one of them
   beside yours on your sheet.

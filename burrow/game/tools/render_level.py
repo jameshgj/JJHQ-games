@@ -39,6 +39,7 @@ ap.add_argument("--tiles", action="store_true", help="after a full picture, rend
 ap.add_argument("--tiles-only", action="store_true", help="make the door tiles again against the picture already at --out, without rendering it again")
 ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts open to the sky count as caves), let the sun's own light fall only on floors and no further than this many level units behind the cut face (32 keeps it off the back wall, which stands 36 to 44 back); 0 leaves the light as it falls")
 ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
+ap.add_argument("--deep-by", type=float, default=0.0, help="with --deep: the drop is as dark as it gets this many level units below its top, instead of 41 short of its whole length, for a drop whose lower half lies in earth: there the snow above stays pale, and the drop looks like two things (175, the fall that kills); 0 leaves it")
 ap.add_argument("--deep", action="store_true", help="a drop longer than a lemming survives gets darker the further down it goes (cool in snow, warm in earth), with no loose stones on its floor, no straw or roots hanging into it and, with --shade, no sun there")
 ap.add_argument("--water", help="R,G,B,DENSITY of every pool's volume absorption, for water walled in ice, which the setting for pools in snow turns nearly black")
 ap.add_argument("--tile-from", type=float, help="the door's tiles cover nothing left of this level x and are whole from 1.4 right of it, for steps that end just before the door, which the game draws under the tiles")
@@ -199,8 +200,8 @@ if A.deep:
     _shaft, _n = label(_q); _whole = {}
     for k_ in range(1, _n + 1):
         _in = (_shaft == k_).sum(0); _whole[k_] = float(np.median(_in[_in > 0])) * 0.5
-        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], _whole[k_] - 41.0))
-    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
+        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], A.deep_by or _whole[k_] - 41.0))
+    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, A.deep_by or _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
     if _q.any():                                        # sideways: the wobbly edges, walls and floor take the value of the nearest cell of the drop
         _far = distance_transform_edt(~_q) * 0.5
         DEEP = (nearest_fill(DEEP, _q) * (1 - smooth(8.0, 14.0, _far))).astype(np.float32)
@@ -652,7 +653,9 @@ for x in np.arange(8, LW - 8, 0.5):                                             
         u_ = rng.random(6)
         if abs(yf - np.interp(x, GX, GL)) > 12 or u_[0] > 0.75 or not in_view(x, yf): continue
         z = 2 + 34 * u_[1]; p = f1(x, yf - 3); az = 6.283 * u_[2]; lean = 0.15 + 1.15 * u_[3]; L = 5 + 14 * u_[4]
-        gp.append(strand((x, yf - p["tap"] * taper(z) + 0.5, z), (math.cos(az) * lean, -1.0, math.sin(az) * lean * 0.6), L, (math.cos(az) * 0.1, 0.16, 0))); gr.append(taper_r(0.16 + 0.18 * u_[5]))
+        st_ = strand((x, yf - p["tap"] * taper(z) + 0.5, z), (math.cos(az) * lean, -1.0, math.sin(az) * lean * 0.6), L, (math.cos(az) * 0.1, 0.16, 0))
+        if A.deep_by and in_drop(st_): continue                                            # a bump of the drop's own wall at the ground line is no floor: its blades would lie pale across the dark
+        gp.append(st_); gr.append(taper_r(0.16 + 0.18 * u_[5]))
 if HAS_SOIL:
     for _ in range(int(900 * LW / 480)):                                                   # the mat of dead grass, seen in section along the ground line
         u_ = rng.random(7); x = 2 + (LW - 4) * u_[0]; g = float(np.interp(x, GX, GL)); y = g - 3.5 + 6 * u_[1]
