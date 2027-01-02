@@ -4,6 +4,15 @@ The one-page version is `BRIEF.md` in this folder. Read that first.
 
 Last updated: 2027-01-01, 15:05 (Pacific)
 
+## PAUSED FOR USAGE (1 Jan, 21:13 Pacific)
+
+James's weekly allowance for all models is 99% used (reset Wednesday 6 Jan, 11:00). Everything is pushed; nothing is
+lost. `QUEUE.md` says CLOSED. All twenty levels are in `game/levels/`, proved; nineteen have their pictures (Level
+18's is made, in its chat's check on `work/critter-escape-picture-18`). Left: join that picture, pack all twenty, the
+full test (cheaply: one Sonnet helper running `tests/retest.sh` on the pack), his private page, his yes for the live
+site. He was asked at 21:13 whether he wants the twenty on his private page before the full test. The section below is
+the state just before the pause; the plan log's last entries are the record.
+
 ## Now (1 Jan, 19:10 Pacific)
 
 - THE PLAN IN FORCE is "The fast path" at the top of `PLAN-LEVELS-11-20.md` (its dated log at the foot is the record):

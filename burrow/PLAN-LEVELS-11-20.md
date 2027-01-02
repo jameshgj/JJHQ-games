@@ -448,3 +448,21 @@ Budget rule for every job: past about 300,000 tokens, stop and hand back what ex
   standard picture S is kept beside it (two fresh viewers put it last: they took the dark's upright edge for a wall).
   Its chat also shows Level 14's "curtain" cured by `--cleft 120` in a small preview: one render of 30 minutes, FOR A
   LATER PASS, not this release. Fit 2.12 units at worst; ten home in 108.6 s. Eight pictures of ten are in.
+- 1 Jan, 21:13: PAUSED FOR USAGE. At 21:11 James sent his usage screen: the week's allowance for all models is 99% used
+  ("at this pace you'll run out tonight"), reset Wednesday 6 Jan, 11:00. The nine-chat full test cannot run on that.
+  Done at once, to lose nothing: the picture of Level 20 joined (READY 20:57, two independent checks; the lead looked
+  at it at phone size; fit 2.50; ten home 123.8 s); its tool change merged BY HAND where it met Level 19's (`_end[k_]`
+  in both the drop and the `--cleft` block; the tool parses; NOT rendered with since: first use renders a small window
+  and compares); its own `--no-sun` diff left out, Level 19's is in. NINE pictures of ten are in; Level 18's is made
+  and in its chat's independent check (branch `work/critter-escape-picture-18`).
+  THE REAL-TOUCH WINS: the cause of the two failures was a touch that lands on a neighbour a few units behind in a
+  tight bunch (the test aims where the lemming was 0.1 s before). A player's finger does the same: on Level 16 the
+  player then sends the guard walking and all get home; on Level 17 one is lost and the level still passes. The two
+  demos were mended so that their jobs are not asked for in a bunch (in `game/levels/over-the-ice/demo.js` and
+  `under-the-pond/demo.js`; sim ten home: 16 and 17 as before in the rules). After the mend: both ten home by real
+  touches at 390 and twice each at 360; 19 and 20 ten home at 390; 11 and 12 ten home at 360; 13, 14, 15, 18, 19, 20
+  at 360 NOT YET RUN. The helper's notes: `handoff/critter-escape-wins-new-levels.md`. The helper was stopped to save
+  usage. `QUEUE.md` says CLOSED, so the hourly task switches itself off at its next run.
+  WHAT IS LEFT for the twenty-level build: Level 18's picture (join when READY), the pack of all twenty (P20), the
+  full test, the private page, James's yes for the live site. CHEAPER WAY for the full test, to use after the reset:
+  one Sonnet helper on one machine running `tests/retest.sh` on the pack of twenty (about four hours), not nine chats.

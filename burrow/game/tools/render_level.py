@@ -213,11 +213,15 @@ if A.deep:
         _step = np.diff(np.concatenate([[0], _cave[:, i].astype(np.int8), [0]]))
         for j0, j1 in zip(np.where(_step == 1)[0], np.where(_step == -1)[0]):
             if (j1 - j0) * 0.5 > 200.0: _q[j0:j1, i] = True; _runs.append((i, j0, j1))
-    _shaft, _n = label(_q); _whole = {}
+    _shaft, _n = label(_q); _whole = {}; _end = {}
+    for k_ in range(1, _n + 1):                         # under 9 units wide in all it is the lowest corner of a shallower hole, not a drop (the same 9 as for a lit patch below)
+        if (_shaft == k_).any(0).sum() < 18: _q[_shaft == k_] = False; print("deep: left out a corner %.1f units wide at x %.1f" % ((_shaft == k_).any(0).sum() * 0.5, np.nonzero(_shaft == k_)[1].min() * 0.5))
+    _runs = [r_ for r_ in _runs if _q[r_[1], r_[0]]]; _shaft, _n = label(_q)
     for k_ in range(1, _n + 1):
         _in = (_shaft == k_).sum(0); _whole[k_] = float(np.median(_in[_in > 0])) * 0.5
-        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], A.deep_by or _whole[k_] - 41.0))
-    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, A.deep_by or _whole[_shaft[j0, i]] - 41.0, np.arange(j1 - j0) * 0.5)
+        _end[k_] = A.deep_by if A.deep_by and 0.1 < (ground[_shaft == k_] == BP.SOIL).mean() < 0.9 else _whole[k_] - 41.0      # --deep-by is for a drop that runs from snow into earth; one that stays in either keeps its own length
+        print("deep: a drop of %.1f units (median of its columns), dark from 30 to %.1f below its top" % (_whole[k_], _end[k_]))
+    for i, j0, j1 in _runs: DEEP[j0:j1, i] = smooth(30.0, _end[_shaft[j0, i]], np.arange(j1 - j0) * 0.5)
     if A.cleft > 0:                                     # --cleft: one depth for the whole drop, a long and even way out of it, and its floor left as it is
         from skimage.graph import MCP_Geometric
         _room, _ = label(_cave); _joined = np.zeros_like(_q); _out = np.zeros((GH, GW), np.float32)
@@ -226,7 +230,7 @@ if A.deep:
             _here = _room == _room[_mine][0]; _edge = _mine & binary_dilation(_here & ~_mine, iterations=1)
             _way = MCP_Geometric(np.where(_here, 1.0, -1.0)).find_costs(np.argwhere(_edge))[0] * 0.5 if _edge.any() else np.full(_q.shape, np.inf)      # level units to the drop, through the open only
             _way = smooth(0.0, A.cleft, np.where(_mine, 0.0, np.where(_here, _way, np.inf)))
-            _lit = 1.0 - 0.94 * smooth(30.0, A.deep_by or _whole[k_] - 41.0, (np.arange(GH)[:, None] - _top) * 0.5)      # how much light comes back at each depth of the drop; going out, it grows as the eye sees it, not as the colour is mixed
+            _lit = 1.0 - 0.94 * smooth(30.0, _end[k_], (np.arange(GH)[:, None] - _top) * 0.5)      # how much light comes back at each depth of the drop; going out, it grows as the eye sees it, not as the colour is mixed
             _out = np.where(_here, np.maximum(_out, (1.0 - (_lit ** (1 / 2.4) * (1 - _way) + _way) ** 2.4) / 0.94), _out).astype(np.float32); _joined |= _here
             print("deep: a cleft; out into the caves beside it over %.0f units, its top at y %.1f" % (A.cleft, _top * 0.5))
         _high = np.zeros((GH + 1, GW), np.float32); _flat = np.zeros((GH + 1, GW), np.float32)
